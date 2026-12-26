@@ -473,10 +473,13 @@ func spirit() -> void:
 	var id := OS.get_environment("STAGE")
 	Game.s.blades[id] = {"lv": 10, "exp": 0}
 	Game.s.blade = id
-	await Nav.go("battle/battle", {"run": Game.story_run("1-8"), "seed": 5})
+	var run := Game.story_run("1-8")
+	if OS.get_environment("MANY") != "": run = {"mode": "training", "id": "", "name": "", "bg": "courtyard", "music": "battle", "lv": 30, "fights": [{"lv": 30, "foes": [["cairn", 2, 1], ["blade", 1, 0], ["emberling", 1, 2], ["chanter", 0, 0], ["hushling", 0, 2]]}]}.merged(run)
+	await Nav.go("battle/battle", {"run": run, "seed": 5})
 	RenderingServer.render_loop_enabled = true
 	for f in int(OS.get_environment("FRAMES")):
 		await RenderingServer.frame_post_draw
+		if f < int(OS.get_environment("FROM")): continue
 		get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.88)
 	get_tree().quit()
 ## The Blade Hall through real taps, then a full battle with a blade and its results.

@@ -344,7 +344,7 @@ func _run() -> void:
 				_big = false
 				dark.create_tween().tween_property(dark, "color:a", 0.0, 0.3)
 				cam_reset()
-				await wait(0.15)
+				await wait(0.8) # let it settle before the first fighter moves
 			_:
 				# Everything up to the next action plays as one group.
 				var group := [e]
@@ -379,6 +379,8 @@ func _spirit(e: Dictionary, ev: Array, at: int) -> void:
 	await _end_action()
 	if skipping: return
 	var b := Spirits.blade(e.id)
+	await wait(0.7) # the round begins, a breath, then the spirit comes
+	if skipping: return
 	Sound.sfx("ult")
 	dark.create_tween().tween_property(dark, "color:a", 0.5, 0.25)
 	if Game.setting("cutins"):
@@ -402,13 +404,13 @@ func _spirit(e: Dictionary, ev: Array, at: int) -> void:
 		o.position = home + Vector2(0, size.y * 0.3)
 		pic.put("fade", 0.0)
 		var t := o.create_tween()
-		t.tween_property(o, "position", home, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(o, "position", home, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		t.parallel().tween_method(func(v: float): pic.put("fade", v), 0.0, 1.0, 0.2)
 		t.parallel().tween_property(words, "modulate:a", 1.0, 0.25).set_delay(0.4)
-		t.tween_property(o, "position", home + Vector2(-14, -10), 1.0)
-		t.tween_property(o, "position", Vector2(-w * 0.62, -s.y * 0.75), 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(o, "position", home + Vector2(-20, -14), 2.3)
+		t.tween_property(o, "position", Vector2(-w * 0.62, -s.y * 0.75), 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		t.parallel().tween_property(words, "modulate:a", 0.0, 0.6)
-		t.parallel().tween_method(func(v: float): pic.put("fade", v), 1.0, 0.0, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		t.parallel().tween_method(func(v: float): pic.put("fade", v), 1.0, 0.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		while t.is_valid() and t.is_running() and not skipping: await get_tree().process_frame
 		o.queue_free()
 		for v in views: if not v.dead: v.hud.create_tween().tween_property(v.hud, "modulate:a", 1.0, 0.15)
@@ -445,23 +447,15 @@ func _burst(v: UnitView, kind: String, many: int) -> void:
 
 ## Each spirit's skill on the battlefield. Ends at the moment the numbers should appear.
 func _spirit_skill(id: String, foes: Array, allies: Array) -> void:
+	if not foes.is_empty():
+		await SpiritStrike.play(self, id, foes, allies)
+		return
 	var c := _tone
-	var f := _middle(foes)
 	var a := _middle(allies)
-	var n := maxi(foes.size(), allies.size())
+	var n := allies.size()
 	fx.gain = 0.55 if n > 2 else 0.8
 	Vfx.gain = fx.gain
-	if not foes.is_empty(): cam(f + Vector2(-40, -120), 1.1)
 	match id:
-		"enrakuma": # a black sun comes down and the whole field burns
-			var sun := Vfx.make(fx, "sun", f + Vector2(-60, -420), Color("ff5a14"), 1.7, 1, 0.75)
-			sun.create_tween().tween_property(sun, "position", f + Vector2(0, -60), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			await wait(0.48)
-			Sound.sfx("fire")
-			for i in 2: fx.spr("ring", f, Color(1, 0.6, 0.25, 0.9), Vector2(0.1, 0.04), Vector2(3.4, 1.1), 0.6, 0, 0, i * 0.1)
-			for v in foes:
-				_burst(v, "fire_pillar", n)
-				fx.burst("smoke", v.home, Color(0.1, 0.03, 0.06, 0.8), 10, 220, 1.1, 1.0, -160, true, 40, false)
 		"mizuhane": # a tide rolls through the team and leaves lotus light
 			var from := a + Vector2(-620, -70)
 			for i in 4:
@@ -481,47 +475,6 @@ func _spirit_skill(id: String, foes: Array, allies: Array) -> void:
 				fx.hit("rock", v.chest(), v.home, 1, c)
 			await wait(0.25)
 			for v in allies: Vfx.make(fx, "dome", v.home + Vector2(0, 6), Color("ffd468"), 1.0, 1, 1.0)
-		"yatsukage": # serpents of shadow sweep across, then bite
-			for i in 2: Vfx.make(fx, "dragon", f + Vector2(0, i * 60 - 40), Color("9a40ff") if i == 0 else Color("a0ff40"), 1.15 - i * 0.2, 1.0 if i == 0 else -1.0, 1.25).modulate *= 1.3
-			await wait(0.45)
-			Sound.sfx("dark")
-			_tone = Color("9a40ff")
-			for v in foes:
-				_burst(v, "dark", n)
-				fx.burst("smoke", v.chest(), Color(0.45, 0.85, 0.2, 0.6), 12, 190, 1.2, 0.8, -40, false, 40, false)
-				for i in 2: Vfx.make(fx, "cut", v.chest(), Color("b0ff50"), 0.8, 1, 0.5).rotation = 1.2 + i * 0.7
-		"arashima": # the drums sound, and every beat is a bolt
-			Vfx.make(fx, "drums", f + Vector2(0, -290), Color("ffe04a"), 1.25, 1, 1.2)
-			await wait(0.3)
-			Sound.sfx("ult")
-			for v in foes:
-				for i in 3: _later(i * 0.1 + randf() * 0.05, func(): Vfx.make(fx, "bolt", v.home + Vector2((i - 1) * 34, 6), Color("e8ff70") if i % 2 == 0 else Color("70ffe0"), 1.25, 1, 0.42))
-				Vfx.make(back, "fissure", v.home, Color("80ffe0"), 1.0, 1, 0.9)
-				Vfx.energy(back, v.home, Vector2(290, 360), Color("30c8a0"), 0.9, 0.6, 0.9)
-			shake(16)
-			await wait(0.2)
-		"fuyugami": # frost runs along the ground, then the field freezes
-			for i in 9: _later(i * 0.035, func(): Vfx.make(back, "crystals", a.lerp(f, i / 9.0) if not allies.is_empty() else f + Vector2(-60 * (9 - i), 0), Color("62c8ff"), 0.3 + i * 0.05, 1, 0.9))
-			fx.burst("smoke", f, Color(0.8, 0.95, 1, 0.5), 20, 420, 1.3, 1.3, -20, false, 160, false)
-			await wait(0.36)
-			Sound.sfx("ice")
-			for v in foes: _burst(v, "ice_storm", n)
-		"muragetsu": # a red moon, one long cut through everyone, and the life flows home
-			var moon := Vfx.make(back, "moon", f + Vector2(0, -210), Color("ff3a40"), 1.9, 1, 1.5)
-			moon.modulate = Color(1.2, 0.7, 0.7)
-			await wait(0.35)
-			Sound.sfx("heavy")
-			for i in 2:
-				var k := Vfx.make(fx, "cut", f + Vector2(0, -95 - i * 30), Color("ff2834"), 3.4, 1, 0.6)
-				k.rotation = -0.12 + i * 0.24
-			for v in foes:
-				Vfx.make(fx, "crescent", v.chest(), Color("ff3038"), 1.0, 1, 0.45).rotation = randf_range(-0.6, 0.6)
-				fx.burst("spark", v.chest(), Color(1, 0.25, 0.25), 20, 560, 0.8, 0.45, 200)
-				fx.burst("petal", v.chest(), Color(0.9, 0.1, 0.18, 0.9), 8, 240, 1.2, 0.45, 60, false, 40, false)
-			for v in allies:
-				for i in 4:
-					var s := fx.spr("spark", f + Vector2(randf_range(-80, 80), -100 + randf_range(-50, 50)), Color(1, 0.35, 0.4), fx.one(0.7), fx.one(0.3), 0.6, 0, 0, i * 0.05)
-					s.create_tween().tween_property(s, "position", v.chest(), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		"amatsurugi": # the sky opens: a pillar of light and feathers over each ally
 			Sound.sfx("buff")
 			var g := fx.spr("rays", a + Vector2(0, -330), Color(1, 0.95, 0.7, 0.9), fx.one(0.3), fx.one(2.2), 1.2, 0, 0.5)
@@ -531,19 +484,6 @@ func _spirit_skill(id: String, foes: Array, allies: Array) -> void:
 				Vfx.make(back, "lotus", v.home + Vector2(0, 6), Color("ffd860"), 0.95, 1, 1.2)
 				fx.burst("petal", v.home + Vector2(0, -260), Color(1, 1, 0.94, 0.95), 14, 130, 1.6, 0.5, 130, false, 80, false)
 			await wait(0.45)
-		"owari": # one great bell closes over the enemy and is struck
-			var bell := Vfx.make(fx, "dome", f + Vector2(0, 30), Color("b070ff"), 2.3, 1, 1.3)
-			bell.position.y -= 260
-			bell.create_tween().tween_property(bell, "position:y", f.y + 30, 0.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-			await wait(0.45)
-			Sound.sfx("heavy")
-			shake(20)
-			for i in 4: fx.spr("ring", f + Vector2(0, -110), Color(0.85, 0.65, 1, 0.9), fx.one(0.1), fx.one(2.6), 0.7, 0, 0, i * 0.09)
-			_tone = Color("8a4aff")
-			for v in foes:
-				_burst(v, "dark", n)
-				Vfx.make(fx, "hush", v.home, Color("b0a0ff"), 1.0, 1, 1.0)
-	if not foes.is_empty(): shake(16)
 	await wait(0.12)
 
 ## Where an attacker stands to strike these targets.
