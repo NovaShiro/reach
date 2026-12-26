@@ -1,0 +1,55 @@
+{
+ "rows": [
+  {
+   "id": "vanguard",
+   "name": "Vanguard",
+   "desc": "Takes 12% less damage. Shields the rows behind.",
+   "mods": {
+    "taken": -0.12
+   },
+   "match": {
+    "desc": "+12% health, +10% defences",
+    "mods": {
+     "hp": 0.12,
+     "pdef": 0.1,
+     "sdef": 0.1
+    }
+   }
+  },
+  {
+   "id": "assault",
+   "name": "Assault",
+   "desc": "Deals 12% more damage.",
+   "mods": {
+    "deal": 0.12
+   },
+   "match": {
+    "desc": "+8 critical chance, +15 critical damage",
+    "mods": {
+     "crit": 8,
+     "critdmg": 15
+    }
+   }
+  },
+  {
+   "id": "support",
+   "name": "Support",
+   "desc": "Heals and shields 15% more. Gains 6 extra Resonance each turn.",
+   "mods": {
+    "heal": 0.15,
+    "energy": 6
+   },
+   "match": {
+    "desc": "+8% Speed, +10 resistance",
+    "mods": {
+     "spd": 0.08,
+     "res": 10
+    }
+   }
+  }
+ ],
+ "cover": {
+  "desc": "While a row in front of them still stands, fighters take 15% less from row and team-wide attacks.",
+  "taken": -0.15
+ }
+}

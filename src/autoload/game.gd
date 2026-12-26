@@ -1,0 +1,392 @@
+extends Node
+## Everything about the current playthrough, and the rules for changing it.
+
+signal changed
+const MAX_LEVEL := 40
+const MAX_SKILL := 10
+const DEFAULT_SETTINGS := {"music": 0.7, "sfx": 0.8, "speed": 1, "auto": true, "shake": true, "cutins": true, "log": false}
+
+var slot := -1
+var s: Dictionary = {}
+
+func new_game(slot_id: int) -> void:
+	slot = slot_id
+	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
+	add_hero("toma")
+	add_hero("suzune")
+	save()
+
+func load_game(slot_id: int) -> bool:
+	var d := Save.read(slot_id)
+	if d.is_empty(): return false
+	slot = slot_id
+	s = d
+	for k in DEFAULT_SETTINGS: if not s.settings.has(k): s.settings[k] = DEFAULT_SETTINGS[k]
+	Sound.apply()
+	return true
+
+func save() -> bool:
+	if slot < 0 or s.is_empty(): return false
+	s.saved_at = Time.get_unix_time_from_system()
+	return Save.write(slot, s)
+
+func _process(dt: float) -> void:
+	if slot >= 0 and s.has("played"): s.played += dt
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT]: save()
+
+func setting(k: String) -> Variant:
+	return s.get("settings", DEFAULT_SETTINGS).get(k, DEFAULT_SETTINGS[k])
+
+func set_setting(k: String, v: Variant) -> void:
+	if not s.has("settings"): s.settings = DEFAULT_SETTINGS.duplicate()
+	s.settings[k] = v
+
+# ---- heroes ----
+func add_hero(id: String) -> bool:
+	if s.heroes.has(id): return false
+	var lv := 1
+	for h in s.heroes.values(): lv = maxi(lv, int(h.lv) - 1)
+	var sk := {}
+	for k in Db.heroes[id].skills: sk[k] = 1
+	s.heroes[id] = {"lv": lv, "exp": 0, "skills": sk, "gear": {}}
+	if s.team.size() < 5: _place(id)
+	changed.emit()
+	return true
+
+func _place(id: String) -> void:
+	var c: int = int(FormationManager.CLASS_ROW[Db.heroes[id]["class"]])
+	for col in [c, 1, 2, 0]:
+		for lane in [1, 0, 2]:
+			if at(col, lane) == "":
+				s.team.append({"id": id, "col": col, "lane": lane})
+				return
+
+func at(col: int, lane: int) -> String:
+	for t in s.team: if int(t.col) == col and int(t.lane) == lane: return t.id
+	return ""
+
+func in_team(id: String) -> bool:
+	return s.team.any(func(t): return t.id == id)
+
+## Moves, swaps, adds. Returns an error message, or "" when it worked.
+func put(id: String, col: int, lane: int) -> String:
+	var other := at(col, lane)
+	if other == id: return ""
+	var mine: Array = s.team.filter(func(t): return t.id == id)
+	if mine.is_empty():
+		if other != "": remove(other, true)
+		elif s.team.size() >= 5: return "A team holds five fighters. Remove one first."
+		s.team.append({"id": id, "col": col, "lane": lane})
+	else:
+		for t in s.team:
+			if t.id == other: t.col = mine[0].col; t.lane = mine[0].lane
+		mine[0].col = col
+		mine[0].lane = lane
+	changed.emit()
+	return ""
+
+func remove(id: String, swapping := false) -> String:
+	if s.team.size() <= 1 and not swapping: return "At least one fighter must stay."
+	s.team = s.team.filter(func(t): return t.id != id)
+	changed.emit()
+	return ""
+
+## The five strongest fighters, each in the row that suits them.
+func recommend() -> void:
+	var ids: Array = s.heroes.keys()
+	ids.sort_custom(func(a, b): return power(a) > power(b))
+	s.team = []
+	# Always bring one healer if there is one.
+	var pick := ids.slice(0, 5)
+	if ids.has("suzune") and not pick.has("suzune"): pick[4] = "suzune"
+	for id in pick: _place(id)
+	save()
+	changed.emit()
+
+## Level growth plus equipment, before formation and battle effects.
+func stats(id: String) -> Dictionary:
+	var g := 1.0 + 0.085 * (int(s.heroes[id].lv) - 1)
+	var out: Dictionary = Db.heroes[id].stats.duplicate()
+	for k in ["hp", "patk", "satk", "pdef", "sdef"]: out[k] = float(out[k]) * g
+	for slot_name in s.heroes[id].gear:
+		var it := item(int(s.heroes[id].gear[slot_name]))
+		if it.is_empty(): continue
+		var add := item_stats(it)
+		for k in add: out[k] = float(out[k]) + float(add[k])
+	for k in out: out[k] = int(round(out[k]))
+	return out
+
+## A rough strength number. Never used by combat itself.
+func power_of(t: Dictionary, skill_points := 0) -> int:
+	return int(t.hp * 0.25 + maxf(t.patk, t.satk) * 2.0 + minf(t.patk, t.satk) * 0.3 + (t.pdef + t.sdef) * 0.75 + t.spd * 1.5 + t.crit * 5 + (t.critdmg - 150) * 2 + (t.acc + t.eva + t.res) * 2 + skill_points * 25)
+
+func power(id: String) -> int:
+	var sk := 0
+	for v in s.heroes[id].skills.values(): sk += int(v) - 1
+	return power_of(stats(id), sk)
+
+func team_power() -> int:
+	var p := 0
+	for t in s.team: p += power(t.id)
+	return p
+
+func exp_need(lv: int) -> int: return 60 + lv * 32 + lv * lv * 4
+
+func gain_exp(id: String, n: int) -> int:
+	var h: Dictionary = s.heroes[id]
+	var ups := 0
+	if int(h.lv) >= MAX_LEVEL: return 0
+	h.exp = int(h.exp) + n
+	while int(h.lv) < MAX_LEVEL and int(h.exp) >= exp_need(int(h.lv)):
+		h.exp = int(h.exp) - exp_need(int(h.lv))
+		h.lv = int(h.lv) + 1
+		ups += 1
+	if int(h.lv) >= MAX_LEVEL: h.exp = 0
+	return ups
+
+func skill_cost(id: String, sk: String) -> int:
+	var lv: int = int(s.heroes[id].skills[sk])
+	return 80 * lv + 20 * lv * lv
+
+func upgrade_skill(id: String, sk: String) -> String:
+	var lv: int = int(s.heroes[id].skills[sk])
+	if lv >= MAX_SKILL: return "This skill is already mastered."
+	if lv >= 1 + int(s.heroes[id].lv) / 2: return "Raise this fighter's level first."
+	var c := skill_cost(id, sk)
+	if int(s.coins) < c: return "Not enough coins. Win battles to earn more."
+	s.coins = int(s.coins) - c
+	s.heroes[id].skills[sk] = lv + 1
+	save()
+	changed.emit()
+	return ""
+
+# ---- story ----
+func unlocked(stage_id: String) -> bool:
+	var i := Db.stage_index(stage_id)
+	return i == 0 or s.cleared.has(Db.stages[i - 1].id)
+
+func next_stage() -> Dictionary:
+	for st in Db.stages: if not s.cleared.has(st.id): return st
+	return {}
+
+# ---- equipment ----
+func item(uid: int) -> Dictionary:
+	for i in s.bag: if int(i.uid) == uid: return i
+	return {}
+
+func item_stats(it: Dictionary) -> Dictionary:
+	var b: Dictionary = Db.items.bases[it.base]
+	var m: float = float(Db.items.rarity[int(it.r)].mul) * (1.0 + 0.1 * int(it.up))
+	var out := {}
+	for k in b.stats:
+		# Big numbers grow with item level like fighters do; point stats do not.
+		var g := 1.0 + 0.085 * (int(it.lv) - 1) if k in ["hp", "patk", "satk", "pdef", "sdef"] else 1.0
+		out[k] = int(round(float(b.stats[k]) * m * g))
+	return out
+
+func item_name(it: Dictionary) -> String:
+	return Db.items.bases[it.base].name + (" +%d" % int(it.up) if int(it.up) > 0 else "")
+
+func wearer(uid: int) -> String:
+	for h in s.heroes:
+		for k in s.heroes[h].gear: if int(s.heroes[h].gear[k]) == uid: return h
+	return ""
+
+func add_item(base: String, r: int, lv: int) -> Dictionary:
+	var it := {"uid": int(s.next_uid), "base": base, "r": r, "lv": lv, "up": 0}
+	s.next_uid = int(s.next_uid) + 1
+	s.bag.append(it)
+	return it
+
+## Puts an item on a fighter, taking it off anyone else.
+func equip(id: String, uid: int) -> void:
+	var w := wearer(uid)
+	var sl: String = Db.items.bases[item(uid).base].slot
+	if w != "": s.heroes[w].gear.erase(sl)
+	s.heroes[id].gear[sl] = uid
+	save()
+	changed.emit()
+
+func unequip(id: String, sl: String) -> void:
+	s.heroes[id].gear.erase(sl)
+	save()
+	changed.emit()
+
+func item_power(it: Dictionary, id: String) -> float:
+	var t := item_stats(it)
+	var main: String = "satk" if float(Db.heroes[id].stats.satk) > float(Db.heroes[id].stats.patk) else "patk"
+	var w := {"hp": 0.25, "pdef": 0.9, "sdef": 0.9, "spd": 8.0, "crit": 6.0, "critdmg": 2.0, "acc": 3.0, "eva": 3.0, "res": 2.5}
+	var p := 0.0
+	for k in t: p += float(t[k]) * (2.0 if k == main else float(w.get(k, 0.1)))
+	return p
+
+func best_gear(id: String) -> int:
+	var n := 0
+	for sl in ["weapon", "armour", "charm"]:
+		var best := {}
+		for it in s.bag:
+			if Db.items.bases[it.base].slot != sl: continue
+			var w := wearer(int(it.uid))
+			if w != "" and w != id: continue
+			if best.is_empty() or item_power(it, id) > item_power(best, id): best = it
+		if not best.is_empty() and int(s.heroes[id].gear.get(sl, -1)) != int(best.uid):
+			s.heroes[id].gear[sl] = best.uid
+			n += 1
+	save()
+	changed.emit()
+	return n
+
+func enhance_cost(it: Dictionary) -> int: return int(60 * (1 + int(it.up)) * float(Db.items.rarity[int(it.r)].mul))
+
+func enhance(uid: int) -> String:
+	var it := item(uid)
+	if int(it.up) >= 10: return "This item is at its limit."
+	var c := enhance_cost(it)
+	if int(s.coins) < c: return "Not enough coins. Win battles to earn more."
+	s.coins = int(s.coins) - c
+	it.up = int(it.up) + 1
+	save()
+	changed.emit()
+	return ""
+
+func sell_value(it: Dictionary) -> int: return int((25 + int(it.lv) * 4) * float(Db.items.rarity[int(it.r)].mul)) + 25 * int(it.up)
+
+func sell(uid: int) -> int:
+	var it := item(uid)
+	var w := wearer(uid)
+	if w != "": s.heroes[w].gear.erase(Db.items.bases[it.base].slot)
+	var v := sell_value(it)
+	s.bag.erase(it)
+	s.coins = int(s.coins) + v
+	save()
+	changed.emit()
+	return v
+
+func _drop(lv: int, luck: float) -> Dictionary:
+	var x := randf() - luck
+	var r := 3 if x < 0.02 else (2 if x < 0.14 else (1 if x < 0.45 else 0))
+	return add_item(Db.items.bases.keys().pick_random(), r, lv)
+
+# ---- battle modes ----
+## A run is one or more fights: {mode, id, name, bg, music, lv, fights: [{foes, objective}], recover, par}
+func story_run(id: String, elite := false) -> Dictionary:
+	var st := Db.stage(id)
+	var lv := int(st.lv) + (int(Db.modes.elite.plus) if elite else 0)
+	var f := {"foes": st.foes, "lv": lv}
+	if st.has("objective"): f.objective = st.objective
+	return {"mode": "elite" if elite else "story", "id": id, "name": st.name, "bg": st.bg, "music": st.get("music", "battle"), "lv": lv, "fights": [f], "recover": 0.0, "par": int(st.par) + (3 if elite else 0)}
+
+func dungeon_run(id: String) -> Dictionary:
+	for d in Db.modes.dungeons:
+		if d.id != id: continue
+		var fights := []
+		for i in d.encounters.size():
+			var f: Dictionary = d.encounters[i].duplicate(true)
+			f.lv = int(d.lv) + i
+			fights.append(f)
+		return {"mode": "dungeon", "id": id, "name": d.name, "bg": d.bg, "music": "battle", "lv": int(d.lv), "fights": fights, "recover": float(d.recover), "par": 8}
+	return {}
+
+func training_run(i: int, lv: int) -> Dictionary:
+	var t: Dictionary = Db.modes.training
+	return {"mode": "training", "id": str(i), "name": t.sets[i].name, "bg": t.bg, "music": "battle", "lv": lv, "fights": [{"foes": t.sets[i].foes, "lv": lv}], "recover": 0.0, "par": 10}
+
+func survival_run() -> Dictionary:
+	var v: Dictionary = Db.modes.survival
+	return {"mode": "survival", "id": "survival", "name": v.name, "bg": v.bg, "music": "boss", "lv": 1, "fights": [], "recover": float(v.recover), "par": 8, "seed": randi() + 1}
+
+## Fight number i. Survival waves are built from the run's seed, so a wave is always the same within a run.
+func fight(run: Dictionary, i: int) -> Dictionary:
+	if run.mode != "survival": return run.fights[i] if i < run.fights.size() else {}
+	var r := RandomNumberGenerator.new()
+	r.seed = int(run.seed) + i * 7919
+	var pool: Array = Db.modes.survival.pool
+	var foes := []
+	var used := {}
+	if (i + 1) % 5 == 0: foes.append(["cairn" if r.randf() < 0.5 else "blade", 0, 1, "elite"])
+	for f in foes: used[[f[1], f[2]]] = 1
+	while foes.size() < mini(2 + i / 2, 6):
+		var id: String = pool[r.randi() % pool.size()]
+		var row := int(FormationManager.CLASS_ROW[Db.enemies[id]["class"]])
+		var sl := r.randi() % 3
+		if used.has([row, sl]): row = r.randi() % 3
+		if used.has([row, sl]): continue
+		used[[row, sl]] = 1
+		foes.append([id, row, sl])
+	return {"foes": foes, "lv": 2 + int(i * 1.5)}
+
+func battle_team() -> Array:
+	var out := []
+	for t in s.team:
+		var h: Dictionary = Db.heroes[t.id].duplicate(true)
+		h.merge({"id": t.id, "name": h.name.get_slice(" ", 0), "lv": int(s.heroes[t.id].lv), "row": int(t.col), "slot": int(t.lane), "stats": stats(t.id), "skill_lv": s.heroes[t.id].skills}, true)
+		out.append(h)
+	return out
+
+func foes(f: Dictionary) -> Array:
+	return f.foes.map(func(x): return CombatManager.make_enemy(Db.enemies, x[0], int(f.lv), x[3] if x.size() > 3 else "", int(x[1]), int(x[2]), Db.tune))
+
+func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
+	return CombatManager.new().setup({"team": battle_team(), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"})}, Db.combat)
+
+func mode_unlocked(need: String) -> bool: return s.cleared.has(need)
+
+# ---- rewards ----
+const GRADE_BONUS := {"S": 1.2, "A": 1.1, "B": 1.0, "C": 0.9, "": 0.0}
+
+func first_clear(run: Dictionary) -> bool:
+	match run.mode:
+		"story": return not s.cleared.has(run.id)
+		"elite": return not s.elite.has(run.id)
+		"dungeon": return not s.dungeon.has(run.id)
+	return false
+
+## What a win pays. Based on enemy level, mode and rating only.
+func rewards(run: Dictionary, grade := "S", waves := 0) -> Dictionary:
+	var first := first_clear(run)
+	var lv := int(run.lv)
+	var c := 60.0 + lv * 14
+	var e := 70.0 + lv * 26
+	match run.mode:
+		"training": return {"coins": 0, "exp": 0, "first": false, "drop": 0.0, "luck": 0.0}
+		"survival":
+			c = 0.0
+			e = 0.0
+			for i in waves:
+				c += 25 + 9 * (2 + i * 1.5)
+				e += 20 + 9 * (2 + i * 1.5)
+			return {"coins": int(c), "exp": int(e), "first": false, "drop": float(waves / 5), "luck": 0.02 * waves}
+		"elite": c *= 1.5; e *= 1.25
+		"dungeon": c *= 2.2; e *= 1.8
+	if first: c *= 2.5; e *= 1.5
+	var special: bool = run.mode in ["elite", "dungeon"]
+	return {"coins": int(c * GRADE_BONUS[grade]), "exp": int(e), "first": first, "drop": 1.0 if first or run.mode == "dungeon" else (0.6 if special else 0.3), "luck": 0.1 if special else (0.06 if first else 0.0)}
+
+## Pays out a finished run once and reports exactly what changed.
+func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
+	var r := rewards(run, res.grade, waves)
+	r.levels = {}
+	r.items = []
+	s.coins = int(s.coins) + r.coins
+	for id in s.heroes:
+		var before: int = int(s.heroes[id].lv)
+		if r.exp > 0: gain_exp(id, r.exp if in_team(id) else int(r.exp * 0.6))
+		r.levels[id] = [before, int(s.heroes[id].lv)]
+	var n := int(r.drop) + int(randf() < r.drop - int(r.drop))
+	for i in n: r.items.append(_drop(int(run.lv) if run.mode != "survival" else 2 + int(waves * 1.5), r.luck))
+	match run.mode:
+		"story":
+			s.cleared[run.id] = maxi(int(s.cleared.get(run.id, 0)), res.stars)
+			var st := Db.stage(run.id)
+			if r.first and st.has("join") and add_hero(st.join): r.join = st.join
+		"elite": s.elite[run.id] = maxi(int(s.elite.get(run.id, 0)), res.stars)
+		"dungeon": s.dungeon[run.id] = maxi(int(s.dungeon.get(run.id, 0)), res.stars)
+		"survival":
+			r.record = waves > int(s.best_wave)
+			s.best_wave = maxi(int(s.best_wave), waves)
+	if run.mode != "training": s.wins = int(s.wins) + 1
+	save()
+	changed.emit()
+	return r

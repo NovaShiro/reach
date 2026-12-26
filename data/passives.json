@@ -1,0 +1,225 @@
+{
+ "desperate": {
+  "name": "Backs to the Wall",
+  "desc": "Deals 25% more damage below half health.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "self_hp_below": 0.5
+  },
+  "mods": {
+   "deal": 0.25
+  }
+ },
+ "resonant_edge": {
+  "name": "Ringing Edge",
+  "desc": "Defeating an enemy grants 30 Resonance and Keen for 2 turns.",
+  "when": "on_kill",
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "self"
+   },
+   {
+    "do": "status",
+    "id": "crit_up",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   }
+  ]
+ },
+ "note": {
+  "name": "Lingering Note",
+  "desc": "Each ally Suzune heals gains 10 Resonance.",
+  "when": "on_heal",
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 10,
+    "to": "targets"
+   }
+  ]
+ },
+ "small_bell": {
+  "name": "Small Bell",
+  "desc": "While Suzune stands, allies are healed 10% more and resist effects better.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "healed": 0.1,
+   "res": 10
+  }
+ },
+ "rooted": {
+  "name": "Rooted",
+  "desc": "Takes 12% less damage in the Vanguard row.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "self_row": 0
+  },
+  "mods": {
+   "taken": -0.12
+  }
+ },
+ "interpose": {
+  "name": "Interpose",
+  "desc": "In the Vanguard row, 35% chance to step in front of a single-target attack aimed at a row behind him.",
+  "when": "intercept",
+  "chance": 35
+ },
+ "cold": {
+  "name": "Cold Read",
+  "desc": "Deals 30% more damage to Slowed or Frozen enemies.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "target_has": [
+    "slow",
+    "freeze"
+   ]
+  },
+  "mods": {
+   "deal": 0.3
+  }
+ },
+ "overdue": {
+  "name": "Overdue Notice",
+  "desc": "Starts battle by Slowing the fastest enemy for 1 turn.",
+  "when": "battle_start",
+  "target": {
+   "side": "enemy",
+   "pick": "fastest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 1,
+    "chance": 100
+   }
+  ]
+ },
+ "breaker": {
+  "name": "Red Heat",
+  "desc": "Every attack chips one extra point of Resolve.",
+  "when": "always",
+  "scope": "self",
+  "mods": {
+   "resolve": 1
+  }
+ },
+ "furnace": {
+  "name": "Furnace Skin",
+  "desc": "30% chance to Burn anyone who hits her up close.",
+  "when": "on_damaged",
+  "chance": 30,
+  "if": {
+   "melee": true
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100,
+    "to": "targets"
+   }
+  ]
+ },
+ "tithe": {
+  "name": "Grave Tithe",
+  "desc": "Recovers 15% of damage dealt to Bleeding enemies.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "target_has": [
+    "bleed"
+   ]
+  },
+  "mods": {
+   "lifesteal": 0.15
+  }
+ },
+ "hunter": {
+  "name": "Night Hunter",
+  "desc": "Deals 20% more damage to enemies in the Support row.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "target_row": 2
+  },
+  "mods": {
+   "deal": 0.2
+  }
+ },
+ "gather": {
+  "name": "Gathering Hush",
+  "desc": "Hushlings deal 8% more damage for each other Hushling.",
+  "when": "always",
+  "scope": "self",
+  "per_ally": "hushling",
+  "mods": {
+   "deal": 0.08
+  }
+ },
+ "cinderheart": {
+  "name": "Cinder Heart",
+  "desc": "Leaves the one who defeated it Burning.",
+  "when": "on_death",
+  "effects": [
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100,
+    "to": "targets"
+   }
+  ]
+ },
+ "choir": {
+  "name": "Choir",
+  "desc": "Enemies in the Vanguard row take 8% less damage while a Chanter stands.",
+  "when": "always",
+  "scope": "row0",
+  "mods": {
+   "taken": -0.08
+  }
+ },
+ "granite": {
+  "name": "Granite",
+  "desc": "Takes 15% less physical damage.",
+  "when": "always",
+  "scope": "self",
+  "mods": {
+   "taken_phys": -0.15
+  }
+ },
+ "grief": {
+  "name": "Unbearable Grief",
+  "desc": "Gains Attack Up when an ally falls.",
+  "when": "on_ally_death",
+  "effects": [
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   }
+  ]
+ },
+ "bronze": {
+  "name": "Bronze Body",
+  "desc": "Takes 12% less spiritual damage.",
+  "when": "always",
+  "scope": "self",
+  "mods": {
+   "taken_spirit": -0.12
+  }
+ }
+}

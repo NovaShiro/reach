@@ -1,0 +1,223 @@
+class_name CombatManager
+extends RefCounted
+## Runs a whole battle from a seed and records it as a list of events. No nodes and no drawing:
+## the battle screen replays the events, so speed settings and skipping can never change a result.
+const MAX_ROUNDS := 30
+const MAX_EVENTS := 20000
+var units: Array[Combatant] = []
+var rng := RandomNumberGenerator.new()
+var db: Dictionary
+var enemy_db: Dictionary
+var objective: Dictionary
+var round_n := 0
+var acting := -1
+var reacting := false
+var events: Array = []
+var outcome := ""
+var reason := ""
+var seed_used := 0
+var start_cards: Array = []
+
+## cfg: {team, foes, seed, objective, carry: {id: {hp, energy}}}; data: {skills, statuses, passives, formation, synergies, enemies}
+func setup(cfg: Dictionary, data: Dictionary) -> CombatManager:
+	db = data
+	seed_used = int(cfg.get("seed", 0))
+	if seed_used == 0: seed_used = randi() + 1
+	rng.seed = seed_used
+	objective = cfg.get("objective", {"type": "defeat_all"})
+	for side in 2:
+		var list: Array = cfg.team if side == 0 else cfg.foes
+		var active := FormationManager.bonds(db.synergies, list) if side == 0 else []
+		for d in list:
+			var u := _add(d, side)
+			for x in active: u.bonds.append(FormationManager.bond_mods(x, u.id))
+			_ready_unit(u)
+			var c: Dictionary = cfg.get("carry", {}).get(u.id, {}) if side == 0 else {}
+			if not c.is_empty():
+				u.hp = clampi(int(u.max_hp * float(c.hp)), 0, u.max_hp)
+				u.energy = int(c.energy)
+	start_cards = units.map(func(u): return u.card())
+	return self
+
+func _add(d: Dictionary, side: int) -> Combatant:
+	var u := Combatant.new(d, side)
+	u.idx = units.size()
+	units.append(u)
+	return u
+
+func _ready_unit(u: Combatant) -> void:
+	u.bonds.append_array(FormationManager.mods(db.formation, u.cls, u.row))
+	u.max_hp = int(CharacterStats.value(self, u, "hp"))
+	u.hp = u.max_hp
+
+func living(side: int) -> Array:
+	return units.filter(func(u): return u.side == side and u.hp > 0)
+
+func emit(t: String, d := {}) -> void:
+	d.t = t
+	if d.has("dst"): d.s = units[d.dst].snap()
+	events.append(d)
+
+# ---- flow ----
+func run() -> CombatManager:
+	for u in units.duplicate(): if u.alive(): PassiveAbilityManager.trigger(self, u, "battle_start", [u])
+	while not finished():
+		round_n += 1
+		if round_n > MAX_ROUNDS or events.size() > MAX_EVENTS:
+			_end("draw", "Time ran out")
+			break
+		var order := InitiativeManager.order(self)
+		emit("round", {"n": round_n, "order": order})
+		for i in order:
+			if finished(): break
+			if units[i].alive(): _turn(units[i])
+		if not finished() and objective.type == "survive" and round_n >= int(objective.rounds): _end("win", "Held out for %d rounds" % round_n)
+	return self
+
+func _turn(u: Combatant) -> void:
+	acting = u.idx
+	emit("turn", {"src": u.idx})
+	for k in u.cd: u.cd[k] = maxi(0, int(u.cd[k]) - 1)
+	StatusEffectManager.tick(self, u)
+	if u.alive() and not finished():
+		var stop := StatusEffectManager.prevented(self, u, "act")
+		if stop != "": emit("skip", {"dst": u.idx, "why": stop})
+		else:
+			var bonus := int(CharacterStats.mod(self, u, "energy"))
+			if bonus > 0: energy(u, bonus)
+			var id := CombatAI.choose(self, u)
+			if id == "":
+				energy(u, 15)
+				emit("wait", {"dst": u.idx})
+			else: AbilityManager.execute(self, u, id)
+	if u.alive():
+		StatusEffectManager.expire(self, u)
+		if u.broken and not u.has("stun"):
+			u.broken = false
+			u.resolve = u.max_resolve
+			emit("recover", {"dst": u.idx})
+	acting = -1
+	if not finished(): _check_phases()
+	emit("sync", {"dst": u.idx})
+
+func finished() -> bool:
+	if outcome != "": return true
+	var a := living(0).is_empty()
+	var b := living(1).is_empty()
+	if objective.type == "leader" and not b:
+		b = not units.any(func(u): return u.side == 1 and u.rank == "boss" and u.alive())
+	if a and b: _end("draw", "Both teams fell")
+	elif b: _end("win", "The leader fell" if not living(1).is_empty() else "All enemies defeated")
+	elif a: _end("lose", "Your team was defeated")
+	return outcome != ""
+
+func _end(o: String, why: String) -> void:
+	outcome = o
+	reason = why
+	emit("end", {"outcome": o, "why": why})
+
+func _check_phases() -> void:
+	for u in living(1) + living(0):
+		if u.phase >= u.phases.size() or u.pct() >= float(u.phases[u.phase].below): continue
+		var p: Dictionary = u.phases[u.phase]
+		u.phase += 1
+		emit("phase", {"dst": u.idx, "text": p.text})
+		for e in p.get("effects", []): StatusEffectManager.apply(self, u, u, e)
+		for s in p.get("summon", []): summon(s[0], u.side, int(s[1]), int(s[2]), maxi(1, u.lv - 2))
+
+func summon(id: String, side: int, row: int, slot: int, lv: int) -> void:
+	for r in [row, 0, 1, 2]:
+		for sl in [slot, 0, 1, 2]:
+			if living(side).any(func(u): return u.row == r and u.slot == sl): continue
+			var u := _add(make_enemy(db.enemies, id, lv, "", r, sl), side)
+			_ready_unit(u)
+			emit("summon", {"dst": u.idx, "card": u.card()})
+			return
+
+# ---- results of effects ----
+func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool, pierce: bool, melee: bool) -> void:
+	var r := DamageCalculator.roll(self, u, t, e, boost, wide, pierce)
+	if r.miss:
+		emit("miss", {"src": u.idx, "dst": t.idx})
+		return
+	if t.max_resolve > 0 and not t.broken:
+		var chip := 1
+		if int(e.get("hits", 1)) == 1: chip += (1 if r.tone > 1.0 else 0) + int(e.get("resolve", 0)) + int(CharacterStats.mod(self, u, "resolve"))
+		t.resolve = maxi(0, t.resolve - chip)
+	hurt(u, t, r.amount, {"crit": r.crit, "weak": r.tone > 1.0, "strong": r.tone < 1.0, "type": e.type})
+	if t.alive():
+		energy(t, 8)
+		if t.max_resolve > 0 and t.resolve <= 0 and not t.broken:
+			t.broken = true
+			t.status.erase("charge")
+			emit("break", {"dst": t.idx})
+			t.status.erase("steadfast")
+			StatusEffectManager.apply(self, u, t, {"id": "stun", "turns": 1}, true)
+	var steal := CharacterStats.mod(self, u, "lifesteal", t)
+	if steal > 0: heal(u, u, int(r.amount * steal))
+	if t.alive():
+		PassiveAbilityManager.trigger(self, t, "on_damaged", [u], {"melee": melee})
+		if melee and t.has("counter") and u.alive() and StatusEffectManager.prevented(self, t, "act") == "":
+			emit("counter", {"src": t.idx, "dst": u.idx})
+			var c := DamageCalculator.expected(self, t, u, {"type": "phys", "coef": db.statuses.counter.counter})
+			hurt(t, u, maxi(1, int(c)), {"type": "phys"})
+
+func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
+	var left := amount
+	if t.has("shield"):
+		var soak := mini(t.shield(), left)
+		left -= soak
+		t.status.shield.power -= soak
+		if t.status.shield.power <= 0: t.status.erase("shield")
+	left = mini(left, t.hp)
+	t.hp -= left
+	t.tally.taken += left
+	if u != null and u.side != t.side: u.tally.dealt += left
+	info.dst = t.idx
+	info.amt = amount
+	if u != null: info.src = u.idx
+	emit("dmg", info)
+	if t.hp > 0: return
+	t.status.clear()
+	if u != null and u != t: u.tally.kills += 1
+	emit("death", {"dst": t.idx})
+	if u != null: PassiveAbilityManager.trigger(self, t, "on_death", [u])
+	if u != null and u.alive(): PassiveAbilityManager.trigger(self, u, "on_kill", [t])
+	for a in living(t.side): PassiveAbilityManager.trigger(self, a, "on_ally_death", [t])
+
+## Never revives: a fallen fighter only returns through revive().
+func heal(u: Combatant, t: Combatant, amount: int) -> void:
+	if not t.alive(): return
+	var x := float(amount) * (1.0 + CharacterStats.mod(self, t, "healed"))
+	if u != null: x *= 1.0 + CharacterStats.mod(self, u, "heal")
+	var real := clampi(int(x), 0, t.max_hp - t.hp)
+	t.hp += real
+	if u != null: u.tally.healed += real
+	emit("heal", {"src": u.idx if u != null else t.idx, "dst": t.idx, "amt": real})
+
+func revive(t: Combatant, pct: float) -> void:
+	# If someone has taken the place since, use the next free one.
+	for r in [t.row, 0, 1, 2]:
+		for sl in [t.slot, 0, 1, 2]:
+			if living(t.side).any(func(x): return x.row == r and x.slot == sl): continue
+			t.row = r
+			t.slot = sl
+			t.hp = maxi(1, int(t.max_hp * pct * 0.01))
+			t.status.clear()
+			t.energy = 0
+			emit("revive", {"dst": t.idx, "row": r, "slot": sl})
+			return
+
+func energy(u: Combatant, n: int) -> void:
+	u.energy = clampi(u.energy + n, 0, 100)
+
+## Builds an enemy from data at a level. rank: "", "elite" or "boss".
+static func make_enemy(edb: Dictionary, id: String, lv: int, rank: String, row: int, slot: int, tune: Dictionary = {}) -> Dictionary:
+	var d: Dictionary = edb[id].duplicate(true)
+	var g := 1.0 + 0.085 * (lv - 1)
+	var hard: Dictionary = tune.get(rank, {"hp": 1.0, "atk": 1.0})
+	for k in ["hp", "patk", "satk", "pdef", "sdef"]: d.stats[k] = float(d.stats[k]) * g
+	d.stats.hp *= float(hard.hp)
+	for k in ["patk", "satk"]: d.stats[k] *= float(hard.atk)
+	d.merge({"id": id, "lv": lv, "rank": rank, "row": row, "slot": slot}, true)
+	return d

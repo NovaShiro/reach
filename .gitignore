@@ -1,0 +1,5 @@
+.godot/
+build/
+keys/
+node_modules/
+tools/models/char.bundle.js

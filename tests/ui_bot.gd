@@ -1,0 +1,224 @@
+extends Node
+## Plays the real game through real taps and saves screenshots. BOT=<script name>
+var out := OS.get_environment("BOT_OUT")
+var n := 0
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	Save.root = "user://bot_" + OS.get_environment("BOT")
+	call(OS.get_environment("BOT"))
+func w(t: float) -> void: await get_tree().create_timer(t, true, false, true).timeout
+func shot(name_: String) -> void:
+	# Drawing is switched off between screenshots because this test machine has no GPU.
+	RenderingServer.render_loop_enabled = true
+	for i in 4: await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [out, name_], 0.9)
+	RenderingServer.render_loop_enabled = false
+func tap(p: Vector2) -> void:
+	var q := get_viewport().get_screen_transform() * p
+	for d in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = d
+		e.position = q
+		e.global_position = q
+		Input.parse_input_event(e)
+		await w(0.06)
+func find(text: String, node: Node = Nav.host) -> Button:
+	for c in node.find_children("*", "Button", true, false):
+		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and (c.text.begins_with(text) or c.get_children().any(func(k): return k is Label and k.text == text)): return c
+	return null
+func press(text: String) -> bool:
+	var b := find(text)
+	if b == null:
+		print("BOT FAIL no button: ", text)
+		return false
+	await tap(b.get_global_rect().get_center())
+	await w(0.55)
+	return true
+func skip_talk() -> void:
+	while not Nav.overlays.is_empty() and Nav.overlays.back() is Dialogue: await press("Skip")
+func wipe() -> void:
+	for i in 3: Save.erase(i)
+func grow(lv: int) -> void:
+	for h in ["daigo", "shiori", "akane", "rin"]: Game.add_hero(h)
+	for h in Game.s.heroes: Game.s.heroes[h].lv = lv
+	Game.s.coins = 5000
+	for st in Db.stages: Game.s.seen[st.id + "pre"] = true; Game.s.seen[st.id + "post"] = true
+	for i in 7: Game.s.cleared[Db.stages[i].id] = 3
+	for i in 9: Game.add_item(Db.items.bases.keys()[i], i % 4, lv)
+	Game.recommend()
+func check(what: String, good: bool) -> void: print("ok   " if good else "FAIL ", what)
+func menus() -> void:
+	wipe()
+	await w(1.0)
+	await press("New Game")
+	await press("Start")
+	await w(0.7)
+	await press("Skip")
+	await w(0.6)
+	grow(10)
+	await Nav.go("ui/town")
+	await w(0.7)
+	await shot("04_town")
+	var t0: Vector2 = Nav.screen.hero.position
+	await tap(Vector2(300, 520))
+	await w(0.8)
+	check("walks", t0.distance_to(Nav.screen.hero.position) > 50)
+	await press("Formation")
+	await w(0.3)
+	await shot("06_team")
+	var tm: Control = Nav.screen
+	await tap(tm._board.global_position + tm.tile(0, 0))
+	await tap(tm._board.global_position + tm.tile(2, 1))
+	await w(0.2)
+	await tap(tm._list.get_child(0).get_global_rect().get_center())
+	await w(0.2)
+	await shot("06b_pick")
+	await press("Recommended")
+	check("recommended fills five", Game.s.team.size() == 5)
+	await press("Back")
+	await press("Fighters")
+	await press("Equip Best")
+	check("gear on", not Game.s.heroes[Nav.screen.id].gear.is_empty())
+	await w(1.0)
+	await shot("07_fighter")
+	await press("Change")
+	await shot("07b_bag")
+	var up0: int = Game.s.coins
+	await press("Enhance")
+	check("enhance spends", int(Game.s.coins) < up0)
+	await press("Close")
+	await press("Back")
+	await press("Adventure")
+	await w(0.4)
+	await shot("08_map")
+	await press("Show Elite")
+	check("elite view", Nav.screen.elite)
+	await press("Back")
+	await press("Trials")
+	await shot("09_trials")
+	await press("Enter")
+	check("dungeon opens formation", Nav.name_now == "ui/team" and Nav.screen.args.run.mode == "dungeon")
+	await shot("09b_prepare")
+	Nav.back()
+	await w(0.6)
+	check("back returns to trials", Nav.name_now == "ui/trials")
+	get_tree().quit()
+func over() -> bool: return Nav.screen.get("over") == true
+func until_result() -> void:
+	var t := 0.0
+	while not (over() and not Nav.overlays.is_empty()) and t < 60: await w(0.2); t += 0.2
+	await w(0.4)
+func battle() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	await Nav.go("battle/battle", {"run": Game.story_run("1-1")})
+	while Nav.overlays.is_empty(): await w(0.1)
+	await w(0.4)
+	await skip_talk()
+	await w(2.2)
+	await shot("11_auto")
+	Nav.back()
+	await w(0.4)
+	check("back pauses", get_tree().paused)
+	await press("Resume")
+	check("resumes", not get_tree().paused)
+	await press("Log")
+	for i in 10:
+		await tap(Vector2(randf_range(200, 1000), randf_range(250, 560)))
+		while not Nav.overlays.is_empty() and not over(): Nav.back()
+	await press("Auto")
+	check("step mode on", not Game.setting("auto"))
+	var before: int = Nav.screen.turn_i
+	await w(2.5)
+	await tap(Vector2(700, 640))
+	await w(0.8)
+	await shot("12_step")
+	await press("Step")
+	await until_result()
+	await shot("13_result")
+	await press("Full Log")
+	await shot("13b_log")
+	Nav.back()
+	await w(0.3)
+	await press("Continue")
+	check("story win saved", Game.s.cleared.has("1-1") and Save.read(0).cleared.size() == 1)
+	# Same seed watched at speed 3 and skipped must agree.
+	var ends := []
+	for skip in [false, true]:
+		Game.set_setting("speed", 3)
+		await Nav.go("battle/battle", {"run": Game.training_run(1, 1), "seed": 77})
+		await w(0.6)
+		if skip: await press("Skip")
+		await until_result()
+		ends.append(Nav.screen.views.map(func(v): return int(v.state.hp)))
+	check("skipping shows the same ending", ends[0] == ends[1])
+	get_tree().quit()
+func trials() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(18)
+	Game.set_setting("speed", 3)
+	await Nav.go("battle/battle", {"run": Game.dungeon_run("grove")})
+	for i in 4:
+		await w(0.8)
+		check("dungeon fight %d" % (i + 1), Nav.screen.index == i)
+		if i == 2: await shot("30_hold")
+		await press("Skip")
+		await until_result()
+		if i == 0: await shot("31_between")
+		if i < 3 and not await press("Next Fight"): break
+	await shot("32_dungeon_end")
+	check("dungeon recorded", Game.s.dungeon.has("grove"))
+	await Nav.go("battle/battle", {"run": Game.survival_run()})
+	for i in 2:
+		await w(0.8)
+		await press("Skip")
+		await until_result()
+		if i == 0: await press("Next Fight")
+	await press("Stop Here")
+	await shot("33_survival")
+	check("best wave kept", int(Game.s.best_wave) == 2)
+	Game.s.team = [{"id": "suzune", "col": 0, "lane": 1}]
+	await Nav.go("battle/battle", {"run": Game.story_run("1-8")})
+	await w(0.8)
+	await press("Skip")
+	await until_result()
+	await shot("34_defeat")
+	await press("Try Again")
+	check("retry works", Nav.name_now == "battle/battle")
+	get_tree().quit()
+func boss() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(13)
+	for h in Game.s.heroes: Game.best_gear(h)
+	await Nav.go("battle/battle", {"run": Game.story_run(OS.get_environment("STAGE")), "seed": 5})
+	for i in 14:
+		await w(1.7)
+		if over(): break
+		await shot("2%s_%02d" % [OS.get_environment("STAGE"), i])
+	await press("Skip")
+	await until_result()
+	await shot("2%s_end" % OS.get_environment("STAGE"))
+	get_tree().quit()
+func cutins() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(13)
+	await Nav.go("battle/battle", {"run": Game.training_run(0, 1)})
+	await w(0.5)
+	get_tree().paused = false
+	for h in ["toma", "akane", "daigo", "suzune", "shiori", "rin"]:
+		Nav.screen._cut_in({"id": h, "tone": Db.heroes[h].tone}, Db.skills[h + "_u"])
+		await w(0.4)
+		get_tree().paused = true # hold the cut-in still while the slow screenshot is taken
+		await shot("40_" + h)
+		get_tree().paused = false
+		await w(1.0)
+	get_tree().quit()

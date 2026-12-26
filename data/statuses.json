@@ -1,0 +1,179 @@
+{
+ "burn": {
+  "name": "Burn",
+  "desc": "Loses health each turn.",
+  "kind": "debuff",
+  "dot": 0.28,
+  "stat": "satk",
+  "max_stacks": 1
+ },
+ "bleed": {
+  "name": "Bleed",
+  "desc": "Loses health each turn. Stacks up to 3.",
+  "kind": "debuff",
+  "dot": 0.16,
+  "stat": "patk",
+  "max_stacks": 3
+ },
+ "poison": {
+  "name": "Poison",
+  "desc": "Loses 3% of full health each turn and is healed 25% less. Stacks up to 2.",
+  "kind": "debuff",
+  "dot_pct": 0.03,
+  "max_stacks": 2,
+  "mods": {
+   "healed": -0.25
+  }
+ },
+ "stun": {
+  "name": "Stunned",
+  "desc": "Misses its next turn.",
+  "kind": "control",
+  "prevents": [
+   "act"
+  ],
+  "after": "steadfast"
+ },
+ "freeze": {
+  "name": "Frozen",
+  "desc": "Misses its next turn and has less defence.",
+  "kind": "control",
+  "prevents": [
+   "act"
+  ],
+  "after": "steadfast",
+  "mods": {
+   "pdef": -0.15,
+   "sdef": -0.15
+  }
+ },
+ "silence": {
+  "name": "Silenced",
+  "desc": "Can only use basic attacks.",
+  "kind": "control",
+  "prevents": [
+   "skills"
+  ]
+ },
+ "root": {
+  "name": "Rooted",
+  "desc": "Cannot use attacks that need to move in close.",
+  "kind": "control",
+  "prevents": [
+   "move"
+  ]
+ },
+ "slow": {
+  "name": "Slow",
+  "desc": "Speed down 30%.",
+  "kind": "debuff",
+  "mods": {
+   "spd": -0.3
+  }
+ },
+ "haste": {
+  "name": "Haste",
+  "desc": "Speed up 30%.",
+  "kind": "buff",
+  "mods": {
+   "spd": 0.3
+  }
+ },
+ "atk_up": {
+  "name": "Attack Up",
+  "desc": "Both attacks up 25%.",
+  "kind": "buff",
+  "mods": {
+   "patk": 0.25,
+   "satk": 0.25
+  }
+ },
+ "atk_down": {
+  "name": "Attack Down",
+  "desc": "Both attacks down 25%.",
+  "kind": "debuff",
+  "mods": {
+   "patk": -0.25,
+   "satk": -0.25
+  }
+ },
+ "def_up": {
+  "name": "Defence Up",
+  "desc": "Both defences up 40%.",
+  "kind": "buff",
+  "mods": {
+   "pdef": 0.4,
+   "sdef": 0.4
+  }
+ },
+ "def_down": {
+  "name": "Defence Down",
+  "desc": "Both defences down 35%.",
+  "kind": "debuff",
+  "mods": {
+   "pdef": -0.35,
+   "sdef": -0.35
+  }
+ },
+ "crit_up": {
+  "name": "Keen",
+  "desc": "Critical chance up 20 points.",
+  "kind": "buff",
+  "mods": {
+   "crit": 20
+  }
+ },
+ "mark": {
+  "name": "Marked",
+  "desc": "Takes 25% more damage.",
+  "kind": "debuff",
+  "mods": {
+   "taken": 0.25
+  }
+ },
+ "guard": {
+  "name": "Guard",
+  "desc": "Takes 30% less damage.",
+  "kind": "buff",
+  "mods": {
+   "taken": -0.3
+  }
+ },
+ "regen": {
+  "name": "Regeneration",
+  "desc": "Recovers 6% of full health each turn.",
+  "kind": "buff",
+  "hot_pct": 0.06
+ },
+ "shield": {
+  "name": "Shield",
+  "desc": "Absorbs damage before health is lost.",
+  "kind": "buff",
+  "keep_max": true
+ },
+ "taunt": {
+  "name": "Taunt",
+  "desc": "Enemies must aim normal attacks at this fighter.",
+  "kind": "buff"
+ },
+ "counter": {
+  "name": "Counter",
+  "desc": "Strikes back when hit up close.",
+  "kind": "buff",
+  "counter": 0.8
+ },
+ "steadfast": {
+  "name": "Steadfast",
+  "desc": "Cannot be Stunned or Frozen.",
+  "kind": "buff",
+  "immune": [
+   "stun",
+   "freeze"
+  ]
+ },
+ "charge": {
+  "name": "Drawing Breath",
+  "desc": "A devastating attack is coming!",
+  "kind": "buff"
+ }
+}

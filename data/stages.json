@@ -1,0 +1,387 @@
+{
+ "chapters": [
+  {
+   "id": 1,
+   "name": "The Bell That Forgot",
+   "stages": [
+    {
+     "id": "1-1",
+     "name": "Fallen Leaves",
+     "bg": "courtyard",
+     "lv": 1,
+     "music": "battle",
+     "foes": [
+      [
+       "hushling",
+       0,
+       1
+      ],
+      [
+       "hushling",
+       0,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "suzune",
+       "Toma. The ledger is blank where the baker's name should be."
+      ],
+      [
+       "toma",
+       "Blank? He sold me a bun this morning."
+      ],
+      [
+       "suzune",
+       "Then why can't either of us remember what he's called?"
+      ],
+      [
+       "toma",
+       "...Something's in the courtyard. Stay close."
+      ]
+     ],
+     "tip": "Battles play by themselves. Your choices before the fight decide them: who goes, where they stand, and how strong they are.",
+     "par": 8
+    },
+    {
+     "id": "1-2",
+     "name": "The Ninth Day",
+     "bg": "courtyard",
+     "lv": 2,
+     "music": "battle",
+     "foes": [
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "hushling",
+       0,
+       2
+      ],
+      [
+       "emberling",
+       1,
+       1
+      ]
+     ],
+     "pre": [
+      [
+       "daigo",
+       "Halt. Nobody passes this doorway."
+      ],
+      [
+       "toma",
+       "There's no door, big man. There's barely a wall."
+      ],
+      [
+       "daigo",
+       "I noticed. On the fourth day."
+      ]
+     ],
+     "post": [
+      [
+       "daigo",
+       "Good arms. I'm Daigo. I'll be your door now."
+      ]
+     ],
+     "join": "daigo",
+     "tip": "Normal attacks can only reach the front-most row. Daigo belongs in the Vanguard, where he protects everyone behind him.",
+     "par": 8
+    },
+    {
+     "id": "1-3",
+     "name": "Blades Without Names",
+     "bg": "courtyard",
+     "lv": 4,
+     "music": "battle",
+     "foes": [
+      [
+       "blade",
+       0,
+       0
+      ],
+      [
+       "blade",
+       1,
+       2
+      ],
+      [
+       "chanter",
+       2,
+       1
+      ]
+     ],
+     "pre": [
+      [
+       "suzune",
+       "Those are temple guards. I know their faces."
+      ],
+      [
+       "daigo",
+       "Do they know yours?"
+      ],
+      [
+       "suzune",
+       "No. The Hush wore the masks onto them. Break the masks, please, not the people."
+      ]
+     ],
+     "tip": "Ashen Blades leap past your Vanguard to strike the Support row. A Chanter in the back keeps healing them, so end it quickly.",
+     "par": 8
+    },
+    {
+     "id": "1-4",
+     "name": "The Walking Cairn",
+     "bg": "forest",
+     "lv": 6,
+     "music": "battle",
+     "elite": true,
+     "foes": [
+      [
+       "cairn",
+       0,
+       1,
+       "elite"
+      ],
+      [
+       "emberling",
+       1,
+       0
+      ],
+      [
+       "chanter",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "shiori",
+       "Stop there. You are about to step on a footnote."
+      ],
+      [
+       "toma",
+       "A what?"
+      ],
+      [
+       "shiori",
+       "That boulder. It was a grave marker. Something has asked it to stand up."
+      ]
+     ],
+     "post": [
+      [
+       "shiori",
+       "You broke its Resolve before it could finish. Interesting. I'll come along and take notes."
+      ]
+     ],
+     "join": "shiori",
+     "tip": "Elites have a yellow Resolve bar. Attacks they are weak to empty it faster. At zero they lose a turn and take 40% more damage.",
+     "par": 11
+    },
+    {
+     "id": "1-5",
+     "name": "Lantern Road",
+     "bg": "forest",
+     "lv": 10,
+     "music": "battle",
+     "foes": [
+      [
+       "blade",
+       0,
+       1
+      ],
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "emberling",
+       1,
+       2
+      ],
+      [
+       "emberling",
+       2,
+       0
+      ]
+     ],
+     "pre": [
+      [
+       "akane",
+       "Oi! Which of you is swinging my cracked bell around like a stick?"
+      ],
+      [
+       "toma",
+       "It's a sword."
+      ],
+      [
+       "akane",
+       "It's my best bronze with a handle on. Move over, I'll show you how it's done."
+      ]
+     ],
+     "post": [
+      [
+       "akane",
+       "Ha! It does ring. Fine, keep it. I'm keeping an eye on it, though."
+      ]
+     ],
+     "join": "akane",
+     "tip": "Two Emberlings set your Support row alight. A fast team can remove one before it acts.",
+     "par": 8
+    },
+    {
+     "id": "1-6",
+     "name": "The Man Who Remembers",
+     "bg": "forest",
+     "lv": 14,
+     "music": "boss",
+     "elite": true,
+     "foes": [
+      [
+       "kuro",
+       1,
+       1,
+       "boss"
+      ]
+     ],
+     "pre": [
+      [
+       "kuro",
+       "You carry the last note of Kanedera. Give it to me."
+      ],
+      [
+       "toma",
+       "Who's asking?"
+      ],
+      [
+       "kuro",
+       "Someone who remembers every name the Hush has taken. All of them. All at once. Do you know how loud that is?"
+      ],
+      [
+       "kuro",
+       "Silence is a mercy. Let me finish it."
+      ]
+     ],
+     "post": [
+      [
+       "kuro",
+       "...It still rings. Then go to the tower. Hear what it asks of you."
+      ],
+      [
+       "suzune",
+       "He was crying, Toma."
+      ]
+     ],
+     "tip": "Kuro acts twice each round and hunts whoever is most hurt. While he holds Moonless Guard he strikes back at close attacks.",
+     "par": 8
+    },
+    {
+     "id": "1-7",
+     "name": "Ashes of the Stair",
+     "bg": "belltower",
+     "lv": 15,
+     "music": "battle",
+     "foes": [
+      [
+       "cairn",
+       0,
+       1
+      ],
+      [
+       "blade",
+       1,
+       0
+      ],
+      [
+       "blade",
+       1,
+       2
+      ],
+      [
+       "chanter",
+       2,
+       1
+      ],
+      [
+       "emberling",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "rin",
+       "Eight hundred and four voices went up these stairs. None came down."
+      ],
+      [
+       "daigo",
+       "And you?"
+      ],
+      [
+       "rin",
+       "I'm here to collect them. You may carry the lamp."
+      ]
+     ],
+     "join": "rin",
+     "tip": "Every enemy row is filled. Fighters who reach past the front, like Rin and Shiori, can take out the Chanter.",
+     "par": 8
+    },
+    {
+     "id": "1-8",
+     "name": "The Unrung Bell",
+     "bg": "belltower",
+     "lv": 17,
+     "music": "boss",
+     "boss": true,
+     "foes": [
+      [
+       "gong",
+       1,
+       1,
+       "boss"
+      ]
+     ],
+     "pre": [
+      [
+       "shiori",
+       "It was cast to hold a village's memory. It cracked, and it has been swallowing names to fill the gap."
+      ],
+      [
+       "akane",
+       "Then it's a bad pour. I know what to do with a bad pour."
+      ],
+      [
+       "toma",
+       "No. It's hungry because nobody ever rang it. Everyone, on my note!"
+      ]
+     ],
+     "post": [
+      [
+       "suzune",
+       "The ledger! Toma, the names are coming back. Haruto. The baker is called Haruto!"
+      ],
+      [
+       "toma",
+       "Haruto. Right. I owe him for a bun."
+      ],
+      [
+       "kuro",
+       "One bell, answered. Six still silent, and the next lies under the sea."
+      ],
+      [
+       "kuro",
+       "I will be there before you. Try to keep up, swordsman."
+      ]
+     ],
+     "tip": "When the bell draws breath, a huge attack follows. Break its Resolve or interrupt it. Defeat the bell itself to win.",
+     "par": 10,
+     "objective": {
+      "type": "leader"
+     }
+    }
+   ]
+  }
+ ]
+}

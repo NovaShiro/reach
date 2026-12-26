@@ -1,0 +1,355 @@
+{
+ "tune": {
+  "": {
+   "hp": 1.5,
+   "atk": 1.35
+  },
+  "elite": {
+   "hp": 1.6,
+   "atk": 1.3
+  },
+  "boss": {
+   "hp": 2.2,
+   "atk": 1.08
+  }
+ },
+ "list": {
+  "hushling": {
+   "name": "Hushling",
+   "tone": "dusk",
+   "scale": 0.9,
+   "class": "vanguard",
+   "stats": {
+    "hp": 640,
+    "patk": 116,
+    "satk": 100,
+    "pdef": 72,
+    "sdef": 60,
+    "spd": 94,
+    "crit": 5,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 5,
+    "res": 10
+   },
+   "skills": [
+    "claw",
+    "wail"
+   ],
+   "passives": [
+    "gather"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "wail",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ]
+  },
+  "emberling": {
+   "name": "Emberling",
+   "tone": "ember",
+   "scale": 0.9,
+   "class": "assault",
+   "stats": {
+    "hp": 560,
+    "patk": 80,
+    "satk": 124,
+    "pdef": 58,
+    "sdef": 70,
+    "spd": 102,
+    "crit": 8,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 5,
+    "res": 10
+   },
+   "skills": [
+    "cinder",
+    "flare"
+   ],
+   "passives": [
+    "cinderheart"
+   ],
+   "weak": [
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "flare"
+    }
+   ]
+  },
+  "chanter": {
+   "name": "Chanter",
+   "tone": "dawn",
+   "scale": 0.9,
+   "class": "support",
+   "stats": {
+    "hp": 600,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 60,
+    "sdef": 84,
+    "spd": 106,
+    "crit": 5,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 5,
+    "res": 20
+   },
+   "skills": [
+    "mote",
+    "hymn",
+    "hush"
+   ],
+   "passives": [
+    "choir"
+   ],
+   "weak": [
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "hymn",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "hush"
+    }
+   ]
+  },
+  "blade": {
+   "name": "Ashen Blade",
+   "tone": "stone",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 760,
+    "patk": 130,
+    "satk": 80,
+    "pdef": 86,
+    "sdef": 72,
+    "spd": 105,
+    "crit": 12,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 10,
+    "res": 10
+   },
+   "skills": [
+    "ash_cut",
+    "ambush"
+   ],
+   "passives": [],
+   "weak": [
+    "gale",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "ambush"
+    }
+   ]
+  },
+  "cairn": {
+   "name": "Cairn",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1180,
+    "patk": 118,
+    "satk": 60,
+    "pdef": 132,
+    "sdef": 92,
+    "spd": 76,
+    "crit": 0,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 0,
+    "res": 25
+   },
+   "skills": [
+    "slam",
+    "quake",
+    "stoneskin"
+   ],
+   "passives": [
+    "granite"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "stoneskin",
+     "if": {
+      "hurt_allies": [
+       1,
+       0.85
+      ]
+     }
+    },
+    {
+     "use": "quake",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ]
+  },
+  "kuro": {
+   "name": "Kuro",
+   "tone": "dusk",
+   "scale": 1.05,
+   "class": "assault",
+   "stats": {
+    "hp": 3000,
+    "patk": 168,
+    "satk": 140,
+    "pdef": 104,
+    "sdef": 104,
+    "spd": 120,
+    "crit": 15,
+    "critdmg": 160,
+    "acc": 10,
+    "eva": 10,
+    "res": 35
+   },
+   "skills": [
+    "kuro_1",
+    "kuro_2",
+    "kuro_3",
+    "kuro_4"
+   ],
+   "passives": [
+    "grief"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "actions": 2,
+   "ai": [
+    {
+     "use": "kuro_3",
+     "if": {
+      "self_hp_below": 0.75
+     }
+    },
+    {
+     "use": "kuro_4"
+    },
+    {
+     "use": "kuro_2"
+    }
+   ],
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Kuro remembers everything",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      },
+      {
+       "do": "status",
+       "id": "haste",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ]
+  },
+  "gong": {
+   "name": "The Unrung Bell",
+   "tone": "stone",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4600,
+    "patk": 160,
+    "satk": 160,
+    "pdef": 122,
+    "sdef": 112,
+    "spd": 90,
+    "crit": 5,
+    "critdmg": 150,
+    "acc": 10,
+    "eva": 0,
+    "res": 40
+   },
+   "skills": [
+    "gong_1",
+    "gong_2",
+    "gong_c",
+    "gong_big"
+   ],
+   "passives": [
+    "bronze"
+   ],
+   "weak": [
+    "ember",
+    "tide"
+   ],
+   "actions": 2,
+   "ai": [
+    {
+     "use": "gong_big"
+    },
+    {
+     "use": "gong_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "gong_2"
+    }
+   ],
+   "phases": [
+    {
+     "below": 0.55,
+     "text": "The Unrung Bell calls for its choir",
+     "summon": [
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "chanter",
+       2,
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,396 @@
+{
+ "toma": {
+  "name": "Toma Hibiki",
+  "title": "The Cracked-Bell Swordsman",
+  "tone": "ember",
+  "role": "Striker",
+  "rarity": 3,
+  "stats": {
+   "hp": 980,
+   "patk": 172,
+   "satk": 90,
+   "pdef": 92,
+   "sdef": 84,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "toma_1",
+   "toma_2",
+   "toma_3",
+   "toma_u"
+  ],
+  "bio": "Toma hears bells no one else can. When the great bell of Kanedera cracked, its last note lodged in his sword, and it has been humming ever since. Loud, stubborn and always first through the gate.",
+  "lines": [
+   "That humming? It's not me. It's the sword.",
+   "If the Hush takes one more name, I swear I'll carve it back out."
+  ],
+  "class": "assault",
+  "passives": [
+   "desperate",
+   "resonant_edge"
+  ],
+  "ai": [
+   {
+    "use": "toma_u"
+   },
+   {
+    "use": "toma_3",
+    "if": {
+     "self_hp_below": 0.5
+    }
+   },
+   {
+    "use": "toma_2"
+   }
+  ]
+ },
+ "suzune": {
+  "name": "Suzune Arai",
+  "title": "Keeper of the Small Bell",
+  "tone": "dawn",
+  "role": "Healer",
+  "rarity": 3,
+  "stats": {
+   "hp": 880,
+   "patk": 80,
+   "satk": 145,
+   "pdef": 78,
+   "sdef": 98,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "suzune_1",
+   "suzune_2",
+   "suzune_3",
+   "suzune_4",
+   "suzune_u"
+  ],
+  "bio": "The last apprentice of the Kanedera bell shrine. Suzune remembers every name in the village ledger, which makes her the first to notice when one goes missing.",
+  "lines": [
+   "I read the ledger aloud each morning. It helps us stay.",
+   "Please don't bleed on the steps. I just swept."
+  ],
+  "class": "support",
+  "passives": [
+   "note",
+   "small_bell"
+  ],
+  "ai": [
+   {
+    "use": "suzune_4",
+    "if": {
+     "allies_dead_min": 1
+    }
+   },
+   {
+    "use": "suzune_u",
+    "if": {
+     "hurt_allies": [
+      2,
+      0.65
+     ]
+    }
+   },
+   {
+    "use": "suzune_3",
+    "if": {
+     "ally_debuffs_min": 3
+    }
+   },
+   {
+    "use": "suzune_2",
+    "if": {
+     "ally_hp_below": 0.72
+    }
+   },
+   {
+    "use": "suzune_u",
+    "if": {
+     "ally_hp_below": 0.4
+    }
+   }
+  ]
+ },
+ "daigo": {
+  "name": "Daigo Ishimaru",
+  "title": "The Gate That Stands",
+  "tone": "stone",
+  "role": "Guardian",
+  "rarity": 3,
+  "stats": {
+   "hp": 1360,
+   "patk": 122,
+   "satk": 70,
+   "pdef": 150,
+   "sdef": 126,
+   "spd": 84,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "daigo_1",
+   "daigo_2",
+   "daigo_3",
+   "daigo_u"
+  ],
+  "bio": "Captain of a gate guard that no longer has a gate. Daigo has held one doorway for nine days without sleep and will tell you, modestly, that anyone would have.",
+  "lines": [
+   "Stand behind me. That's all the plan you need.",
+   "Ate already? Eat again."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "rooted",
+   "interpose"
+  ],
+  "ai": [
+   {
+    "use": "daigo_u",
+    "if": {
+     "enemy_charging": true
+    }
+   },
+   {
+    "use": "daigo_3",
+    "if": {
+     "enemy_charging": true
+    }
+   },
+   {
+    "use": "daigo_2",
+    "if": {
+     "self_lacks": [
+      "taunt"
+     ]
+    }
+   },
+   {
+    "use": "daigo_3",
+    "if": {
+     "hurt_allies": [
+      2,
+      0.8
+     ]
+    }
+   },
+   {
+    "use": "daigo_u"
+   }
+  ]
+ },
+ "shiori": {
+  "name": "Shiori Minase",
+  "title": "The Winter Page",
+  "tone": "tide",
+  "role": "Controller",
+  "rarity": 4,
+  "stats": {
+   "hp": 900,
+   "patk": 84,
+   "satk": 170,
+   "pdef": 84,
+   "sdef": 96,
+   "spd": 108,
+   "crit": 10,
+   "critdmg": 150,
+   "acc": 12,
+   "eva": 8,
+   "res": 18
+  },
+  "skills": [
+   "shiori_1",
+   "shiori_2",
+   "shiori_3",
+   "shiori_u"
+  ],
+  "bio": "An archivist who learned the sword because paper burns. Her frost keeps things exactly as they were, which is both a gift and the trouble with her.",
+  "lines": [
+   "Careful. The last person who interrupted my reading is still thawing.",
+   "The Hush has a pattern. Patterns can be cut."
+  ],
+  "class": "support",
+  "passives": [
+   "cold",
+   "overdue"
+  ],
+  "ai": [
+   {
+    "use": "shiori_u",
+    "if": {
+     "enemies_min": 3
+    }
+   },
+   {
+    "use": "shiori_2",
+    "if": {
+     "target_lacks": [
+      "freeze",
+      "steadfast"
+     ]
+    }
+   },
+   {
+    "use": "shiori_3",
+    "if": {
+     "enemies_min": 2
+    }
+   },
+   {
+    "use": "shiori_u",
+    "if": {
+     "round_min": 3
+    }
+   },
+   {
+    "use": "shiori_2"
+   }
+  ]
+ },
+ "akane": {
+  "name": "Akane Homura",
+  "title": "Furnace Captain",
+  "tone": "ember",
+  "role": "Breaker",
+  "rarity": 4,
+  "stats": {
+   "hp": 1190,
+   "patk": 158,
+   "satk": 80,
+   "pdef": 118,
+   "sdef": 96,
+   "spd": 92,
+   "crit": 10,
+   "critdmg": 155,
+   "acc": 5,
+   "eva": 0,
+   "res": 12
+  },
+  "skills": [
+   "akane_1",
+   "akane_2",
+   "akane_3",
+   "akane_u"
+  ],
+  "bio": "She forged bells before she broke monsters, and insists it is the same job with a better view. Her greatsword was poured from the mould of a bell that never rang.",
+  "lines": [
+   "Hit it until it rings. Then hit it once more.",
+   "You call that a sword? Bring it by the forge."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "breaker",
+   "furnace"
+  ],
+  "ai": [
+   {
+    "use": "akane_3",
+    "if": {
+     "enemy_resolve": true
+    }
+   },
+   {
+    "use": "akane_3",
+    "if": {
+     "target_has": [
+      "freeze"
+     ]
+    }
+   },
+   {
+    "use": "akane_u",
+    "if": {
+     "enemies_min": 2
+    }
+   },
+   {
+    "use": "akane_2",
+    "if": {
+     "front_enemies_min": 2
+    }
+   },
+   {
+    "use": "akane_u",
+    "if": {
+     "round_min": 3
+    }
+   },
+   {
+    "use": "akane_3",
+    "if": {
+     "target_lacks": [
+      "def_down"
+     ]
+    }
+   },
+   {
+    "use": "akane_2"
+   }
+  ]
+ },
+ "rin": {
+  "name": "Rin Karasuma",
+  "title": "Moon-Eared Reaper",
+  "tone": "dusk",
+  "role": "Reaper",
+  "rarity": 4,
+  "stats": {
+   "hp": 890,
+   "patk": 164,
+   "satk": 96,
+   "pdef": 80,
+   "sdef": 84,
+   "spd": 113,
+   "crit": 14,
+   "critdmg": 165,
+   "acc": 8,
+   "eva": 12,
+   "res": 12
+  },
+  "skills": [
+   "rin_1",
+   "rin_2",
+   "rin_3",
+   "rin_u"
+  ],
+  "bio": "Rin collects the voices of the dead before the Hush can. She wears the ears so that people laugh first and ask about the scythe second.",
+  "lines": [
+   "Yes, they're real. No, you may not touch them.",
+   "The quiet ones are the ones worth listening to."
+  ],
+  "class": "assault",
+  "passives": [
+   "tithe",
+   "hunter"
+  ],
+  "ai": [
+   {
+    "use": "rin_u"
+   },
+   {
+    "use": "rin_2"
+   },
+   {
+    "use": "rin_3",
+    "if": {
+     "target_lacks": [
+      "mark"
+     ],
+     "round_min": 2
+    }
+   }
+  ]
+ }
+}

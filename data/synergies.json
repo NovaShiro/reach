@@ -1,0 +1,116 @@
+[
+ {
+  "id": "bell",
+  "name": "Bell and Ringer",
+  "needs": [
+   "toma",
+   "suzune"
+  ],
+  "desc": "Toma +8% damage. Suzune +8% healing.",
+  "each": {
+   "toma": {
+    "deal": 0.08
+   },
+   "suzune": {
+    "heal": 0.08
+   }
+  }
+ },
+ {
+  "id": "gate",
+  "name": "Gate and Shrine",
+  "needs": [
+   "daigo",
+   "suzune"
+  ],
+  "desc": "Daigo is healed 15% more. Suzune takes 10% less damage.",
+  "each": {
+   "daigo": {
+    "healed": 0.15
+   },
+   "suzune": {
+    "taken": -0.1
+   }
+  }
+ },
+ {
+  "id": "forge",
+  "name": "Forge and Blade",
+  "needs": [
+   "toma",
+   "akane"
+  ],
+  "desc": "Both gain 12% physical attack.",
+  "each": {
+   "toma": {
+    "patk": 0.12
+   },
+   "akane": {
+    "patk": 0.12
+   }
+  }
+ },
+ {
+  "id": "quench",
+  "name": "Quench",
+  "needs": [
+   "shiori",
+   "akane"
+  ],
+  "desc": "Akane +15% damage to Frozen or Slowed enemies. Shiori +8% health.",
+  "each": {
+   "akane": {
+    "deal_vs_cold": 0.15
+   },
+   "shiori": {
+    "hp": 0.08
+   }
+  }
+ },
+ {
+  "id": "page",
+  "name": "The Last Page",
+  "needs": [
+   "shiori",
+   "rin"
+  ],
+  "desc": "Both gain 8% Speed.",
+  "each": {
+   "shiori": {
+    "spd": 0.08
+   },
+   "rin": {
+    "spd": 0.08
+   }
+  }
+ },
+ {
+  "id": "lamp",
+  "name": "Lamp and Gate",
+  "needs": [
+   "daigo",
+   "rin"
+  ],
+  "desc": "Rin +10 critical chance. Daigo +8% defences.",
+  "each": {
+   "rin": {
+    "crit": 10
+   },
+   "daigo": {
+    "pdef": 0.08,
+    "sdef": 0.08
+   }
+  }
+ },
+ {
+  "id": "full",
+  "name": "Three Rows Held",
+  "rows": 3,
+  "desc": "Every row has a fighter: whole team +5% health and attack.",
+  "all": {
+   "hp": 0.05,
+   "patk": 0.05,
+   "satk": 0.05
+  }
+ }
+]

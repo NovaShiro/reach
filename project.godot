@@ -1,0 +1,44 @@
+config_version=5
+
+[application]
+
+config/name="Bellwarden"
+config/version="0.1.0"
+run/main_scene="res://src/main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.055, 0.04, 0.075, 1)
+boot_splash/show_image=false
+config/icon="res://assets/icons/app_icon.png"
+
+[autoload]
+
+Db="*res://src/autoload/db.gd"
+Save="*res://src/autoload/save_system.gd"
+Game="*res://src/autoload/game.gd"
+Sound="*res://src/autoload/sound.gd"
+Nav="*res://src/autoload/nav.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[gui]
+
+theme/custom_font="res://assets/fonts/body.ttf"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.055, 0.04, 0.075, 1)

@@ -1,0 +1,1223 @@
+{
+ "toma_1": {
+  "name": "Cinder Cut",
+  "desc": "Cuts the nearest enemy in the front-most row.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "toma_2": {
+  "name": "Crimson Arc",
+  "desc": "Strikes the weakest reachable enemy. 80% chance to Burn for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 80
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 2
+ },
+ "toma_3": {
+  "name": "Second Wind",
+  "desc": "Recovers 18% health and raises Attack for 3 turns.",
+  "kind": "skill",
+  "category": "buff",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 18
+   },
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 3,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "toma_u": {
+  "name": "Bellfire Requiem",
+  "desc": "Four ringing strikes on one enemy. 35% stronger if it is Burning.",
+  "kind": "ult",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys",
+    "hits": 4,
+    "vs": [
+     "burn"
+    ],
+    "bonus": 0.35
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": true,
+  "cost": 100
+ },
+ "suzune_1": {
+  "name": "Chime",
+  "desc": "A sharp note of light at the weakest reachable enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "suzune_2": {
+  "name": "Soft Bell",
+  "desc": "Heals the ally with the lowest health percentage.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 2.1
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "suzune_3": {
+  "name": "Clear Note",
+  "desc": "Removes harmful effects from the whole team and grants Regeneration for 3 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "cleanse",
+    "count": 9
+   },
+   {
+    "do": "status",
+    "id": "regen",
+    "turns": 3,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 4
+ },
+ "suzune_4": {
+  "name": "Call Home",
+  "desc": "Once per battle: brings back a fallen ally with 35% health.",
+  "kind": "skill",
+  "category": "revive",
+  "target": {
+   "side": "ally",
+   "pick": "dead",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "revive",
+    "pct": 35
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "limit": 1
+ },
+ "suzune_u": {
+  "name": "Dawn Chorus",
+  "desc": "Heals the whole team and raises their Attack for 2 turns.",
+  "kind": "ult",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 2.2
+   },
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cost": 100
+ },
+ "daigo_1": {
+  "name": "Gate Strike",
+  "desc": "A heavy chop. 25% chance to lower Attack.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 1,
+    "chance": 25
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "daigo_2": {
+  "name": "Stand Fast",
+  "desc": "Forces reachable attacks onto Daigo and raises his defences for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 3
+ },
+ "daigo_3": {
+  "name": "Iron Canopy",
+  "desc": "Shields the whole team based on Daigo's health.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.12
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "daigo_u": {
+  "name": "Mountain's Answer",
+  "desc": "Crushes the strongest reachable enemy: 75% Stun, interrupts charged attacks, chips extra Resolve.",
+  "kind": "ult",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.8,
+    "type": "phys",
+    "resolve": 2
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 75
+   },
+   {
+    "do": "interrupt"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cost": 100
+ },
+ "shiori_1": {
+  "name": "Pale Edge",
+  "desc": "Cold air that reaches the strongest enemy in any row.",
+  "kind": "basic",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false
+ },
+ "shiori_2": {
+  "name": "Frost Crescent",
+  "desc": "Reaches the strongest enemy in any row. Slows it, with a 45% chance to Freeze.",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "freeze",
+    "turns": 1,
+    "chance": 45
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "cd": 2
+ },
+ "shiori_3": {
+  "name": "Still Water",
+  "desc": "Lowers Attack on all enemies, with a 35% chance each to Silence.",
+  "kind": "skill",
+  "category": "debuff",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 85
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 35
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "cd": 4
+ },
+ "shiori_u": {
+  "name": "Winter Without End",
+  "desc": "Strikes all enemies with a 45% chance to Freeze each.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "freeze",
+    "turns": 1,
+    "chance": 45
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice_storm",
+  "sfx": "ice_storm",
+  "move": false,
+  "cost": 100
+ },
+ "akane_1": {
+  "name": "Hammer Out",
+  "desc": "A swing with real weight at the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "akane_2": {
+  "name": "Furnace Sweep",
+  "desc": "Hits every enemy in the front-most row.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.15,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 2
+ },
+ "akane_3": {
+  "name": "Shatterpoint",
+  "desc": "Lowers both defences for 2 turns and chips extra Resolve. 60% stronger against Frozen enemies.",
+  "kind": "skill",
+  "category": "debuff",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys",
+    "resolve": 2,
+    "vs": [
+     "freeze"
+    ],
+    "bonus": 0.6
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "akane_u": {
+  "name": "Sunfall",
+  "desc": "Brings the greatsword down on all enemies, Burns them, and shields Akane from 30% of damage for 2 turns.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.7,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 90
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": true,
+  "cost": 100
+ },
+ "rin_1": {
+  "name": "Crescent Hook",
+  "desc": "A long blade that reaches the rear-most row.",
+  "kind": "basic",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "rear",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false
+ },
+ "rin_2": {
+  "name": "Reaping Moon",
+  "desc": "Cuts through every enemy in one file, front to back, and makes them Bleed.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "rear",
+   "shape": "lane",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.15,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 3,
+    "chance": 100
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 2
+ },
+ "rin_3": {
+  "name": "Night Toll",
+  "desc": "Marks the weakest enemy in any row to take 25% more damage, and Poisons it.",
+  "kind": "skill",
+  "category": "debuff",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 3,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "rin_u": {
+  "name": "Hundred Moons",
+  "desc": "Seven cuts spread across random enemies in every row.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "random",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.72,
+    "type": "phys",
+    "hits": 7
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cost": 100
+ },
+ "claw": {
+  "name": "Claw",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true
+ },
+ "wail": {
+  "name": "Forgetful Wail",
+  "desc": "",
+  "kind": "skill",
+  "category": "debuff",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "cinder": {
+  "name": "Cinder Touch",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false
+ },
+ "flare": {
+  "name": "Flare Up",
+  "desc": "",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "row",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 3
+ },
+ "hymn": {
+  "name": "Hollow Hymn",
+  "desc": "",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.8
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "hush": {
+  "name": "Hush Now",
+  "desc": "",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "fastest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "mote": {
+  "name": "Pale Mote",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "slam": {
+  "name": "Slam",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true
+ },
+ "quake": {
+  "name": "Quake",
+  "desc": "",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "cd": 3
+ },
+ "stoneskin": {
+  "name": "Stone Skin",
+  "desc": "",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.1
+   },
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "ash_cut": {
+  "name": "Ash Cut",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "ambush": {
+  "name": "Ambush",
+  "desc": "",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "kuro_1": {
+  "name": "Silent Draw",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true
+ },
+ "kuro_2": {
+  "name": "Name Severed",
+  "desc": "",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 2
+ },
+ "kuro_3": {
+  "name": "Moonless Guard",
+  "desc": "",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "kuro_4": {
+  "name": "Eight Hundred Names",
+  "desc": "",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "row",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3,
+  "if": {
+   "self_hp_below": 0.5
+  }
+ },
+ "gong_1": {
+  "name": "Iron Grasp",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false
+ },
+ "gong_2": {
+  "name": "Hollow Ring",
+  "desc": "",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "gong_c": {
+  "name": "Drawing Breath",
+  "desc": "",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 4
+ },
+ "gong_big": {
+  "name": "The Last Toll",
+  "desc": "",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.1,
+    "type": "spirit"
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ }
+}

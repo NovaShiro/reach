@@ -1,0 +1,122 @@
+{
+ "rarity": [
+  {
+   "name": "Common",
+   "mul": 1.0,
+   "color": "c8c0b0"
+  },
+  {
+   "name": "Fine",
+   "mul": 1.35,
+   "color": "6ae09a"
+  },
+  {
+   "name": "Rare",
+   "mul": 1.8,
+   "color": "6ab4ff"
+  },
+  {
+   "name": "Relic",
+   "mul": 2.4,
+   "color": "ffb84a"
+  }
+ ],
+ "bases": {
+  "katana": {
+   "name": "Bell-Steel Blade",
+   "slot": "weapon",
+   "icon": "sword",
+   "stats": {
+    "patk": 22
+   }
+  },
+  "cleaver": {
+   "name": "Gatebreaker",
+   "slot": "weapon",
+   "icon": "sword",
+   "stats": {
+    "patk": 17,
+    "crit": 3
+   }
+  },
+  "handbell": {
+   "name": "Hand Bell",
+   "slot": "weapon",
+   "icon": "bell",
+   "stats": {
+    "satk": 22
+   }
+  },
+  "charmstaff": {
+   "name": "Paper-Charm Staff",
+   "slot": "weapon",
+   "icon": "bell",
+   "stats": {
+    "satk": 16,
+    "acc": 4
+   }
+  },
+  "plate": {
+   "name": "Gate Plate",
+   "slot": "armour",
+   "icon": "shield",
+   "stats": {
+    "hp": 90,
+    "pdef": 14
+   }
+  },
+  "robe": {
+   "name": "Shrine Robe",
+   "slot": "armour",
+   "icon": "shield",
+   "stats": {
+    "hp": 90,
+    "sdef": 14
+   }
+  },
+  "cloak": {
+   "name": "Roadworn Cloak",
+   "slot": "armour",
+   "icon": "shield",
+   "stats": {
+    "hp": 120,
+    "eva": 3
+   }
+  },
+  "tassel": {
+   "name": "Swift Tassel",
+   "slot": "charm",
+   "icon": "swirl",
+   "stats": {
+    "spd": 5
+   }
+  },
+  "mirror": {
+   "name": "Clear Mirror",
+   "slot": "charm",
+   "icon": "moon",
+   "stats": {
+    "res": 8,
+    "sdef": 6
+   }
+  },
+  "fang": {
+   "name": "Keen Fang",
+   "slot": "charm",
+   "icon": "eye",
+   "stats": {
+    "crit": 5,
+    "critdmg": 8
+   }
+  },
+  "seal": {
+   "name": "Heart Seal",
+   "slot": "charm",
+   "icon": "sun",
+   "stats": {
+    "hp": 70,
+    "acc": 4
+   }
+  }
+ }
+}

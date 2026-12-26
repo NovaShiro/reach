@@ -1,0 +1,65 @@
+extends Node
+## Read-only game data. Everything here comes from the JSON files in res://data.
+
+const TONE_COLOR := {"ember": Color("ff6a3a"), "tide": Color("4fb4ff"), "gale": Color("4fe0a4"), "stone": Color("e6b04a"), "dawn": Color("ffe08a"), "dusk": Color("b07aff")}
+const CLASS_NAME := {"vanguard": "Vanguard", "assault": "Assault", "support": "Support"}
+
+var heroes: Dictionary
+var skills: Dictionary
+var enemies: Dictionary
+var chapters: Array
+var sheets: Dictionary
+var stages: Array = []
+var statuses: Dictionary
+var passives: Dictionary
+var formation: Dictionary
+var synergies: Array
+var modes: Dictionary
+var items: Dictionary
+var tune: Dictionary
+var combat: Dictionary
+var _tex := {}
+
+func _init() -> void:
+	heroes = _load("heroes")
+	skills = _load("skills")
+	var en := _load("enemies")
+	enemies = en.list
+	tune = en.tune
+	statuses = _load("statuses")
+	passives = _load("passives")
+	formation = _load("formation")
+	synergies = _any("synergies")
+	modes = _load("modes")
+	items = _load("items")
+	combat = {"skills": skills, "statuses": statuses, "passives": passives, "formation": formation, "synergies": synergies, "enemies": enemies}
+	sheets = _load("sheets")
+	chapters = _load("stages").chapters
+	for c in chapters:
+		for s in c.stages:
+			s.chapter = c.id
+			stages.append(s)
+
+func _load(n: String) -> Dictionary: return _any(n)
+
+func _any(n: String) -> Variant:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
+	assert(v != null, "Bad data file: " + n)
+	return v
+
+func stage(id: String) -> Dictionary:
+	for s in stages: if s.id == id: return s
+	return {}
+
+func stage_index(id: String) -> int:
+	for i in stages.size(): if stages[i].id == id: return i
+	return -1
+
+func unit_name(id: String) -> String:
+	return heroes[id].name if heroes.has(id) else enemies[id].name
+
+func tex(path: String) -> Texture2D:
+	return load("res://assets/" + path + ".webp")
+
+func face(id: String) -> Texture2D:
+	return tex("units/%s_face" % id)
