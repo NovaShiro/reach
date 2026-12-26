@@ -54,7 +54,7 @@
   "title": "Keeper of the Small Bell",
   "tone": "dawn",
   "role": "Healer",
-  "rarity": 3,
+  "rarity": 2,
   "stats": {
    "hp": 880,
    "patk": 80,
@@ -126,7 +126,7 @@
   "title": "The Gate That Stands",
   "tone": "stone",
   "role": "Guardian",
-  "rarity": 3,
+  "rarity": 2,
   "stats": {
    "hp": 1360,
    "patk": 122,
@@ -196,7 +196,7 @@
   "title": "The Winter Page",
   "tone": "tide",
   "role": "Controller",
-  "rarity": 4,
+  "rarity": 3,
   "stats": {
    "hp": 900,
    "patk": 84,
@@ -264,7 +264,7 @@
   "title": "Furnace Captain",
   "tone": "ember",
   "role": "Breaker",
-  "rarity": 4,
+  "rarity": 3,
   "stats": {
    "hp": 1190,
    "patk": 158,
@@ -391,6 +391,624 @@
      "round_min": 2
     }
    }
+  ]
+ },
+ "asahiko": {
+  "name": "Asahiko",
+  "title": "Dawn Without Dusk",
+  "tone": "dawn",
+  "role": "Sun God",
+  "rarity": 5,
+  "stats": {
+   "hp": 1176,
+   "patk": 206,
+   "satk": 108,
+   "pdef": 110,
+   "sdef": 101,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "asahiko_1",
+   "asahiko_2",
+   "asahiko_3",
+   "asahiko_4",
+   "asahiko_u"
+  ],
+  "bio": "He holds the last light over Kanedera and refuses to clock off. Children say he is very bad at bedtimes.",
+  "lines": [
+   "Morning comes when I say.",
+   "Stand in the light."
+  ],
+  "class": "assault",
+  "passives": [
+   "asahiko_p1",
+   "asahiko_p2"
+  ],
+  "ai": [
+   {
+    "use": "asahiko_u"
+   },
+   {
+    "use": "asahiko_4",
+    "if": {
+     "self_lacks": [
+      "atk_up"
+     ]
+    }
+   },
+   {
+    "use": "asahiko_3"
+   },
+   {
+    "use": "asahiko_2"
+   }
+  ],
+  "face": [
+   0.648,
+   0.314
+  ]
+ },
+ "yorunagi": {
+  "name": "Yorunagi",
+  "title": "Lady of the Drowned Moon",
+  "tone": "dusk",
+  "role": "Moon Reaper",
+  "rarity": 5,
+  "stats": {
+   "hp": 1176,
+   "patk": 108,
+   "satk": 206,
+   "pdef": 110,
+   "sdef": 101,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "yorunagi_1",
+   "yorunagi_2",
+   "yorunagi_3",
+   "yorunagi_4",
+   "yorunagi_u"
+  ],
+  "bio": "A moon that sank into the harbour and came up with opinions. She counts the tides out loud.",
+  "lines": [
+   "The tide keeps its count.",
+   "Sink quietly."
+  ],
+  "class": "assault",
+  "passives": [
+   "yorunagi_p1",
+   "yorunagi_p2"
+  ],
+  "ai": [
+   {
+    "use": "yorunagi_u"
+   },
+   {
+    "use": "yorunagi_3",
+    "if": {
+     "self_lacks": [
+      "crit_up"
+     ],
+     "round_min": 2
+    }
+   },
+   {
+    "use": "yorunagi_2"
+   },
+   {
+    "use": "yorunagi_4",
+    "if": {
+     "enemies_min": 2
+    }
+   }
+  ],
+  "face": [
+   0.516,
+   0.359
+  ]
+ },
+ "ryusen": {
+  "name": "Ryusen",
+  "title": "Nine-River Dragon",
+  "tone": "tide",
+  "role": "River Dragon",
+  "rarity": 5,
+  "stats": {
+   "hp": 1632,
+   "patk": 146,
+   "satk": 84,
+   "pdef": 180,
+   "sdef": 151,
+   "spd": 84,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "ryusen_1",
+   "ryusen_2",
+   "ryusen_3",
+   "ryusen_4",
+   "ryusen_u"
+  ],
+  "bio": "The river lent him its dragon and has not asked for it back. He keeps his promises and his puddles.",
+  "lines": [
+   "The river remembers.",
+   "You shall not cross."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "ryusen_p1",
+   "ryusen_p2"
+  ],
+  "ai": [
+   {
+    "use": "ryusen_2",
+    "if": {
+     "self_lacks": [
+      "taunt"
+     ]
+    }
+   },
+   {
+    "use": "ryusen_u"
+   },
+   {
+    "use": "ryusen_4",
+    "if": {
+     "ally_hp_below": 0.8
+    }
+   },
+   {
+    "use": "ryusen_3"
+   }
+  ],
+  "face": [
+   0.486,
+   0.334
+  ]
+ },
+ "homurei": {
+  "name": "Homurei",
+  "title": "Ember Empress Reborn",
+  "tone": "ember",
+  "role": "Phoenix",
+  "rarity": 5,
+  "stats": {
+   "hp": 1176,
+   "patk": 108,
+   "satk": 206,
+   "pdef": 110,
+   "sdef": 101,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "homurei_1",
+   "homurei_2",
+   "homurei_3",
+   "homurei_4",
+   "homurei_u"
+  ],
+  "bio": "Every time she burns out she comes back with a better dance. She is tired of applause for dying.",
+  "lines": [
+   "Watch me rise.",
+   "Again, from the ashes."
+  ],
+  "class": "assault",
+  "passives": [
+   "homurei_p1",
+   "homurei_p2"
+  ],
+  "ai": [
+   {
+    "use": "homurei_u"
+   },
+   {
+    "use": "homurei_4",
+    "if": {
+     "ally_hp_below": 0.45
+    }
+   },
+   {
+    "use": "homurei_3",
+    "if": {
+     "self_lacks": [
+      "atk_up"
+     ]
+    }
+   },
+   {
+    "use": "homurei_2"
+   }
+  ],
+  "face": [
+   0.667,
+   0.44
+  ]
+ },
+ "ikazu": {
+  "name": "Ikazu",
+  "title": "Heaven's Storm Drum",
+  "tone": "gale",
+  "role": "Thunder God",
+  "rarity": 5,
+  "stats": {
+   "hp": 1632,
+   "patk": 146,
+   "satk": 84,
+   "pdef": 180,
+   "sdef": 151,
+   "spd": 84,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "ikazu_1",
+   "ikazu_2",
+   "ikazu_3",
+   "ikazu_4",
+   "ikazu_u"
+  ],
+  "bio": "He drums up storms for farmers who ask nicely. He also does it for those who do not.",
+  "lines": [
+   "Feel that beat!",
+   "Louder!"
+  ],
+  "class": "vanguard",
+  "passives": [
+   "ikazu_p1",
+   "ikazu_p2"
+  ],
+  "ai": [
+   {
+    "use": "ikazu_3",
+    "if": {
+     "self_lacks": [
+      "taunt"
+     ]
+    }
+   },
+   {
+    "use": "ikazu_u"
+   },
+   {
+    "use": "ikazu_4"
+   },
+   {
+    "use": "ikazu_2"
+   }
+  ],
+  "face": [
+   0.54,
+   0.336
+  ]
+ },
+ "senrei": {
+  "name": "Senrei",
+  "title": "Of the Thousand Kindnesses",
+  "tone": "dawn",
+  "role": "Healer",
+  "rarity": 5,
+  "stats": {
+   "hp": 1056,
+   "patk": 96,
+   "satk": 174,
+   "pdef": 94,
+   "sdef": 118,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "senrei_1",
+   "senrei_2",
+   "senrei_3",
+   "senrei_4",
+   "senrei_u"
+  ],
+  "bio": "She has six hands and still says she is short of them. No one leaves her without a meal.",
+  "lines": [
+   "Let me hold that.",
+   "You are mended."
+  ],
+  "class": "support",
+  "passives": [
+   "senrei_p1",
+   "senrei_p2"
+  ],
+  "ai": [
+   {
+    "use": "senrei_u",
+    "if": {
+     "hurt_allies": [
+      2,
+      0.6
+     ]
+    }
+   },
+   {
+    "use": "senrei_4",
+    "if": {
+     "ally_hp_below": 0.45
+    }
+   },
+   {
+    "use": "senrei_2",
+    "if": {
+     "hurt_allies": [
+      2,
+      0.85
+     ]
+    }
+   },
+   {
+    "use": "senrei_3"
+   },
+   {
+    "use": "senrei_u",
+    "if": {
+     "ally_hp_below": 0.8
+    }
+   }
+  ],
+  "face": [
+   0.533,
+   0.327
+  ]
+ },
+ "hagane": {
+  "name": "Hagane",
+  "title": "Saint of Ten Thousand Edges",
+  "tone": "stone",
+  "role": "Sword Saint",
+  "rarity": 5,
+  "stats": {
+   "hp": 1176,
+   "patk": 206,
+   "satk": 108,
+   "pdef": 110,
+   "sdef": 101,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "hagane_1",
+   "hagane_2",
+   "hagane_3",
+   "hagane_4",
+   "hagane_u"
+  ],
+  "bio": "He collects swords that lost their owners and lets them pick fights. Each has a name and a grudge.",
+  "lines": [
+   "Choose your blade.",
+   "They are all mine."
+  ],
+  "class": "assault",
+  "passives": [
+   "hagane_p1",
+   "hagane_p2"
+  ],
+  "ai": [
+   {
+    "use": "hagane_u"
+   },
+   {
+    "use": "hagane_3",
+    "if": {
+     "self_hp_below": 0.7,
+     "self_lacks": [
+      "counter"
+     ]
+    }
+   },
+   {
+    "use": "hagane_4"
+   },
+   {
+    "use": "hagane_2"
+   }
+  ],
+  "face": [
+   0.556,
+   0.402
+  ]
+ },
+ "yumekaze": {
+  "name": "Yumekaze",
+  "title": "Nine-Tailed Dreamer",
+  "tone": "dusk",
+  "role": "Dream Fox",
+  "rarity": 5,
+  "stats": {
+   "hp": 1056,
+   "patk": 96,
+   "satk": 174,
+   "pdef": 94,
+   "sdef": 118,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "yumekaze_1",
+   "yumekaze_2",
+   "yumekaze_3",
+   "yumekaze_4",
+   "yumekaze_u"
+  ],
+  "bio": "She trades dreams and keeps the odd ones for herself. Nobody is sure they have woken up.",
+  "lines": [
+   "Sleep, just a little.",
+   "Was that a dream?"
+  ],
+  "class": "support",
+  "passives": [
+   "yumekaze_p1",
+   "yumekaze_p2"
+  ],
+  "ai": [
+   {
+    "use": "yumekaze_u"
+   },
+   {
+    "use": "yumekaze_3"
+   },
+   {
+    "use": "yumekaze_2"
+   },
+   {
+    "use": "yumekaze_4"
+   }
+  ],
+  "face": [
+   0.593,
+   0.371
+  ]
+ },
+ "shijima": {
+  "name": "Shijima",
+  "title": "The Silence Before Sound",
+  "tone": "dusk",
+  "role": "Goddess of Silence",
+  "rarity": 5,
+  "stats": {
+   "hp": 1056,
+   "patk": 96,
+   "satk": 174,
+   "pdef": 94,
+   "sdef": 118,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "shijima_1",
+   "shijima_2",
+   "shijima_3",
+   "shijima_4",
+   "shijima_u"
+  ],
+  "bio": "She took the Hush's quiet and taught it manners. She speaks rarely and is worth waiting for.",
+  "lines": [
+   "Shh.",
+   "Listen to nothing."
+  ],
+  "class": "support",
+  "passives": [
+   "shijima_p1",
+   "shijima_p2"
+  ],
+  "ai": [
+   {
+    "use": "shijima_u"
+   },
+   {
+    "use": "shijima_4",
+    "if": {
+     "ally_hp_below": 0.8
+    }
+   },
+   {
+    "use": "shijima_2"
+   },
+   {
+    "use": "shijima_3"
+   }
+  ],
+  "face": [
+   0.574,
+   0.395
+  ]
+ },
+ "kanenari": {
+  "name": "Kanenari",
+  "title": "Who Rang First",
+  "tone": "dawn",
+  "role": "Bell Herald",
+  "rarity": 5,
+  "stats": {
+   "hp": 1056,
+   "patk": 96,
+   "satk": 174,
+   "pdef": 94,
+   "sdef": 118,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "kanenari_1",
+   "kanenari_2",
+   "kanenari_3",
+   "kanenari_4",
+   "kanenari_u"
+  ],
+  "bio": "He rings the great bell and the town remembers who it is. He is also terribly loud at breakfast.",
+  "lines": [
+   "Hear your name!",
+   "Ring on!"
+  ],
+  "class": "support",
+  "passives": [
+   "kanenari_p1",
+   "kanenari_p2"
+  ],
+  "ai": [
+   {
+    "use": "kanenari_u"
+   },
+   {
+    "use": "kanenari_2"
+   },
+   {
+    "use": "kanenari_3",
+    "if": {
+     "ally_hp_below": 0.85
+    }
+   },
+   {
+    "use": "kanenari_4"
+   }
+  ],
+  "face": [
+   0.555,
+   0.4
   ]
  }
 }

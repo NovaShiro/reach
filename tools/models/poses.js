@@ -31,24 +31,28 @@ ST.pole=vary(ST.scythe,{idle:{v:{ra:[-.95,-.65,.1],rf:[-.65,.0,.8],w:[-.16,1,.08
 const hov={...LG.hover};
 ST.god={...ST.sword,idle:mk({hy:0,sp:[-.06,-.1,0],ch:[-.05,-.05,0],ne:[.03,.1,0],he:[.04,.12,0],...hov,ra:[-.85,-.62,.1],rf:[-.6,-.55,.6],w:[-.55,-.72,.42],la:[.85,-.35,.25],lf:[.35,.55,.75],sway:.26,wind:.75}),wind:{...ST.sword.wind},cast:mk({hy:.03,sp:[-.14,0,0],ch:[-.08,0,0],he:[-.14,.05,0],...LG.hover,ra:[-.85,.45,.3],rf:[-.35,1,.25],w:[-.12,1,.2],la:[.95,.2,.2],lf:[.7,.75,.35],exp:shout,sway:.42,wind:1.2}),vic:mk({...LG.throne,sp:[-.05,-.08,0],he:[0,.18,.06],ra:[-.8,-.6,.2],rf:[-.4,.25,.9],w:[-.35,.9,.2],la:[.6,-.6,.5],lf:[-.25,.7,.7],exp:joy,sway:.2,wind:.6})};
 ST.godsun=vary(ST.god,{idle:{v:{ra:[-.9,-.6,.25],rf:[-.45,-.2,.9],w:[-.5,.85,.3],la:[.9,-.45,.2],lf:[.55,.35,.8]},wface:[.8,0,.6]}});
-ST.goddual=vary(ST.god,{idle:{rot:{spine:[-.05,-.2,0],head:[.04,.2,0]},v:{ra:[-.8,-.7,-.05],rf:[-.62,-.62,.35],w:[-.92,-.36,.12],la:[.62,-.62,.5],lf:[.3,.12,1],wl:[.3,1,.22]},two:0},
- wind:{v:{ra:[-.75,.25,.1],rf:[.1,.95,.15],w:[-.55,.7,-.5],la:[.75,.1,.35],lf:[.2,1,.2],wl:[-.2,.85,-.5]},two:0},hit:{v:{ra:[-.15,-.3,1],rf:[.15,-.4,1],w:[.3,-.12,1],la:[.6,-.35,.75],lf:[.55,-.45,.7],wl:[.95,-.35,.45]},two:0},
- cast:{v:{ra:[-.8,.5,.3],rf:[-.35,1,.2],w:[-.5,1,.1],la:[.8,.5,.3],lf:[.35,1,.2],wl:[.5,1,.1]},two:0},vic:{v:{ra:[-.7,-.85,.05],rf:[-.4,-.85,.4],w:[-.6,-.75,.3],la:[.7,-.85,.05],lf:[.4,-.85,.4],wl:[.6,-.75,.3]},two:0}});
+// Hagane never touches his swords: arms crossed, two blades hover and obey. fR/fL = where each blade floats, from the hips.
+const FL=(ra,rf,la,lf,fR,w,fL,wl,rot={})=>({rot:{...rot,fR,fL},v:{ra,rf,la,lf,w,wl},two:0}),XA=[[-.12,-1,.42],[1,.16,.16],[.08,-1,.66],[-1,.1,.12]];
+ST.goddual=vary(ST.god,{idle:FL(...XA,[-.62,.02,.05],[-.16,1,.05],[.62,.02,.05],[.16,1,.05],{spine:[-.06,-.12,0],head:[.06,.12,0]}),
+ wind:FL(...XA,[-.72,.42,-.2],[-.05,.1,1],[.62,.6,-.25],[.05,.12,1],{spine:[-.08,-.3,0],head:[.05,.28,0]}),
+ hit:FL([-.3,-.25,1],[.1,.0,1],[.5,-1,.1],[-.5,-.35,.6],[-.26,.36,.95],[.06,-.04,1],[.26,.36,.95],[-.06,-.04,1],{spine:[.1,.3,0],head:[0,-.25,0]}),
+ cast:FL([-.75,.45,.35],[-.3,1,.2],[.75,.45,.35],[.3,1,.2],[-.6,.75,.1],[-.12,1,.05],[.6,.75,.1],[.12,1,.05]),
+ vic:FL(...XA,[-.58,.3,.0],[-.1,-1,.02],[.58,.3,.0],[.1,-1,.02])});
 ST.godheavy={...ST.heavy,idle:mk({hy:0,sp:[-.04,-.16,0],ch:[-.04,-.06,0],he:[.05,.18,0],...LG.hover,ra:[-.75,-.7,-.05],rf:[-.3,.35,.95],w:[-.42,.85,-.35],la:[.8,-.75,.05],lf:[.35,-.35,.9],sway:.26,wind:.75}),cast:ST.god.cast,vic:ST.god.vic};
 ST.godcast={...ST.staff,idle:mk({hy:0,sp:[-.05,-.05,0],he:[.05,.08,.03],...LG.throne,ra:[-.85,-.5,.15],rf:[-.4,.15,.9],w:[-.18,1,.08],la:[.75,-.55,.3],lf:[-.1,.6,.85],sway:.24,wind:.7,wface:[-1,0,.3]}),cast:ST.god.cast,vic:ST.god.vic};
 ST.godpole={...ST.scythe,idle:mk({hy:0,sp:[-.05,-.15,0],he:[.04,.16,0],...LG.hover,ra:[-.85,-.5,.0],rf:[-.45,.2,.85],w:[-.28,1,-.12],la:[.85,-.4,.2],lf:[.45,.45,.75],sway:.26,wind:.75,wface:[-1,0,.6]}),cast:ST.god.cast,vic:ST.god.vic};
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
-function mixP(a,b,t){const o={hy:lp(a.hy,b.hy,t),rot:{},v:{},two:t<.5?a.two:b.two,sway:lp(a.sway,b.sway,t),wind:lp(a.wind,b.wind,t),exp:t<.5?a.exp:b.exp,wface:a.wface||b.wface};for(const k in a.rot)o.rot[k]=la3(a.rot[k],b.rot[k],t);for(const k in a.v)o.v[k]=la3(nz(a.v[k]),nz(b.v[k]||a.v[k]),t);return o}
-function fin(p){return{hy:p.hy,rot:p.rot,two:p.two,wdir:p.v.w,wl:p.v.wl,wface:p.wface,aim:[["leftUpperLeg",D,p.v.lu],["leftLowerLeg",D,p.v.ll],["rightUpperLeg",D,p.v.ru],["rightLowerLeg",D,p.v.rl],["rightUpperArm",RA,p.v.ra],["rightLowerArm",RA,p.v.rf],["leftUpperArm",LA,p.v.la],["leftLowerArm",LA,p.v.lf]]}}
+function mixP(a,b,t){const o={hy:lp(a.hy,b.hy,t),rot:{},v:{},two:t<.5?a.two:b.two,sway:lp(a.sway,b.sway,t),wind:lp(a.wind,b.wind,t),exp:t<.5?a.exp:b.exp,wface:a.wface||b.wface};for(const k in a.rot)o.rot[k]=la3(a.rot[k],b.rot[k]||a.rot[k],t);for(const k of['fR','fL'])if(!a.rot[k]&&b.rot[k]){o.rot[k]=b.rot[k]}if(!a.v.wl&&b.v.wl)o.v.wl=b.v.wl;for(const k in a.v)o.v[k]=la3(nz(a.v[k]),nz(b.v[k]||a.v[k]),t);return o}
+function fin(p){const{fR,fL,...rot}=p.rot;return{hy:p.hy,rot,fR,fL,two:p.two,wdir:p.v.w,wl:p.v.wl,wface:p.wface,aim:[["leftUpperLeg",D,p.v.lu],["leftLowerLeg",D,p.v.ll],["rightUpperLeg",D,p.v.ru],["rightLowerLeg",D,p.v.rl],["rightUpperArm",RA,p.v.ra],["rightLowerArm",RA,p.v.rf],["leftUpperArm",LA,p.v.la],["leftLowerArm",LA,p.v.lf]]}}
 const COUNT={idle:12,attack:16,attack2:13,dash:4,leap:3,cast:13,hurt:6,defeat:8,victory:8},MCOUNT={idle:12,attack:14,cast:10,hurt:6,defeat:8,victory:6};
 function br(p,t,a=1){const s=Math.sin(t*6.283),c=Math.cos(t*6.283);return{...p,hy:p.hy+s*.010*a,sway:p.sway+c*.045,wind:p.wind+.12*s,rot:{...p.rot,chest:[p.rot.chest[0]-s*.025,p.rot.chest[1],0],head:[p.rot.head[0]+s*.015,...p.rot.head.slice(1)]},v:{...p.v,ra:[p.v.ra[0],p.v.ra[1],p.v.ra[2]+s*.025],w:[p.v.w[0],p.v.w[1]+s*.03,p.v.w[2]]}}}
 // Keyframed motion. A track is [time, pose, easing into it]. Cloth follows the body a little late.
 const EZ={lin:t=>t,in:t=>t*t,out:t=>1-(1-t)*(1-t)*(1-t),io:t=>t*t*(3-2*t)};
 function track(K,t){let i=1;while(i<K.length-1&&t>K[i][0])i++;const A=K[i-1],B=K[i],u=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0])));return mixP(A[1],B[1],EZ[B[2]||'io'](u))}
 function lag(K,t,d=.07){const p=track(K,t),q=track(K,Math.max(0,t-d));return{...p,sway:q.sway,wind:q.wind}}
-const V2=(p,o)=>{const q={...p,rot:{...p.rot},v:{...p.v}};for(const k in o){if(k in q.v)q.v[k]=o[k];else if(k in q.rot)q.rot[k]=o[k];else q[k]=o[k]}return q};
+const V2=(p,o)=>{const q={...p,rot:{...p.rot},v:{...p.v}};for(const k in o){if(k==='wl'||k in q.v)q.v[k]=o[k];else if(k==='fR'||k==='fL'||k in q.rot)q.rot[k]=o[k];else q[k]=o[k]}return q};
 const MOVES={};
 function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.wind,H=S.hit,sf=st==='staff';
  const coil=V2(W,{hy:W.hy-.035,spine:[W.rot.spine[0]-.03,W.rot.spine[1]-.12,0],sway:.0,wind:.1});
@@ -62,11 +66,17 @@ function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.win
  const run=(L)=>V2(I,{hy:-.17,spine:[.5,-.12,0],chest:[.14,-.05,0],neck:[-.25,.08,0],head:[-.28,.08,0],lu:L[0],ll:L[1],ru:L[2],rl:L[3],ra:[-.45,-.75,-.55],rf:[-.15,-.6,-.35],w:[-.22,sf?.35:.12,-1],la:[.5,-.8,-.5],lf:[.25,-.5,-.7],two:0,exp:ang,sway:.5,wind:1.4});
  const r1=run([[.12,-.55,.95],[.03,-1,-.35],[-.12,-.75,-.75],[-.08,-.35,-1]]),r2=run([[.12,-.8,-.65],[.06,-.4,-1],[-.12,-.6,.9],[-.05,-1,-.3]]);
  const lp0=V2(I,{hy:-.1,spine:[-.1,-.1,0],...{lu:[.14,-.8,.6],ll:[.05,-1,-.35],ru:[-.18,-.85,.2],rl:[-.1,-.9,-.6]},exp:calm,sway:-.16,wind:-.4});
- return MOVES[st]={attack:[[0,I],[.2,W,'out'],[.33,coil,'io'],[.44,over,'in'],[.52,H,'lin'],[.64,thru,'out'],[.74,thru,'lin'],[1,I,'io']],
+ const all={attack:[[0,I],[.2,W,'out'],[.33,coil,'io'],[.44,over,'in'],[.52,H,'lin'],[.64,thru,'out'],[.74,thru,'lin'],[1,I,'io']],
   attack2:[[0,thru],[.16,low,'out'],[.3,rise,'in'],[.4,high,'out'],[.6,V2(high,{sway:.3,wind:.6}),'lin'],[1,I,'io']],
   dash:[[0,r1],[.5,r2,'io'],[1,r1,'io']],leap:[[0,lp0],[1,V2(lp0,{hy:-.15,sway:-.05}),'io']],
   cast:[[0,I],[.24,gather,'out'],[.42,rel,'in'],[.55,S.cast,'out'],[.75,V2(S.cast,{sway:.34,wind:1}),'lin'],[1,I,'io']],
-  hurt:[[0,mixP(I,h,.7)],[.25,h2,'out'],[.5,h,'io'],[1,I,'io']],defeat:[[0,h],[.3,h2,'out'],[.75,V2(kneel,{hy:-.53}),'in'],[1,kneel,'io']]}}
+  hurt:[[0,mixP(I,h,.7)],[.25,h2,'out'],[.5,h,'io'],[1,I,'io']],defeat:[[0,h],[.3,h2,'out'],[.75,V2(kneel,{hy:-.53}),'in'],[1,kneel,'io']]};
+ if(st==='goddual')floating(all,S);return MOVES[st]=all}
+// Blades that fly by themselves: they lunge at the enemy, then scissor across. The arms stay crossed for the second blow.
+function floating(m,S){const I=S.idle,W=S.wind,H=S.hit,F=(p,fR,w,fL,wl,o={})=>V2(p,{fR,w,fL,wl,...o}),coil=F(W,[-.74,.42,-.5],[-.05,.1,1],[.52,.66,-.5],[.05,.1,1]),
+ thru=F(H,[-.12,.3,1.25],[.14,-.06,1],[.12,.3,1.25],[-.14,-.06,1]),op=F(W,[-.75,.7,.55],[-.9,.75,.5],[.75,.7,.55],[.9,.75,.5],{sway:.3}),x=F(W,[-.1,.35,1.0],[.85,-.5,.5],[.1,.5,1.0],[-.85,-.5,.5],{spine:[.06,.1,0],exp:shout,sway:.4,wind:1}),x2=F(x,[.15,.15,.95],[1,-.75,.2],[-.15,.3,.95],[-1,-.75,.2]);
+ m.attack=[[0,I],[.2,W,'out'],[.36,coil,'io'],[.52,H,'in'],[.62,thru,'out'],[.76,thru,'lin'],[1,I,'io']];m.attack2=[[0,thru],[.16,op,'out'],[.34,x,'in'],[.44,x2,'out'],[.6,x2,'lin'],[1,I,'io']];
+ for(const k of['hurt','defeat'])m[k]=m[k].map(([t,p,e],i)=>{const d=k==='defeat',f=d?Math.min(1,i/2):0,y=.02*(1-f)+.42*f;return[t,V2(p,{fR:[-.62,y,.05],fL:[.62,y,.05],w:d&&i>1?[-.1,-1,.05]:[-.3,1,-.1],wl:d&&i>1?[.1,-1,.05]:[.3,1,-.1]}),e]})}
 // When each frame is taken. Frames crowd into the strike, where the eye needs them; HIT is the frame that lands.
 const AT={attack:[0,.07,.14,.22,.33,.375,.41,.44,.467,.493,.52,.57,.66,.8,.9,1],attack2:[0,.1,.17,.2,.23,.26,.29,.33,.38,.46,.62,.8,1],cast:[0,.1,.2,.26,.32,.37,.42,.47,.55,.68,.8,.9,1]};
 const HIT={attack:10,attack2:7,cast:6},MHIT={attack:7,attack2:7,cast:4};

@@ -11,7 +11,7 @@ var s: Dictionary = {}
 
 func new_game(slot_id: int) -> void:
 	slot = slot_id
-	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
+	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "gods_gift": false, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
 	add_hero("toma")
 	add_hero("suzune")
 	save()
@@ -22,8 +22,17 @@ func load_game(slot_id: int) -> bool:
 	slot = slot_id
 	s = d
 	for k in DEFAULT_SETTINGS: if not s.settings.has(k): s.settings[k] = DEFAULT_SETTINGS[k]
+	if not s.has("gods_gift"): _gift()
 	Sound.apply()
 	return true
+
+## Saves from before 0.4.0 receive all ten gods once, so they can be tried straight away. New games earn them.
+func _gift() -> void:
+	s.gods_gift = true
+	var team: Array = s.team.duplicate(true)
+	for id in Db.heroes: if int(Db.heroes[id].rarity) == 5: add_hero(id)
+	s.team = team
+	save()
 
 func save() -> bool:
 	if slot < 0 or s.is_empty(): return false
@@ -54,6 +63,17 @@ func add_hero(id: String) -> bool:
 	if s.team.size() < 5: _place(id)
 	changed.emit()
 	return true
+
+## Prayers are earned by playing and spent at the shrine. Counted from progress, so old saves have theirs too.
+func prayers() -> int:
+	return 1 + s.cleared.size() + s.dungeon.size() - s.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5).size()
+
+func call_god(id: String) -> String:
+	if s.heroes.has(id): return "Already with you."
+	if prayers() < 1: return "No Prayers left. Clear a new stage or dungeon to earn one."
+	add_hero(id)
+	save()
+	return ""
 
 func _place(id: String) -> void:
 	var c: int = int(FormationManager.CLASS_ROW[Db.heroes[id]["class"]])
@@ -100,7 +120,8 @@ func recommend() -> void:
 	s.team = []
 	# Always bring one healer if there is one.
 	var pick := ids.slice(0, 5)
-	if ids.has("suzune") and not pick.has("suzune"): pick[4] = "suzune"
+	var healers := ids.filter(func(id): return Db.heroes[id].role == "Healer" or id == "suzune")
+	if pick.size() == 5 and not healers.is_empty() and not healers.any(func(id): return pick.has(id)): pick[4] = healers[0]
 	for id in pick: _place(id)
 	save()
 	changed.emit()

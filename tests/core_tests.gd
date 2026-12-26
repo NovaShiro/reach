@@ -317,6 +317,7 @@ func _endings() -> void:
 
 # 18
 func _replay() -> void:
+	_shrine()
 	Game.new_game(1)
 	for h in ["daigo", "shiori", "akane", "rin"]: Game.add_hero(h)
 	var f := {"foes": Db.stage("1-5").foes, "lv": 5}
@@ -328,6 +329,30 @@ func _replay() -> void:
 	var last := {}
 	for e in a.events: if e.has("dst"): last[e.dst] = e.s.hp
 	ok(a.units.all(func(u): return int(last.get(u.idx, u.hp)) == u.hp), "18 replay ends at the true health")
+
+func _shrine() -> void:
+	Game.new_game(1)
+	ok(Game.prayers() == 1, "a new game has one prayer")
+	ok(Game.call_god("hagane") == "" and Game.s.heroes.has("hagane") and Game.prayers() == 0, "a prayer calls the chosen god")
+	ok(Game.call_god("hagane") != "" and Game.call_god("senrei") != "" and not Game.s.heroes.has("senrei"), "no prayer, no god; never twice")
+	Game.s.erase("gods_gift") # as written by an older version
+	Game.s.heroes.erase("hagane")
+	var line_up := func() -> Array: return Game.s.team.map(func(t): return [t.id, int(t.col), int(t.lane)])
+	var team: Array = line_up.call()
+	Game.save()
+	ok(Game.load_game(1) and Game.s.heroes.size() == 12, "an older save is given all ten gods, now %d fighters" % Game.s.heroes.size())
+	ok(line_up.call() == team, "and its team is untouched")
+	Game.new_game(1)
+	Game.save()
+	ok(Game.load_game(1) and Game.s.heroes.size() == 2, "a new game is not")
+	Game.call_god("hagane")
+	Game.s.cleared["1-1"] = 3
+	ok(Game.prayers() == 1 and Game.call_god("senrei") == "", "clearing a stage earns one")
+	for id in Db.heroes:
+		var h: Dictionary = Db.heroes[id]
+		ok(int(h.rarity) in UI.RARITY and Db.sheets.has(id + "_sheet") and FileAccess.file_exists("res://assets/units/%s_full.webp.import" % id), "%s has a rank and art" % id)
+		for r in h.ai: ok(h.skills.has(r.use), "%s only plans moves it knows" % id)
+		for k in h.skills: ok(FileAccess.file_exists("res://assets/icons/sk_%s.webp.import" % k), "%s has an icon" % k)
 
 ## Random teams, rows, levels and enemies, looking for illegal states and endless fights.
 func _fuzz() -> void:

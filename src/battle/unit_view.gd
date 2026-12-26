@@ -68,7 +68,7 @@ func place(p: Vector2, sc: float) -> void:
 	home = p
 	position = p
 	var wraith: bool = u.id in ["hushling", "emberling", "chanter"]
-	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.id == "gong" else 1.0)
+	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.id == "gong" else 1.0) * sprite.fit()
 	sprite.scale = Vector2(s, s)
 	base_y = 34.0 if u.id == "gong" else 0.0
 	sprite.position.y = base_y

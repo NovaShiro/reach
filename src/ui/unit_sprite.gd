@@ -6,6 +6,7 @@ const SWAP := {"dash": "idle", "leap": "idle", "attack2": "attack"} # for monste
 const TRAIL := 0.13 # seconds a trail lasts
 var sheet: Dictionary
 var tex: Texture2D
+var tex2: Texture2D # the gods' sheets take two pages
 var anim := ""
 var flip := false
 var trail_color := Color.WHITE
@@ -23,6 +24,7 @@ var _pts: Array = [] # [inner, tip, age]
 func _init(id: String, kind := "sheet") -> void:
 	sheet = Db.sheets[id + "_" + kind]
 	tex = Db.tex("units/%s_%s" % [id, kind])
+	if sheet.has("split"): tex2 = Db.tex("units/%s_sheet2" % id)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if sheet.has("tip"):
 		_trail = Node2D.new()
@@ -101,6 +103,11 @@ func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color,
 	_trail.draw_primitive([a, b, c], [ca, cb, db], [])
 	_trail.draw_primitive([a, c, d], [ca, db, da], [])
 
+## The gods' wide sheets are drawn at a smaller scale; this brings them back to everyone else's size.
+func fit() -> float: return 205.0 / float(sheet.ppm) if tex2 else 1.0
+
+func page() -> Texture2D: return tex2 if tex2 and frame >= int(sheet.split) else tex
+
 func height() -> float: return float(sheet.ppm) * 1.75
 
 ## [part of the texture, where it goes relative to the feet]
@@ -115,13 +122,13 @@ func region() -> Array:
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(-1 if flip else 1, 1))
 	var r := region()
-	draw_texture_rect_region(tex, r[1], r[0])
+	draw_texture_rect_region(page(), r[1], r[0])
 
 ## A fading copy of the current frame, left behind while moving fast.
 func ghost(col: Color, life := 0.26) -> void:
 	var g := Sprite2D.new()
 	var r := region()
-	g.texture = tex
+	g.texture = page()
 	g.region_enabled = true
 	g.region_rect = r[0]
 	g.centered = false

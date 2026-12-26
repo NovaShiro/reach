@@ -78,6 +78,19 @@ func menus() -> void:
 	await press("Recommended")
 	check("recommended fills five", Game.s.team.size() == 5)
 	await press("Back")
+	await press("Shrine")
+	await shot("06c_shrine")
+	var had: int = Game.prayers()
+	await press("Call Asahiko")
+	await press("Use Prayer")
+	await w(0.5)
+	await shot("06d_called")
+	check("a god is called", Game.s.heroes.has("asahiko") and Game.prayers() == had - 1)
+	await skip_talk()
+	await press("Open Fighter")
+	await w(0.5)
+	await shot("06e_god")
+	await press("Back")
 	await press("Fighters")
 	await press("Equip Best")
 	check("gear on", not Game.s.heroes[Nav.screen.id].gear.is_empty())
@@ -214,6 +227,10 @@ func film() -> void:
 	grow(13)
 	Game.s.settings.speed = 1
 	var hero := OS.get_environment("STAGE")
+	if Db.heroes.has(hero) and not Game.in_team(hero): # a god takes the place of whoever stands in that row
+		Game.add_hero(hero)
+		var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
+		for t in Game.s.team: if int(t.col) == row and not Game.in_team(hero): t.id = hero
 	if hero == "rin": for i in Game.s.team.size(): if Game.s.team[i].id == "toma": Game.s.team[i].id = "rin"
 	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5, "demo": true})
 	var b: Control = Nav.screen
@@ -237,6 +254,30 @@ func film() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
 			f += 1
+	get_tree().quit()
+## Five gods in one team, from an old save, in a real battle and on the formation screen.
+func gods() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(13)
+	Game.s.erase("gods_gift")
+	Game.save()
+	Game.load_game(0)
+	check("old save has every god", Game.s.heroes.size() == 16)
+	Game.s.team = []
+	for h in ["ryusen", "ikazu", "hagane", "homurei", "kanenari"] if OS.get_environment("STAGE") == "a" else ["asahiko", "yorunagi", "senrei", "yumekaze", "shijima"]: Game._place(h)
+	await Nav.go("ui/team")
+	await w(0.6)
+	await shot("40_team_" + OS.get_environment("STAGE"))
+	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5})
+	for i in 9:
+		await w(1.3)
+		if over(): break
+		await shot("41_%s_%02d" % [OS.get_environment("STAGE"), i])
+	await press("Skip")
+	await until_result()
+	await shot("42_end_" + OS.get_environment("STAGE"))
 	get_tree().quit()
 func _run_move(b: Control, e: Dictionary, ev: Array) -> void:
 	await b._begin_action(e)

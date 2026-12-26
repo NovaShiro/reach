@@ -31,9 +31,13 @@ func _ready() -> void:
 	_board.draw.connect(_draw_board)
 	_board.resized.connect(_fill_board)
 	_list = GridContainer.new()
-	_list.columns = 6
+	_list.columns = 99
 	_list.add_theme_constant_override("h_separation", 8)
-	bv.add_child(_list)
+	var ls := ScrollContainer.new() # one row that slides sideways, however many fighters there are
+	ls.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ls.custom_minimum_size.y = 104
+	ls.add_child(_list)
+	bv.add_child(ls)
 	var rp := UI.panel("panel", 22)
 	rp.custom_minimum_size.x = 430
 	h.add_child(rp)
@@ -76,7 +80,7 @@ func _fill_board() -> void:
 			var id := Game.at(row, slot)
 			if id == "": continue
 			var u := UnitSprite.new(id)
-			u.scale = Vector2(0.27, 0.27) * _board.size.y / 400.0
+			u.scale = Vector2(0.27, 0.27) * u.fit() * _board.size.y / 400.0
 			u.position = tile(row, slot) + Vector2(0, 12)
 			u.play("idle")
 			_board.add_child(u)

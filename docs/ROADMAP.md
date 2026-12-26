@@ -18,3 +18,6 @@
 
 ## 0.3.0
 New battle animation: 83-frame hero sheets, dashes, blade trails, afterimages, moving camera, auras, and one original signature style per fighter. Not yet tried on a real phone.
+
+## 0.4.0
+Ten LR gods with five skills, two passives and their own battlefield effect each. Shrine of Ten (one Prayer to start, one more per stage and dungeon cleared). Five ranks: R, SR, SSR, UR, LR. Saves from before 0.4.0 receive all ten gods once, for testing. Known: the gods are strong enough to make Chapter 1 easy; 39 further fighters are modelled (tools/models/roster.json) but not in the game; gods do not appear in town.

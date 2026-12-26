@@ -432,6 +432,7 @@ func _begin_action(h: Dictionary) -> void:
 
 ## Sends a skill across the field to one target. Returns the flight time.
 func _send(from: Vector2, i: int, k: float) -> float:
+	if _skill.get("sig", "") in ["foxfire", "hush", "moonfall"]: k *= 0.5 # their real effect blooms on the target
 	if _skill.get("sig", "") != "charm_storm": return fx.shoot(_effect, from, views[i].chest(), _tone, k)
 	var flock := Vfx.make(fx, "charms", _actor.home + Vector2(50 * _dir, 0), Color("9a5cff"), 0.5, _dir, 0.42)
 	flock.create_tween().tween_property(flock, "position", views[i].home, 0.24)
@@ -440,6 +441,7 @@ func _send(from: Vector2, i: int, k: float) -> float:
 func _strike(targets: Array) -> void:
 	if skipping: return
 	Sound.sfx(fx.sound(_effect))
+	if _skill.kind != "basic": _field_effect(targets)
 	for i in targets:
 		if not _skill.has("sig") or views[i].u.side == _actor.u.side: fx.hit(_effect, views[i].chest(), views[i].home, _dir, _tone)
 		if _skill.kind != "basic": _signature(views[i], targets.size())
@@ -506,7 +508,73 @@ func _signature(v: UnitView, many: int, last := false) -> void:
 		"toll", "toll_fire":
 			for i in 3: fx.spr("ring", mid, Color(1, 0.35, 0.2, 0.9), fx.one(0.05), Vector2(1.0, 1.0) * k, 0.45, 0, 0, i * 0.1)
 			if _skill.sig == "toll_fire": _erupt(v, many)
+		"sunbeam": # Asahiko: a new sun burns above, its beam crosses the line
+			_erupt(v, many)
+		"moonfall": # Yorunagi: the moon rises behind the target, then the scythe closes the circle
+			Vfx.make(back, "moon", mid + Vector2(0, -60 * k), Color("8ec4ff"), k, 1, 1.0)
+			for i in 2: Vfx.make(fx, "crescent", mid, Color("9fd0ff"), (0.85 + i * 0.25) * k, _dir if i == 0 else -_dir, 0.5).rotation = i * 0.7 - 0.3
+			for i in 3: fx.spr("ring", foot, Color(0.55, 0.75, 1, 0.8), Vector2(0.1, 0.03), Vector2(1.7, 0.55) * k, 0.6, 0, 0, i * 0.1)
+			fx.burst("spark", mid, Color(0.75, 0.88, 1), 26, 420, 1.0, 0.45, -30)
+		"dragon":
+			if foe: _erupt(v, many)
+			else:
+				Vfx.make(fx, "orbit", foot, Color("4fe0d8"), 0.95, 1, 0.9)
+				fx.burst("spark", v.home + Vector2(0, -v.tall), Color(0.6, 1, 0.95), 14, 120, 0.9, 0.35, 500, false, 60)
+		"phoenix":
+			if foe: _erupt(v, many)
+		"thunder": # Ikazu: one bolt for each beat
+			for i in (1 if many > 2 else 3): _later(randf() * 0.3 if many > 2 else i * 0.09, func(): Vfx.make(fx, "bolt", foot + Vector2((i - 1) * 34, 0), Color("b4a0ff"), (1.15 - 0.1 * i) * k, _dir, 0.4))
+			Vfx.make(back, "fissure", foot, Color("ffd24a"), k, _dir, 0.8)
+			Vfx.energy(back, foot, Vector2(270, 340) * k, Color("6a50ff"), 0.8, 0.6, 0.9)
+			fx.burst("spark", foot, Color(1, 0.9, 0.5), 24, 620, 0.8, 0.4, 400)
+		"lotus": # Senrei: a lotus opens under every ally
+			Vfx.make(back, "lotus", foot, Color("ff8ac0"), clampf(v.tall / 215.0, 0.8, 1.2), 1, 1.25)
+			fx.burst("petal", mid, Color(1, 0.75, 0.88, 0.9), 12, 190, 1.3, 0.5, -60, true, 60, false)
+		"swords": # Hagane: every blade he owns comes down
+			var sw := Vfx.make(fx, "swords", foot, Color("ff4a5a"), (1.25 if _big else 0.9) * k, _dir, 1.0)
+			sw.material = null # solid steel, not light
+			_later(0.12, func():
+				Vfx.make(back, "fissure", foot, Color("ff4a4a"), k, _dir, 0.8)
+				fx.burst("spark", foot, Color(1, 0.8, 0.7), 24, 640, 0.6, 0.45, 500)
+				if _big: shake(12))
+			if _big: for i in 3: Vfx.make(fx, "cut", mid, Color("ff5a6a"), k, 1, 0.5).rotation = i * PI / 3 + 0.3
+		"foxfire": # Yumekaze
+			Vfx.make(fx, "foxfire", foot, Color("ff7ae0"), clampf(v.tall / 215.0, 0.8, 1.3), _dir, 1.15)
+			Vfx.energy(back, foot, Vector2(290, 330) * k, Color("c04ae0"), 0.95, -1.2, 0.8)
+			fx.burst("petal", mid, Color(1, 0.7, 0.95, 0.9), 10, 200, 1.2, 0.45, -30, true, 60, false)
+		"hush": # Shijima
+			Vfx.make(fx, "hush", foot, Color("9a90ff") if foe else Color("c8c4ff"), clampf(v.tall / 215.0, 0.8, 1.3), 1, 1.1)
+			if foe: Vfx.energy(back, foot, Vector2(300, 340) * k, Color("4a3ac0"), 1.0, -0.5, 0.8)
 		_: if foe: _erupt(v, many)
+
+func _later(t: float, f: Callable) -> void:
+	var w := fx.create_tween()
+	w.tween_interval(maxf(t, 0.001))
+	w.tween_callback(f)
+
+## The part of a god's skill that belongs to the whole field and not to one target. Shown once per use.
+func _field_effect(targets: Array) -> void:
+	if _actor == null or targets.is_empty(): return
+	var c := Vector2.ZERO
+	for i in targets: c += views[i].home / targets.size()
+	var foe: bool = views[targets[0]].u.side != _actor.u.side
+	var k := 1.25 if _big else 0.95
+	match str(_skill.get("sig", "")):
+		"sunbeam":
+			var from := _actor.chest() + Vector2(60 * _dir, -10)
+			var to := (c + Vector2(0, -90) - from).angle() if _dir > 0 else (from - c - Vector2(0, -90)).angle()
+			var sun := Vfx.make(back, "sun", c + Vector2(0, -300), Color("ffa62a"), 1.5 * k, 1, 0.95)
+			sun.modulate = Color.WHITE * (0.75 if _big else 0.5)
+			var b := Vfx.make(fx, "beam", from, Color("ffb030"), k, _dir, 0.75)
+			b.modulate *= 0.8
+			b.rotation = to - 0.22 * _dir
+			b.create_tween().tween_property(b, "rotation", to + 0.2 * _dir, 0.55).set_trans(Tween.TRANS_SINE)
+		"dragon": Vfx.make(fx if foe else back, "dragon", c, Color("35d0c8"), k * (1.0 if foe else 0.8), _dir, 1.25).modulate *= 1.4
+		"phoenix":
+			Vfx.make(fx, "birds", c + Vector2(-140 * _dir, -110), Color("ff6a1c"), k * 1.1, _dir, 1.0).modulate *= 1.5
+			fx.burst("petal", c + Vector2(0, -160), Color(1, 0.6, 0.25, 0.9), 14, 240, 1.4, 0.5, 60, false, 160, false)
+		"thunder": Vfx.make(fx, "drums", c + Vector2(0, -290), Color("ffc83a"), k * 0.9, 1, 0.95)
+		"bell_dome": if _skill.kind == "ult" and _actor.u.id == "kanenari": Vfx.make(back, "dome", _actor.home, Color("ffcf50"), 2.0, 1, 1.4)
 
 ## A flying sword arc that passes through the target and off the field.
 func _wave(p: Vector2, c: Color, k: float, tilt: float) -> void:
@@ -679,9 +747,14 @@ func cam_reset() -> void:
 	_cam_to = Vector2(0, 360)
 	_cam_zoom = 1.0
 
+func _stack(d: Dictionary, k: int) -> int:
+	d[k] = d.get(k, -1) + 1
+	return d[k] % 4
+
 ## Shows a group of events. Hits on different targets land together; repeat hits are spaced out.
 func _play(ev: Array) -> void:
 	var hit := {}
+	var words := {} # effect names already shown on each fighter, so new ones go underneath
 	var any := false
 	for e in ev:
 		if skipping:
@@ -721,7 +794,7 @@ func _play(ev: Array) -> void:
 			"miss": _pop(v, "Dodge", Color("d8f0ff"), 28)
 			"heal": if e.amt > 0: _pop(v, "+%d" % e.amt, Color("8aff9a"), 34)
 			"shield": _pop(v, "Shield %d" % e.amt, Color("bfe0ff"), 24)
-			"status": if e.on: _pop(v, Db.statuses[e.id].name, Color("ffb09a") if Db.statuses[e.id].kind in ["debuff", "control"] else Color("bff0c0"), 22, 26)
+			"status": if e.on: _pop(v, Db.statuses[e.id].name, Color("ffb09a") if Db.statuses[e.id].kind in ["debuff", "control"] else Color("bff0c0"), 22, 26 + 24 * _stack(words, e.dst))
 			"resist": _pop(v, "Resisted", Color("c0b8b0"), 20, 26)
 			"skip": _pop(v, "%s: turn lost" % Db.statuses[e.why].name, Color("a8ecff"), 24)
 			"wait": _pop(v, "Waits", Color("c0b8b0"), 22)
@@ -809,6 +882,7 @@ func _name_bar(u: Dictionary, text: String) -> void:
 		o.add_child(l)
 	var full := ResourceLoader.exists("res://assets/units/%s_full.webp" % u.id)
 	var art := UI.pic("units/%s_%s" % [u.id, "full" if full else "face"], Vector2(420, 420) if full else Vector2(90, 90))
+	var at: Array = Db.heroes[u.id].get("face", []) if Db.heroes.has(u.id) else [] # where the face is in a god's wide portrait
 	art.flip_h = not left and u.id != "kuro" and full
 	var x := size.x * (0.2 if left else 0.8)
 	var ay := h * 0.5 - 420 * float(FACE_Y.get(u.id, 0.13)) if full else -13.0
@@ -822,6 +896,11 @@ func _name_bar(u: Dictionary, text: String) -> void:
 	white.size = o.size
 	o.add_child(white)
 	for c in [back, arc, white, n]: (c as Control).mouse_filter = MOUSE_FILTER_IGNORE
+	if not at.is_empty():
+		var ts := art.texture.get_size()
+		art.size = ts * 0.62
+		ay = h * 0.52 - art.size.y * float(at[1])
+		x += art.size.x * (0.5 - float(at[0])) * (1 if left else -1)
 	art.position = Vector2(x - art.size.x / 2 + (-260 if left else 260), ay)
 	n.position.x = size.x * 0.25 + (160 if left else -160)
 	var t := o.create_tween()

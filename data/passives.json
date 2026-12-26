@@ -221,5 +221,248 @@
   "mods": {
    "taken_spirit": -0.12
   }
+ },
+ "asahiko_p1": {
+  "name": "Noon Standard",
+  "desc": "All allies deal 12% more damage.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.12
+  }
+ },
+ "asahiko_p2": {
+  "name": "Early to Rise",
+  "desc": "On a kill, this fighter gains 30 Resonance.",
+  "when": "on_kill",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "self"
+   }
+  ]
+ },
+ "yorunagi_p1": {
+  "name": "Low Tide Mercy",
+  "desc": "This fighter deals 35% more damage while below 50% health.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "self_hp_below": 0.5
+  },
+  "mods": {
+   "deal": 0.35
+  }
+ },
+ "yorunagi_p2": {
+  "name": "Waxing",
+  "desc": "On a kill, grants Keen to this fighter for 3 turns.",
+  "when": "on_kill",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "status",
+    "id": "crit_up",
+    "turns": 3,
+    "chance": 100,
+    "to": "self"
+   }
+  ]
+ },
+ "ryusen_p1": {
+  "name": "River Ward",
+  "desc": "All allies take 10% less damage.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "taken": -0.1
+  }
+ },
+ "ryusen_p2": {
+  "name": "Old Scales",
+  "desc": "When damaged, 40% chance to grant Regeneration to this fighter for 2 turns.",
+  "when": "on_damaged",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "status",
+    "id": "regen",
+    "turns": 2,
+    "chance": 40,
+    "to": "self"
+   }
+  ]
+ },
+ "homurei_p1": {
+  "name": "Kindled Step",
+  "desc": "This fighter deals 30% more damage against targets with Burn.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "target_has": [
+    "burn"
+   ]
+  },
+  "mods": {
+   "deal": 0.3
+  }
+ },
+ "homurei_p2": {
+  "name": "Last Feather",
+  "desc": "When an ally falls, grants Regeneration to all allies for 3 turns.",
+  "when": "on_ally_death",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "status",
+    "id": "regen",
+    "turns": 3,
+    "chance": 100,
+    "to": "allies"
+   }
+  ]
+ },
+ "ikazu_p1": {
+  "name": "Stormfront",
+  "desc": "This fighter takes 20% less damage while in the front row.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "self_row": 0
+  },
+  "mods": {
+   "taken": -0.2
+  }
+ },
+ "ikazu_p2": {
+  "name": "Backbeat",
+  "desc": "When damaged, this fighter gains 8 Resonance.",
+  "when": "on_damaged",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 8,
+    "to": "self"
+   }
+  ]
+ },
+ "senrei_p1": {
+  "name": "Many Hands",
+  "desc": "All allies receive 18% more healing.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "healed": 0.18
+  }
+ },
+ "senrei_p2": {
+  "name": "Lotus Remains",
+  "desc": "When an ally falls, grants Defence Up to all allies for 3 turns.",
+  "when": "on_ally_death",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 3,
+    "chance": 100,
+    "to": "allies"
+   }
+  ]
+ },
+ "hagane_p1": {
+  "name": "Finishing Edge",
+  "desc": "This fighter deals 30% more damage against targets with Bleed or Defence Down.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "target_has": [
+    "bleed",
+    "def_down"
+   ]
+  },
+  "mods": {
+   "deal": 0.3
+  }
+ },
+ "hagane_p2": {
+  "name": "Thirsty Steel",
+  "desc": "This fighter heals for 15% of damage dealt.",
+  "when": "always",
+  "scope": "self",
+  "mods": {
+   "lifesteal": 0.15
+  }
+ },
+ "yumekaze_p1": {
+  "name": "Dreamwalker",
+  "desc": "This fighter deals 25% more damage against targets with Stunned or Slow.",
+  "when": "always",
+  "scope": "self",
+  "if": {
+   "target_has": [
+    "stun",
+    "slow"
+   ]
+  },
+  "mods": {
+   "deal": 0.25
+  }
+ },
+ "yumekaze_p2": {
+  "name": "Drowsy Air",
+  "desc": "At battle start, all allies gain 15 Resonance.",
+  "when": "battle_start",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 15,
+    "to": "allies"
+   }
+  ]
+ },
+ "shijima_p1": {
+  "name": "Unspoken",
+  "desc": "Every attack chips one extra point of Resolve.",
+  "when": "always",
+  "scope": "self",
+  "mods": {
+   "resolve": 1
+  }
+ },
+ "shijima_p2": {
+  "name": "Hush Ward",
+  "desc": "All allies gain 25 Resistance.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "res": 25
+  }
+ },
+ "kanenari_p1": {
+  "name": "First Toll",
+  "desc": "At battle start, all allies gain 25 Resonance.",
+  "when": "battle_start",
+  "scope": "self",
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 25,
+    "to": "allies"
+   }
+  ]
+ },
+ "kanenari_p2": {
+  "name": "Rallying Tone",
+  "desc": "All allies deal 10% more damage.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.1
+  }
  }
 }
