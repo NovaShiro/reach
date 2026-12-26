@@ -117,6 +117,8 @@ func _details() -> void:
 		_side.add_child(UI.para("In the %s row: %s" % [home.name, home.match.desc], 18, UI.GOOD))
 		_side.add_child(UI.label("Health %d   Speed %d" % [t.hp, t.spd], 18))
 		for p in d.passives: _side.add_child(UI.para("%s: %s" % [Db.passives[p].name, Db.passives[p].desc], 17, UI.DIM))
+		_side.add_child(UI.label("Works well with", 19, UI.GOLD))
+		for f in Synergy.partners(pick, Game.s.heroes.keys()).slice(0, 4): _side.add_child(UI.para("%s: %s" % [Db.unit_name(f.id).get_slice(" ", 0), f.links[0].text], 17, UI.GOOD))
 		if Game.in_team(pick): _side.add_child(UI.button("Remove from Team", _remove, "dark", 20, Vector2(200, 56)))
 		_side.add_child(UI.para("Now tap a tile.", 18, UI.GOLD))
 		return
@@ -135,13 +137,18 @@ func _details() -> void:
 		c.self_modulate = Color(0.5, 0.85, 1.4) if b.units[i].side == 0 else Color(1.5, 0.5, 0.45)
 		flow.add_child(c)
 	_side.add_child(flow)
+	var ids: Array = Game.s.team.map(func(t): return t.id)
+	var combos := Synergy.team(ids)
+	_side.add_child(UI.label("Teamwork  %s" % Synergy.word(ids), 19, UI.GOLD))
+	for c in combos.slice(0, 6): _side.add_child(UI.para(c.text, 17, UI.GOOD))
+	if combos.is_empty(): _side.add_child(UI.para("These fighters do not help each other much. Tap one to see who they work well with.", 17, UI.DIM))
 	_side.add_child(UI.label("Team bonds", 19, UI.GOLD))
-	var team: Array = Game.s.team.map(func(t): return {"id": t.id, "row": int(t.col)})
+	var team: Array = Game.s.team.map(func(t): return {"id": t.id, "row": int(t.col), "tone": Db.heroes[t.id].tone})
 	var on := FormationManager.bonds(Db.synergies, team)
 	for s in Db.synergies:
 		if s.get("needs", []).any(func(n): return not Game.s.heroes.has(n)): continue
 		var active: bool = s in on
-		var need: String = " + ".join(s.needs.map(func(n): return Db.unit_name(n).get_slice(" ", 0))) if s.has("needs") else "All three rows"
+		var need: String = " + ".join(s.needs.map(func(n): return Db.unit_name(n).get_slice(" ", 0))) if s.has("needs") else ("All three rows" if s.has("rows") else "Same tone")
 		_side.add_child(UI.para("%s %s (%s)\n%s" % ["●" if active else "", s.name, need, s.desc], 17, UI.TEXT if active else Color("7c7280")))
 	_side.add_child(UI.para("Tap a fighter, then a tile. A ★ means the fighter's role matches the row. Normal attacks can only reach the front-most row that is still standing.", 17, UI.DIM))
 
@@ -179,7 +186,7 @@ func _recommend() -> void:
 	pick = ""
 	Sound.sfx("buff")
 	_fill()
-	Nav.toast("Strongest five, each in their own row")
+	Nav.toast("Strongest five that work well together")
 
 func on_back() -> void:
 	if args.has("run") and args.run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": args.run.id, "elite": args.run.mode == "elite"})

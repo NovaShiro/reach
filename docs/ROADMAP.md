@@ -21,3 +21,6 @@ New battle animation: 83-frame hero sheets, dashes, blade trails, afterimages, m
 
 ## 0.4.0
 Ten LR gods with five skills, two passives and their own battlefield effect each. Shrine of Ten (one Prayer to start, one more per stage and dungeon cleared). Five ranks: R, SR, SSR, UR, LR. Saves from before 0.4.0 receive all ten gods once, for testing. Known: the gods are strong enough to make Chapter 1 easy; 39 further fighters are modelled (tools/models/roster.json) but not in the game; gods do not appear in town.
+
+## 0.5.0
+All 16 fighters' skills redone in parts: hit a row, help a row, set up or set off effects. Eight new effects, 16 teamwork passives, 12 new bonds, teamwork rating and "Works well with" advice, and a recommended team that weighs teamwork. Known: the measured advice is least reliable for two Support fighters judged on their own.

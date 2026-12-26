@@ -1,11 +1,11 @@
 {
  "burn": {
   "name": "Burn",
-  "desc": "Loses health each turn.",
+  "desc": "Loses health each turn. Stacks up to 2.",
   "kind": "debuff",
-  "dot": 0.28,
+  "dot": 0.2,
   "stat": "satk",
-  "max_stacks": 1
+  "max_stacks": 2
  },
  "bleed": {
   "name": "Bleed",
@@ -174,6 +174,64 @@
  "charge": {
   "name": "Drawing Breath",
   "desc": "A devastating attack is coming!",
+  "kind": "buff"
+ },
+ "chaos": {
+  "name": "Bewildered",
+  "desc": "Lashes out at anyone nearby, friend or foe.",
+  "kind": "control"
+ },
+ "hollow": {
+  "name": "Hollow",
+  "desc": "Gains no Resonance, so cannot build towards an ultimate.",
+  "kind": "debuff"
+ },
+ "wither": {
+  "name": "Withered",
+  "desc": "Cannot be healed.",
+  "kind": "debuff"
+ },
+ "toll": {
+  "name": "Death Toll",
+  "desc": "When it runs out, the bell rings: heavy damage all at once.",
+  "kind": "debuff",
+  "ends": 1.7,
+  "stat": "patk"
+ },
+ "blaze": {
+  "name": "Blazing Heart",
+  "desc": "Deals 25% more damage. Cannot be stripped away.",
+  "kind": "buff",
+  "lasting": true,
+  "mods": {
+   "deal": 0.25
+  }
+ },
+ "oath": {
+  "name": "Oathbound",
+  "desc": "Takes 20% less damage and resists effects better. Cannot be stripped away.",
+  "kind": "buff",
+  "lasting": true,
+  "mods": {
+   "taken": -0.2,
+   "res": 30
+  }
+ },
+ "clear": {
+  "name": "Clear Mind",
+  "desc": "Cannot be Stunned, Frozen, Silenced, Rooted or Bewildered.",
+  "kind": "buff",
+  "immune": [
+   "stun",
+   "freeze",
+   "silence",
+   "root",
+   "chaos"
+  ]
+ },
+ "dodge": {
+  "name": "Afterimage",
+  "desc": "The next attack misses.",
   "kind": "buff"
  }
 }

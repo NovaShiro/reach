@@ -22,12 +22,15 @@ static func mods(rules: Dictionary, cls: String, row: int) -> Array:
 	if CLASS_ROW[cls] == row: out.append(r.match.mods)
 	return out
 
-## Team bonds that are active for these fighters. Each entry of team: {id, row}.
+## Team bonds that are active for these fighters. Each entry of team: {id, row, tone}.
 static func bonds(list: Array, team: Array) -> Array:
 	var ids := team.map(func(t): return t.id)
 	var rows := {}
-	for t in team: rows[int(t.row)] = 1
-	return list.filter(func(s): return s.get("needs", []).all(func(n): return n in ids) and rows.size() >= int(s.get("rows", 0)))
+	var tones := {}
+	for t in team:
+		rows[int(t.row)] = 1
+		tones[t.tone] = tones.get(t.tone, 0) + 1
+	return list.filter(func(s): return s.get("needs", []).all(func(n): return n in ids) and rows.size() >= int(s.get("rows", 0)) and tones.values().max() >= int(s.get("same_tone", 0)))
 
 static func bond_mods(bond: Dictionary, id: String) -> Dictionary:
 	return bond.get("all", bond.get("each", {}).get(id, {}))

@@ -10,25 +10,27 @@ static func usable(b: CombatManager, u: Combatant, id: String) -> bool:
 	if a.has("if") and not Conditions.ok(b, u, a["if"]): return false
 	return not TargetingManager.resolve(b, u, a.target).is_empty()
 
-static func execute(b: CombatManager, u: Combatant, id: String) -> void:
+## forced: the targets a Bewildered fighter stumbles into, friend or foe.
+static func execute(b: CombatManager, u: Combatant, id: String, forced := []) -> void:
 	var a: Dictionary = b.db.skills[id]
-	var list := TargetingManager.resolve(b, u, a.target)
+	var list := TargetingManager.resolve(b, u, a.target) if forced.is_empty() else forced
 	u.energy -= int(a.get("cost", 0))
 	u.used[id] = int(u.used.get(id, 0)) + 1
 	if a.has("cd"): u.cd[id] = int(a.cd) + 1
-	if a.target.side == "enemy" and a.target.shape == "one": list = [PassiveAbilityManager.intercept(b, list[0])]
+	b.inflicted.clear()
+	if forced.is_empty() and a.target.side == "enemy" and a.target.shape == "one": list = [PassiveAbilityManager.intercept(b, list[0])]
 	b.emit("skill", {"src": u.idx, "id": id, "targets": list.map(func(t): return t.idx)})
 	for e in a.effects:
 		if b.finished(): break
 		effect(b, u, a, id, e, list)
+	_react_to_inflicted(b, u)
 	if u.alive() and a.kind != "ult": b.energy(u, 25 if a.kind == "basic" else 18)
 
 static func effect(b: CombatManager, u: Combatant, a: Dictionary, id: String, e: Dictionary, targets: Array) -> void:
 	var boost := 1.0 + 0.08 * (int(u.skill_lv.get(id, 1)) - 1)
-	var list := targets
-	match e.get("to", ""):
-		"self": list = [u]
-		"allies": list = b.living(u.side)
+	var list := group(b, u, e, targets)
+	if e.has("if"): list = list.filter(func(t): return Conditions.ok(b, u, e["if"], t))
+	if list.is_empty(): return
 	match e.do:
 		"damage": _damage(b, u, a, e, list, boost)
 		"heal":
@@ -51,7 +53,13 @@ static func effect(b: CombatManager, u: Combatant, a: Dictionary, id: String, e:
 				for s in StatusEffectManager.harmful(b, t).slice(0, int(e.count)): StatusEffectManager.remove(b, t, s)
 		"dispel":
 			for t in list:
-				for s in t.status.keys().filter(func(k): return b.db.statuses[k].kind == "buff").slice(0, int(e.count)): StatusEffectManager.remove(b, t, s)
+				for s in t.status.keys().filter(func(k): return b.db.statuses[k].kind == "buff" and not b.db.statuses[k].get("lasting", false)).slice(0, int(e.count)): StatusEffectManager.remove(b, t, s)
+		"burst": # sets off an effect that is already on the target, using it up
+			for t in list:
+				if not t.alive() or not t.has(e.id) or not u.alive(): continue
+				var n := int(t.status[e.id].stacks)
+				StatusEffectManager.remove(b, t, e.id)
+				b.hurt(u, t, maxi(1, int(DamageCalculator.expected(b, u, t, e, boost) * n)), {"type": e.type, "burst": e.id})
 		"energy":
 			for t in list: if t.alive(): b.energy(t, int(e.amount))
 		"interrupt":
@@ -63,8 +71,34 @@ static func effect(b: CombatManager, u: Combatant, a: Dictionary, id: String, e:
 			for t in list: if not t.alive(): b.revive(t, float(e.pct) * boost)
 		_: push_error("Unknown ability effect: " + str(e.do))
 
+## Who one part of an ability reaches. Without "to" it is whoever the ability was aimed at.
+## Rows follow where fighters stand: row0 Vanguard, row1 Assault, row2 Support. "tones" narrows to those tones.
+static func group(b: CombatManager, u: Combatant, e: Dictionary, targets: Array) -> Array:
+	var list := targets
+	var foes := b.living(1 - u.side)
+	var to: String = e.get("to", "")
+	match to:
+		"", "targets": pass
+		"self": list = [u]
+		"allies": list = b.living(u.side)
+		"others": list = b.living(u.side).filter(func(t): return t != u)
+		"row0", "row1", "row2": list = b.living(u.side).filter(func(t): return t.row == int(to[3]))
+		"foes": list = foes
+		"foe_row0", "foe_row1", "foe_row2": list = foes.filter(func(t): return t.row == int(to[7]))
+		"foe_random":
+			list = []
+			while list.size() < int(e.get("n", 1)) and not foes.is_empty(): list.append(foes.pop_at(b.rng.randi() % foes.size()))
+		_: push_error("Unknown effect group: " + to)
+	return list.filter(func(t): return t.tone in e.tones) if e.has("tones") else list
+
+## Teammates answer once per action to the harmful effects it landed, whoever caused them.
+static func _react_to_inflicted(b: CombatManager, u: Combatant) -> void:
+	if b.inflicted.is_empty() or b.finished(): return
+	var landed := b.inflicted.duplicate()
+	for a in b.living(u.side): PassiveAbilityManager.trigger(b, a, "on_inflict", landed.values(), {"inflicted": landed.keys()})
+
 static func _damage(b: CombatManager, u: Combatant, a: Dictionary, e: Dictionary, list: Array, boost: float) -> void:
-	var random: bool = a.get("target", {}).get("shape", "") == "random"
+	var random: bool = not e.has("to") and a.get("target", {}).get("shape", "") == "random"
 	var wide := list.size() > 1 and not random
 	var melee: bool = a.get("move", false)
 	for h in int(e.get("hits", 1)):

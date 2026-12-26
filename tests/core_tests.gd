@@ -12,7 +12,7 @@ func _ready() -> void:
 	for i in 3: Save.erase(i)
 	var part := OS.get_environment("PART")
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -197,10 +197,10 @@ func _statuses() -> void:
 	for i in 5:
 		StatusEffectManager.apply(b, a, t, {"id": "burn", "turns": 2}, true)
 		StatusEffectManager.apply(b, a, t, {"id": "bleed", "turns": 3}, true)
-	ok(t.status.burn.stacks == 1 and t.status.burn.turns == 2 and t.status.bleed.stacks == 3, "11 refresh and capped stacks")
+	ok(t.status.burn.stacks == 2 and t.status.burn.turns == 2 and t.status.bleed.stacks == 3, "11 refresh and capped stacks")
 	var hp := t.hp
 	StatusEffectManager.tick(b, t)
-	ok(t.hp == hp - 28 - 48, "9 burn 28 + bleed 16 x3")
+	ok(t.hp == hp - 40 - 48, "9 burn 20 x2 + bleed 16 x3")
 	for i in 3: StatusEffectManager.expire(b, t)
 	ok(t.status.is_empty(), "9 all expire")
 	StatusEffectManager.give_shield(b, t, t, 100)
@@ -253,6 +253,56 @@ func _numbers() -> void:
 	ok(DamageCalculator.hit_chance(b, b.units[0], b.units[1]) == 1.0, "accuracy cap")
 	b.units[1].stats.eva = 500
 	ok(DamageCalculator.hit_chance(b, b.units[0], b.units[1]) == 0.6, "evasion cap")
+
+# rows, combos and the states added in 0.5.0
+func _combos() -> void:
+	var b := mk([dummy("a", 0), dummy("b", 1), dummy("c", 2)], [dummy("x", 0), dummy("y", 1), dummy("z", 2)])
+	var u: Combatant = b.units[0]
+	var x: Combatant = b.units[3]
+	var ids := func(e: Dictionary) -> Array: return AbilityManager.group(b, u, e, [x]).map(func(t): return t.idx)
+	ok(ids.call({"to": "row1"}) == [1] and ids.call({"to": "others"}) == [1, 2] and ids.call({"to": "foe_row2"}) == [5] and ids.call({}) == [3], "groups pick the right fighters")
+	ok(ids.call({"to": "allies", "tones": ["ember"]}).is_empty() and ids.call({"to": "allies", "tones": ["gale"]}).size() == 3, "tones narrow a group")
+	ok(who(b, 0, {"side": "enemy", "pick": "row1", "shape": "row", "pierce": true}) == [4], "aims at the Assault row")
+	b.units[4].hp = 0
+	ok(who(b, 0, {"side": "enemy", "pick": "row1", "shape": "row", "pierce": true}).size() == 1, "an empty row falls back to a neighbour")
+	var give := func(t: Combatant, id: String, n := 2) -> void: StatusEffectManager.apply(b, u, t, {"id": id, "turns": n}, true)
+	give.call(x, "wither")
+	x.hp = 500
+	b.heal(b.units[5], x, 100)
+	ok(x.hp == 500, "Withered cannot be healed")
+	give.call(x, "hollow")
+	b.energy(x, 30)
+	ok(x.energy == 0, "Hollow gains no Resonance")
+	give.call(x, "dodge")
+	b.strike(u, x, {"type": "phys", "coef": 1.0}, 1.0, false, false, false)
+	ok(x.hp == 500 and not x.has("dodge"), "Afterimage avoids one attack")
+	give.call(x, "blaze")
+	AbilityManager.effect(b, u, {}, "", {"do": "dispel", "count": 9}, [x])
+	ok(x.has("blaze"), "Blazing Heart cannot be stripped")
+	give.call(x, "clear")
+	ok(not StatusEffectManager.apply(b, u, x, {"id": "chaos", "turns": 1, "chance": 100}), "Clear Mind stops Bewildered")
+	give.call(x, "burn"); give.call(x, "burn")
+	AbilityManager.effect(b, u, {}, "", {"do": "burst", "id": "burn", "coef": 1.0, "type": "phys"}, [x])
+	ok(not x.has("burn") and x.hp < 330, "setting off Burn uses it up and counts both stacks")
+	x.hp = 1000
+	x.status.clear()
+	give.call(x, "toll", 1)
+	StatusEffectManager.expire(b, x)
+	ok(x.hp == 1000 - int(CharacterStats.value(b, u, "patk") * 1.7), "Death Toll strikes when it runs out")
+	var hurt_friend := false
+	for i in 30:
+		var c := mk([dummy("a")], [dummy("x", 0), dummy("y", 0, 1)], {"seed": i + 1})
+		StatusEffectManager.apply(c, c.units[0], c.units[1], {"id": "chaos", "turns": 1}, true)
+		c._turn(c.units[1])
+		if c.units[2].hp < 1000: hurt_friend = true
+	ok(hurt_friend, "Bewildered fighters hit friends too")
+	b = mk([dummy("t", 1, 0, {"skills": ["claw", "toma_2"]}), dummy("h", 1, 1, {"passives": ["homurei_team"]})], [dummy("x", 0, 0, {"stats": {"hp": 9000, "res": -90}})])
+	b.units[1].energy = 0
+	for i in 4: hit(b, 0, "toma_2")
+	ok(b.units[1].energy > 40, "Homurei answers an ally's Burn")
+	ok(FormationManager.bonds(Db.synergies, [{"id": "a", "row": 0, "tone": "ember"}, {"id": "b", "row": 0, "tone": "ember"}, {"id": "c", "row": 0, "tone": "ember"}]).any(func(s): return s.id == "choir"), "three of one tone bond")
+	ok(Synergy.score("homurei", "toma") > Synergy.score("homurei", "shiori") and Synergy.score("toma", "homurei") == Synergy.score("homurei", "toma"), "adviser knows the fire pair")
+	for id in Db.heroes: ok(Synergy.partners(id, Db.heroes.keys()).size() >= 3, id + " has partners")
 
 # 13
 func _passives() -> void:

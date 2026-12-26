@@ -30,6 +30,10 @@ static func _one(b: CombatManager, u: Combatant, k: String, v: Variant, t: Comba
 		"target_row": return t != null and t.row == int(v)
 		"target_class": return t != null and t.cls == str(v)
 		"target_hp_below": return t != null and t.pct() < float(v)
+		"target_tone": return t != null and t.tone in v
+		"ally_alive": return v.all(func(id): return allies.any(func(a): return a.id == id))
+		"ally_lacks": return allies.any(func(a): return a.row == int(v[0]) and not a.has(v[1]))
+		"foe_has_min": return foes.filter(func(f): return f.has(v[0])).size() >= int(v[1])
 		"melee": return extra.get("melee", false) == bool(v)
 	push_error("Unknown combat condition: " + k)
 	return false

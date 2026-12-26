@@ -32,7 +32,8 @@
   "class": "assault",
   "passives": [
    "desperate",
-   "resonant_edge"
+   "resonant_edge",
+   "toma_team"
   ],
   "ai": [
    {
@@ -83,7 +84,8 @@
   "class": "support",
   "passives": [
    "note",
-   "small_bell"
+   "small_bell",
+   "suzune_team"
   ],
   "ai": [
    {
@@ -154,7 +156,8 @@
   "class": "vanguard",
   "passives": [
    "rooted",
-   "interpose"
+   "interpose",
+   "daigo_team"
   ],
   "ai": [
    {
@@ -224,7 +227,8 @@
   "class": "support",
   "passives": [
    "cold",
-   "overdue"
+   "overdue",
+   "shiori_team"
   ],
   "ai": [
    {
@@ -292,7 +296,8 @@
   "class": "vanguard",
   "passives": [
    "breaker",
-   "furnace"
+   "furnace",
+   "akane_team"
   ],
   "ai": [
    {
@@ -373,7 +378,8 @@
   "class": "assault",
   "passives": [
    "tithe",
-   "hunter"
+   "hunter",
+   "rin_team"
   ],
   "ai": [
    {
@@ -487,11 +493,17 @@
   "class": "assault",
   "passives": [
    "yorunagi_p1",
-   "yorunagi_p2"
+   "yorunagi_p2",
+   "yorunagi_team"
   ],
   "ai": [
    {
-    "use": "yorunagi_u"
+    "use": "yorunagi_u",
+    "if": {
+     "target_has": [
+      "mark"
+     ]
+    }
    },
    {
     "use": "yorunagi_3",
@@ -509,6 +521,12 @@
     "use": "yorunagi_4",
     "if": {
      "enemies_min": 2
+    }
+   },
+   {
+    "use": "yorunagi_u",
+    "if": {
+     "round_min": 4
     }
    }
   ],
@@ -551,7 +569,8 @@
   "class": "vanguard",
   "passives": [
    "ryusen_p1",
-   "ryusen_p2"
+   "ryusen_p2",
+   "ryusen_team"
   ],
   "ai": [
    {
@@ -614,16 +633,32 @@
   "class": "assault",
   "passives": [
    "homurei_p1",
-   "homurei_p2"
+   "homurei_p2",
+   "homurei_team"
   ],
   "ai": [
    {
-    "use": "homurei_u"
+    "use": "homurei_u",
+    "if": {
+     "foe_has_min": [
+      "burn",
+      2
+     ]
+    }
    },
    {
     "use": "homurei_4",
     "if": {
      "ally_hp_below": 0.45
+    }
+   },
+   {
+    "use": "homurei_2"
+   },
+   {
+    "use": "homurei_u",
+    "if": {
+     "round_min": 3
     }
    },
    {
@@ -633,9 +668,6 @@
       "atk_up"
      ]
     }
-   },
-   {
-    "use": "homurei_2"
    }
   ],
   "face": [
@@ -677,7 +709,8 @@
   "class": "vanguard",
   "passives": [
    "ikazu_p1",
-   "ikazu_p2"
+   "ikazu_p2",
+   "ikazu_team"
   ],
   "ai": [
    {
@@ -737,7 +770,8 @@
   "class": "support",
   "passives": [
    "senrei_p1",
-   "senrei_p2"
+   "senrei_p2",
+   "senrei_team"
   ],
   "ai": [
    {
@@ -813,11 +847,17 @@
   "class": "assault",
   "passives": [
    "hagane_p1",
-   "hagane_p2"
+   "hagane_p2",
+   "hagane_team"
   ],
   "ai": [
    {
-    "use": "hagane_u"
+    "use": "hagane_u",
+    "if": {
+     "target_has": [
+      "bleed"
+     ]
+    }
    },
    {
     "use": "hagane_3",
@@ -833,6 +873,12 @@
    },
    {
     "use": "hagane_2"
+   },
+   {
+    "use": "hagane_u",
+    "if": {
+     "round_min": 4
+    }
    }
   ],
   "face": [
@@ -881,7 +927,13 @@
     "use": "yumekaze_u"
    },
    {
-    "use": "yumekaze_3"
+    "use": "yumekaze_3",
+    "if": {
+     "ally_lacks": [
+      1,
+      "atk_up"
+     ]
+    }
    },
    {
     "use": "yumekaze_2"
@@ -929,7 +981,8 @@
   "class": "support",
   "passives": [
    "shijima_p1",
-   "shijima_p2"
+   "shijima_p2",
+   "shijima_team"
   ],
   "ai": [
    {
@@ -987,7 +1040,8 @@
   "class": "support",
   "passives": [
    "kanenari_p1",
-   "kanenari_p2"
+   "kanenari_p2",
+   "kanenari_team"
   ],
   "ai": [
    {

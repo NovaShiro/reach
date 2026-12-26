@@ -42,7 +42,7 @@ A repeated effect refreshes its duration. Only stacking ones add up.
 
 | Effect | Kind | What it does |
 |---|---|---|
-| Burn | debuff | Loses health each turn. |
+| Burn | debuff | Loses health each turn. Stacks up to 2. |
 | Bleed | debuff | Loses health each turn. Stacks up to 3. |
 | Poison | debuff | Loses 3% of full health each turn and is healed 25% less. Stacks up to 2. |
 | Stunned | control | Misses its next turn. |
@@ -64,8 +64,26 @@ A repeated effect refreshes its duration. Only stacking ones add up.
 | Counter | buff | Strikes back when hit up close. |
 | Steadfast | buff | Cannot be Stunned or Frozen. |
 | Drawing Breath | buff | A devastating attack is coming! |
+| Bewildered | control | Lashes out at anyone nearby, friend or foe. |
+| Hollow | debuff | Gains no Resonance, so cannot build towards an ultimate. |
+| Withered | debuff | Cannot be healed. |
+| Death Toll | debuff | When it runs out, the bell rings: heavy damage all at once. |
+| Blazing Heart | buff | Deals 25% more damage. Cannot be stripped away. |
+| Oathbound | buff | Takes 20% less damage and resists effects better. Cannot be stripped away. |
+| Clear Mind | buff | Cannot be Stunned, Frozen, Silenced, Rooted or Bewildered. |
+| Afterimage | buff | The next attack misses. |
 
 After being Stunned or Frozen, a fighter is Steadfast for a short time, so nobody can be locked forever.
+
+## Skills in parts
+One skill can do several things to different groups. Each part of a skill in `data/skills.json` may name its own group with `to`: `self`, `allies`, `others`, `row0` to `row2` (the ally Vanguard, Assault and Support rows), `foes`, `foe_row0` to `foe_row2`, `foe_random` (with `n`). `tones` narrows a group to those elements. `burst` sets off an effect that is already on the target, using it up. The style is modelled on Unlimited Ninja; the fighters and skills are our own.
+
+After editing skills run `python3 tools/describe_skills.py`, which writes the descriptions from the rules.
+
+## Teamwork
+Fighters help each other in four ways: they help a row, their aura favours an element or row, they cause an effect another fighter profits from, or they answer when an ally causes it (`on_inflict`, once per action). `src/core/synergy.gd` reads this from the data to show "Works well with", rate a team and build the recommended one.
+
+`tests/pairs.tscn` measures it by playing. Run it plain for pairs, or with `TEAMS=1` for whole teams. At 0.5.0 the 40 best matched teams did 42% better in battle than the 40 worst matched of the same roles, although their members were about 19% weaker alone.
 
 ## Team bonds
 - **Bell and Ringer**: Toma +8% damage. Suzune +8% healing.
@@ -74,6 +92,18 @@ After being Stunned or Frozen, a fighter is Steadfast for a short time, so nobod
 - **Quench**: Akane +15% damage to Frozen or Slowed enemies. Shiori +8% health.
 - **The Last Page**: Both gain 8% Speed.
 - **Lamp and Gate**: Rin +10 critical chance. Daigo +8% defences.
+- **Day and Night**: Asahiko +10% damage. Yorunagi +10 critical chance.
+- **Storm over the River**: Ryusen +10% health. Ikazu gains 4 extra Resonance each turn.
+- **Ashes and Lotus**: Homurei is healed 15% more. Senrei +10% healing.
+- **Cast from One Forge**: Hagane +12% physical attack. Kanenari takes 10% less damage.
+- **Sleep and Silence**: Both gain 12% spiritual attack.
+- **Borrowed Flame**: Toma +10% damage. Homurei gains 4 extra Resonance each turn.
+- **Two Sickle Moons**: Rin +10 critical chance. Yorunagi +8% damage.
+- **Master Smiths**: Akane +10% defences. Hagane +20 critical damage.
+- **Great Bell, Small Bell**: Suzune +10% healing. Kanenari gains 4 extra Resonance each turn.
+- **Frozen River**: Shiori +15% damage to Frozen or Slowed enemies. Ryusen +8% defences.
+- **Under One Roof**: Daigo is healed 15% more. Senrei takes 10% less damage.
+- **One Voice**: Three fighters of the same tone: whole team +6% attack and +6 resistance.
 - **Three Rows Held**: Every row has a fighter: whole team +5% health and attack.
 
 ## Rank and stars

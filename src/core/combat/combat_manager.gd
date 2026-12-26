@@ -12,6 +12,7 @@ var objective: Dictionary
 var round_n := 0
 var acting := -1
 var reacting := false
+var inflicted := {} # harmful effects landed by the current action: id -> last target
 var events: Array = []
 var outcome := ""
 var reason := ""
@@ -86,7 +87,11 @@ func _turn(u: Combatant) -> void:
 			var bonus := int(CharacterStats.mod(self, u, "energy"))
 			if bonus > 0: energy(u, bonus)
 			var id := CombatAI.choose(self, u)
-			if id == "":
+			var near := units.filter(func(x): return x.alive() and x != u)
+			if u.has("chaos") and StatusEffectManager.prevented(self, u, "move") == "":
+				id = u.skills.filter(func(k): return db.skills[k].kind == "basic")[0]
+				AbilityManager.execute(self, u, id, [near[rng.randi() % near.size()]])
+			elif id == "":
 				energy(u, 15)
 				emit("wait", {"dst": u.idx})
 			else: AbilityManager.execute(self, u, id)
@@ -136,6 +141,10 @@ func summon(id: String, side: int, row: int, slot: int, lv: int) -> void:
 
 # ---- results of effects ----
 func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool, pierce: bool, melee: bool) -> void:
+	if t.has("dodge"): # one attack slips past, then the image is gone
+		StatusEffectManager.remove(self, t, "dodge")
+		emit("miss", {"src": u.idx, "dst": t.idx})
+		return
 	var r := DamageCalculator.roll(self, u, t, e, boost, wide, pierce)
 	if r.miss:
 		emit("miss", {"src": u.idx, "dst": t.idx})
@@ -187,7 +196,7 @@ func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
 
 ## Never revives: a fallen fighter only returns through revive().
 func heal(u: Combatant, t: Combatant, amount: int) -> void:
-	if not t.alive(): return
+	if not t.alive() or t.has("wither"): return
 	var x := float(amount) * (1.0 + CharacterStats.mod(self, t, "healed"))
 	if u != null: x *= 1.0 + CharacterStats.mod(self, u, "heal")
 	var real := clampi(int(x), 0, t.max_hp - t.hp)
@@ -209,6 +218,7 @@ func revive(t: Combatant, pct: float) -> void:
 			return
 
 func energy(u: Combatant, n: int) -> void:
+	if n > 0 and u.has("hollow"): return
 	u.energy = clampi(u.energy + n, 0, 100)
 
 ## Builds an enemy from data at a level. rank: "", "elite" or "boss".

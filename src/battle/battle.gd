@@ -394,6 +394,13 @@ func _begin_action(h: Dictionary) -> void:
 		await wait(0.3)
 	if skipping: return
 	var foes: Array = h.targets.filter(func(i): return views[i].u.side != v.u.side)
+	if foes.is_empty() and s.target.side == "enemy": # Bewildered: turns on a friend
+		foes = h.targets
+		var way := 1.0 if views[foes[0]].home.x >= v.home.x else -1.0
+		if way != _dir:
+			_dir = way
+			v.sprite.scale.x = -absf(v.sprite.scale.x) # leap_home turns it back
+		_pop(v, "Bewildered!", Color("ff9ae0"), 24, -26)
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
 	if _swings and not foes.is_empty() and v.u.id != "gong" and (s.get("move", false) or (_big and _multi)):
@@ -771,7 +778,7 @@ func _play(ev: Array) -> void:
 			continue
 		if not e.has("dst"): continue
 		var v := views[e.dst]
-		if e.t == "dmg" and not e.has("dot") and _effect != "" and (hit.has(e.dst) or (_multi and not hit.is_empty())):
+		if e.t == "dmg" and not e.has("dot") and not e.has("burst") and _effect != "" and (hit.has(e.dst) or (_multi and not hit.is_empty())):
 			hit.clear()
 			await _next_swing(v)
 			if skipping: return
@@ -781,6 +788,9 @@ func _play(ev: Array) -> void:
 		match e.t:
 			"dmg":
 				hit[e.dst] = 1
+				if e.has("burst"): # an effect set off by a teammate's follow-up
+					_pop(v, "%s!" % Db.statuses[e.burst].name, Color("ffd24a"), 30, -26)
+					Vfx.make(fx, "ring", v.chest(), Color("ff8a3a") if e.burst == "burn" else Color("ff5a70"), 0.5)
 				if e.has("dot"): _pop(v, str(e.amt), Color("ff8a5a") if e.dot == "burn" else (Color("a8e060") if e.dot == "poison" else Color("ff5a70")), 28)
 				else:
 					_number(v, e.amt, e.get("crit", false), e.get("weak", false), e.get("strong", false))
@@ -899,7 +909,7 @@ func _name_bar(u: Dictionary, text: String) -> void:
 	if not at.is_empty():
 		var ts := art.texture.get_size()
 		art.size = ts * 0.62
-		ay = h * 0.52 - art.size.y * float(at[1])
+		ay = h * 0.66 - art.size.y * float(at[1])
 		x += art.size.x * (0.5 - float(at[0])) * (1 if left else -1)
 	art.position = Vector2(x - art.size.x / 2 + (-260 if left else 260), ay)
 	n.position.x = size.x * 0.25 + (160 if left else -160)

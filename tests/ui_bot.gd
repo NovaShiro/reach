@@ -244,6 +244,7 @@ func film() -> void:
 	for id in OS.get_environment("MOVES").split(","):
 		var s: Dictionary = Db.skills[id]
 		var tg: Array = [foes[0]] if s.target.shape in ["one", "random"] else foes.slice(0, 5)
+		if OS.get_environment("CHAOS") != "": tg = [b.views.filter(func(v): return v.u.side == src.u.side and v != src)[0].u.idx]
 		if s.target.side == "ally": tg = b.views.filter(func(v): return v.u.side == src.u.side).map(func(v): return v.u.idx).slice(0, 1 if s.target.shape == "one" else 5)
 		var ev := []
 		for i in tg:
@@ -270,6 +271,12 @@ func gods() -> void:
 	await Nav.go("ui/team")
 	await w(0.6)
 	await shot("40_team_" + OS.get_environment("STAGE"))
+	Nav.screen._choose("homurei")
+	await w(0.5)
+	await shot("40b_pick_" + OS.get_environment("STAGE"))
+	Nav.screen._choose("homurei")
+	await press("Recommended")
+	await shot("40c_rec_" + OS.get_environment("STAGE"))
 	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5})
 	for i in 9:
 		await w(1.3)

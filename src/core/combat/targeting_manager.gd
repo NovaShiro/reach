@@ -47,5 +47,6 @@ static func _score(b: CombatManager, u: Combatant, x: Combatant, how: String) ->
 		"strongest": return -maxf(CharacterStats.value(b, x, "patk"), CharacterStats.value(b, x, "satk"))
 		"fastest": return -CharacterStats.value(b, x, "spd")
 		"support": return (0.0 if x.cls == "support" else 100.0) - x.row * 10 + near
+		"row0", "row1", "row2": return absi(x.row - int(how[3])) * 100000.0 + near # that row, or the closest one still standing
 		"rear": return -x.row * 100000.0 + x.hp
 	return near

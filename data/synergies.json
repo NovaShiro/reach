@@ -103,6 +103,206 @@
   }
  },
  {
+  "id": "day",
+  "name": "Day and Night",
+  "needs": [
+   "asahiko",
+   "yorunagi"
+  ],
+  "desc": "Asahiko +10% damage. Yorunagi +10 critical chance.",
+  "each": {
+   "asahiko": {
+    "deal": 0.1
+   },
+   "yorunagi": {
+    "crit": 10
+   }
+  }
+ },
+ {
+  "id": "storm",
+  "name": "Storm over the River",
+  "needs": [
+   "ryusen",
+   "ikazu"
+  ],
+  "desc": "Ryusen +10% health. Ikazu gains 4 extra Resonance each turn.",
+  "each": {
+   "ryusen": {
+    "hp": 0.1
+   },
+   "ikazu": {
+    "energy": 4
+   }
+  }
+ },
+ {
+  "id": "ashes",
+  "name": "Ashes and Lotus",
+  "needs": [
+   "homurei",
+   "senrei"
+  ],
+  "desc": "Homurei is healed 15% more. Senrei +10% healing.",
+  "each": {
+   "homurei": {
+    "healed": 0.15
+   },
+   "senrei": {
+    "heal": 0.1
+   }
+  }
+ },
+ {
+  "id": "cast",
+  "name": "Cast from One Forge",
+  "needs": [
+   "hagane",
+   "kanenari"
+  ],
+  "desc": "Hagane +12% physical attack. Kanenari takes 10% less damage.",
+  "each": {
+   "hagane": {
+    "patk": 0.12
+   },
+   "kanenari": {
+    "taken": -0.1
+   }
+  }
+ },
+ {
+  "id": "sleep",
+  "name": "Sleep and Silence",
+  "needs": [
+   "yumekaze",
+   "shijima"
+  ],
+  "desc": "Both gain 12% spiritual attack.",
+  "each": {
+   "yumekaze": {
+    "satk": 0.12
+   },
+   "shijima": {
+    "satk": 0.12
+   }
+  }
+ },
+ {
+  "id": "borrowed",
+  "name": "Borrowed Flame",
+  "needs": [
+   "toma",
+   "homurei"
+  ],
+  "desc": "Toma +10% damage. Homurei gains 4 extra Resonance each turn.",
+  "each": {
+   "toma": {
+    "deal": 0.1
+   },
+   "homurei": {
+    "energy": 4
+   }
+  }
+ },
+ {
+  "id": "sickles",
+  "name": "Two Sickle Moons",
+  "needs": [
+   "rin",
+   "yorunagi"
+  ],
+  "desc": "Rin +10 critical chance. Yorunagi +8% damage.",
+  "each": {
+   "rin": {
+    "crit": 10
+   },
+   "yorunagi": {
+    "deal": 0.08
+   }
+  }
+ },
+ {
+  "id": "smiths",
+  "name": "Master Smiths",
+  "needs": [
+   "akane",
+   "hagane"
+  ],
+  "desc": "Akane +10% defences. Hagane +20 critical damage.",
+  "each": {
+   "akane": {
+    "pdef": 0.1,
+    "sdef": 0.1
+   },
+   "hagane": {
+    "critdmg": 20
+   }
+  }
+ },
+ {
+  "id": "bells",
+  "name": "Great Bell, Small Bell",
+  "needs": [
+   "suzune",
+   "kanenari"
+  ],
+  "desc": "Suzune +10% healing. Kanenari gains 4 extra Resonance each turn.",
+  "each": {
+   "suzune": {
+    "heal": 0.1
+   },
+   "kanenari": {
+    "energy": 4
+   }
+  }
+ },
+ {
+  "id": "ice",
+  "name": "Frozen River",
+  "needs": [
+   "shiori",
+   "ryusen"
+  ],
+  "desc": "Shiori +15% damage to Frozen or Slowed enemies. Ryusen +8% defences.",
+  "each": {
+   "shiori": {
+    "deal_vs_cold": 0.15
+   },
+   "ryusen": {
+    "pdef": 0.08,
+    "sdef": 0.08
+   }
+  }
+ },
+ {
+  "id": "shelter",
+  "name": "Under One Roof",
+  "needs": [
+   "daigo",
+   "senrei"
+  ],
+  "desc": "Daigo is healed 15% more. Senrei takes 10% less damage.",
+  "each": {
+   "daigo": {
+    "healed": 0.15
+   },
+   "senrei": {
+    "taken": -0.1
+   }
+  }
+ },
+ {
+  "id": "choir",
+  "name": "One Voice",
+  "same_tone": 3,
+  "desc": "Three fighters of the same tone: whole team +6% attack and +6 resistance.",
+  "all": {
+   "patk": 0.06,
+   "satk": 0.06,
+   "res": 6
+  }
+ },
+ {
   "id": "full",
   "name": "Three Rows Held",
   "rows": 3,

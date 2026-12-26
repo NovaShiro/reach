@@ -33,10 +33,12 @@ static func apply(b: CombatManager, u: Combatant, t: Combatant, e: Dictionary, f
 	var old: Dictionary = t.status.get(id, {"turns": 0, "stacks": 0, "power": 0.0})
 	var power := 0.0
 	if d.has("dot"): power = CharacterStats.value(b, u, d.stat) * float(d.dot)
+	elif d.has("ends"): power = CharacterStats.value(b, u, d.stat) # falls all at once when it runs out
 	# An effect gained during its owner's own turn must not lose a turn immediately.
 	var turns := int(e.turns) + (1 if b.acting == t.idx else 0)
 	t.status[id] = {"turns": maxi(int(old.turns), turns), "stacks": mini(int(old.stacks) + 1, int(d.get("max_stacks", 1))), "power": maxf(old.power, power)}
 	b.emit("status", {"dst": t.idx, "id": id, "on": true})
+	if u.side != t.side and not b.reacting: b.inflicted[id] = t
 	return true
 
 static func give_shield(b: CombatManager, u: Combatant, t: Combatant, amount: int) -> void:
@@ -64,6 +66,10 @@ static func expire(b: CombatManager, u: Combatant) -> void:
 		if not u.status.has(id): continue
 		u.status[id].turns -= 1
 		if u.status[id].turns > 0: continue
+		var end := info(b, id)
+		var power: float = u.status[id].power
 		remove(b, u, id)
+		if end.has("ends"): b.hurt(null, u, maxi(1, int(power * float(end.ends) * (0.6 if u.rank == "boss" else 1.0))), {"dot": id})
+		if not u.alive(): return
 		var after: String = info(b, id).get("after", "")
 		if after != "": u.status[after] = {"turns": 1, "stacks": 1, "power": 0.0}

@@ -118,13 +118,36 @@ func recommend() -> void:
 	var ids: Array = s.heroes.keys()
 	ids.sort_custom(func(a, b): return power(a) > power(b))
 	s.team = []
-	# Always bring one healer if there is one.
-	var pick := ids.slice(0, 5)
-	var healers := ids.filter(func(id): return Db.heroes[id].role == "Healer" or id == "suzune")
-	if pick.size() == 5 and not healers.is_empty() and not healers.any(func(id): return pick.has(id)): pick[4] = healers[0]
-	for id in pick: _place(id)
+	for id in best_team(ids.slice(0, 16)): _place(id)
 	save()
 	changed.emit()
+
+## Weighs strength against teamwork: a match point is worth about 1.2% (measured by tests/pairs.tscn).
+## Brings a Vanguard and a Support fighter whenever there is one, and a healer or shielder with them.
+func best_team(ids: Array) -> Array:
+	if ids.size() <= 5: return ids
+	var pw := ids.map(func(id): return float(power(id)))
+	var match_ := []
+	for a in ids: match_.append(ids.map(func(b): return Synergy.score(a, b) if a < b else 0))
+	for a in ids.size(): for b in ids.size(): match_[a][b] = maxi(match_[a][b], match_[b][a])
+	var role := ids.map(func(id): return FormationManager.CLASS_ROW[Db.heroes[id]["class"]])
+	var have := [0, 0, 0]
+	for r in role: have[r] += 1
+	var best := []
+	var top := -1.0
+	var n := ids.size()
+	for a in n: for b in range(a + 1, n): for c in range(b + 1, n): for d in range(c + 1, n): for e in range(d + 1, n):
+		var t := [a, b, c, d, e]
+		var got := [0, 0, 0]
+		for x in t: got[role[x]] += 1
+		if got[0] < mini(1, have[0]) or got[2] < mini(1, have[2]) or got[0] > 3 or got[1] > 3 or got[2] > 3: continue
+		var m := 0
+		for x in 5: for y in range(x + 1, 5): m += match_[t[x]][t[y]]
+		var v: float = (pw[a] + pw[b] + pw[c] + pw[d] + pw[e]) * (1.0 + 0.012 * m) * (1.0 if got[0] <= 2 and got[2] <= 2 else 0.85)
+		if v > top:
+			top = v
+			best = t
+	return best.map(func(x): return ids[x])
 
 ## Level growth plus equipment, before formation and battle effects.
 func stats(id: String) -> Dictionary:

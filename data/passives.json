@@ -224,12 +224,16 @@
  },
  "asahiko_p1": {
   "name": "Noon Standard",
-  "desc": "All allies deal 12% more damage.",
+  "desc": "While Asahiko stands, Ember and Dawn allies deal 20% more damage.",
   "when": "always",
   "scope": "allies",
   "mods": {
-   "deal": 0.12
-  }
+   "deal": 0.2
+  },
+  "tones": [
+   "ember",
+   "dawn"
+  ]
  },
  "asahiko_p2": {
   "name": "Early to Rise",
@@ -258,9 +262,8 @@
  },
  "yorunagi_p2": {
   "name": "Waxing",
-  "desc": "On a kill, grants Keen to this fighter for 3 turns.",
+  "desc": "Defeating an enemy gives Keen for 3 turns and 25 Resonance.",
   "when": "on_kill",
-  "scope": "self",
   "effects": [
    {
     "do": "status",
@@ -268,16 +271,21 @@
     "turns": 3,
     "chance": 100,
     "to": "self"
+   },
+   {
+    "do": "energy",
+    "amount": 25,
+    "to": "self"
    }
   ]
  },
  "ryusen_p1": {
   "name": "River Ward",
-  "desc": "All allies take 10% less damage.",
+  "desc": "While Ryusen stands, all allies take 6% less damage.",
   "when": "always",
   "scope": "allies",
   "mods": {
-   "taken": -0.1
+   "taken": -0.06
   }
  },
  "ryusen_p2": {
@@ -399,17 +407,18 @@
  },
  "yumekaze_p1": {
   "name": "Dreamwalker",
-  "desc": "This fighter deals 25% more damage against targets with Stunned or Slow.",
+  "desc": "While Yumekaze stands, all allies deal 15% more damage to Bewildered, Stunned or Frozen enemies.",
   "when": "always",
-  "scope": "self",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.15
+  },
   "if": {
    "target_has": [
+    "chaos",
     "stun",
-    "slow"
+    "freeze"
    ]
-  },
-  "mods": {
-   "deal": 0.25
   }
  },
  "yumekaze_p2": {
@@ -445,24 +454,217 @@
  },
  "kanenari_p1": {
   "name": "First Toll",
-  "desc": "At battle start, all allies gain 25 Resonance.",
+  "desc": "The battle opens with every ally gaining 15 Resonance.",
   "when": "battle_start",
   "scope": "self",
   "effects": [
    {
     "do": "energy",
-    "amount": 25,
+    "amount": 15,
     "to": "allies"
    }
   ]
  },
  "kanenari_p2": {
   "name": "Rallying Tone",
-  "desc": "All allies deal 10% more damage.",
+  "desc": "While Kanenari stands, allies with Attack Up or Blazing Heart deal 8% more damage.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.08
+  },
+  "if": {
+   "self_has": [
+    "atk_up",
+    "blaze"
+   ]
+  }
+ },
+ "toma_team": {
+  "name": "Pass the Flame",
+  "desc": "When an ally Burns an enemy, Toma gains 12 Resonance.",
+  "when": "on_inflict",
+  "on": [
+   "burn"
+  ],
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 12,
+    "to": "self"
+   }
+  ]
+ },
+ "suzune_team": {
+  "name": "Hold the Line",
+  "desc": "While Suzune stands, the ally Vanguard row takes 8% less damage.",
+  "when": "always",
+  "scope": "row0",
+  "mods": {
+   "taken": -0.08
+  }
+ },
+ "daigo_team": {
+  "name": "Behind the Gate",
+  "desc": "While Daigo stands, the ally Support row has 10% more defence and takes 8% less damage.",
+  "when": "always",
+  "scope": "row2",
+  "mods": {
+   "taken": -0.08,
+   "pdef": 0.1,
+   "sdef": 0.1
+  }
+ },
+ "shiori_team": {
+  "name": "Chill in the Air",
+  "desc": "While Shiori stands, all allies deal 12% more damage to Slowed or Frozen enemies.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.12
+  },
+  "if": {
+   "target_has": [
+    "slow",
+    "freeze"
+   ]
+  }
+ },
+ "akane_team": {
+  "name": "Strike While Hot",
+  "desc": "When an ally Slows or Freezes an enemy, Akane gains 14 Resonance.",
+  "when": "on_inflict",
+  "on": [
+   "slow",
+   "freeze"
+  ],
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 14,
+    "to": "self"
+   }
+  ]
+ },
+ "rin_team": {
+  "name": "Scent of Blood",
+  "desc": "While Rin stands, all allies deal 10% more damage to Marked enemies.",
   "when": "always",
   "scope": "allies",
   "mods": {
    "deal": 0.1
+  },
+  "if": {
+   "target_has": [
+    "mark"
+   ]
   }
+ },
+ "yorunagi_team": {
+  "name": "Moonlit Hunt",
+  "desc": "When an ally Marks an enemy or makes it Bleed, Yorunagi gains 12 Resonance.",
+  "when": "on_inflict",
+  "on": [
+   "mark",
+   "bleed"
+  ],
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 12,
+    "to": "self"
+   }
+  ]
+ },
+ "ryusen_team": {
+  "name": "Riverbed",
+  "desc": "While Ryusen stands, Tide and Stone allies have 15% more defence.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "pdef": 0.15,
+   "sdef": 0.15
+  },
+  "tones": [
+   "tide",
+   "stone"
+  ]
+ },
+ "homurei_team": {
+  "name": "Fan the Flames",
+  "desc": "When an ally Burns an enemy, Homurei gains 12 Resonance.",
+  "when": "on_inflict",
+  "on": [
+   "burn"
+  ],
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 12,
+    "to": "self"
+   }
+  ]
+ },
+ "ikazu_team": {
+  "name": "Keep the Beat",
+  "desc": "While Ikazu stands, the ally Assault row gains 4 extra Resonance each turn.",
+  "when": "always",
+  "scope": "row1",
+  "mods": {
+   "energy": 4
+  }
+ },
+ "senrei_team": {
+  "name": "Mended Stronger",
+  "desc": "While Senrei stands, allies with Regeneration deal 12% more damage.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.12
+  },
+  "if": {
+   "self_has": [
+    "regen"
+   ]
+  }
+ },
+ "hagane_team": {
+  "name": "Whetstone",
+  "desc": "While Hagane stands, all allies deal 10% more damage to enemies with Defence Down.",
+  "when": "always",
+  "scope": "allies",
+  "mods": {
+   "deal": 0.1
+  },
+  "if": {
+   "target_has": [
+    "def_down"
+   ]
+  }
+ },
+ "shijima_team": {
+  "name": "Hushed Field",
+  "desc": "While Shijima stands, enemy fighters deal 8% less damage.",
+  "when": "always",
+  "scope": "foes",
+  "mods": {
+   "deal": -0.08
+  }
+ },
+ "kanenari_team": {
+  "name": "Every Voice Counts",
+  "desc": "When an ally Stuns or Bewilders an enemy, the ally Assault row gains 6 Resonance.",
+  "when": "on_inflict",
+  "on": [
+   "stun",
+   "chaos"
+  ],
+  "effects": [
+   {
+    "do": "energy",
+    "amount": 6,
+    "to": "row1"
+   }
+  ]
  }
 }

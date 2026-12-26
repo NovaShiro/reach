@@ -85,6 +85,17 @@ func _fill() -> void:
 	for sk in d.skills: r.add_child(_skill(sk, own))
 	r.add_child(UI.label("Always active", 26, UI.GOLD, true))
 	for p in d.passives: r.add_child(UI.para("%s: %s" % [Db.passives[p].name, Db.passives[p].desc], 18))
+	var mates := Synergy.partners(id, Db.heroes.keys()).slice(0, 4)
+	if not mates.is_empty(): r.add_child(UI.label("Works well with", 26, UI.GOLD, true))
+	for f in mates:
+		var row := UI.hbox(12)
+		row.add_child(UI.card(f.id, 66))
+		var why := UI.vbox(2)
+		why.size_flags_horizontal = SIZE_EXPAND_FILL
+		why.add_child(UI.label(Db.unit_name(f.id).get_slice(" ", 0) + ("" if Game.s.heroes.has(f.id) else "  (not with you yet)"), 19, UI.GOLD))
+		for l in f.links.slice(0, 2): why.add_child(UI.para(l.text, 16))
+		row.add_child(why)
+		r.add_child(row)
 	r.add_child(UI.label("Story", 26, UI.GOLD, true))
 	r.add_child(UI.para(d.bio, 19))
 
