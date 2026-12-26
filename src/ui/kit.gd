@@ -97,6 +97,8 @@ static func slot(rarity: int, path: String, amount := "", size := 80.0, face := 
 
 ## A slot showing whatever an offer or reward holds.
 static func goods(it: Dictionary, size := 80.0) -> Control:
+	if it.has("pet"): return slot(int(Db.pets.list[it.pet].rarity), "pets/%s" % it.pet, "", size, true)
+	if it.has("set"): return slot(int(Db.gear.sets[it.set].rarity), "gear/%s_%s" % [it.set, it.get("slot", "weapon")], "", size)
 	if it.has("god"): return slot(5, "units/%s_face" % it.god, "", size, true)
 	if it.has("for"):
 		var s := slot(int(Db.heroes[it["for"]].rarity), "units/%s_face" % it["for"], "%d" % int(it.shards), size, true)
@@ -109,6 +111,8 @@ static func goods(it: Dictionary, size := 80.0) -> Control:
 	return slot(2, "menu/item_crate", "1", size)
 
 static func rarity_of(it: Dictionary) -> int:
+	if it.has("pet"): return int(Db.pets.list[it.pet].rarity)
+	if it.has("set"): return int(Db.gear.sets[it.set].rarity)
 	if it.has("god"): return 5
 	if it.has("for"): return int(Db.heroes[it["for"]].rarity)
 	if it.has("relic"): return 4

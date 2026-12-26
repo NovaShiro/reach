@@ -42,11 +42,14 @@ static func trigger(b: CombatManager, u: Combatant, when: String, targets: Array
 		var id: String = x[0]
 		var p: Dictionary = x[1]
 		if p.has("on") and not p.on.any(func(s): return s in extra.get("inflicted", [])): continue
+		var spent := "%s|%s" % [id, when]
+		if p.has("limit") and int(u.used.get(spent, 0)) >= int(p.limit): continue
 		var t: Combatant = targets[0] if not targets.is_empty() else null
 		if not Conditions.ok(b, u, p.get("if", {}), t, extra): continue
 		if p.has("chance") and b.rng.randf() * 100.0 >= float(p.chance): continue
 		var list := targets
 		if p.has("target"): list = TargetingManager.resolve(b, u, p.target)
+		u.used[spent] = int(u.used.get(spent, 0)) + 1
 		b.emit("passive", {"src": u.idx, "id": id})
 		b.reacting = true
 		for e in p.effects: AbilityManager.effect(b, u, {}, "", e, list)

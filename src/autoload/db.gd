@@ -19,6 +19,9 @@ var tower: Dictionary
 var events: Dictionary
 var items: Dictionary
 var tune: Dictionary
+var gear: Dictionary
+var blades: Dictionary
+var pets: Dictionary
 var combat: Dictionary
 var _tex := {}
 
@@ -36,6 +39,17 @@ func _init() -> void:
 	tower = _load("tower")
 	events = _load("events")
 	items = _load("items")
+	gear = _load("gear")
+	blades = _load("blades")
+	pets = _load("companions")
+	# Every piece of every set is an ordinary item, and every set bonus an ordinary passive.
+	for k in gear.sets:
+		var g: Dictionary = gear.sets[k]
+		for sl in gear.slots: items.bases["%s_%s" % [k, sl]] = {"name": "%s %s" % [g.short, gear.slots[sl].word], "slot": sl, "icon": gear.slots[sl].icon, "stats": gear.slots[sl].stats, "set": k}
+		for i in 3:
+			var p: Dictionary = g.tiers[i].part.duplicate(true)
+			p.merge({"name": g.name, "desc": g.tiers[i].desc})
+			passives["set_%s_%d" % [k, i * 2 + 2]] = p
 	combat = {"skills": skills, "statuses": statuses, "passives": passives, "formation": formation, "synergies": synergies, "enemies": enemies}
 	sheets = _load("sheets")
 	chapters = _load("stages").chapters

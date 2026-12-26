@@ -2,7 +2,7 @@ extends Node
 ## Local saves: three slots, each with a checksum, a backup copy and a version number.
 ## Writes go to a temporary file first, so an interrupted save can never destroy progress.
 
-const VERSION := 3
+const VERSION := 4
 const SLOTS := 3
 var root := "user://saves"
 
@@ -68,6 +68,12 @@ func migrate(d: Dictionary, from: int) -> Dictionary:
 			for k in Db.heroes[id].skills: if not own.has(k): own[k] = 1
 		d.coins = int(d.get("coins", 0)) + int(d.refund)
 		d.merge({"marks": 0, "tower": 0, "week": 0, "week_waves": 0})
+	if from < 4: # six equipment places: the old Armour place is now Robe
+		for id in d.get("heroes", {}):
+			var g: Dictionary = d.heroes[id].get("gear", {})
+			if g.has("armour"):
+				g.robe = g.armour
+				g.erase("armour")
 	return d
 
 func exists(slot: int) -> bool: return FileAccess.file_exists(path(slot)) or FileAccess.file_exists(path(slot) + ".bak")

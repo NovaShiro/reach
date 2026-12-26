@@ -5,7 +5,6 @@ static var tab := "login"
 var args := {}
 var _list: VBoxContainer
 var _side: VBoxContainer
-var _put := 100
 
 func _ready() -> void:
 	Sound.music("town")
@@ -37,15 +36,13 @@ func fill() -> void:
 			n.remove_child(c)
 			c.queue_free()
 	var t := Events.tree()
-	var fr := Events.frog_ready() > 0
 	for x in [["login", "Daily Login", "Claim now" if Events.can_claim() else "Claimed today", Events.can_claim()],
 			["fund", "Growth Funds", "%d running" % Game.s.funds.values().filter(func(n): return int(n) > 0).size(), false],
 			["boss", "Boss of the Day", "%d tries left" % Events.boss_tries(), Events.boss_tries() > 0],
 			["forge", "Daily Forge", "Ready" if int(Game.s.forge_day) < Events.today() else "Done today", int(Game.s.forge_day) < Events.today()],
 			["featured", "Featured Week", "%d of 10" % Events.featured_done(), Events.featured_done() < 10],
 			["tree", "Money Tree", "%d of %d watered" % [int(t.n), int(Db.events.tree.full)], int(t.n) > int(t.taken)],
-			["market", "Black Market", _days("Leaves in" if Events.market_open() else "Back in", Events.market_left()), Events.market_open()],
-			["frog", "Frog Bank", "Collect now" if fr else _days("Closes in" if Events.frog_open() else "Opens in", Events.frog_left()), fr or Events.frog_open()]]:
+			["market", "Black Market", _days("Leaves in" if Events.market_open() else "Back in", Events.market_left()), Events.market_open()]]:
 		var b := UI.button("", func(): _open(x[0]), "gold" if tab == x[0] else "dark", 20, Vector2(280, 62))
 		var l := UI.vbox(-5)
 		l.mouse_filter = MOUSE_FILTER_IGNORE
@@ -204,22 +201,5 @@ func _tree() -> void:
 	_side.add_child(UI.money("gold", n, 30))
 	if n > 0: _side.add_child(UI.button("Pick the Gold", func(): _say("", "+%d Gold" % Events.pick_tree()), "red", 24, Vector2(240, 64)))
 	else: _side.add_child(UI.label("Nothing ripe right now", 19, UI.DIM))
-
-func _frog() -> void:
-	var f: Dictionary = Game.s.frog
-	var c: Dictionary = Db.events.frog
-	_title("Frog Bank", "For 5 days a month the frog minds your Gold. Put in up to %s once a day. When the bank closes you get everything back with 10%% extra, or 30%% extra if you fed the frog on all 5 days." % UI.commas(int(c.most)))
-	var ready := Events.frog_ready()
-	if int(f.get("sum", 0)) > 0: _side.add_child(UI.label("Inside: %s Gold, %d of 5 days" % [UI.commas(int(f.sum)), int(f.days)], 22, UI.GOLD))
-	if ready > 0: _side.add_child(UI.button("Collect %s Gold" % UI.commas(ready), func(): _say("", "+%s Gold" % UI.commas(Events.frog_take())), "red", 24, Vector2(280, 64)))
-	elif not Events.frog_open(): _side.add_child(UI.label(_days("The frog wakes in", Events.frog_left()), 22, UI.BAD))
-	elif int(f.get("last", 0)) == Events.today(): _side.add_child(UI.label("Fed for today. Next in %s" % Events.until_tomorrow(), 20, UI.GOOD))
-	else:
-		var h := UI.hbox(8)
-		for n in [100, 250, 500, 1000]: h.add_child(UI.button(UI.commas(n), func(): _put = n; fill(), "gold" if n == _put else "dark", 20, Vector2(110, 56)))
-		_side.add_child(h)
-		_side.add_child(UI.button("Put in %s Gold" % UI.commas(_put), func():
-			if int(Game.s.gold) < _put: _say("Not enough Gold.", "")
-			else: UI.confirm("Put in %s Gold?" % UI.commas(_put), "It stays locked until the bank closes in %d days." % Events.frog_left(), "Yes", func(): _say(Events.frog_put(_put), "The frog is pleased")), "red", 23, Vector2(280, 62)))
 
 func on_back() -> void: Nav.go("ui/town")

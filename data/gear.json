@@ -1,0 +1,645 @@
+{
+ "slots": {
+  "weapon": {
+   "name": "Weapon",
+   "word": "Blade",
+   "icon": "sword",
+   "stats": {
+    "patk": 18,
+    "satk": 18
+   },
+   "main": "atk"
+  },
+  "helm": {
+   "name": "Helm",
+   "word": "Helm",
+   "icon": "sun",
+   "stats": {
+    "hp": 95
+   },
+   "main": "def"
+  },
+  "robe": {
+   "name": "Robe",
+   "word": "Robe",
+   "icon": "shield",
+   "stats": {
+    "pdef": 12,
+    "sdef": 12,
+    "hp": 30
+   },
+   "main": "def"
+  },
+  "gauntlets": {
+   "name": "Gauntlets",
+   "word": "Gauntlets",
+   "icon": "eye",
+   "stats": {
+    "patk": 9,
+    "satk": 9,
+    "crit": 2
+   },
+   "main": "atk"
+  },
+  "boots": {
+   "name": "Boots",
+   "word": "Boots",
+   "icon": "swirl",
+   "stats": {
+    "spd": 4,
+    "hp": 40
+   },
+   "main": "hp"
+  },
+  "charm": {
+   "name": "Charm",
+   "word": "Charm",
+   "icon": "moon",
+   "stats": {
+    "critdmg": 6,
+    "acc": 3,
+    "res": 4
+   },
+   "main": "hp"
+  }
+ },
+ "sets": {
+  "wayfarer": {
+   "name": "Wayfarer",
+   "short": "Wayfarer",
+   "rarity": 1,
+   "source": "Story stages",
+   "tiers": [
+    {
+     "desc": "+6% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.06
+      }
+     }
+    },
+    {
+     "desc": "+6% attack",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "patk": 0.06,
+       "satk": 0.06
+      }
+     }
+    },
+    {
+     "desc": "+10% defence",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "pdef": 0.1,
+       "sdef": 0.1
+      }
+     }
+    }
+   ]
+  },
+  "lantern": {
+   "name": "Lantern Guard",
+   "short": "Lantern Guard",
+   "rarity": 1,
+   "source": "Story stages",
+   "tiers": [
+    {
+     "desc": "+6% defence",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "pdef": 0.06,
+       "sdef": 0.06
+      }
+     }
+    },
+    {
+     "desc": "+8% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.08
+      }
+     }
+    },
+    {
+     "desc": "+12 resistance",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "res": 12
+      }
+     }
+    }
+   ]
+  },
+  "ironoath": {
+   "name": "Iron Oath",
+   "short": "Iron Oath",
+   "rarity": 2,
+   "source": "Daily Forge",
+   "tiers": [
+    {
+     "desc": "+10% defence",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "pdef": 0.1,
+       "sdef": 0.1
+      }
+     }
+    },
+    {
+     "desc": "+12% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.12
+      }
+     }
+    },
+    {
+     "desc": "Starts battle with a shield of 12% health",
+     "part": {
+      "when": "battle_start",
+      "effects": [
+       {
+        "do": "shield",
+        "hp": 0.12,
+        "to": "self"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "redsash": {
+   "name": "Red Sash",
+   "short": "Red Sash",
+   "rarity": 2,
+   "source": "Daily Forge",
+   "tiers": [
+    {
+     "desc": "+10% attack",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "patk": 0.1,
+       "satk": 0.1
+      }
+     }
+    },
+    {
+     "desc": "+8 critical chance",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "crit": 8
+      }
+     }
+    },
+    {
+     "desc": "+8% damage",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "deal": 0.08
+      }
+     }
+    }
+   ]
+  },
+  "tidecaller": {
+   "name": "Tidecaller",
+   "short": "Tidecaller",
+   "rarity": 3,
+   "source": "Featured Week",
+   "tiers": [
+    {
+     "desc": "+12% healing",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "heal": 0.12
+      }
+     }
+    },
+    {
+     "desc": "+15% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.15
+      }
+     }
+    },
+    {
+     "desc": "Every 3rd round, heals the weakest ally 10% of their health",
+     "part": {
+      "when": "turn",
+      "if": {
+       "round_every": 3
+      },
+      "target": {
+       "side": "ally",
+       "pick": "lowest_pct",
+       "shape": "one"
+      },
+      "effects": [
+       {
+        "do": "heal_pct",
+        "pct": 10
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "windrunner": {
+   "name": "Windrunner",
+   "short": "Windrunner",
+   "rarity": 3,
+   "source": "Featured Week",
+   "tiers": [
+    {
+     "desc": "+10% Speed",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "spd": 0.1
+      }
+     }
+    },
+    {
+     "desc": "+10 evasion",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "eva": 10
+      }
+     }
+    },
+    {
+     "desc": "Starts battle with 30 more Resonance",
+     "part": {
+      "when": "battle_start",
+      "effects": [
+       {
+        "do": "energy",
+        "amount": 30,
+        "to": "self"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "thornweave": {
+   "name": "Thornweave",
+   "short": "Thornweave",
+   "rarity": 3,
+   "source": "Trial Tower",
+   "tiers": [
+    {
+     "desc": "+12% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.12
+      }
+     }
+    },
+    {
+     "desc": "+15% defence",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "pdef": 0.15,
+       "sdef": 0.15
+      }
+     }
+    },
+    {
+     "desc": "When hit, 25% chance to Poison the attacker for 2 turns",
+     "part": {
+      "when": "on_damaged",
+      "chance": 25,
+      "effects": [
+       {
+        "do": "status",
+        "id": "poison",
+        "turns": 2,
+        "chance": 100,
+        "to": "targets"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "warlord": {
+   "name": "Warlord's Ruin",
+   "short": "Warlord's",
+   "rarity": 4,
+   "source": "Boss of the Day",
+   "tiers": [
+    {
+     "desc": "+15% attack",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "patk": 0.15,
+       "satk": 0.15
+      }
+     }
+    },
+    {
+     "desc": "+25 critical damage",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "critdmg": 25
+      }
+     }
+    },
+    {
+     "desc": "Ignores 20% of defence",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "ignore": 0.2
+      }
+     }
+    }
+   ]
+  },
+  "saint": {
+   "name": "Mountain Saint",
+   "short": "Saint's",
+   "rarity": 4,
+   "source": "Survival",
+   "tiers": [
+    {
+     "desc": "+18% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.18
+      }
+     }
+    },
+    {
+     "desc": "-10% damage taken",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "taken": -0.1
+      }
+     }
+    },
+    {
+     "desc": "Immune to Stun and Freeze",
+     "part": {
+      "when": "immune",
+      "to": [
+       "stun",
+       "freeze"
+      ]
+     }
+    }
+   ]
+  },
+  "reaper": {
+   "name": "Night Reaper",
+   "short": "Reaper's",
+   "rarity": 4,
+   "source": "Hush Maze",
+   "tiers": [
+    {
+     "desc": "+12 critical chance",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "crit": 12
+      }
+     }
+    },
+    {
+     "desc": "Heals for 10% of damage dealt",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "lifesteal": 0.1
+      }
+     }
+    },
+    {
+     "desc": "Gains 30 Resonance on defeating an enemy",
+     "part": {
+      "when": "on_kill",
+      "effects": [
+       {
+        "do": "energy",
+        "amount": 30,
+        "to": "self"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "sun": {
+   "name": "Regalia of the Sun Emperor",
+   "short": "Sun Emperor's",
+   "rarity": 5,
+   "source": "Black Market",
+   "tiers": [
+    {
+     "desc": "+22% attack",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "patk": 0.22,
+       "satk": 0.22
+      }
+     }
+    },
+    {
+     "desc": "+15% damage",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "deal": 0.15
+      }
+     }
+    },
+    {
+     "desc": "The big skill Burns the enemies it is aimed at for 3 turns",
+     "part": {
+      "when": "on_big",
+      "effects": [
+       {
+        "do": "status",
+        "id": "burn",
+        "turns": 3,
+        "chance": 100,
+        "to": "foes_hit"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "tide": {
+   "name": "Vestments of the Tide Goddess",
+   "short": "Tide Goddess",
+   "rarity": 5,
+   "source": "Black Market",
+   "tiers": [
+    {
+     "desc": "+22% health",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "hp": 0.22
+      }
+     }
+    },
+    {
+     "desc": "+25% healing",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "heal": 0.25
+      }
+     }
+    },
+    {
+     "desc": "The big skill also heals the team 15% of their health",
+     "part": {
+      "when": "on_big",
+      "effects": [
+       {
+        "do": "heal_pct",
+        "pct": 15,
+        "to": "allies"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "titan": {
+   "name": "Armour of the World Titan",
+   "short": "World Titan's",
+   "rarity": 5,
+   "source": "Black Market",
+   "tiers": [
+    {
+     "desc": "+28% defence",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "pdef": 0.28,
+       "sdef": 0.28
+      }
+     }
+    },
+    {
+     "desc": "-15% damage taken",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "taken": -0.15
+      }
+     }
+    },
+    {
+     "desc": "Once per battle, survives a killing blow with 30% health",
+     "part": {
+      "when": "endure",
+      "pct": 30
+     }
+    }
+   ]
+  },
+  "night": {
+   "name": "Shroud of the Endless Night",
+   "short": "Endless Night",
+   "rarity": 5,
+   "source": "Black Market",
+   "tiers": [
+    {
+     "desc": "+18% Speed",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "spd": 0.18
+      }
+     }
+    },
+    {
+     "desc": "+18 critical chance",
+     "part": {
+      "when": "always",
+      "scope": "self",
+      "mods": {
+       "crit": 18
+      }
+     }
+    },
+    {
+     "desc": "The first attack each battle Silences for 1 turn",
+     "part": {
+      "when": "on_hit",
+      "limit": 1,
+      "effects": [
+       {
+        "do": "status",
+        "id": "silence",
+        "turns": 1,
+        "chance": 100,
+        "to": "targets"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

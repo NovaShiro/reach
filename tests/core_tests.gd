@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _spirits(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -495,6 +495,132 @@ func _saves() -> void:
 	ok(up.heroes.suzune.skills == {"suzune_1": 2, "suzune_u": 2} and up.heroes.suzune.gear == {} and up.bag == [] and up.settings.auto, "21 old saves upgrade")
 	ok(up.coins == 5 + 100 + 240 and up.marks == 0 and up.tower == 0, "21 coins spent on removed skills come back, %d" % up.coins)
 
+func _wear(id: String, set_: String, n: int) -> void:
+	Game.s.heroes[id].gear = {}
+	for sl in Db.gear.slots.keys().slice(0, n): Game.equip(id, int(Game.add_set_item(set_, 10, sl).uid))
+
+# Equipment sets, spirit blades and companions
+func _spirits() -> void:
+	var old := Save.migrate({"heroes": {"toma": {"gear": {"armour": 4, "weapon": 2}, "skills": {}}}}, 3)
+	ok(old.heroes.toma.gear == {"robe": 4, "weapon": 2}, "old armour moves to the Robe place")
+	Game.new_game(1)
+	ok(Db.gear.sets.size() == 14 and Db.gear.slots.size() == 6, "14 sets of 6")
+	var pool := {}
+	for i in 400: pool[Db.items.bases[Game._drop(5, 0.2).base].get("set", "none")] = 1
+	ok(pool.size() == 4 and not pool.has("none") and pool.keys().all(func(k): return int(Db.gear.sets[k].rarity) < 3), "stages drop R and SR sets, %s" % [pool.keys()])
+	Game.s.bag = []
+	for x in Db.gear.sets:
+		for n in [1, 2, 4, 6]:
+			_wear("toma", x, n)
+			ok(Game.set_passives("toma").size() == n / 2, "%s with %d pieces" % [x, n])
+		ok(not Game.combat({"foes": [["hushling", 0, 1]], "lv": 3}, {}, 5).run().events.is_empty(), x + " fights")
+	_wear("toma", "sun", 6)
+	Game.s.heroes.toma.gear.erase("weapon")
+	var a := Game.own_stat("toma", "patk")
+	ok(absf(Game.stats("toma").patk - (a * 1.13 + Game.item_stats(Game.item(int(Game.s.heroes.toma.gear.gauntlets))).patk)) < 2, "an LR piece adds 13% of the wearer's own attack")
+	Game.s.bag = []
+	Game.s.heroes.toma.gear = {}
+	for sl in Db.gear.slots: Game.add_set_item("titan", 10, sl)
+	ok(Game.best_gear("toma") == 6 and Game.set_passives("toma").size() == 3, "best gear wears a full set")
+	# what the bonuses do in a fight
+	var b := mk([dummy("a")], [dummy("x")])
+	var t: Combatant = b.units[0]
+	t.passives = ["set_titan_6"]
+	b.hurt(b.units[1], t, 999999)
+	ok(t.alive() and absf(t.pct() - 0.3) < 0.02, "World Titan survives one killing blow")
+	b.hurt(b.units[1], t, 999999)
+	ok(not t.alive(), "but not a second")
+	b = mk([dummy("a"), dummy("c", 1)], [dummy("x")])
+	b.units[0].passives = ["set_night_6"]
+	for i in 3: PassiveAbilityManager.trigger(b, b.units[0], "on_hit", [b.units[1 + 1]])
+	ok(b.events.filter(func(e): return e.t == "passive").size() == 1 and b.units[2].has("silence"), "Endless Night silences once")
+	b.units[0].passives = ["set_tide_6", "set_sun_6"]
+	b.units[1].hp = 1
+	PassiveAbilityManager.trigger(b, b.units[0], "on_big", [b.units[2]])
+	ok(b.units[1].hp > 1 and b.units[2].has("burn"), "big skill bonuses")
+	b.units[0].passives = ["set_ironoath_6", "set_windrunner_6"]
+	b.units[0].energy = 0
+	PassiveAbilityManager.trigger(b, b.units[0], "battle_start", [b.units[0]])
+	ok(b.units[0].has("shield") and b.units[0].energy == 30, "start of battle bonuses")
+	# spirit blades
+	ok(Db.blades.list.size() == 9 and Spirits.own().keys() == ["enrakuma"], "the first blade comes with a new game")
+	var need := 0
+	for i in 9: need += Spirits.blade_need("enrakuma"); Game.s.blades.enrakuma.lv = i + 2
+	Game.s.blades.enrakuma = {"lv": 1, "exp": 0}
+	var r := Spirits.blade_exp(need - 1)
+	ok(r.to == 9 and r.new == "", "one point short of level 10")
+	r = Spirits.blade_exp(1)
+	ok(r.to == 10 and r.new == "mizuhane" and Game.s.blades.size() == 2 and Game.s.blade == "enrakuma", "level 10 unlocks the next blade")
+	ok(Spirits.blade_exp(500).exp == 0 and int(Game.s.blades.mizuhane.lv) == 1, "only the blade in use learns")
+	ok(not Spirits.hold("owari") and Spirits.hold("mizuhane"), "locked blades cannot be used")
+	for x in Db.blades.list:
+		Game.s.blades[x.id] = {"lv": 10, "exp": 0}
+		Game.s.blade = x.id
+		ok(Spirits.blade_effects(x.id, 10) == x.effects and Spirits.blade_text(x.id, 1) != Spirits.blade_text(x.id, 10) and not "{" in Spirits.blade_text(x.id, 10), x.name + " text")
+		b = Game.combat({"foes": [["hushling", 0, 1], ["hushling", 0, 0]], "lv": 60}, {}, 9)
+		b.units[0].hp = 0
+		b.run()
+		var at := []
+		var rn := 0
+		for e in b.events:
+			if e.t == "round": rn = e.n
+			if e.t == "blade": at.append(rn)
+			ok(not e.has("src") or int(e.src) >= 0, "no blade on the field") if e.has("src") and int(e.src) < 0 else null
+		ok(not at.is_empty() and at.all(func(n): return n % 4 == 1), "%s strikes in rounds %s" % [x.name, at])
+		if x.id == "amatsurugi": ok(b.events.any(func(e): return e.t == "revive" and e.dst == 0), "Amatsurugi returns the fallen")
+	var run := Game.story_run("1-1")
+	Game.s.blades = {"enrakuma": {"lv": 1, "exp": 0}}
+	Game.s.blade = "enrakuma"
+	ok(Game.finish(run, {"grade": "S", "stars": 3}).blade.exp > 0 and Game.finish(Game.training_run(0, 5), {"grade": "S", "stars": 3}).blade.is_empty(), "stages teach the blade, training does not")
+	# companions
+	ok(Spirits.pets_in_battle().is_empty() and Db.pets.list.size() == 24, "24 companions, none at the start")
+	for p in Db.pets.list: for v in [-1, 0, 1]: ok(not str(Spirits.pet_bonus(p, 20, v)).is_empty(), p)
+	ok(Spirits.add_pet("solvarax") and not Spirits.add_pet("solvarax") and Game.s.pet_team == ["solvarax"], "a companion joins once")
+	ok(is_equal_approx(Spirits.pet_bonus("solvarax", 20, -1).team.patk, 0.13) and Spirits.pet_bonus("solvarax", 20, 0).team.has("deal") and Spirits.pet_bonus("solvarax", 1, -1).team.patk < 0.07, "bonus grows to the full number at level 20")
+	ok(Spirits.train("solvarax") == "" and Spirits.train_done("solvarax") == 0, "training takes time")
+	Events.shift += 8 * 3600
+	ok(Spirits.train_done("solvarax") == 2 and int(Game.s.pets.solvarax.lv) == 3, "eight hours give two levels")
+	ok(Spirits.evolve("solvarax", 0) != "" and Spirits.feed("solvarax") != "", "too early to evolve, no fruit")
+	Game.s.pets.solvarax.lv = 20
+	ok(Spirits.evolve("solvarax", 1) == "" and Spirits.evolve("solvarax", 0) != "" and Spirits.pet_name("solvarax") == "Dawnfire Dragon", "one evolution, for good")
+	Spirits.add_pet("umbraxis")
+	Game.s.pets.umbraxis.lv = 20
+	ok(is_equal_approx(Spirits.pets_in_battle().team.patk, 0.13 + 0.012), "supporters add a tenth")
+	var hp0: int = Game.combat({"foes": [["hushling", 0, 1]], "lv": 3}, {}, 5).units[0].max_hp
+	Game.s.pet_team = []
+	ok(hp0 > Game.combat({"foes": [["hushling", 0, 1]], "lv": 3}, {}, 5).units[0].max_hp, "companion health bonus counts in battle")
+	Game.s.heroes.toma.gear = {}
+	Spirits.add_pet("seraphel")
+	Game.s.pets.seraphel = {"lv": 20, "evo": 0, "until": 0}
+	b = Game.combat({"foes": [["hushling", 0, 1]], "lv": 3}, {}, 5)
+	b.hurt(b.units[-1], b.units[0], 999999)
+	ok(b.units[0].alive() and b.team_rise == 0.0, "Seraphel returns the first fallen fighter")
+	# the market is the only place for them
+	Game.s.day0 = Events.today()
+	Game.s.pets = {}
+	Game.s.pet_team = []
+	while not Events.market_open(): Events.shift += 86400
+	Game.s.gold = 9999999
+	var pets := 0
+	var gear := 0
+	for i in 300:
+		var l := Events.offers()
+		ok(l.size() == 9, "nine offers") if l.size() != 9 else null
+		for o in l:
+			if o.has("pet"):
+				pets += 1
+				ok(int(o.price) == int(Db.pets.price[str(int(Db.pets.list[o.pet].rarity))]) and not Game.s.pets.has(o.pet), "companion price")
+				if pets % 10 == 1: ok(Events.buy_offer(o) == "" and Game.s.pets.has(o.pet) and Events.buy_offer(o) != "", "companion bought once")
+			if o.has("set"):
+				gear += 1
+				ok(int(o.price) == 2000 and int(Db.gear.sets[o.set].rarity) == 5, "LR piece for 2000")
+				if gear == 1:
+					var n: int = Game.s.bag.size()
+					ok(Events.buy_offer(o) == "" and Game.s.bag.size() == n + 1 and Db.items.bases[Game.s.bag[-1].base].set == o.set, "LR piece bought")
+		Events.refresh_market()
+	print("market: %d companions and %d LR pieces in 300 stocks" % [pets, gear])
+	Events.shift = 0
+
 # Effects with their own strength, and the rules that came with the planned kits
 func _strength() -> void:
 	var b := mk([dummy("a")], [dummy("x")])
@@ -659,14 +785,13 @@ func _events() -> void:
 	for i in 20: Events.water()
 	ok(Events.pick_tree() == 300 and Events.pick_tree() == 0, "a full tree pays 300 once")
 	# markets
-	var seen := {"m": 0, "f": 0}
+	var seen := {"m": 0}
 	Game.new_game(1)
 	Game.s.day0 = Events.today()
 	for i in 60:
 		seen.m += int(Events.market_open())
-		seen.f += int(Events.frog_open())
 		day.call()
-	ok(seen.m == 20 and seen.f == 10, "market 5 days in 15, frog 5 days in 30, %s" % seen)
+	ok(seen.m == 20, "market 5 days in 15, %s" % seen)
 	Game.s.gold = 100000
 	var gods := 0
 	for i in 200:
@@ -680,16 +805,10 @@ func _events() -> void:
 	ok(Events.buy_offer(o1) == "" and Events.buy_offer(o1) != "" and Events.shards(o1["for"]) == sh + 10 and int(Events.market().points) == int(o1.price), "an offer sells once and pays points")
 	Events.shift += 43200
 	ok(Events.market().sold.is_empty() and int(Events.market().points) == int(o1.price), "new offers after 12 hours, points stay")
-	while not Events.frog_open(): day.call()
-	Game.s.gold = 5000
-	for i in 5:
-		ok(Events.frog_put(5000) == "" and Events.frog_put(10) != "" and Events.frog_ready() == 0, "deposit %d" % (i + 1))
-		day.call()
-	ok(int(Game.s.gold) == 0 and Events.frog_take() == 6500 and int(Game.s.gold) == 6500 and Events.frog_take() == 0, "5000 returns as 6500")
-	while not Events.frog_open(): day.call()
-	Events.frog_put(500)
-	day.call(40)
-	ok(Events.frog_take() == 550, "one deposit returns 10% more, however late")
+	Game.s.gold = 10
+	Game.s.frog = {"sum": 1000, "days": 2}
+	Events.ensure()
+	ok(int(Game.s.gold) == 1310 and not Game.s.has("frog"), "the closed Frog Bank pays everything back")
 	# saves
 	Game.s.gold = 77
 	Game.save()
@@ -717,7 +836,7 @@ func _progress() -> void:
 	ok(Game.rewards(Game.survival_run(), "S", 10).coins > Game.rewards(Game.survival_run(), "S", 5).coins * 1.9, "17 survival pays by wave")
 	var it := Game.add_item("plate", 1, 4)
 	Game.equip("toma", int(it.uid)); Game.equip("daigo", int(it.uid))
-	ok(not Game.s.heroes.toma.gear.has("armour") and Game.wearer(int(it.uid)) == "daigo", "one wearer per item")
+	ok(not Game.s.heroes.toma.gear.has("robe") and Game.wearer(int(it.uid)) == "daigo", "one wearer per item")
 	var d: int = Game.stats("daigo").pdef
 	Game.s.coins = 9999
 	ok(Game.enhance(int(it.uid)) == "" and Game.stats("daigo").pdef > d, "enhancing helps")

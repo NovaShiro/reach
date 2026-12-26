@@ -19,6 +19,36 @@
    "name": "Relic",
    "mul": 2.4,
    "color": "ffb84a"
+  },
+  {
+   "name": "R",
+   "mul": 0.7,
+   "color": "6ab4ff",
+   "main": 0.02
+  },
+  {
+   "name": "SR",
+   "mul": 0.95,
+   "color": "c88aff",
+   "main": 0.04
+  },
+  {
+   "name": "SSR",
+   "mul": 1.25,
+   "color": "ffb84a",
+   "main": 0.06
+  },
+  {
+   "name": "UR",
+   "mul": 1.6,
+   "color": "ff5a6e",
+   "main": 0.09
+  },
+  {
+   "name": "LR",
+   "mul": 2.1,
+   "color": "fff0b0",
+   "main": 0.13
   }
  ],
  "bases": {
@@ -58,7 +88,7 @@
   },
   "plate": {
    "name": "Gate Plate",
-   "slot": "armour",
+   "slot": "robe",
    "icon": "shield",
    "stats": {
     "hp": 90,
@@ -67,7 +97,7 @@
   },
   "robe": {
    "name": "Shrine Robe",
-   "slot": "armour",
+   "slot": "robe",
    "icon": "shield",
    "stats": {
     "hp": 90,
@@ -76,7 +106,7 @@
   },
   "cloak": {
    "name": "Roadworn Cloak",
-   "slot": "armour",
+   "slot": "robe",
    "icon": "shield",
    "stats": {
     "hp": 120,

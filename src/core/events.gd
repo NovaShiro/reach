@@ -2,7 +2,7 @@ class_name Events
 ## Gold, daily login, funds and timed events. All of it is earned by playing; nothing here can be bought with money.
 ## The phone's clock decides the day. A date earlier than the last one seen is ignored, so turning the clock back gains nothing.
 const FRESH := {"gold": 0, "dust": 0, "tokens": 0, "shards": {}, "seek": "", "clock": 0.0, "day0": 0, "login_day": 0, "login_n": 0, "funds": {},
-	"boss": {}, "forge_day": 0, "featured": {}, "tree": {}, "market": {}, "frog": {}, "story_day": 0, "story_n": 0}
+	"boss": {}, "forge_day": 0, "featured": {}, "tree": {}, "market": {}, "story_day": 0, "story_n": 0}
 static var shift := 0 # seconds; tests only
 
 static func data() -> Dictionary: return Db.events
@@ -10,6 +10,10 @@ static func data() -> Dictionary: return Db.events
 ## Adds whatever an older save does not have yet.
 static func ensure() -> void:
 	Game.s.merge(FRESH.duplicate(true))
+	Game.s.merge(Spirits.FRESH.duplicate(true))
+	# The Frog Bank is gone: whatever was inside comes back with the full 30% on top.
+	if int(Game.s.get("frog", {}).get("sum", 0)) > 0: give("gold", int(int(Game.s.frog.sum) * 1.3))
+	Game.s.erase("frog")
 	if int(Game.s.day0) == 0: Game.s.day0 = today()
 
 static func now() -> int:
@@ -201,6 +205,7 @@ static func after(run: Dictionary, res: Dictionary, r: Dictionary) -> void:
 				r.dust = int(c.dust)
 				r.coins += int(c.coins)
 				Game.s.coins = int(Game.s.coins) + int(c.coins)
+				r.items.append(Game.add_set_item(Game.sets_from(2, "Daily Forge").pick_random(), int(run.lv)))
 				water()
 		"featured":
 			if int(run.week) == week() and int(run.id) == featured_done() + 1:
@@ -208,6 +213,7 @@ static func after(run: Dictionary, res: Dictionary, r: Dictionary) -> void:
 				r.shards = int(data().featured.shards)
 				r["for"] = featured_id()
 				r.dust = int(data().featured.dust)
+				if int(run.id) in [5, 10]: r.items.append(Game.add_set_item(Game.sets_from(3, "Featured Week").pick_random(), int(run.lv)))
 				if int(run.id) == 10: r.gold = int(data().featured.gold)
 	for k in ["gold", "dust", "tokens"]: give(k, int(r[k]))
 	if r.shards > 0: r["for"] = add_shards(r.shards, r["for"])
@@ -218,6 +224,11 @@ static func swap(it: Dictionary) -> String:
 	return ""
 
 ## Hands over whatever an offer holds. Returns the item's name when it held equipment.
+static func team_best() -> int:
+	var lv := 1
+	for h in Game.s.heroes.values(): lv = maxi(lv, int(h.lv))
+	return lv
+
 static func receive(it: Dictionary) -> String:
 	var got := ""
 	if it.has("coins"): give("coins", int(it.coins))
@@ -226,7 +237,9 @@ static func receive(it: Dictionary) -> String:
 	if it.has("gear") or it.has("relic"):
 		var lv := 1
 		for h in Game.s.heroes.values(): lv = maxi(lv, int(h.lv))
-		got = Game.item_name(Game.add_item(Db.items.bases.keys().pick_random(), 3 if it.has("relic") or randf() < 0.25 else 2, lv))
+		got = Game.item_name(Game.add_set_item(Game.sets_from(3 if it.has("relic") else (2 if randf() < 0.5 else 1)).pick_random(), lv))
+	if it.has("set"): got = Game.item_name(Game.add_set_item(it.set, team_best(), it.get("slot", "")))
+	if it.has("pet"): Spirits.add_pet(it.pet)
 	done()
 	return got
 
@@ -250,8 +263,6 @@ static func pick_tree() -> int:
 static func _turn() -> int: return today() - int(Game.s.day0)
 static func market_open() -> bool: return _turn() % 15 < 5
 static func market_left() -> int: return 5 - _turn() % 15 if market_open() else 15 - _turn() % 15
-static func frog_open() -> bool: return _turn() % 30 >= 7 and _turn() % 30 < 12
-static func frog_left() -> int: return 12 - _turn() % 30 if frog_open() else posmod(7 - _turn() % 30, 30)
 
 static func market() -> Dictionary:
 	var id := _turn() / 15
@@ -270,6 +281,18 @@ static func offers() -> Array:
 	if r.randf() < float(data().market.god_chance) and not god.is_empty():
 		var id: String = god[r.randi() % god.size()]
 		out.append({"name": Db.unit_name(id), "god": id, "was": int(data().god_price), "price": int(float(data().god_price) * off)})
+	# LR gear and companions are sold here and nowhere else.
+	var c: Dictionary = data().market
+	if r.randf() < float(c.gear_chance):
+		var set_: String = Game.sets_from(5)[r.randi() % Game.sets_from(5).size()]
+		var sl: String = Db.gear.slots.keys()[r.randi() % 6]
+		out.append({"name": Db.items.bases["%s_%s" % [set_, sl]].name, "set": set_, "slot": sl, "was": int(c.gear_price / off), "price": int(c.gear_price)})
+	for k in ["5", "4", "3", "2"]:
+		var roll := r.randf()
+		var some: Array = Db.pets.list.keys().filter(func(p): return int(Db.pets.list[p].rarity) == int(k) and (not Game.s.pets.has(p) or ("p%s" % p) in m.sold))
+		if roll >= float(c.pet_chance[k]) or some.is_empty() or out.size() > 3: continue
+		var p: String = some[r.randi() % some.size()]
+		out.append({"name": Db.pets.list[p].name, "pet": p, "was": int(float(Db.pets.price[k]) / off), "price": int(Db.pets.price[k])})
 	for x in [["20 Star Dust", "dust", 20, 120], ["60 Star Dust", "dust", 60, 340], ["6,000 coins", "coins", 6000, 100], ["20,000 coins", "coins", 20000, 320], ["Smith's crate", "gear", 1, 100]]:
 		out.append({"name": x[0], x[1]: x[2], "was": x[3], "price": int(x[3] * off)})
 	var who := Game.for_sale().filter(func(h): return int(Db.heroes[h].rarity) < 5 and (not Game.s.heroes.has(h) or ("s%s" % h) in m.sold))
@@ -295,7 +318,7 @@ static func _note(text: String) -> void:
 	l.push_front(text)
 	Game.s.market.log = l.slice(0, 12)
 
-static func offer_key(o: Dictionary) -> String: return "g" + o.god if o.has("god") else ("s" + o["for"] if o.has("for") else str(o.name))
+static func offer_key(o: Dictionary) -> String: return "g" + o.god if o.has("god") else "p" + o.pet if o.has("pet") else ("s" + o["for"] if o.has("for") else str(o.name))
 
 static func buy_offer(o: Dictionary) -> String:
 	if not market_open(): return "The Black Market has left town."
@@ -326,30 +349,5 @@ static func spend_points(it: Dictionary) -> String:
 	receive(it)
 	return ""
 
-# ---- frog bank ----
-static func frog_ready() -> int:
-	var f: Dictionary = Game.s.frog
-	if int(f.get("sum", 0)) < 1 or (frog_open() and int(f.id) == _turn() / 30): return 0
-	return int(int(f.sum) * (1.0 + float(data().frog.full if int(f.days) >= 5 else data().frog.back)))
-
-static func frog_put(n: int) -> String:
-	if not frog_open(): return "The Frog Bank is asleep."
-	if frog_ready() > 0: return "Collect your last deposit first."
-	if int(Game.s.frog.get("id", -1)) != _turn() / 30: Game.s.frog = {"id": _turn() / 30, "sum": 0, "days": 0, "last": 0}
-	if int(Game.s.frog.last) == today(): return "One deposit a day. Come back tomorrow."
-	n = mini(n, int(data().frog.most))
-	if n < 1 or not pay("gold", n): return "Not enough Gold."
-	Game.s.frog.merge({"sum": int(Game.s.frog.sum) + n, "days": int(Game.s.frog.days) + 1, "last": today()}, true)
-	done()
-	return ""
-
-static func frog_take() -> int:
-	var n := frog_ready()
-	if n < 1: return 0
-	give("gold", n)
-	Game.s.frog = {}
-	done()
-	return n
-
-## Something is waiting to be collected or played.
-static func waiting() -> bool: return can_claim() or frog_ready() > 0 or boss_tries() > 0 or int(Game.s.forge_day) < today() or int(tree().n) > int(tree().taken)
+# ---- town reminder ----
+static func waiting() -> bool: return can_claim() or boss_tries() > 0 or int(Game.s.forge_day) < today() or int(tree().n) > int(tree().taken)

@@ -156,12 +156,15 @@ func best_team(ids: Array) -> Array:
 func stats(id: String) -> Dictionary:
 	var g := (1.0 + 0.085 * (int(s.heroes[id].lv) - 1)) * (1.0 + float(Db.events.star_bonus) * int(s.heroes[id].get("stars", 0)))
 	var out: Dictionary = Db.heroes[id].stats.duplicate()
+	var more := {}
 	for k in ["hp", "patk", "satk", "pdef", "sdef"]: out[k] = float(out[k]) * g
 	for slot_name in s.heroes[id].gear:
 		var it := item(int(s.heroes[id].gear[slot_name]))
 		if it.is_empty(): continue
 		var add := item_stats(it)
 		for k in add: out[k] = float(out[k]) + float(add[k])
+		for k in MAIN[item_main(it)[0]]: more[k] = float(more.get(k, 0.0)) + item_main(it)[1]
+	for k in more: out[k] = float(out[k]) + own_stat(id, k) * more[k] # shares of the fighter's own strength
 	for k in out: out[k] = int(round(out[k]))
 	return out
 
@@ -172,7 +175,7 @@ func power_of(t: Dictionary, skill_points := 0) -> int:
 func power(id: String) -> int:
 	var sk := 0
 	for v in s.heroes[id].skills.values(): sk += int(v) - 1
-	return power_of(stats(id), sk)
+	return int(power_of(stats(id), sk) * (1.0 + _set_share(s.heroes[id].gear)))
 
 func team_power() -> int:
 	var p := 0
@@ -235,6 +238,17 @@ func item_stats(it: Dictionary) -> Dictionary:
 		out[k] = int(round(float(b.stats[k]) * m * g))
 	return out
 
+const MAIN := {"atk": ["patk", "satk"], "def": ["pdef", "sdef"], "hp": ["hp"], "": []}
+## A set piece also adds a share of the wearer's own attack, defence or health: [which, how much].
+func item_main(it: Dictionary) -> Array:
+	var b: Dictionary = Db.items.bases[it.base]
+	if not b.has("set"): return ["", 0.0]
+	return [Db.gear.slots[b.slot].main, float(Db.items.rarity[int(it.r)].main) * (1.0 + 0.1 * int(it.up))]
+
+## A fighter's stat without equipment.
+func own_stat(id: String, k: String) -> float:
+	return float(Db.heroes[id].stats[k]) * (1.0 + 0.085 * (int(s.heroes[id].lv) - 1)) * (1.0 + float(Db.events.star_bonus) * int(s.heroes[id].get("stars", 0)))
+
 func item_name(it: Dictionary) -> String:
 	return Db.items.bases[it.base].name + (" +%d" % int(it.up) if int(it.up) > 0 else "")
 
@@ -268,21 +282,79 @@ func item_power(it: Dictionary, id: String) -> float:
 	var main: String = "satk" if float(Db.heroes[id].stats.satk) > float(Db.heroes[id].stats.patk) else "patk"
 	var w := {"hp": 0.25, "pdef": 0.9, "sdef": 0.9, "spd": 8.0, "crit": 6.0, "critdmg": 2.0, "acc": 3.0, "eva": 3.0, "res": 2.5}
 	var p := 0.0
+	var m := item_main(it)
+	for k in MAIN[m[0]]: t[k] = float(t.get(k, 0)) + own_stat(id, k) * m[1]
 	for k in t: p += float(t[k]) * (2.0 if k == main else float(w.get(k, 0.1)))
 	return p
 
+## Set bonuses worn: [[set id, pieces]].
+func sets_of(gear: Dictionary) -> Array:
+	var n := {}
+	for sl in gear:
+		var it := item(int(gear[sl]))
+		if it.is_empty(): continue
+		var k: String = Db.items.bases[it.base].get("set", "")
+		if k != "": n[k] = int(n.get(k, 0)) + 1
+	return n.keys().map(func(k): return [k, n[k]])
+
+func set_passives(id: String) -> Array:
+	var out := []
+	for x in sets_of(s.heroes[id].gear): for i in x[1] / 2: out.append("set_%s_%d" % [x[0], i * 2 + 2])
+	return out
+
+## Rough share of a fighter's strength that active set bonuses add. For showing power and choosing gear only.
+func _set_share(gear: Dictionary) -> float:
+	var x := 0.0
+	for k in sets_of(gear): x += [0.0, 0.03, 0.045, 0.06, 0.08, 0.11][int(Db.gear.sets[k[0]].rarity)] * (k[1] / 2)
+	return x
+
+func _wear_worth(gear: Dictionary, id: String) -> float:
+	var p := 0.0
+	for sl in gear: p += item_power(item(int(gear[sl])), id)
+	return p + _set_share(gear) * power_of(stats(id))
+
+func add_set_item(set_: String, lv: int, sl := "") -> Dictionary:
+	if sl == "": sl = Db.gear.slots.keys().pick_random()
+	return add_item("%s_%s" % [set_, sl], 3 + int(Db.gear.sets[set_].rarity), lv)
+
+func sets_from(rarity: int, source := "") -> Array:
+	return Db.gear.sets.keys().filter(func(k): return int(Db.gear.sets[k].rarity) == rarity and (source == "" or Db.gear.sets[k].source == source))
+
 func best_gear(id: String) -> int:
 	var n := 0
-	for sl in ["weapon", "armour", "charm"]:
+	var plain := {}
+	for sl in Db.gear.slots:
 		var best := {}
 		for it in s.bag:
 			if Db.items.bases[it.base].slot != sl: continue
 			var w := wearer(int(it.uid))
 			if w != "" and w != id: continue
 			if best.is_empty() or item_power(it, id) > item_power(best, id): best = it
-		if not best.is_empty() and int(s.heroes[id].gear.get(sl, -1)) != int(best.uid):
-			s.heroes[id].gear[sl] = best.uid
-			n += 1
+		if not best.is_empty(): plain[sl] = best.uid
+	# A set may be worth more than the strongest single pieces, so try keeping each one together.
+	var win := plain
+	var most := _wear_worth(plain, id)
+	for set_ in Db.gear.sets:
+		var try := plain.duplicate()
+		var have := 0
+		for sl in Db.gear.slots:
+			var best := {}
+			for it in s.bag:
+				if it.base != "%s_%s" % [set_, sl]: continue
+				var w := wearer(int(it.uid))
+				if w != "" and w != id: continue
+				if best.is_empty() or item_power(it, id) > item_power(best, id): best = it
+			if not best.is_empty():
+				try[sl] = best.uid
+				have += 1
+		if have < 2: continue
+		var x := _wear_worth(try, id)
+		if x > most:
+			most = x
+			win = try
+	for sl in win:
+		if int(s.heroes[id].gear.get(sl, -1)) != int(win[sl]): n += 1
+		s.heroes[id].gear[sl] = win[sl]
 	save()
 	changed.emit()
 	return n
@@ -314,9 +386,7 @@ func sell(uid: int) -> int:
 	return v
 
 func _drop(lv: int, luck: float) -> Dictionary:
-	var x := randf() - luck
-	var r := 3 if x < 0.02 else (2 if x < 0.14 else (1 if x < 0.45 else 0))
-	return add_item(Db.items.bases.keys().pick_random(), r, lv)
+	return add_set_item(sets_from(2 if randf() < 0.08 + luck else 1).pick_random(), lv)
 
 # ---- battle modes ----
 ## A run is one or more fights: {mode, id, name, bg, music, lv, fights: [{foes, objective}], recover, par}
@@ -404,6 +474,7 @@ func battle_team() -> Array:
 	for t in s.team:
 		var h: Dictionary = Db.heroes[t.id].duplicate(true)
 		h.merge({"id": t.id, "name": h.name.get_slice(" ", 0), "lv": int(s.heroes[t.id].lv), "row": int(t.col), "slot": int(t.lane), "stats": stats(t.id), "skill_lv": s.heroes[t.id].skills}, true)
+		h.passives = h.passives + set_passives(t.id)
 		out.append(h)
 	return out
 
@@ -413,7 +484,7 @@ func foes(f: Dictionary) -> Array:
 	return out
 
 func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
-	return CombatManager.new().setup({"team": battle_team(), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {})}, Db.combat)
+	return CombatManager.new().setup({"team": battle_team(), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {}), "blade": Spirits.blade_in_battle(), "pets": Spirits.pets_in_battle()}, Db.combat)
 
 func mode_unlocked(need: String) -> bool: return s.cleared.has(need)
 
@@ -472,17 +543,21 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 		"elite": s.elite[run.id] = maxi(int(s.elite.get(run.id, 0)), res.stars)
 		"dungeon": s.dungeon[run.id] = maxi(int(s.dungeon.get(run.id, 0)), res.stars)
 		"tower":
-			if r.first: r.marks = tower_marks(int(run.id))
+			if r.first:
+				r.marks = tower_marks(int(run.id))
+				if int(run.id) % 5 == 0: r.items.append(add_set_item("thornweave", int(run.lv)))
 			s.tower = maxi(int(s.tower), int(run.id))
 		"survival":
 			r.record = waves > int(s.best_wave)
 			var had := week_waves()
 			for m in Db.modes.survival.marks: if waves >= int(m[0]) and had < int(m[0]): r.marks += int(m[1])
+			if waves >= 10 and had < 10: r.items.append(add_set_item("saint", int(run.lv) + int(waves * 1.2)))
 			s.week = this_week()
 			s.week_waves = maxi(had, waves)
 			s.best_wave = maxi(int(s.best_wave), waves)
 	s.marks = int(s.marks) + r.marks
 	Events.after(run, res, r)
+	Spirits.after(run, r, waves)
 	if run.mode != "training": s.wins = int(s.wins) + 1
 	save()
 	changed.emit()

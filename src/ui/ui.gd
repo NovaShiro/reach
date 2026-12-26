@@ -324,7 +324,9 @@ static func stat_text(k: String, v: int) -> String: return str(v) + ("%" if k in
 
 static func item_text(it: Dictionary) -> String:
 	var t := Game.item_stats(it)
-	return ", ".join(t.keys().map(func(k): return "%s +%s" % [STAT_NAME[k], stat_text(k, t[k])]))
+	var m := Game.item_main(it)
+	var parts := ["%s +%s%%" % [{"atk": "Attack", "def": "Defence", "hp": "Health"}[m[0]], String.num(m[1] * 100, 1).trim_suffix(".0")]] if m[0] != "" else []
+	return ", ".join(parts + t.keys().map(func(k): return "%s +%s" % [STAT_NAME[k], stat_text(k, t[k])]))
 
 ## Small picture of a formation. list entries: [id, row, slot, rank]. Enemies face left, so their front is on the left.
 static func mini_field(list: Array, cell: float, foe := true) -> Control:

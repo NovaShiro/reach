@@ -1,0 +1,683 @@
+{
+ "max": 20,
+ "weak": 0.5,
+ "support": 0.1,
+ "hours": 8,
+ "levels": 2,
+ "price": {
+  "2": 1000,
+  "3": 2500,
+  "4": 5000,
+  "5": 8000
+ },
+ "list": {
+  "cinderpup": {
+   "name": "Cinderpup",
+   "tone": "ember",
+   "rarity": 2,
+   "look": "fox kit with a burning tail tip",
+   "text": "ATK +4%",
+   "team": {
+    "patk": 0.04,
+    "satk": 0.04
+   },
+   "evolve": [
+    {
+     "name": "Blazehound",
+     "text": "ATK +6%",
+     "team": {
+      "patk": 0.06,
+      "satk": 0.06
+     }
+    },
+    {
+     "name": "Hearthfox",
+     "text": "HP +6%",
+     "team": {
+      "hp": 0.06
+     }
+    }
+   ]
+  },
+  "magmaw": {
+   "name": "Magmaw",
+   "tone": "ember",
+   "rarity": 3,
+   "look": "squat lava toad with glowing cracks",
+   "text": "ATK +6%",
+   "team": {
+    "patk": 0.06,
+    "satk": 0.06
+   },
+   "evolve": [
+    {
+     "name": "Furnace Toad",
+     "text": "ATK +9%",
+     "team": {
+      "patk": 0.09,
+      "satk": 0.09
+     }
+    },
+    {
+     "name": "Obsidian Toad",
+     "text": "DEF +9%",
+     "team": {
+      "pdef": 0.09,
+      "sdef": 0.09
+     }
+    }
+   ]
+  },
+  "pyrrhawk": {
+   "name": "Pyrrhawk",
+   "tone": "ember",
+   "rarity": 4,
+   "look": "hawk trailing sparks",
+   "text": "ATK +9%",
+   "team": {
+    "patk": 0.09,
+    "satk": 0.09
+   },
+   "evolve": [
+    {
+     "name": "Sunhawk",
+     "text": "ATK +12%, Crit +5",
+     "team": {
+      "patk": 0.12,
+      "satk": 0.12,
+      "crit": 5
+     }
+    },
+    {
+     "name": "Ashwing",
+     "text": "ATK +9%, Speed +6%",
+     "team": {
+      "patk": 0.09,
+      "satk": 0.09,
+      "spd": 0.06
+     }
+    }
+   ]
+  },
+  "solvarax": {
+   "name": "Solvarax, the Sun Dragon",
+   "tone": "ember",
+   "rarity": 5,
+   "look": "golden dragon coiled round a small sun",
+   "text": "ATK +13%, Crit +8",
+   "team": {
+    "patk": 0.13,
+    "satk": 0.13,
+    "crit": 8
+   },
+   "evolve": [
+    {
+     "name": "Nova Dragon",
+     "text": "Damage +10%",
+     "team": {
+      "deal": 0.1
+     }
+    },
+    {
+     "name": "Dawnfire Dragon",
+     "text": "Damage +6%, HP +12%",
+     "team": {
+      "deal": 0.06,
+      "hp": 0.12
+     }
+    }
+   ]
+  },
+  "bubbin": {
+   "name": "Bubbin",
+   "tone": "tide",
+   "rarity": 2,
+   "look": "round puffer spirit in a water bubble",
+   "text": "HP +4%",
+   "team": {
+    "hp": 0.04
+   },
+   "evolve": [
+    {
+     "name": "Brinepuff",
+     "text": "HP +7%",
+     "team": {
+      "hp": 0.07
+     }
+    },
+    {
+     "name": "Mendpuff",
+     "text": "Healing +6%",
+     "team": {
+      "heal": 0.06
+     }
+    }
+   ]
+  },
+  "pearlback": {
+   "name": "Pearlback",
+   "tone": "tide",
+   "rarity": 3,
+   "look": "small turtle carrying a glowing pearl",
+   "text": "HP +6%",
+   "team": {
+    "hp": 0.06
+   },
+   "evolve": [
+    {
+     "name": "Reefshell",
+     "text": "DEF +9%",
+     "team": {
+      "pdef": 0.09,
+      "sdef": 0.09
+     }
+    },
+    {
+     "name": "Moonpearl",
+     "text": "Healing +9%",
+     "team": {
+      "heal": 0.09
+     }
+    }
+   ]
+  },
+  "marisel": {
+   "name": "Marisel",
+   "tone": "tide",
+   "rarity": 4,
+   "look": "serpent with flowing fins",
+   "text": "HP +9%, Healing +6%",
+   "team": {
+    "hp": 0.09,
+    "heal": 0.06
+   },
+   "evolve": [
+    {
+     "name": "Deep Serpent",
+     "text": "HP +14%",
+     "team": {
+      "hp": 0.14
+     }
+    },
+    {
+     "name": "Spring Serpent",
+     "text": "Healing +13%",
+     "team": {
+      "heal": 0.13
+     }
+    }
+   ]
+  },
+  "leviathe": {
+   "name": "Leviathe, the Abyss Sovereign",
+   "tone": "tide",
+   "rarity": 5,
+   "look": "whale crowned with coral, swimming in air",
+   "text": "HP +13%, Healing +10%",
+   "team": {
+    "hp": 0.13,
+    "heal": 0.1
+   },
+   "evolve": [
+    {
+     "name": "Tide Emperor",
+     "text": "HP +20%",
+     "team": {
+      "hp": 0.2
+     }
+    },
+    {
+     "name": "Life Fountain",
+     "text": "heals 4% each turn",
+     "team": {
+      "regen": 0.04
+     }
+    }
+   ]
+  },
+  "flitling": {
+   "name": "Flitling",
+   "tone": "gale",
+   "rarity": 2,
+   "look": "sparrow wearing a tiny scarf",
+   "text": "Speed +4%",
+   "team": {
+    "spd": 0.04
+   },
+   "evolve": [
+    {
+     "name": "Swiftling",
+     "text": "Speed +7%",
+     "team": {
+      "spd": 0.07
+     }
+    },
+    {
+     "name": "Dodgeling",
+     "text": "Dodge +6",
+     "team": {
+      "eva": 6
+     }
+    }
+   ]
+  },
+  "kitewing": {
+   "name": "Kitewing",
+   "tone": "gale",
+   "rarity": 3,
+   "look": "paper-winged cat",
+   "text": "Speed +6%",
+   "team": {
+    "spd": 0.06
+   },
+   "evolve": [
+    {
+     "name": "Storm Cat",
+     "text": "Speed +9%",
+     "team": {
+      "spd": 0.09
+     }
+    },
+    {
+     "name": "Mist Cat",
+     "text": "Dodge +10",
+     "team": {
+      "eva": 10
+     }
+    }
+   ]
+  },
+  "zephyrix": {
+   "name": "Zephyrix",
+   "tone": "gale",
+   "rarity": 4,
+   "look": "white stag running on clouds",
+   "text": "Speed +9%, Dodge +6",
+   "team": {
+    "spd": 0.09,
+    "eva": 6
+   },
+   "evolve": [
+    {
+     "name": "Thunder Stag",
+     "text": "Speed +12%, ATK +6%",
+     "team": {
+      "spd": 0.12,
+      "patk": 0.06,
+      "satk": 0.06
+     }
+    },
+    {
+     "name": "Cloud Stag",
+     "text": "Dodge +12, HP +8%",
+     "team": {
+      "eva": 12,
+      "hp": 0.08
+     }
+    }
+   ]
+  },
+  "tempyrion": {
+   "name": "Tempyrion, the Sky Kirin",
+   "tone": "gale",
+   "rarity": 5,
+   "look": "six-legged kirin wreathed in lightning",
+   "text": "Speed +13%, Dodge +10",
+   "team": {
+    "spd": 0.13,
+    "eva": 10
+   },
+   "evolve": [
+    {
+     "name": "Storm King",
+     "text": "Speed +18%",
+     "team": {
+      "spd": 0.18
+     }
+    },
+    {
+     "name": "Heaven Runner",
+     "text": "starts battle with 25 energy",
+     "energy": 25
+    }
+   ]
+  },
+  "pebblit": {
+   "name": "Pebblit",
+   "tone": "stone",
+   "rarity": 2,
+   "look": "mossy pebble with legs",
+   "text": "DEF +4%",
+   "team": {
+    "pdef": 0.04,
+    "sdef": 0.04
+   },
+   "evolve": [
+    {
+     "name": "Cragit",
+     "text": "DEF +7%",
+     "team": {
+      "pdef": 0.07,
+      "sdef": 0.07
+     }
+    },
+    {
+     "name": "Mossit",
+     "text": "HP +6%",
+     "team": {
+      "hp": 0.06
+     }
+    }
+   ]
+  },
+  "bouldur": {
+   "name": "Bouldur",
+   "tone": "stone",
+   "rarity": 3,
+   "look": "bear cub in stone armour",
+   "text": "DEF +6%",
+   "team": {
+    "pdef": 0.06,
+    "sdef": 0.06
+   },
+   "evolve": [
+    {
+     "name": "Iron Bear",
+     "text": "DEF +10%",
+     "team": {
+      "pdef": 0.1,
+      "sdef": 0.1
+     }
+    },
+    {
+     "name": "Root Bear",
+     "text": "Resistance +12",
+     "team": {
+      "res": 12
+     }
+    }
+   ]
+  },
+  "gravok": {
+   "name": "Gravok",
+   "tone": "stone",
+   "rarity": 4,
+   "look": "horned beetle the size of a shield",
+   "text": "DEF +9%, HP +6%",
+   "team": {
+    "pdef": 0.09,
+    "sdef": 0.09,
+    "hp": 0.06
+   },
+   "evolve": [
+    {
+     "name": "Fortress Beetle",
+     "text": "damage taken -7%",
+     "team": {
+      "taken": -0.07
+     }
+    },
+    {
+     "name": "Thorn Beetle",
+     "text": "DEF +12%, ATK +6%",
+     "team": {
+      "pdef": 0.12,
+      "sdef": 0.12,
+      "patk": 0.06,
+      "satk": 0.06
+     }
+    }
+   ]
+  },
+  "terragor": {
+   "name": "Terragor, the World Tortoise",
+   "tone": "stone",
+   "rarity": 5,
+   "look": "tortoise with a mountain village on its shell",
+   "text": "DEF +13%, HP +10%",
+   "team": {
+    "pdef": 0.13,
+    "sdef": 0.13,
+    "hp": 0.1
+   },
+   "evolve": [
+    {
+     "name": "Eternal Wall",
+     "text": "damage taken -12%",
+     "team": {
+      "taken": -0.12
+     }
+    },
+    {
+     "name": "World Root",
+     "text": "HP +18%, heals 3% each turn",
+     "team": {
+      "hp": 0.18,
+      "regen": 0.03
+     }
+    }
+   ]
+  },
+  "glimmer": {
+   "name": "Glimmer",
+   "tone": "dawn",
+   "rarity": 2,
+   "look": "firefly lantern",
+   "text": "Accuracy +5",
+   "team": {
+    "acc": 5
+   },
+   "evolve": [
+    {
+     "name": "Beacon",
+     "text": "Accuracy +8",
+     "team": {
+      "acc": 8
+     }
+    },
+    {
+     "name": "Warmlight",
+     "text": "Healing +6%",
+     "team": {
+      "heal": 0.06
+     }
+    }
+   ]
+  },
+  "haloette": {
+   "name": "Haloette",
+   "tone": "dawn",
+   "rarity": 3,
+   "look": "little winged lamb",
+   "text": "HP +6%, Resistance +8",
+   "team": {
+    "hp": 0.06,
+    "res": 8
+   },
+   "evolve": [
+    {
+     "name": "Guard Lamb",
+     "text": "DEF +9%",
+     "team": {
+      "pdef": 0.09,
+      "sdef": 0.09
+     }
+    },
+    {
+     "name": "Grace Lamb",
+     "text": "Healing +10%",
+     "team": {
+      "heal": 0.1
+     }
+    }
+   ]
+  },
+  "aurelune": {
+   "name": "Aurelune",
+   "tone": "dawn",
+   "rarity": 4,
+   "look": "white crane with a halo",
+   "text": "ATK +7%, Resistance +12",
+   "team": {
+    "patk": 0.07,
+    "satk": 0.07,
+    "res": 12
+   },
+   "evolve": [
+    {
+     "name": "Judgement Crane",
+     "text": "ATK +11%, Accuracy +10",
+     "team": {
+      "patk": 0.11,
+      "satk": 0.11,
+      "acc": 10
+     }
+    },
+    {
+     "name": "Mercy Crane",
+     "text": "Healing +14%",
+     "team": {
+      "heal": 0.14
+     }
+    }
+   ]
+  },
+  "seraphel": {
+   "name": "Seraphel, the First Light",
+   "tone": "dawn",
+   "rarity": 5,
+   "look": "phoenix of white and gold",
+   "text": "All stats +8%",
+   "team": {
+    "hp": 0.08,
+    "patk": 0.08,
+    "satk": 0.08,
+    "pdef": 0.08,
+    "sdef": 0.08,
+    "spd": 0.08
+   },
+   "evolve": [
+    {
+     "name": "Rebirth Phoenix",
+     "text": "first fallen fighter returns at 25%",
+     "rise": 25
+    },
+    {
+     "name": "War Phoenix",
+     "text": "Damage +11%",
+     "team": {
+      "deal": 0.11
+     }
+    }
+   ]
+  },
+  "murk": {
+   "name": "Murk",
+   "tone": "dusk",
+   "rarity": 2,
+   "look": "one-eyed shadow kitten",
+   "text": "Crit +5",
+   "team": {
+    "crit": 5
+   },
+   "evolve": [
+    {
+     "name": "Claw Murk",
+     "text": "Crit +8",
+     "team": {
+      "crit": 8
+     }
+    },
+    {
+     "name": "Veil Murk",
+     "text": "Dodge +6",
+     "team": {
+      "eva": 6
+     }
+    }
+   ]
+  },
+  "vesper": {
+   "name": "Vesper",
+   "tone": "dusk",
+   "rarity": 3,
+   "look": "bat with crescent wings",
+   "text": "Crit +8",
+   "team": {
+    "crit": 8
+   },
+   "evolve": [
+    {
+     "name": "Blood Vesper",
+     "text": "Lifesteal 6%",
+     "team": {
+      "lifesteal": 0.06
+     }
+    },
+    {
+     "name": "Night Vesper",
+     "text": "Crit damage +15",
+     "team": {
+      "critdmg": 15
+     }
+    }
+   ]
+  },
+  "nocthollow": {
+   "name": "Nocthollow",
+   "tone": "dusk",
+   "rarity": 4,
+   "look": "masked raven with three eyes",
+   "text": "ATK +8%, Crit +8",
+   "team": {
+    "patk": 0.08,
+    "satk": 0.08,
+    "crit": 8
+   },
+   "evolve": [
+    {
+     "name": "Reaper Raven",
+     "text": "Crit damage +25",
+     "team": {
+      "critdmg": 25
+     }
+    },
+    {
+     "name": "Omen Raven",
+     "text": "enemies' Resistance -15",
+     "foes": {
+      "res": -15
+     }
+    }
+   ]
+  },
+  "umbraxis": {
+   "name": "Umbraxis, the Eclipse Wolf",
+   "tone": "dusk",
+   "rarity": 5,
+   "look": "black wolf with a ring of eclipse behind it",
+   "text": "ATK +12%, Crit +12",
+   "team": {
+    "patk": 0.12,
+    "satk": 0.12,
+    "crit": 12
+   },
+   "evolve": [
+    {
+     "name": "Devourer",
+     "text": "Lifesteal 12%",
+     "team": {
+      "lifesteal": 0.12
+     }
+    },
+    {
+     "name": "Eclipse",
+     "text": "enemies deal 10% less damage",
+     "foes": {
+      "deal": -0.1
+     }
+    }
+   ]
+  }
+ }
+}

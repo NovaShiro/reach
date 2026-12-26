@@ -25,6 +25,7 @@ static func execute(b: CombatManager, u: Combatant, id: String, forced := []) ->
 		if b.finished(): break
 		effect(b, u, a, id, e, list)
 	_react_to_inflicted(b, u)
+	if a.kind == "ult" and u.alive() and not b.finished(): PassiveAbilityManager.trigger(b, u, "on_big", list)
 	if u.alive() and a.kind != "ult": b.energy(u, (BASIC_GAIN if u.skills.size() == 2 else 25) if a.kind == "basic" else 18)
 
 static func effect(b: CombatManager, u: Combatant, a: Dictionary, id: String, e: Dictionary, targets: Array) -> void:
@@ -85,6 +86,8 @@ static func group(b: CombatManager, u: Combatant, e: Dictionary, targets: Array)
 		"others": list = b.living(u.side).filter(func(t): return t != u)
 		"row0", "row1", "row2": list = b.living(u.side).filter(func(t): return t.row == int(to[3]))
 		"foes": list = foes
+		"foes_hit": list = targets.filter(func(t): return t.side != u.side and t.alive())
+		"fallen": list = b.units.filter(func(t): return t.side == u.side and not t.alive())
 		"foe_row0", "foe_row1", "foe_row2": list = foes.filter(func(t): return t.row == int(to[7]))
 		"foe_random":
 			list = []

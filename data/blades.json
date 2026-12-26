@@ -1,0 +1,240 @@
+{
+ "every": 4,
+ "max": 10,
+ "weak": 0.5,
+ "need": [
+  30,
+  25
+ ],
+ "harder": 0.35,
+ "exp": {
+  "story": 20,
+  "elite": 26,
+  "tower": 26,
+  "survival_wave": 5
+ },
+ "list": [
+  {
+   "id": "enrakuma",
+   "name": "Enrakuma",
+   "title": "The Ash Emperor",
+   "tone": "ember",
+   "look": "A crowned warlord wreathed in black flame.",
+   "skill": "Ashen Coronation",
+   "effects": [
+    {
+     "do": "damage",
+     "type": "spirit",
+     "coef": 1.5,
+     "to": "foes"
+    },
+    {
+     "do": "status",
+     "id": "burn",
+     "turns": 3,
+     "chance": 100,
+     "to": "foes"
+    }
+   ],
+   "desc": "{0}% damage to all enemies and Burn for 3 turns."
+  },
+  {
+   "id": "mizuhane",
+   "name": "Mizuhane",
+   "title": "Mother of Tides",
+   "tone": "tide",
+   "look": "A sea goddess in robes of moving water.",
+   "skill": "Cradle of the Sea",
+   "effects": [
+    {
+     "do": "cleanse",
+     "count": 9,
+     "to": "allies"
+    },
+    {
+     "do": "heal_pct",
+     "pct": 40,
+     "to": "allies"
+    }
+   ],
+   "desc": "Heals the team {0}% of their health and clears all harmful effects."
+  },
+  {
+   "id": "iwakura",
+   "name": "Iwakura",
+   "title": "The Mountain God",
+   "tone": "stone",
+   "look": "A stone titan bound in sacred rope.",
+   "skill": "Bound Mountain",
+   "effects": [
+    {
+     "do": "shield",
+     "hp": 0.35,
+     "to": "allies"
+    },
+    {
+     "do": "status",
+     "id": "guard",
+     "turns": 2,
+     "chance": 100,
+     "to": "allies"
+    }
+   ],
+   "desc": "Shields the team for {0}% of health. They take 30% less damage for 2 turns."
+  },
+  {
+   "id": "yatsukage",
+   "name": "Yatsukage",
+   "title": "The Eight-Shadow Fang",
+   "tone": "dusk",
+   "look": "A serpent queen with eight shadows.",
+   "skill": "Eight Shadows Feast",
+   "effects": [
+    {
+     "do": "damage",
+     "type": "phys",
+     "coef": 1.8,
+     "to": "foes"
+    },
+    {
+     "do": "status",
+     "id": "poison",
+     "turns": 3,
+     "chance": 100,
+     "to": "foes"
+    },
+    {
+     "do": "status",
+     "id": "bleed",
+     "turns": 3,
+     "chance": 100,
+     "to": "foes"
+    }
+   ],
+   "desc": "{0}% damage to all enemies, with Poison and Bleed for 3 turns."
+  },
+  {
+   "id": "arashima",
+   "name": "Arashima",
+   "title": "Storm Sovereign",
+   "tone": "gale",
+   "look": "A horned thunder god ringed with drums.",
+   "skill": "Drums of Heaven",
+   "effects": [
+    {
+     "do": "damage",
+     "type": "spirit",
+     "coef": 2.0,
+     "to": "foes"
+    },
+    {
+     "do": "status",
+     "id": "stun",
+     "turns": 1,
+     "chance": 60,
+     "to": "foes"
+    }
+   ],
+   "desc": "{0}% damage to all enemies, with a 60% chance to Stun for 1 turn."
+  },
+  {
+   "id": "fuyugami",
+   "name": "Fuyugami",
+   "title": "The Winter Empress",
+   "tone": "tide",
+   "look": "A goddess crowned in ice.",
+   "skill": "World Without Thaw",
+   "effects": [
+    {
+     "do": "damage",
+     "type": "spirit",
+     "coef": 1.8,
+     "to": "foes"
+    },
+    {
+     "do": "status",
+     "id": "freeze",
+     "turns": 1,
+     "chance": 70,
+     "to": "foes"
+    }
+   ],
+   "desc": "{0}% damage to all enemies, with a 70% chance to Freeze for 1 turn."
+  },
+  {
+   "id": "muragetsu",
+   "name": "Muragetsu",
+   "title": "The Thirsting Moon",
+   "tone": "dusk",
+   "look": "A cursed swordsman under a red moon.",
+   "skill": "Red Moon Harvest",
+   "effects": [
+    {
+     "do": "damage",
+     "type": "phys",
+     "coef": 2.6,
+     "to": "foes"
+    },
+    {
+     "do": "heal_pct",
+     "pct": 25,
+     "to": "allies"
+    }
+   ],
+   "desc": "{0}% damage to all enemies and heals the team {1}% of their health."
+  },
+  {
+   "id": "amatsurugi",
+   "name": "Amatsurugi",
+   "title": "Heaven's Edge",
+   "tone": "dawn",
+   "look": "A six-winged celestial knight.",
+   "skill": "Gate of Returning Light",
+   "effects": [
+    {
+     "do": "revive",
+     "pct": 40,
+     "to": "fallen"
+    },
+    {
+     "do": "status",
+     "id": "atk_up",
+     "pct": 0.3,
+     "turns": 2,
+     "chance": 100,
+     "to": "allies"
+    }
+   ],
+   "desc": "Returns every fallen ally with {0}% health. The team gains 30% attack for 2 turns."
+  },
+  {
+   "id": "owari",
+   "name": "Owari",
+   "title": "The Bell That Ends Worlds",
+   "tone": "dusk",
+   "look": "A faceless deity before a colossal bell.",
+   "skill": "The Last Toll",
+   "effects": [
+    {
+     "do": "dispel",
+     "count": 9,
+     "to": "foes"
+    },
+    {
+     "do": "damage",
+     "type": "spirit",
+     "coef": 3.5,
+     "to": "foes"
+    },
+    {
+     "do": "status",
+     "id": "silence",
+     "turns": 1,
+     "chance": 100,
+     "to": "foes"
+    }
+   ],
+   "desc": "Strips all helpful effects, deals {0}% damage to all enemies and Silences them for 1 turn."
+  }
+ ]
+}

@@ -24,6 +24,7 @@ static func _one(b: CombatManager, u: Combatant, k: String, v: Variant, t: Comba
 		"front_enemies_min": return FormationManager.in_row(foes, FormationManager.front_row(foes)).size() >= int(v)
 		"enemy_charging": return foes.any(func(f): return f.has("charge")) == bool(v)
 		"enemy_resolve": return foes.any(func(f): return f.max_resolve > 0 and not f.broken) == bool(v)
+		"round_every": return b.round_n % int(v) == 0
 		"round_min": return b.round_n >= int(v)
 		"target_has": return t != null and v.any(func(s): return t.has(s))
 		"target_lacks": return t != null and not v.any(func(s): return t.has(s))

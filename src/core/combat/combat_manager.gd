@@ -18,6 +18,9 @@ var outcome := ""
 var reason := ""
 var seed_used := 0
 var start_cards: Array = []
+var blade: Combatant # the spirit blade: strikes on its own rounds, stands on no tile and cannot be hit
+var blade_info := {}
+var team_rise := 0.0 # a companion returns the first fallen fighter with this much health
 
 ## cfg: {team, foes, seed, objective, carry: {id: {hp, energy}}}; data: {skills, statuses, passives, formation, synergies, enemies}
 func setup(cfg: Dictionary, data: Dictionary) -> CombatManager:
@@ -38,6 +41,8 @@ func setup(cfg: Dictionary, data: Dictionary) -> CombatManager:
 				u.hp = clampi(int(u.max_hp * float(c.hp)), 0, u.max_hp)
 				u.energy = int(c.energy)
 	_twist(cfg.get("twist", {}))
+	_pets(cfg.get("pets", {}), cfg.get("carry", {}).is_empty())
+	_blade(cfg.get("blade", {}))
 	start_cards = units.map(func(u): return u.card())
 	return self
 
@@ -50,6 +55,39 @@ func _twist(t: Dictionary) -> void:
 		if not foe and t.has("team_energy"): u.energy = int(t.team_energy)
 		if foe and t.has("foe_shield"): u.status.shield = {"turns": 3, "stacks": 1, "power": int(u.max_hp * float(t.foe_shield))}
 		if foe and t.has("foe_haste"): u.status.haste = {"turns": int(t.foe_haste), "stacks": 1, "power": 0.0}
+
+## Companions help from outside: fixed bonuses for the whole team, or against every enemy.
+func _pets(p: Dictionary, fresh: bool) -> void:
+	if p.is_empty(): return
+	for u in units:
+		var m: Dictionary = p.team if u.side == 0 else p.foes
+		if m.is_empty(): continue
+		u.bonds.append(m)
+		if not m.has("hp"): continue
+		var part := u.pct()
+		u.max_hp = int(CharacterStats.value(self, u, "hp"))
+		u.hp = int(u.max_hp * part)
+	if fresh: for u in living(0): u.energy = mini(100, u.energy + int(p.energy))
+	team_rise = float(p.rise)
+
+func _blade(d: Dictionary) -> void:
+	var team := living(0)
+	if d.is_empty() or team.is_empty(): return
+	blade_info = d
+	var n := float(team.size())
+	var atk: float = team.reduce(func(a, u): return a + maxf(CharacterStats.value(self, u, "patk"), CharacterStats.value(self, u, "satk")), 0.0) / n
+	blade = Combatant.new({"id": d.id, "name": d.name, "tone": d.tone, "class": "assault", "row": 0, "slot": 0, "lv": 1, "skills": [], "stats": {"hp": 1, "patk": atk, "satk": atk, "pdef": 0, "sdef": 0, "spd": 100, "crit": 10, "critdmg": 150, "acc": 15, "eva": 0, "res": 0}}, 0)
+	blade.max_hp = int(team.reduce(func(a, u): return a + u.max_hp, 0) / n)
+	blade.hp = blade.max_hp
+
+func _blade_turn() -> void:
+	emit("blade", {"id": blade.id, "skill": blade_info.skill})
+	reacting = true # nobody can answer a spirit
+	for e in blade_info.effects:
+		if finished(): break
+		AbilityManager.effect(self, blade, {}, "", e, [])
+	reacting = false
+	emit("blade_end")
 
 func _add(d: Dictionary, side: int) -> Combatant:
 	var u := Combatant.new(d, side)
@@ -68,6 +106,7 @@ func living(side: int) -> Array:
 
 func emit(t: String, d := {}) -> void:
 	d.t = t
+	if int(d.get("src", 0)) < 0: d.erase("src") # the spirit blade has no place on the field
 	if d.has("dst"): d.s = units[d.dst].snap()
 	events.append(d)
 
@@ -81,6 +120,7 @@ func run() -> CombatManager:
 			break
 		var order := InitiativeManager.order(self)
 		emit("round", {"n": round_n, "order": order})
+		if blade and (round_n - 1) % int(blade_info.every) == 0: _blade_turn()
 		for i in order:
 			if finished(): break
 			if units[i].alive(): _turn(units[i])
@@ -102,6 +142,7 @@ func _turn(u: Combatant) -> void:
 		else:
 			var bonus := int(CharacterStats.mod(self, u, "energy"))
 			if bonus > 0: energy(u, bonus)
+			PassiveAbilityManager.trigger(self, u, "turn", [u])
 			var id := CombatAI.choose(self, u)
 			var near := units.filter(func(x): return x.alive() and x != u)
 			if u.has("chaos") and StatusEffectManager.prevented(self, u, "move") == "":
@@ -195,6 +236,13 @@ func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
 		left -= soak
 		t.status.shield.power -= soak
 		if t.status.shield.power <= 0: t.status.erase("shield")
+	if left >= t.hp and not t.endured:
+		var last := PassiveAbilityManager.all_of(self, t, "endure")
+		if not last.is_empty(): # the blow lands, but the fighter stays up
+			t.endured = true
+			left = 0
+			t.hp = maxi(1, int(t.max_hp * float(last[0][1].pct) * 0.01))
+			emit("passive", {"src": t.idx, "id": last[0][0]})
 	left = mini(left, t.hp)
 	t.hp -= left
 	t.tally.taken += left
@@ -215,6 +263,10 @@ func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
 		t.risen = true
 		emit("passive", {"src": t.idx, "id": again[0][0]})
 		revive(t, float(again[0][1].pct))
+	elif t.side == 0 and team_rise > 0.0:
+		var back := team_rise
+		team_rise = 0.0
+		revive(t, back)
 
 ## Never revives: a fallen fighter only returns through revive().
 func heal(u: Combatant, t: Combatant, amount: int) -> void:

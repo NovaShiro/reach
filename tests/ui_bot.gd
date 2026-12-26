@@ -374,7 +374,7 @@ func climb() -> void:
 		await press("Events")
 		await press("Claim")
 		check("claimed", int(Game.s.gold) == 5100)
-		for t in [["Daily Login", "a"], ["Growth Funds", "b"], ["Boss of the Day", "c"], ["Daily Forge", "d"], ["Featured Week", "e"], ["Money Tree", "f"], ["Frog Bank", "h"]]:
+		for t in [["Daily Login", "a"], ["Growth Funds", "b"], ["Boss of the Day", "c"], ["Daily Forge", "d"], ["Featured Week", "e"], ["Money Tree", "f"]]:
 			await press(t[0])
 			await shot("60_" + t[1])
 		for i in 60:
@@ -402,13 +402,6 @@ func climb() -> void:
 		await tap(Nav.screen.stage.get_global_transform() * Vector2(986, 86))
 		await w(0.6)
 		check("back from the market", Nav.name_now == "ui/events")
-		Game.s.gold = 5100
-		await press("Frog Bank")
-		await shot("60_i")
-		await press("1,000")
-		await press("Put in")
-		await press("Yes")
-		check("deposit", int(Game.s.gold) == 4100)
 		await Nav.go("ui/trials")
 		await w(0.4)
 		await shot("54_trials")
