@@ -671,7 +671,7 @@ func _events() -> void:
 	var gods := 0
 	for i in 200:
 		var o := Events.offers()
-		ok(o.size() == 6 or o.size() == 7, "six offers") if i % 50 == 0 else null
+		ok(o.size() == 9 and Events.hot().size() == 5, "nine offers") if i % 50 == 0 else null
 		for x in o: if x.has("god"): gods += 1; ok(int(x.price) == 4800, "a guest god costs 4800")
 		Events.refresh_market()
 	ok(gods > 2 and gods < 40, "gods visit rarely, %d of 200" % gods)

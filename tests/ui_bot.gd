@@ -374,10 +374,35 @@ func climb() -> void:
 		await press("Events")
 		await press("Claim")
 		check("claimed", int(Game.s.gold) == 5100)
-		for t in [["Daily Login", "a"], ["Growth Funds", "b"], ["Boss of the Day", "c"], ["Daily Forge", "d"], ["Featured Week", "e"], ["Money Tree", "f"], ["Black Market", "g"], ["Frog Bank", "h"]]:
+		for t in [["Daily Login", "a"], ["Growth Funds", "b"], ["Boss of the Day", "c"], ["Daily Forge", "d"], ["Featured Week", "e"], ["Money Tree", "f"], ["Frog Bank", "h"]]:
 			await press(t[0])
 			await shot("60_" + t[1])
+		for i in 60:
+			if Events.hot()[0] in Events.offers().map(func(o): return o.get("god", "")): break
+			Events.market().extra = int(Events.market().extra) + 1
+		await press("Black Market")
+		await w(0.6)
+		await shot("65_market")
+		var gold := int(Game.s.gold)
+		await tap(Nav.screen.body.get_node("card6").get_global_rect().get_center())
+		await w(0.4)
+		await press("Pay", Nav.overlays.back())
+		check("bought at the market", int(Game.s.gold) < gold and int(Events.market().points) == gold - int(Game.s.gold))
+		await w(0.3)
+		await shot("65_bought")
+		await press("Point Shelf")
+		await shot("65_shelf")
+		await press("Buy Items")
+		await w(0.4)
+		await shot("65_market2")
 		Events.shift = 86400 * 8
+		await Nav.go("ui/market")
+		await w(0.5)
+		await shot("65_shut")
+		await tap(Nav.screen.stage.get_global_transform() * Vector2(986, 86))
+		await w(0.6)
+		check("back from the market", Nav.name_now == "ui/events")
+		Game.s.gold = 5100
 		await press("Frog Bank")
 		await shot("60_i")
 		await press("1,000")

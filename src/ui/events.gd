@@ -10,6 +10,7 @@ var _put := 100
 func _ready() -> void:
 	Sound.music("town")
 	if args.has("tab"): tab = args.tab
+	if tab == "market": tab = "login"
 	UI.backdrop(self, "bg/courtyard", 0.55)
 	var m := UI.safe(self, 18)
 	var v := UI.vbox(12)
@@ -45,7 +46,7 @@ func fill() -> void:
 			["tree", "Money Tree", "%d of %d watered" % [int(t.n), int(Db.events.tree.full)], int(t.n) > int(t.taken)],
 			["market", "Black Market", _days("Leaves in" if Events.market_open() else "Back in", Events.market_left()), Events.market_open()],
 			["frog", "Frog Bank", "Collect now" if fr else _days("Closes in" if Events.frog_open() else "Opens in", Events.frog_left()), fr or Events.frog_open()]]:
-		var b := UI.button("", func(): tab = x[0]; fill(), "gold" if tab == x[0] else "dark", 20, Vector2(280, 62))
+		var b := UI.button("", func(): _open(x[0]), "gold" if tab == x[0] else "dark", 20, Vector2(280, 62))
 		var l := UI.vbox(-5)
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		l.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -57,6 +58,13 @@ func fill() -> void:
 		_list.add_child(b)
 	call("_" + tab)
 	for c in _side.get_children(): if c is Button: c.size_flags_horizontal = SIZE_SHRINK_BEGIN
+
+func _open(id: String) -> void:
+	if id == "market":
+		Nav.go("ui/market")
+		return
+	tab = id
+	fill()
 
 func _days(what: String, n: int) -> String: return "%s %d day%s" % [what, n, "" if n == 1 else "s"]
 
@@ -196,22 +204,6 @@ func _tree() -> void:
 	_side.add_child(UI.money("gold", n, 30))
 	if n > 0: _side.add_child(UI.button("Pick the Gold", func(): _say("", "+%d Gold" % Events.pick_tree()), "red", 24, Vector2(240, 64)))
 	else: _side.add_child(UI.label("Nothing ripe right now", 19, UI.DIM))
-
-func _market() -> void:
-	_title("Black Market", "The market stays for 5 days, about twice a month. Offers change every 12 hours, and everything is 20% off.")
-	if not Events.market_open():
-		_side.add_child(UI.label(_days("The market returns in", Events.market_left()), 23, UI.BAD))
-		return
-	var m := Events.market()
-	for o in Events.offers():
-		var sold: bool = Events.offer_key(o) in m.sold
-		var ic := "icons/" + ("it_sword" if o.has("gear") else "ui_" + ("party" if o.has("god") else ("dust" if o.has("dust") else ("shard" if o.has("shards") else "bag"))))
-		_row(ic, o.name, "LR fighter, a rare guest" if o.has("god") else "", UI.label("Sold", 20, UI.DIM) if sold else Shop.price_button(int(o.price), "gold", func(): UI.confirm("Buy %s?" % o.name, "This costs %s Gold. You have %s." % [UI.commas(int(o.price)), UI.commas(int(Game.s.gold))], "Pay", func(): _say(Events.buy_offer(o), "You got %s" % o.name))))
-	_row("icons/ui_event", "New offers now", "Free ones come every 12 hours", Shop.price_button(int(Db.events.market.refresh), "gold", func(): _say(Events.refresh_market(), "New offers", "buff")))
-	_side.add_child(UI.label("Market points: %d" % int(m.points), 23, UI.GOLD, true))
-	_side.add_child(UI.para("One point for each Gold you spend here. Points last until the market leaves.", 16, UI.DIM))
-	for it in Db.events.market.points:
-		_row("icons/" + ("it_sword" if it.has("relic") else ("ui_dust" if it.has("dust") else "ui_shard")), it.name, "", UI.button("%d points" % int(it.points), func(): _say(Events.spend_points(it), "You got %s" % it.name), "gold" if int(m.points) >= int(it.points) else "dark", 18, Vector2(140, 54)))
 
 func _frog() -> void:
 	var f: Dictionary = Game.s.frog

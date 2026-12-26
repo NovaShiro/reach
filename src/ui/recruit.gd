@@ -121,4 +121,4 @@ func _join() -> void:
 		Nav.open(Dialogue.new([[id, Db.heroes[id].lines[0]]]))
 		Nav.toast("%s joins you" % Db.heroes[id].name))
 
-func on_back() -> void: Nav.go("ui/town")
+func on_back() -> void: Nav.go(args.get("from", "ui/town"))

@@ -269,15 +269,31 @@ static func offers() -> Array:
 	var god: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5 and not Game.s.heroes.has(h))
 	if r.randf() < float(data().market.god_chance) and not god.is_empty():
 		var id: String = god[r.randi() % god.size()]
-		out.append({"name": Db.unit_name(id), "god": id, "price": int(float(data().god_price) * off)})
-	out.append({"name": "20 Star Dust", "dust": 20, "price": int(120 * off)})
-	out.append({"name": "6,000 coins", "coins": 6000, "price": int(100 * off)})
-	out.append({"name": "Smith's crate", "gear": 1, "price": int(100 * off)})
+		out.append({"name": Db.unit_name(id), "god": id, "was": int(data().god_price), "price": int(float(data().god_price) * off)})
+	for x in [["20 Star Dust", "dust", 20, 120], ["60 Star Dust", "dust", 60, 340], ["6,000 coins", "coins", 6000, 100], ["20,000 coins", "coins", 20000, 320], ["Smith's crate", "gear", 1, 100]]:
+		out.append({"name": x[0], x[1]: x[2], "was": x[3], "price": int(x[3] * off)})
 	var who := Game.for_sale().filter(func(h): return int(Db.heroes[h].rarity) < 5 and (not Game.s.heroes.has(h) or ("s%s" % h) in m.sold))
-	while out.size() < 6 and not who.is_empty():
+	while out.size() < 9 and not who.is_empty():
 		var id: String = who.pop_at(r.randi() % who.size())
-		out.append({"name": "10 shards of %s" % Db.unit_name(id), "shards": 10, "for": id, "price": int([0, 60, 80, 110, 150][int(Db.heroes[id].rarity)] * off)})
+		var full: int = [0, 60, 80, 110, 150][int(Db.heroes[id].rarity)]
+		out.append({"name": "10 shards of %s" % Db.unit_name(id), "shards": 10, "for": id, "was": full, "price": int(full * off)})
 	return out
+
+## The hanging row: a guest who is here now, then gods who may turn up at a later refresh of this visit.
+static func hot() -> Array:
+	var here := offers().filter(func(o): return o.has("god")).map(func(o): return o.god)
+	var rest: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5 and not Game.s.heroes.has(h) and not h in here)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([int(market().id), int(Game.s.day0)])
+	while here.size() < 5 and not rest.is_empty(): here.append(rest.pop_at(r.randi() % rest.size()))
+	return here
+
+static func market_refresh_in() -> int: return 43200 - now() % 43200
+
+static func _note(text: String) -> void:
+	var l: Array = Game.s.market.get("log", [])
+	l.push_front(text)
+	Game.s.market.log = l.slice(0, 12)
 
 static func offer_key(o: Dictionary) -> String: return "g" + o.god if o.has("god") else ("s" + o["for"] if o.has("for") else str(o.name))
 
@@ -291,6 +307,7 @@ static func buy_offer(o: Dictionary) -> String:
 		if not pay("gold", int(o.price)): return "Not enough Gold."
 		receive(o)
 	Game.s.market.sold.append(offer_key(o))
+	_note(o.name)
 	Game.s.market.points = int(Game.s.market.points) + int(o.price)
 	done()
 	return ""
@@ -305,6 +322,7 @@ static func refresh_market() -> String:
 static func spend_points(it: Dictionary) -> String:
 	if int(market().points) < int(it.points): return "Not enough market points."
 	Game.s.market.points = int(Game.s.market.points) - int(it.points)
+	_note(it.name)
 	receive(it)
 	return ""
 
