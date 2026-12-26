@@ -36,6 +36,7 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	aura = Vfx.quad(_aura, Vector2(10, 10))
 	add_child(aura)
 	sprite = UnitSprite.new(u.id)
+	sprite.flip = u.side == 1 and Db.heroes.has(u.id) # fighters are drawn facing right
 	add_child(sprite)
 	sprite.trail_color = Db.TONE_COLOR[u.tone].lightened(0.25)
 	hud = Node2D.new()

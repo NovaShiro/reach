@@ -119,6 +119,7 @@ func _details() -> void:
 		for p in d.passives: _side.add_child(UI.para("%s: %s" % [Db.passives[p].name, Db.passives[p].desc], 17, UI.DIM))
 		_side.add_child(UI.label("Works well with", 19, UI.GOLD))
 		for f in Synergy.partners(pick, Game.s.heroes.keys()).slice(0, 4): _side.add_child(UI.para("%s: %s" % [Db.unit_name(f.id).get_slice(" ", 0), f.links[0].text], 17, UI.GOOD))
+		if Synergy.partners(pick, Game.s.heroes.keys()).is_empty(): _side.add_child(UI.para("Helps every team equally.", 17, UI.DIM))
 		if Game.in_team(pick): _side.add_child(UI.button("Remove from Team", _remove, "dark", 20, Vector2(200, 56)))
 		_side.add_child(UI.para("Now tap a tile.", 18, UI.GOLD))
 		return
@@ -126,6 +127,7 @@ func _details() -> void:
 	if args.has("run") and not args.run.fights.is_empty():
 		_side.add_child(UI.label("Enemy formation, Lv %d" % int(args.run.lv), 19, UI.BAD))
 		_side.add_child(UI.mini_field(args.run.fights[0].foes, 58))
+		if not args.run.fights[0].get("twist", {}).is_empty(): _side.add_child(UI.para("Special rule: " + args.run.fights[0].twist.text, 18, UI.BAD))
 	# Speed order against the enemy, worked out by the real engine.
 	_side.add_child(UI.label("Round 1 order", 19, UI.GOLD))
 	var foes: Array = Game.foes(args.run.fights[0]) if args.has("run") and not args.run.fights.is_empty() else []
@@ -190,5 +192,5 @@ func _recommend() -> void:
 
 func on_back() -> void:
 	if args.has("run") and args.run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": args.run.id, "elite": args.run.mode == "elite"})
-	elif args.has("run"): Nav.go("ui/trials")
+	elif args.has("run"): Nav.go("ui/tower" if args.run.mode == "tower" else "ui/trials")
 	else: Nav.go("ui/town")

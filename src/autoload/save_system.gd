@@ -2,7 +2,7 @@ extends Node
 ## Local saves: three slots, each with a checksum, a backup copy and a version number.
 ## Writes go to a temporary file first, so an interrupted save can never destroy progress.
 
-const VERSION := 2
+const VERSION := 3
 const SLOTS := 3
 var root := "user://saves"
 
@@ -53,11 +53,21 @@ func migrate(d: Dictionary, from: int) -> Dictionary:
 		for id in d.get("heroes", {}):
 			var h: Dictionary = d.heroes[id]
 			if not h.has("gear"): h.gear = {}
-			for k in Db.heroes[id].skills: if not h.skills.has(k): h.skills[k] = 1
 		for k in ["bag", "elite", "dungeon"]: if not d.has(k): d[k] = [] if k == "bag" else {}
 		if not d.has("next_uid"): d.next_uid = 1
 		if not d.has("best_wave"): d.best_wave = 0
 		if d.has("settings"): d.settings.auto = true
+	if from < 3: # one big skill each: levels bought for skills that no longer exist are paid back in coins
+		d.refund = 0
+		for id in d.get("heroes", {}):
+			var own: Dictionary = d.heroes[id].skills
+			for k in own.keys():
+				if k in Db.heroes[id].skills: continue
+				for lv in range(1, int(own[k])): d.refund += Game.skill_price(lv)
+				own.erase(k)
+			for k in Db.heroes[id].skills: if not own.has(k): own[k] = 1
+		d.coins = int(d.get("coins", 0)) + int(d.refund)
+		d.merge({"marks": 0, "tower": 0, "week": 0, "week_waves": 0})
 	return d
 
 func exists(slot: int) -> bool: return FileAccess.file_exists(path(slot)) or FileAccess.file_exists(path(slot) + ".bak")

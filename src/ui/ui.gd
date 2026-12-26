@@ -322,7 +322,7 @@ static func mini_field(list: Array, cell: float, foe := true) -> Control:
 				n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			else:
 				n = card(here[0][0], cell)
-				if here[0].size() > 3: n.self_modulate = Color(2, 1.4, 0.5)
+				if here[0].size() > 3 and str(here[0][3]) != "": n.self_modulate = Color(2, 1.4, 0.5)
 			n.position = Vector2(x, sl * (cell + 4))
 			c.add_child(n)
 	return c

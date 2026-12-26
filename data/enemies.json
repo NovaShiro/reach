@@ -11,6 +11,14 @@
   "boss": {
    "hp": 2.2,
    "atk": 1.08
+  },
+  "fighter": {
+   "hp": 1.15,
+   "atk": 0.9
+  },
+  "fighter_elite": {
+   "hp": 1.5,
+   "atk": 1.05
   }
  },
  "list": {

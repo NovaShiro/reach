@@ -37,12 +37,24 @@ func setup(cfg: Dictionary, data: Dictionary) -> CombatManager:
 			if not c.is_empty():
 				u.hp = clampi(int(u.max_hp * float(c.hp)), 0, u.max_hp)
 				u.energy = int(c.energy)
+	_twist(cfg.get("twist", {}))
 	start_cards = units.map(func(u): return u.card())
 	return self
+
+## A special rule for the whole battle, such as a Trial Tower floor's. See data/tower.json.
+func _twist(t: Dictionary) -> void:
+	for u in units:
+		var foe := u.side == 1
+		for k in ["all", "foes" if foe else "team"] + (["foe_row%d" % u.row] if foe else []): if t.has(k): u.bonds.append(t[k])
+		if foe and t.has("foe_energy"): u.energy = int(t.foe_energy)
+		if not foe and t.has("team_energy"): u.energy = int(t.team_energy)
+		if foe and t.has("foe_shield"): u.status.shield = {"turns": 3, "stacks": 1, "power": int(u.max_hp * float(t.foe_shield))}
+		if foe and t.has("foe_haste"): u.status.haste = {"turns": int(t.foe_haste), "stacks": 1, "power": 0.0}
 
 func _add(d: Dictionary, side: int) -> Combatant:
 	var u := Combatant.new(d, side)
 	u.idx = units.size()
+	u.auras = PassiveAbilityManager.all_of(self, u, "always").map(func(x): return x[1])
 	units.append(u)
 	return u
 
@@ -80,6 +92,10 @@ func _turn(u: Combatant) -> void:
 	emit("turn", {"src": u.idx})
 	for k in u.cd: u.cd[k] = maxi(0, int(u.cd[k]) - 1)
 	StatusEffectManager.tick(self, u)
+	var drain := CharacterStats.mod(self, u, "regen")
+	var mend := drain if u.alive() and u.hp < u.max_hp else 0.0
+	if mend > 0.0: heal(null, u, int(u.max_hp * mend))
+	if drain < 0.0 and u.alive(): hurt(null, u, maxi(1, int(-u.max_hp * drain)), {"dot": "wither"})
 	if u.alive() and not finished():
 		var stop := StatusEffectManager.prevented(self, u, "act")
 		if stop != "": emit("skip", {"dst": u.idx, "why": stop})
@@ -165,6 +181,7 @@ func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool,
 	var steal := CharacterStats.mod(self, u, "lifesteal", t)
 	if steal > 0: heal(u, u, int(r.amount * steal))
 	if t.alive():
+		PassiveAbilityManager.trigger(self, u, "on_hit", [t])
 		PassiveAbilityManager.trigger(self, t, "on_damaged", [u], {"melee": melee})
 		if melee and t.has("counter") and u.alive() and StatusEffectManager.prevented(self, t, "act") == "":
 			emit("counter", {"src": t.idx, "dst": u.idx})
@@ -193,6 +210,11 @@ func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
 	if u != null: PassiveAbilityManager.trigger(self, t, "on_death", [u])
 	if u != null and u.alive(): PassiveAbilityManager.trigger(self, u, "on_kill", [t])
 	for a in living(t.side): PassiveAbilityManager.trigger(self, a, "on_ally_death", [t])
+	var again := PassiveAbilityManager.all_of(self, t, "rise")
+	if not t.risen and not again.is_empty():
+		t.risen = true
+		emit("passive", {"src": t.idx, "id": again[0][0]})
+		revive(t, float(again[0][1].pct))
 
 ## Never revives: a fallen fighter only returns through revive().
 func heal(u: Combatant, t: Combatant, amount: int) -> void:
@@ -219,15 +241,18 @@ func revive(t: Combatant, pct: float) -> void:
 
 func energy(u: Combatant, n: int) -> void:
 	if n > 0 and u.has("hollow"): return
+	if n > 0: n = int(n * maxf(0.2, 1.0 + CharacterStats.mod(self, u, "energy_gain")))
 	u.energy = clampi(u.energy + n, 0, 100)
 
 ## Builds an enemy from data at a level. rank: "", "elite" or "boss".
 static func make_enemy(edb: Dictionary, id: String, lv: int, rank: String, row: int, slot: int, tune: Dictionary = {}) -> Dictionary:
 	var d: Dictionary = edb[id].duplicate(true)
 	var g := 1.0 + 0.085 * (lv - 1)
-	var hard: Dictionary = tune.get(rank, {"hp": 1.0, "atk": 1.0})
+	var rank_key := rank
+	if edb[id].has("rarity") and tune.has("fighter"): rank_key = "fighter_elite" if rank != "" else "fighter"
+	var hard: Dictionary = tune.get(rank_key, {"hp": 1.0, "atk": 1.0})
 	for k in ["hp", "patk", "satk", "pdef", "sdef"]: d.stats[k] = float(d.stats[k]) * g
 	d.stats.hp *= float(hard.hp)
 	for k in ["patk", "satk"]: d.stats[k] *= float(hard.atk)
-	d.merge({"id": id, "lv": lv, "rank": rank, "row": row, "slot": slot}, true)
+	d.merge({"id": id, "name": d.name.get_slice(" ", 0) if edb[id].has("rarity") else d.name, "lv": lv, "rank": rank, "row": row, "slot": slot}, true)
 	return d

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the description of every hero skill from its rules, so text and behaviour cannot disagree.
+"""Writes the description of every hero skill and passive from its rules, so text and behaviour cannot disagree.
 Run after changing data/skills.json:  python3 tools/describe_skills.py"""
 import json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
-S = json.load(open('skills.json')); H = json.load(open('heroes.json')); ST = json.load(open('statuses.json'))
+S = json.load(open('skills.json')); P = json.load(open('passives.json')); H = json.load(open('heroes.json')); ST = json.load(open('statuses.json'))
 ROW = ['Vanguard', 'Assault', 'Support']
 PICK = {'nearest': 'the nearest enemy', 'weakest': 'the weakest enemy', 'lowest_pct': 'the most wounded enemy', 'strongest': 'the strongest enemy', 'fastest': 'the fastest enemy', 'support': 'an enemy support fighter', 'rear': 'the rearmost enemy'}
 def names(l): return ' or '.join(ST[s]['name'] for s in l)
@@ -39,7 +39,7 @@ def describe(a):
             if e.get('resolve'): s += '. Breaks Resolve faster'
             last = w
         elif d == 'status':
-            n = ST[e['id']]['name']; tt = f"{turns} turn{'s' if turns > 1 else ''}"
+            n = ST[e['id']]['name']; n += f" ({round(e['pct']*100)}%)" if e.get('pct', 9) < 1 else ''; tt = f"{turns} turn{'s' if turns > 1 else ''}"
             good = ST[e['id']]['kind'] == 'buff'; tail = '' if w == last else f" {'to' if good else 'on'} {w}"
             s = (f"Gives {n}" if good else (f"{ch}% chance of {n}" if ch < 100 else f"Inflicts {n}")) + tail + cond(e, True) + f" for {tt}"
             last = w
@@ -58,7 +58,44 @@ def describe(a):
     x = '. '.join(out) + '.'
     if a.get('limit'): x += f" Once per battle." if a['limit'] == 1 else f" {a['limit']} times per battle."
     return re.sub(r'\bto self\b', 'to self', x)
+MOD = {'hp': 'health', 'spd': 'Speed', 'crit': 'critical chance', 'critdmg': 'critical damage', 'acc': 'accuracy', 'eva': 'evasion', 'res': 'resistance', 'heal': 'healing done', 'healed': 'healing received', 'deal': 'damage', 'taken': 'damage taken', 'ignore': 'defence ignored', 'energy_gain': 'Resonance gain', 'dot_taken': 'damage from Burn, Bleed and Poison', 'burn_taken': 'damage from Burn', 'energy': 'Resonance each turn', 'lifesteal': 'of damage dealt returned as health'}
+NOUN = {'blind': 'Blind', 'stun': 'Stun', 'freeze': 'Freeze', 'silence': 'Silence', 'chaos': 'Bewilder'}
+def mods(m):
+    m = dict(m); out = []
+    for a, b, n in (('patk', 'satk', 'attack'), ('pdef', 'sdef', 'defence')):
+        if a in m and m.get(b) == m[a]: out.append(f"{round(m.pop(a)*100):+d}% {n}"); m.pop(b)
+    names2 = {'patk': 'physical attack', 'satk': 'spiritual attack', 'pdef': 'physical defence', 'sdef': 'spiritual defence', **MOD}
+    for k, v in m.items(): out.append(f"{round(v*100):+d}% {names2[k]}" if isinstance(v, float) else f"{v:+d} {names2[k]}")
+    return ', '.join(out)
+def passive(p):
+    out = []
+    for x in p.get('parts', [p]):
+        w = x['when']; e = (x.get('effects') or [{}])[0]
+        if w == 'always':
+            if x['mods'].keys() == {'regen'}: out.append(f"Allies recover {round(x['mods']['regen']*100)}% health each turn"); continue
+            sc = x['scope']; c = x.get('if', {}); t = mods(x['mods'])
+            if 'self_hp_below' in c: t += f" below {round(c['self_hp_below']*100)}% health"
+            if 'target_has' in c: t = t.replace('+15% of damage dealt returned as health', 'recovers 15% of damage dealt') + f" against enemies with {' or '.join(NOUN.get(s, ST[s]['name']) for s in c['target_has'])}"
+            if 'self_has' in c: t += f" while they have {names(c['self_has'])}"
+            if sc != 'self':
+                g = {'allies': 'Allies', 'foes': 'Enemies'}.get(sc) or f"The {ROW[int(sc[3])]} row"
+                if x.get('tones'): g = ' and '.join(k.title() for k in x['tones']) + ' allies'
+                t = f"{g}: {t}"
+            out.append(t[0].upper() + t[1:])
+        elif w in ('on_damaged', 'on_hit'):
+            n = ST[e['id']]['name']; d = f"{e['turns']} turn{'s' if e['turns'] > 1 else ''}"
+            if w == 'on_hit': out.append(f"Attacks have a {x['chance']}% chance of {n} for {d}")
+            elif e['to'] == 'self': out.append(f"When hit, {x['chance']}% chance to gain {n} for {d}")
+            else: out.append(f"When hit, {x['chance']}% chance of {n} on the attacker for {d}")
+        elif w == 'on_inflict': out.append(('Gains' if e.get('to') == 'self' else f"Gives the {ROW[int(e['to'][3])]} row") + f" {e['amount']} Resonance when the team causes {names(x['on'])}")
+        elif w == 'rise': out.append(f"Once per battle, returns from defeat with {x['pct']}% health")
+        elif w == 'immune': out.append('Immune to ' + ' and '.join(NOUN.get(s, ST[s]['name']) for s in x['to']))
+        else: raise SystemExit('No words for ' + w)
+    return '. '.join(out) + '.'
 if __name__ == '__main__':
+    for h in H.values():
+        for k in h['passives']: P[k]['desc'] = passive(P[k])
+    json.dump(P, open('passives.json', 'w'), ensure_ascii=False, indent=1)
     for h in H.values():
         for k in h['skills']: S[k]['desc'] = describe(S[k])
     json.dump(S, open('skills.json', 'w'), ensure_ascii=False, indent=1)

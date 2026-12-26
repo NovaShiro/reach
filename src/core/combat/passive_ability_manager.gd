@@ -1,13 +1,25 @@
 class_name PassiveAbilityManager
 ## Always-on modifiers and triggered reactions, all defined in data/passives.json.
 
+## A passive is one rule, or several under "parts" that share a name.
+static func parts(p: Dictionary) -> Array: return p.get("parts", [p])
+
+static func all_of(b: CombatManager, u: Combatant, when: String) -> Array:
+	var out := []
+	for id in u.passives:
+		for p in parts(b.db.passives[id]): if p.when == when: out.append([id, p])
+	return out
+
+static func immune(b: CombatManager, u: Combatant, status: String) -> bool:
+	return all_of(b, u, "immune").any(func(x): return status in x[1].to)
+
 static func mod(b: CombatManager, u: Combatant, key: String, target: Combatant) -> float:
 	var m := 0.0
 	for src in b.units:
 		if not src.alive(): continue
-		for id in src.passives:
-			var p: Dictionary = b.db.passives[id]
-			if p.when != "always" or not p.mods.has(key) or p.scope.begins_with("foe") == (src.side == u.side): continue
+		for x in src.auras:
+			var p: Dictionary = x
+			if not p.mods.has(key) or p.scope.begins_with("foe") == (src.side == u.side): continue
 			if p.has("tones") and not u.tone in p.tones: continue
 			var hit := false
 			match p.scope:
@@ -26,9 +38,9 @@ static func mod(b: CombatManager, u: Combatant, key: String, target: Combatant) 
 ## Runs u's reactions to an event. Reactions never set off further reactions.
 static func trigger(b: CombatManager, u: Combatant, when: String, targets: Array, extra := {}) -> void:
 	if b.reacting: return
-	for id in u.passives:
-		var p: Dictionary = b.db.passives[id]
-		if p.when != when: continue
+	for x in all_of(b, u, when):
+		var id: String = x[0]
+		var p: Dictionary = x[1]
 		if p.has("on") and not p.on.any(func(s): return s in extra.get("inflicted", [])): continue
 		var t: Combatant = targets[0] if not targets.is_empty() else null
 		if not Conditions.ok(b, u, p.get("if", {}), t, extra): continue
@@ -44,9 +56,9 @@ static func trigger(b: CombatManager, u: Combatant, when: String, targets: Array
 static func intercept(b: CombatManager, t: Combatant) -> Combatant:
 	for g in b.living(t.side):
 		if g == t or g.row != 0 or t.row == 0 or StatusEffectManager.prevented(b, g, "act") != "": continue
-		for id in g.passives:
-			var p: Dictionary = b.db.passives[id]
-			if p.when == "intercept" and b.rng.randf() * 100.0 < float(p.chance):
+		for x in all_of(b, g, "intercept"):
+			var p: Dictionary = x[1]
+			if b.rng.randf() * 100.0 < float(p.chance):
 				b.emit("intercept", {"src": g.idx, "dst": t.idx})
 				return g
 	return t

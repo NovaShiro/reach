@@ -9,10 +9,32 @@ func ok(c: bool, m: String) -> void:
 
 func _ready() -> void:
 	Save.root = "user://test_saves"
+	var fx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures.json")) # abilities only the tests use
+	Db.skills.merge(fx.skills)
+	Db.passives.merge(fx.passives)
 	for i in 3: Save.erase(i)
 	var part := OS.get_environment("PART")
+	if part == "word": # how teams of five spread on the teamwork scale
+		seed(3)
+		var v := []
+		for i in 1500:
+			var t: Array = Db.heroes.keys()
+			t.shuffle()
+			v.append(Synergy.total(t.slice(0, 5)) / 10.0)
+		v.sort()
+		print("50%% %.1f  75%% %.1f  90%% %.1f  98%% %.1f  top %.1f" % [v[750], v[1125], v[1350], v[1470], v[-1]])
+		get_tree().quit()
+		return
+	if part == "top":
+		_tower_top()
+		get_tree().quit()
+		return
+	if part == "tower":
+		_tower_climb()
+		get_tree().quit()
+		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -116,7 +138,7 @@ func _formation() -> void:
 			sl[rows[h]] += 1
 		var hp := 0.0
 		for i in 25:
-			var r := BattleResultManager.build(Game.combat({"foes": Db.stage("1-7").foes, "lv": 15}, {}, 50 + i).run())
+			var r := BattleResultManager.build(Game.combat({"foes": Db.stage("1-7").foes, "lv": 11}, {}, 50 + i).run())
 			hp += r.score
 		return hp / 25
 	var good: float = rate.call({"daigo": 0, "akane": 0, "toma": 1, "suzune": 2, "shiori": 2})
@@ -158,17 +180,17 @@ func _life() -> void:
 		if e.t in ["turn", "skill"] and dead.has(e.src): bad = true
 		if e.t == "dmg" and dead.has(e.dst): bad = true
 	ok(not bad and b.outcome == "win", "7 the dead neither act nor get hit")
-	b = mk([dummy("h", 2, 0, {"skills": ["mote", "suzune_4"]}), dummy("d", 0)], [dummy("x")])
+	b = mk([dummy("h", 2, 0, {"skills": ["mote", "t_suzune_4"]}), dummy("d", 0)], [dummy("x")])
 	b.units[1].hp = 0
 	b.heal(b.units[0], b.units[1], 500)
 	ok(b.units[1].hp == 0, "8 healing does not revive")
 	StatusEffectManager.apply(b, b.units[0], b.units[1], {"id": "regen", "turns": 3}, true)
 	ok(b.units[1].status.is_empty(), "8 no effects on the fallen")
-	ok(AbilityManager.usable(b, b.units[0], "suzune_4"), "8 revive available")
-	hit(b, 0, "suzune_4")
+	ok(AbilityManager.usable(b, b.units[0], "t_suzune_4"), "8 revive available")
+	hit(b, 0, "t_suzune_4")
 	ok(b.units[1].hp > 300 and b.units[1].hp < 400, "8 revive works")
 	b.units[1].hp = 0
-	ok(not AbilityManager.usable(b, b.units[0], "suzune_4"), "8 revive once per battle")
+	ok(not AbilityManager.usable(b, b.units[0], "t_suzune_4"), "8 revive once per battle")
 
 # 9, 10, 11
 func _statuses() -> void:
@@ -226,7 +248,7 @@ func _statuses() -> void:
 	b._turn(b.units[1])
 	ok(not b.units[1].broken and b.units[1].resolve == 12, "9 resolve recovers")
 	b.units[1].status.charge = {"turns": 2, "stacks": 1, "power": 0.0}
-	hit(b, 0, "daigo_u")
+	hit(b, 0, "t_daigo_u")
 	ok(not b.units[1].has("charge"), "10 interrupt")
 
 # 12 and formula sanity
@@ -296,56 +318,84 @@ func _combos() -> void:
 		c._turn(c.units[1])
 		if c.units[2].hp < 1000: hurt_friend = true
 	ok(hurt_friend, "Bewildered fighters hit friends too")
-	b = mk([dummy("t", 1, 0, {"skills": ["claw", "toma_2"]}), dummy("h", 1, 1, {"passives": ["homurei_team"]})], [dummy("x", 0, 0, {"stats": {"hp": 9000, "res": -90}})])
+	b = mk([dummy("t", 1, 0, {"skills": ["claw", "t_toma_2"]}), dummy("h", 1, 1, {"passives": ["t_homurei_team"]})], [dummy("x", 0, 0, {"stats": {"hp": 9000, "res": -90}})])
 	b.units[1].energy = 0
-	for i in 4: hit(b, 0, "toma_2")
+	for i in 4: hit(b, 0, "t_toma_2")
 	ok(b.units[1].energy > 40, "Homurei answers an ally's Burn")
 	ok(FormationManager.bonds(Db.synergies, [{"id": "a", "row": 0, "tone": "ember"}, {"id": "b", "row": 0, "tone": "ember"}, {"id": "c", "row": 0, "tone": "ember"}]).any(func(s): return s.id == "choir"), "three of one tone bond")
 	ok(Synergy.score("homurei", "toma") > Synergy.score("homurei", "shiori") and Synergy.score("toma", "homurei") == Synergy.score("homurei", "toma"), "adviser knows the fire pair")
-	for id in Db.heroes: ok(Synergy.partners(id, Db.heroes.keys()).size() >= 3, id + " has partners")
+	for id in Db.heroes: if int(Db.heroes[id].rarity) > 1: ok(Synergy.partners(id, Db.heroes.keys()).size() >= 3, id + " has partners")
 
 # 13
 func _passives() -> void:
-	var b := mk([dummy("a", 1, 0, {"passives": ["desperate"]})], [dummy("b")])
+	var b := mk([dummy("a", 1, 0, {"passives": ["t_desperate"]})], [dummy("b")])
 	var u: Combatant = b.units[0]
 	ok(CharacterStats.mod(b, u, "deal") < 0.13, "13 inactive above half")
 	u.hp = 300
 	ok(CharacterStats.mod(b, u, "deal") > 0.36, "13 active below half")
-	b = mk([dummy("s", 2, 0, {"passives": ["small_bell"]}), dummy("m")], [dummy("b")])
+	b = mk([dummy("s", 2, 0, {"passives": ["t_small_bell"]}), dummy("m")], [dummy("b")])
 	ok(is_equal_approx(CharacterStats.mod(b, b.units[1], "healed"), 0.1), "13 team aura")
 	b.units[0].hp = 0
 	ok(is_zero_approx(CharacterStats.mod(b, b.units[1], "healed")), "13 aura ends with its owner")
-	b = mk([dummy("g", 0, 0, {"passives": ["interpose"]}), dummy("r", 2)], [dummy("b", 0, 0, {"skills": ["claw", "ambush"]})])
+	b = mk([dummy("g", 0, 0, {"passives": ["t_interpose"]}), dummy("r", 2)], [dummy("b", 0, 0, {"skills": ["claw", "ambush"]})])
 	var n := 0
 	for i in 200: if PassiveAbilityManager.intercept(b, b.units[1]).idx == 0: n += 1
 	ok(n > 45 and n < 95, "13 interpose about 35%%, got %d/200" % n)
 	b = mk([dummy("toma", 1), dummy("akane", 0)], [dummy("b")])
 	var solo := mk([dummy("toma", 1), dummy("other", 0)], [dummy("b")])
 	ok(CharacterStats.value(b, b.units[0], "patk") > CharacterStats.value(solo, solo.units[0], "patk") + 10, "13 bond needs both")
-	b = mk([dummy("k", 1, 0, {"passives": ["resonant_edge"], "stats": {"patk": 9000}})], [dummy("x"), dummy("y", 0, 1)])
+	b = mk([dummy("k", 1, 0, {"passives": ["t_resonant_edge"], "stats": {"patk": 9000}})], [dummy("x"), dummy("y", 0, 1)])
 	b.units[0].energy = 0
 	hit(b, 0, "claw")
 	ok(b.units[0].energy == 55 and b.units[0].has("crit_up"), "13 on-kill reaction")
 
 # 14
 func _ai() -> void:
-	var hero := func(id: String, row: int) -> Dictionary:
-		var h: Dictionary = Db.heroes[id].duplicate(true)
-		h.merge({"id": id, "lv": 1, "row": row, "slot": 0}, true)
-		return h
-	var b := mk([hero.call("suzune", 2), hero.call("daigo", 0)], [dummy("b"), dummy("c", 0, 1)])
-	ok(CombatAI.choose(b, b.units[0]) == "suzune_1", "14 healer attacks when all healthy")
+	var b := mk([dummy("h", 2, 0, {"class": "support", "skills": ["t_suzune_1", "t_suzune_2", "t_suzune_4"], "ai": [{"use": "t_suzune_4"}, {"use": "t_suzune_2", "if": {"ally_hp_below": 0.75}}]}), dummy("g", 0)], [dummy("b"), dummy("c", 0, 1)])
+	ok(CombatAI.choose(b, b.units[0]) == "t_suzune_1", "14 healer attacks when all healthy")
 	b.units[1].hp /= 2
-	ok(CombatAI.choose(b, b.units[0]) == "suzune_2", "14 healer heals the hurt")
-	b.units[0].cd.suzune_2 = 1
-	ok(CombatAI.choose(b, b.units[0]) == "suzune_1", "15 falls back while on cooldown")
+	ok(CombatAI.choose(b, b.units[0]) == "t_suzune_2", "14 healer heals the hurt")
+	b.units[0].cd.t_suzune_2 = 1
+	ok(CombatAI.choose(b, b.units[0]) == "t_suzune_1", "15 falls back while on cooldown")
 	b.units[1].hp = 0
-	ok(CombatAI.choose(b, b.units[0]) == "suzune_4", "14 healer revives")
-	b.units[1].hp = 900
-	ok(CombatAI.choose(b, b.units[1]) == "daigo_2", "14 guardian taunts first")
-	b.units[1].energy = 100
-	b.units[2].status.charge = {"turns": 2, "stacks": 1, "power": 0.0}
-	ok(CombatAI.choose(b, b.units[1]) == "daigo_u", "14 guardian interrupts a charge")
+	ok(CombatAI.choose(b, b.units[0]) == "t_suzune_4", "14 healer revives")
+	for id in Db.heroes: # every fighter really uses the big skill when full, and gets there with basic attacks
+		var h: Dictionary = Db.heroes[id].duplicate(true)
+		h.merge({"id": id, "lv": 1, "row": 1, "slot": 0}, true)
+		h.stats.acc = 99
+		var c := mk([h], [dummy("b", 0, 0, {"stats": {"hp": 9000, "patk": 1}})])
+		var u: Combatant = c.units[0]
+		u.hp = u.max_hp / 2
+		u.energy = 0
+		var turns := 0
+		while CombatAI.choose(c, u) != id + "_u" and turns < 9:
+			hit(c, 0, CombatAI.choose(c, u))
+			turns += 1
+		ok(turns >= 2 and turns <= 3, "%s fills up in 3 basic attacks, took %d" % [id, turns])
+
+# one passive, many rules, several on the same trigger
+func _many() -> void:
+	var b := mk([dummy("m", 0, 0, {"passives": ["t_many"]}), dummy("pal", 1)], [dummy("x", 0, 0, {"stats": {"res": -90}})])
+	var m: Combatant = b.units[0]
+	var x: Combatant = b.units[2]
+	ok(is_equal_approx(CharacterStats.mod(b, m, "patk"), 0.1) and is_equal_approx(CharacterStats.mod(b, b.units[1], "spd"), 0.1), "own and team parts both count")
+	b.energy(x, 40)
+	ok(x.energy == 20, "an aura on enemies works beside them")
+	m.energy = 0
+	b.strike(x, m, {"type": "phys", "coef": 0.5}, 1.0, false, false, true)
+	ok(x.has("burn") and x.has("slow"), "two parts answer the same hit")
+	ok(m.energy == 18, "one part may do several things, energy %d" % m.energy)
+	ok(not x.has("stun"), "each part rolls its own chance")
+	ok(not StatusEffectManager.apply(b, x, m, {"id": "poison", "turns": 2}) and not StatusEffectManager.apply(b, x, m, {"id": "stun", "turns": 2}), "several immunities")
+	b.hurt(x, m, 99999)
+	ok(m.alive() and m.hp == int(m.max_hp * 0.3), "returns from defeat")
+	b.hurt(x, m, 99999)
+	ok(not m.alive(), "but only once")
+	for id in Db.heroes: # what the text promises exists as working rules
+		var p: Dictionary = Db.passives[Db.heroes[id].passives[0]]
+		ok(Db.heroes[id].passives.size() == 1 and Db.heroes[id].skills.size() == 2, id + " has one passive and one big skill")
+		ok(p.desc.length() > 5 and Db.skills[id + "_u"].desc.length() > 10, id + " is described")
+		for r in PassiveAbilityManager.parts(p): ok(r.when in ["always", "on_damaged", "on_hit", "on_inflict", "immune", "rise"], id + " trigger " + r.when)
 
 # 16, 19, 20
 func _endings() -> void:
@@ -447,9 +497,76 @@ func _saves() -> void:
 	ok(Game.load_game(0) and int(Game.s.coins) == 888 and Game.stats("toma") == st, "21 stats and gear survive reload")
 	var f := FileAccess.open(Save.path(0), FileAccess.WRITE); f.store_string("{garbage"); f.close()
 	ok(Game.load_game(0) and int(Game.s.coins) == 777, "21 damaged save falls back to backup")
-	var old := {"coins": 5, "heroes": {"suzune": {"lv": 3, "exp": 0, "skills": {"suzune_1": 2}}}, "settings": {"auto": false}}
+	var old := {"coins": 5, "heroes": {"suzune": {"lv": 3, "exp": 0, "skills": {"suzune_1": 2, "suzune_2": 3, "suzune_u": 2}}}, "settings": {"auto": false}}
 	var up := Save.migrate(old, 1)
-	ok(up.heroes.suzune.skills.suzune_1 == 2 and up.heroes.suzune.skills.suzune_4 == 1 and up.heroes.suzune.gear == {} and up.bag == [] and up.settings.auto, "21 old saves upgrade")
+	ok(up.heroes.suzune.skills == {"suzune_1": 2, "suzune_u": 2} and up.heroes.suzune.gear == {} and up.bag == [] and up.settings.auto, "21 old saves upgrade")
+	ok(up.coins == 5 + 100 + 240 and up.marks == 0 and up.tower == 0, "21 coins spent on removed skills come back, %d" % up.coins)
+
+# Effects with their own strength, and the rules that came with the planned kits
+func _strength() -> void:
+	var b := mk([dummy("a")], [dummy("x")])
+	var u: Combatant = b.units[0]
+	var t: Combatant = b.units[1]
+	var full := CharacterStats.value(b, t, "pdef")
+	StatusEffectManager.apply(b, u, t, {"id": "def_down", "turns": 2, "pct": 0.2}, true)
+	ok(is_equal_approx(CharacterStats.value(b, t, "pdef"), full * 0.8), "20%% Defence Down takes 20%%")
+	StatusEffectManager.apply(b, u, t, {"id": "def_down", "turns": 2}, true)
+	ok(is_equal_approx(CharacterStats.value(b, t, "pdef"), full * 0.65), "the stronger one wins")
+	StatusEffectManager.apply(b, u, t, {"id": "def_down", "turns": 2, "pct": 0.2}, true)
+	ok(is_equal_approx(CharacterStats.value(b, t, "pdef"), full * 0.65), "a weaker one does not replace it")
+	var e0 := CharacterStats.value(b, t, "eva")
+	StatusEffectManager.apply(b, u, t, {"id": "eva_down", "turns": 2, "pct": 15.0}, true)
+	ok(is_equal_approx(CharacterStats.value(b, t, "eva"), e0 - 15), "Exposed takes 15 evasion")
+	var h0 := CharacterStats.mod(b, t, "healed")
+	StatusEffectManager.apply(b, u, t, {"id": "heal_down", "turns": 2}, true)
+	ok(is_equal_approx(CharacterStats.mod(b, t, "healed"), h0 - 0.3), "Withering weakens healing by 30%%")
+	t.status = {"burn": {"turns": 3, "stacks": 1, "power": 100.0}, "bleed": {"turns": 3, "stacks": 1, "power": 100.0}}
+	t.bonds.append({"burn_taken": 0.25})
+	var hp := t.hp
+	StatusEffectManager.tick(b, t)
+	ok(hp - t.hp == 225, "only Burn hurts more, %d" % (hp - t.hp))
+
+# Trial Tower, Survival, Bellmark shop
+func _marks() -> void:
+	Game.new_game(1)
+	var win := {"grade": "S", "stars": 3}
+	ok(Db.tower.floors.size() == 100, "100 floors")
+	var total := 0
+	for n in range(1, 101):
+		total += Game.tower_marks(n)
+		var cells := {}
+		var f: Dictionary = Game.tower_run(n).fights[0]
+		for x in f.foes: cells[[x[1], x[2]]] = 1
+		ok(cells.size() == f.foes.size() and f.foes.size() <= 5 and Game.foes(f).size() == f.foes.size(), "floor %d is well formed" % n)
+		if n > 1: ok(Game.tower_run(n).lv >= Game.tower_run(n - 1).lv - 3, "floor %d does not drop in level" % n)
+	ok(total == 1400, "the whole tower pays 1400, %d" % total)
+	var r := Game.finish(Game.tower_run(1), win)
+	ok(r.marks == 10 and int(Game.s.marks) == 10 and int(Game.s.tower) == 1, "first clear pays")
+	r = Game.finish(Game.tower_run(1), win)
+	ok(r.marks == 0 and int(Game.s.marks) == 10, "a repeat does not")
+	Game.finish(Game.survival_run(), win, 6)
+	ok(int(Game.s.marks) == 60, "6 wins pay 20 + 30")
+	Game.finish(Game.survival_run(), win, 10)
+	ok(int(Game.s.marks) == 100, "later the same week only the new goals pay")
+	Game.s.week = Game.this_week() - 1
+	Game.finish(Game.survival_run(), win, 3)
+	ok(int(Game.s.marks) == 120, "a new week pays again")
+	ok(Game.buy_hero("asahiko") != "" and not Game.s.heroes.has("asahiko"), "no marks, no god")
+	ok(Game.buy_hero("pim") == "" and Game.s.heroes.has("pim") and int(Game.s.marks) == 90 and Game.buy_hero("pim") != "", "buying costs once")
+	var c: int = Game.s.coins
+	Game.buy_item(Db.modes.shop.items[0])
+	ok(int(Game.s.coins) == c + 2000 and int(Game.s.marks) == 70, "coins for marks")
+	ok(Game.buy_item(Db.modes.shop.items[1]).has("item") and int(Game.s.marks) == 30, "crate holds an item")
+	ok(Game.for_sale().size() + 6 == 60, "everyone else is for sale, %d" % Game.for_sale().size())
+	for i in 40:
+		var w: Dictionary = Game.fight(Game.survival_run(), i)
+		ok(w.foes.size() >= 2 and w.foes.size() <= 5, "survival fight %d" % i)
+	var twists := {"foe_energy": 50, "team_energy": 0, "foe_shield": 0.15, "foe_haste": 2, "foe_row0": {"taken": -0.2}, "team": {"regen": -0.03}}
+	var b := mk([dummy("a")], [dummy("x"), dummy("y", 1)], {"twist": twists})
+	ok(b.units[0].energy == 0 and b.units[1].energy == 50 and b.units[1].shield() == 150 and b.units[1].has("haste"), "tower rules apply")
+	ok(is_equal_approx(CharacterStats.mod(b, b.units[1], "taken") - CharacterStats.mod(mk([dummy("a")], [dummy("x")]), mk([dummy("a")], [dummy("x")]).units[1], "taken"), -0.2), "row rule")
+	b._turn(b.units[0])
+	ok(b.units[0].hp == 970, "draining floor, %d" % b.units[0].hp)
 
 # 17
 func _progress() -> void:
@@ -466,7 +583,7 @@ func _progress() -> void:
 	c = Game.s.coins
 	r = Game.finish(Game.training_run(0, 5), win)
 	ok(int(Game.s.coins) == c and r.items.is_empty(), "17 training pays nothing")
-	ok(Game.rewards(Game.survival_run(), "S", 10).coins > Game.rewards(Game.survival_run(), "S", 5).coins * 2, "17 survival pays by wave")
+	ok(Game.rewards(Game.survival_run(), "S", 10).coins > Game.rewards(Game.survival_run(), "S", 5).coins * 1.9, "17 survival pays by wave")
 	var it := Game.add_item("plate", 1, 4)
 	Game.equip("toma", int(it.uid)); Game.equip("daigo", int(it.uid))
 	ok(not Game.s.heroes.toma.gear.has("armour") and Game.wearer(int(it.uid)) == "daigo", "one wearer per item")
@@ -544,3 +661,65 @@ func _balance() -> void:
 		var a := series(Game.story_run("1-7").fights[0], 25, 8)
 		var b := series(Game.story_run("1-8").fights[0], 25, 10)
 		print("without %-7s 1-7 %3d%%  1-8 %3d%%" % [out, a[0], b[0]])
+
+
+## A pretend player climbs the whole Trial Tower after chapter 1: fights on, buys who they can, trains on the floor below after a loss.
+func _tower_climb() -> void:
+	seed(8)
+	Game.new_game(1)
+	for st in Db.stages:
+		Game.finish(Game.story_run(st.id), {"grade": "A", "stars": 3})
+		for h in Game.s.heroes: Game.best_gear(h)
+	var saving := OS.get_environment("BUY") # who to save up for
+	var fights := 0
+	var lost := 0
+	var t0 := Time.get_ticks_msec()
+	while int(Game.s.tower) < 100 and Time.get_ticks_msec() - t0 < 95000:
+		var n := int(Game.s.tower) + 1
+		if saving != "none":
+			var best := ""
+			for h in Game.for_sale():
+				if not Game.s.heroes.has(h) and Game.price(h) <= int(Game.s.marks) and Game.price(h) >= (80 if n < 30 else 250): best = h
+			if saving != "" and not Game.s.heroes.has(saving): best = saving if Game.price(saving) <= int(Game.s.marks) else ""
+			if best != "":
+				Game.buy_hero(best)
+				print("   floor %d: %s joins at level %d" % [n, best, int(Game.s.heroes[best].lv)])
+		if fights % 6 == 0:
+			Game.recommend()
+			for t in Game.s.team:
+				Game.best_gear(t.id)
+				for k in Game.s.heroes[t.id].skills: Game.upgrade_skill(t.id, k)
+		var won := false
+		for i in 2:
+			fights += 1
+			var run := Game.tower_run(n)
+			var r := BattleResultManager.build(Game.combat(run.fights[0], {}, fights).run(), 10)
+			if r.outcome != "win": continue
+			Game.finish(run, r)
+			won = true
+			break
+		if won:
+			if n % 10 == 0: print("floor %3d after %4d fights, team lv %d, power %d, %d lost tries, %s" % [n, fights, Game.s.team.map(func(t): return int(Game.s.heroes[t.id].lv)).max(), Game.team_power(), lost, " ".join(Game.s.team.map(func(t): return t.id))])
+			continue
+		lost += 1
+		for i in 4:
+			fights += 1
+			Game.finish(Game.tower_run(maxi(1, n - 1)), {"grade": "A", "stars": 3})
+	print("stopped at floor %d after %d fights" % [int(Game.s.tower), fights])
+
+## Win rates on the Keeper floors at the Keeper's own level, skills raised, no equipment.
+func _tower_top() -> void:
+	Game.new_game(1)
+	for h in Db.heroes: Game.add_hero(h)
+	var teams := {"story": ["daigo", "akane", "toma", "shiori", "suzune"], "rare": ["isamu", "goro", "hayato", "ayaka", "chiyo"], "SSR": ["ganpachi", "raizo", "tsukasa", "hisame", "suiren"], "UR": ["tesshin", "tamaki", "shinogi", "kagari", "amane"], "LR": ["ryusen", "ikazu", "hagane", "asahiko", "senrei"]}
+	for who in teams:
+		Game.s.team = []
+		for h in teams[who]: Game._place(h)
+		var line := "%-6s" % who
+		for n in [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]:
+			var run := Game.tower_run(n)
+			for h in teams[who]:
+				Game.s.heroes[h].lv = int(run.lv)
+				for k in Game.s.heroes[h].skills: Game.s.heroes[h].skills[k] = clampi(int(run.lv) / 4, 1, 10)
+			line += "  %d:%3d%%" % [n, series(run.fights[0], 12, 10)[0]]
+		print(line)

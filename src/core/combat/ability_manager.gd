@@ -1,4 +1,5 @@
 class_name AbilityManager
+const BASIC_GAIN := 35 # Resonance from a basic attack for fighters with one big skill; monsters with more skills gain 25
 ## Checks whether abilities can be used and carries out their effects.
 
 static func usable(b: CombatManager, u: Combatant, id: String) -> bool:
@@ -24,7 +25,7 @@ static func execute(b: CombatManager, u: Combatant, id: String, forced := []) ->
 		if b.finished(): break
 		effect(b, u, a, id, e, list)
 	_react_to_inflicted(b, u)
-	if u.alive() and a.kind != "ult": b.energy(u, 25 if a.kind == "basic" else 18)
+	if u.alive() and a.kind != "ult": b.energy(u, (BASIC_GAIN if u.skills.size() == 2 else 25) if a.kind == "basic" else 18)
 
 static func effect(b: CombatManager, u: Combatant, a: Dictionary, id: String, e: Dictionary, targets: Array) -> void:
 	var boost := 1.0 + 0.08 * (int(u.skill_lv.get(id, 1)) - 1)

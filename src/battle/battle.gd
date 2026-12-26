@@ -108,6 +108,10 @@ func _add_view(c: Dictionary) -> UnitView:
 	ground.add_child(v)
 	v.place(spot(c), scale_of(c))
 	views.append(v)
+	if int(c.s.hp) <= 0: # fell in an earlier fight of this run
+		v.dead = true
+		v.visible = false
+		v.hud.visible = false
 	names.append(c.name + (" (foe)" if c.side == 1 and Db.heroes.has(c.id) else ""))
 	return v
 
@@ -175,7 +179,7 @@ func _hud() -> void:
 
 func _goal() -> String:
 	var o: Dictionary = core.objective
-	if run.mode == "survival": return "Wave %d" % (index + 1)
+	if run.mode == "survival": return "Win %d" % (index + 1)
 	if o.type == "survive": return "Hold %d rounds" % int(o.rounds)
 	if o.type == "leader": return "Defeat the leader"
 	return "Fight %d of %d" % [index + 1, run.fights.size()] if run.fights.size() > 1 else "Defeat all"
@@ -227,6 +231,7 @@ func on_back() -> void:
 
 func _leave() -> void:
 	if run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
+	elif run.mode == "tower": Nav.go("ui/tower")
 	else: Nav.go("ui/trials")
 
 func _notification(w: int) -> void:
@@ -1061,7 +1066,7 @@ func _between(res: Dictionary, all: Array) -> void:
 	var o := UI.overlay(680)
 	o.set_meta("no_back", true)
 	var v: VBoxContainer = o.get_meta("body")
-	v.add_child(UI.center(UI.label("Wave %d cleared" % (index + 1) if run.mode == "survival" else "Fight %d of %d won" % [index + 1, run.fights.size()], 38, UI.GOLD, true)))
+	v.add_child(UI.center(UI.label("%d won in a row" % (index + 1) if run.mode == "survival" else "Fight %d of %d won" % [index + 1, run.fights.size()], 38, UI.GOLD, true)))
 	var h := UI.hbox(10)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	for f in res.fighters:
@@ -1073,7 +1078,7 @@ func _between(res: Dictionary, all: Array) -> void:
 		c.add_child(b)
 		h.add_child(c)
 	v.add_child(h)
-	v.add_child(UI.center(UI.label("Everyone recovers %d%% health" % int(run.recover * 100), 20, UI.GOOD)))
+	v.add_child(UI.center(UI.label("Everyone recovers %d%% health" % int(run.recover * 100) if run.recover > 0 else "No recovery between fights. Health and Resonance carry over", 20, UI.GOOD if run.recover > 0 else UI.DIM)))
 	var b2 := UI.hbox(16)
 	b2.alignment = BoxContainer.ALIGNMENT_CENTER
 	if run.mode == "survival": b2.add_child(UI.button("Stop Here", func():
@@ -1090,7 +1095,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 	var v: VBoxContainer = o.get_meta("body")
 	v.add_theme_constant_override("separation", 9)
 	var title: String = {"win": "Victory", "lose": "Defeat", "draw": "Draw"}[r.outcome]
-	if run.mode == "survival": title = "Reached wave %d" % (index + 1)
+	if run.mode == "survival": title = "%d won in a row" % (index + (1 if r.outcome == "win" else 0))
 	var top := UI.hbox(24)
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_child(UI.label(title, 48, Color("ffe08a") if won else Color("c8b0c0"), true, 12))
@@ -1130,6 +1135,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 		for it in pay.items:
 			w.add_child(UI.item_icon(it, 56))
 			w.add_child(UI.label(Game.item_name(it), 20, UI.item_color(it)))
+		if int(pay.marks) > 0: w.add_child(UI.label("+%d Bellmarks" % pay.marks, 24, UI.GOOD))
 		if run.mode == "story": w.add_child(UI.label("Chapter 1: %d of %d" % [Game.s.cleared.size(), Db.stages.size()], 18, UI.DIM))
 		if pay.get("record", false): w.add_child(UI.label("New best!", 22, UI.GOOD))
 		v.add_child(w)

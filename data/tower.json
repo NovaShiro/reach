@@ -1,0 +1,3899 @@
+{
+"unlock": "1-3",
+"marks": 10,
+"boss_marks": 50,
+"twists": {
+"wall": {
+"text": "Enemy Vanguard row takes 20% less damage.",
+"foe_row0": {
+"taken": -0.2
+}
+},
+"ready": {
+"text": "Enemies start with 50 Resonance.",
+"foe_energy": 50
+},
+"empty": {
+"text": "Your team starts with 0 Resonance.",
+"team_energy": 0
+},
+"fierce": {
+"text": "All damage, both sides, is 25% higher.",
+"all": {
+"deal": 0.25
+}
+},
+"drain": {
+"text": "Your fighters lose 3% of full health at the start of their turn.",
+"team": {
+"regen": -0.03
+}
+},
+"shell": {
+"text": "Enemies start with a shield worth 15% of their health.",
+"foe_shield": 0.15
+},
+"dry": {
+"text": "Your team's healing is halved.",
+"team": {
+"healed": -0.5
+}
+},
+"swift": {
+"text": "Enemies have Haste for the first 2 rounds.",
+"foe_haste": 2
+}
+},
+"floors": [
+{
+"name": "Bell Cellar: Door",
+"foes": [
+[
+"emberling",
+1,
+1,
+"",
+1
+],
+[
+"emberling",
+1,
+0,
+"",
+1
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Landing",
+"foes": [
+[
+"hushling",
+0,
+1,
+"",
+2
+],
+[
+"emberling",
+1,
+1,
+"",
+2
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Passage",
+"foes": [
+[
+"emberling",
+1,
+1,
+"",
+2
+],
+[
+"hushling",
+0,
+1,
+"",
+1
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Court",
+"foes": [
+[
+"hushling",
+0,
+1,
+"",
+2
+],
+[
+"emberling",
+1,
+1,
+"",
+2
+],
+[
+"hushling",
+0,
+0,
+"",
+4
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Alcove",
+"foes": [
+[
+"hushling",
+0,
+1,
+"",
+2
+],
+[
+"emberling",
+1,
+1,
+"",
+2
+],
+[
+"cairn",
+0,
+0,
+"",
+2
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Bridge",
+"foes": [
+[
+"emberling",
+1,
+1,
+"",
+3
+],
+[
+"hushling",
+0,
+1,
+"",
+5
+],
+[
+"hushling",
+0,
+0,
+"",
+4
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Gallery",
+"foes": [
+[
+"hushling",
+0,
+1,
+"",
+5
+],
+[
+"emberling",
+1,
+1,
+"",
+5
+],
+[
+"cairn",
+0,
+0,
+"",
+6
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Sanctum",
+"foes": [
+[
+"emberling",
+1,
+1,
+"",
+5
+],
+[
+"hushling",
+0,
+1,
+"",
+6
+],
+[
+"blade",
+1,
+0,
+"",
+4
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Threshold",
+"foes": [
+[
+"hushling",
+0,
+1,
+"",
+6
+],
+[
+"emberling",
+1,
+1,
+"",
+5
+],
+[
+"hushling",
+0,
+0,
+"",
+5
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Bell Cellar: Keeper",
+"foes": [
+[
+"kuro",
+1,
+1,
+"boss",
+6
+],
+[
+"emberling",
+1,
+0,
+"",
+6
+],
+[
+"emberling",
+1,
+2,
+"",
+6
+]
+],
+"boss": true,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Door",
+"foes": [
+[
+"shun",
+1,
+1,
+"",
+6
+],
+[
+"emberling",
+1,
+0,
+"",
+7
+],
+[
+"blade",
+1,
+2,
+"",
+8
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Landing",
+"foes": [
+[
+"genji",
+0,
+1,
+"",
+8
+],
+[
+"daisu",
+0,
+0,
+"",
+8
+],
+[
+"emberling",
+1,
+1,
+"",
+7
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Passage",
+"foes": [
+[
+"sayo",
+2,
+1,
+"",
+7
+],
+[
+"ringo",
+2,
+0,
+"",
+8
+],
+[
+"blade",
+1,
+1,
+"",
+8
+],
+[
+"cairn",
+0,
+1,
+"",
+8
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Court",
+"foes": [
+[
+"genji",
+0,
+1,
+"",
+10
+],
+[
+"mayu",
+2,
+1,
+"",
+8
+],
+[
+"pim",
+1,
+1,
+"",
+9
+],
+[
+"emberling",
+1,
+0,
+"",
+9
+]
+],
+"boss": false,
+"twist": "wall"
+},
+{
+"name": "Lantern Hall: Alcove",
+"foes": [
+[
+"tetsu",
+1,
+1,
+"",
+10
+],
+[
+"genji",
+0,
+1,
+"",
+10
+],
+[
+"daisu",
+0,
+0,
+"",
+9
+],
+[
+"emberling",
+1,
+0,
+"",
+9
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Bridge",
+"foes": [
+[
+"sayo",
+2,
+1,
+"",
+11
+],
+[
+"shiho",
+1,
+1,
+"",
+11
+],
+[
+"kiku",
+2,
+0,
+"",
+9
+],
+[
+"kanta",
+0,
+1,
+"",
+11
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Gallery",
+"foes": [
+[
+"ringo",
+2,
+1,
+"",
+11
+],
+[
+"kiku",
+2,
+0,
+"",
+10
+],
+[
+"daisu",
+0,
+1,
+"",
+11
+],
+[
+"mayu",
+2,
+2,
+"",
+11
+]
+],
+"boss": false,
+"twist": "ready"
+},
+{
+"name": "Lantern Hall: Sanctum",
+"foes": [
+[
+"ringo",
+2,
+1,
+"",
+10
+],
+[
+"shun",
+1,
+1,
+"",
+10
+],
+[
+"tamae",
+2,
+0,
+"",
+11
+],
+[
+"ume",
+2,
+2,
+"",
+11
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Threshold",
+"foes": [
+[
+"sayo",
+2,
+1,
+"",
+12
+],
+[
+"mayu",
+2,
+0,
+"",
+12
+],
+[
+"daisu",
+0,
+1,
+"",
+13
+],
+[
+"shun",
+1,
+1,
+"",
+11
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Lantern Hall: Keeper",
+"foes": [
+[
+"ganpachi",
+0,
+1,
+"elite",
+13
+],
+[
+"cairn",
+0,
+0,
+"",
+13
+],
+[
+"chanter",
+2,
+1,
+"",
+13
+]
+],
+"boss": true,
+"twist": "empty"
+},
+{
+"name": "Reed Gallery: Door",
+"foes": [
+[
+"genji",
+0,
+1,
+"",
+13
+],
+[
+"emberling",
+1,
+1,
+"",
+12
+],
+[
+"hushling",
+0,
+0,
+"",
+13
+],
+[
+"chanter",
+2,
+1,
+"",
+13
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Landing",
+"foes": [
+[
+"shun",
+1,
+1,
+"",
+14
+],
+[
+"sayo",
+2,
+1,
+"",
+15
+],
+[
+"hushling",
+0,
+1,
+"",
+14
+],
+[
+"blade",
+1,
+0,
+"",
+14
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Passage",
+"foes": [
+[
+"mayu",
+2,
+1,
+"",
+14
+],
+[
+"kiku",
+2,
+0,
+"",
+14
+],
+[
+"cairn",
+0,
+1,
+"",
+14
+],
+[
+"hushling",
+0,
+0,
+"",
+15
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Court",
+"foes": [
+[
+"sayo",
+2,
+1,
+"",
+14
+],
+[
+"shun",
+1,
+1,
+"",
+14
+],
+[
+"genji",
+0,
+1,
+"",
+14
+],
+[
+"blade",
+1,
+0,
+"",
+14
+]
+],
+"boss": false,
+"twist": "ready"
+},
+{
+"name": "Reed Gallery: Alcove",
+"foes": [
+[
+"shiho",
+1,
+1,
+"",
+15
+],
+[
+"mayu",
+2,
+1,
+"",
+16
+],
+[
+"kiku",
+2,
+0,
+"",
+16
+],
+[
+"blade",
+1,
+0,
+"",
+15
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Bridge",
+"foes": [
+[
+"shiho",
+1,
+1,
+"",
+16
+],
+[
+"kanta",
+0,
+1,
+"",
+16
+],
+[
+"tetsu",
+1,
+0,
+"",
+17
+],
+[
+"genji",
+0,
+0,
+"",
+15
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Gallery",
+"foes": [
+[
+"mayu",
+2,
+1,
+"",
+15
+],
+[
+"kiku",
+2,
+0,
+"",
+16
+],
+[
+"ume",
+2,
+2,
+"",
+17
+],
+[
+"daisu",
+0,
+1,
+"",
+17
+]
+],
+"boss": false,
+"twist": "fierce"
+},
+{
+"name": "Reed Gallery: Sanctum",
+"foes": [
+[
+"kiku",
+2,
+1,
+"",
+17
+],
+[
+"daisu",
+0,
+1,
+"",
+17
+],
+[
+"ume",
+2,
+0,
+"",
+17
+],
+[
+"kanta",
+0,
+0,
+"",
+16
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Threshold",
+"foes": [
+[
+"pim",
+1,
+1,
+"",
+18
+],
+[
+"kanta",
+0,
+1,
+"",
+17
+],
+[
+"sayo",
+2,
+1,
+"",
+17
+],
+[
+"yohei",
+1,
+0,
+"",
+19
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Reed Gallery: Keeper",
+"foes": [
+[
+"raizo",
+1,
+1,
+"elite",
+19
+],
+[
+"blade",
+1,
+0,
+"",
+19
+],
+[
+"blade",
+1,
+2,
+"",
+19
+],
+[
+"chanter",
+2,
+1,
+"",
+19
+]
+],
+"boss": true,
+"twist": "drain"
+},
+{
+"name": "Kiln Stair: Door",
+"foes": [
+[
+"isamu",
+0,
+1,
+"",
+18
+],
+[
+"tetsu",
+1,
+1,
+"",
+20
+],
+[
+"mayu",
+2,
+1,
+"",
+18
+],
+[
+"daisu",
+0,
+0,
+"",
+19
+],
+[
+"yohei",
+1,
+0,
+"",
+19
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Landing",
+"foes": [
+[
+"daigo",
+0,
+1,
+"",
+19
+],
+[
+"chiyo",
+2,
+1,
+"",
+18
+],
+[
+"genji",
+0,
+0,
+"",
+19
+],
+[
+"sayo",
+2,
+0,
+"",
+19
+],
+[
+"shiho",
+1,
+1,
+"",
+19
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Passage",
+"foes": [
+[
+"chiyo",
+2,
+1,
+"",
+19
+],
+[
+"minato",
+1,
+1,
+"",
+21
+],
+[
+"sayo",
+2,
+0,
+"",
+19
+],
+[
+"genji",
+0,
+1,
+"",
+21
+],
+[
+"ringo",
+2,
+2,
+"",
+21
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Court",
+"foes": [
+[
+"michiru",
+2,
+1,
+"",
+20
+],
+[
+"ayaka",
+1,
+1,
+"",
+20
+],
+[
+"suzune",
+2,
+0,
+"",
+21
+],
+[
+"genji",
+0,
+1,
+"",
+22
+],
+[
+"yohei",
+1,
+0,
+"",
+21
+]
+],
+"boss": false,
+"twist": "fierce"
+},
+{
+"name": "Kiln Stair: Alcove",
+"foes": [
+[
+"jinpei",
+1,
+1,
+"",
+22
+],
+[
+"rokuro",
+0,
+1,
+"",
+22
+],
+[
+"sora",
+2,
+1,
+"",
+20
+],
+[
+"shun",
+1,
+0,
+"",
+20
+],
+[
+"sayo",
+2,
+0,
+"",
+21
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Bridge",
+"foes": [
+[
+"michiru",
+2,
+1,
+"",
+21
+],
+[
+"chiyo",
+2,
+0,
+"",
+23
+],
+[
+"koharu",
+0,
+1,
+"",
+23
+],
+[
+"ayaka",
+1,
+1,
+"",
+22
+],
+[
+"kiku",
+2,
+2,
+"",
+21
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Gallery",
+"foes": [
+[
+"isamu",
+0,
+1,
+"",
+22
+],
+[
+"hayato",
+1,
+1,
+"",
+22
+],
+[
+"daigo",
+0,
+0,
+"",
+22
+],
+[
+"minato",
+1,
+0,
+"",
+23
+],
+[
+"shun",
+1,
+2,
+"",
+23
+]
+],
+"boss": false,
+"twist": "shell"
+},
+{
+"name": "Kiln Stair: Sanctum",
+"foes": [
+[
+"goro",
+0,
+1,
+"",
+23
+],
+[
+"isamu",
+0,
+0,
+"",
+24
+],
+[
+"jinpei",
+1,
+1,
+"",
+23
+],
+[
+"minato",
+1,
+0,
+"",
+23
+],
+[
+"hayato",
+1,
+2,
+"",
+24
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Threshold",
+"foes": [
+[
+"goro",
+0,
+1,
+"",
+24
+],
+[
+"michiru",
+2,
+1,
+"",
+25
+],
+[
+"isamu",
+0,
+0,
+"",
+24
+],
+[
+"suzune",
+2,
+0,
+"",
+23
+],
+[
+"daigo",
+0,
+2,
+"",
+23
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Kiln Stair: Keeper",
+"foes": [
+[
+"gong",
+0,
+1,
+"boss",
+25
+],
+[
+"chanter",
+2,
+1,
+"",
+25
+],
+[
+"chanter",
+2,
+0,
+"",
+25
+]
+],
+"boss": true,
+"twist": "dry"
+},
+{
+"name": "Flooded Archive: Door",
+"foes": [
+[
+"hayato",
+1,
+1,
+"",
+25
+],
+[
+"daigo",
+0,
+1,
+"",
+25
+],
+[
+"chiyo",
+2,
+1,
+"",
+26
+],
+[
+"kosuke",
+1,
+0,
+"",
+26
+],
+[
+"rokuro",
+0,
+0,
+"",
+26
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Landing",
+"foes": [
+[
+"minato",
+1,
+1,
+"",
+25
+],
+[
+"isamu",
+0,
+1,
+"",
+24
+],
+[
+"suzune",
+2,
+1,
+"",
+24
+],
+[
+"rokuro",
+0,
+0,
+"",
+25
+],
+[
+"kosuke",
+1,
+0,
+"",
+24
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Passage",
+"foes": [
+[
+"minato",
+1,
+1,
+"",
+26
+],
+[
+"rokuro",
+0,
+1,
+"",
+25
+],
+[
+"hayato",
+1,
+0,
+"",
+26
+],
+[
+"michiru",
+2,
+1,
+"",
+27
+],
+[
+"isamu",
+0,
+0,
+"",
+27
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Court",
+"foes": [
+[
+"goro",
+0,
+1,
+"",
+26
+],
+[
+"ayaka",
+1,
+1,
+"",
+26
+],
+[
+"hayato",
+1,
+0,
+"",
+28
+],
+[
+"jinpei",
+1,
+2,
+"",
+26
+],
+[
+"isamu",
+0,
+0,
+"",
+27
+]
+],
+"boss": false,
+"twist": "shell"
+},
+{
+"name": "Flooded Archive: Alcove",
+"foes": [
+[
+"chiyo",
+2,
+1,
+"",
+27
+],
+[
+"minato",
+1,
+1,
+"",
+27
+],
+[
+"goro",
+0,
+1,
+"",
+26
+],
+[
+"isamu",
+0,
+0,
+"",
+28
+],
+[
+"michiru",
+2,
+0,
+"",
+26
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Bridge",
+"foes": [
+[
+"daigo",
+0,
+1,
+"",
+28
+],
+[
+"goro",
+0,
+0,
+"",
+29
+],
+[
+"hayato",
+1,
+1,
+"",
+28
+],
+[
+"isamu",
+0,
+2,
+"",
+27
+],
+[
+"sora",
+2,
+1,
+"",
+29
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Gallery",
+"foes": [
+[
+"rokuro",
+0,
+1,
+"",
+28
+],
+[
+"jinpei",
+1,
+1,
+"",
+27
+],
+[
+"daigo",
+0,
+0,
+"",
+29
+],
+[
+"koharu",
+0,
+2,
+"",
+28
+],
+[
+"minato",
+1,
+0,
+"",
+29
+]
+],
+"boss": false,
+"twist": "empty"
+},
+{
+"name": "Flooded Archive: Sanctum",
+"foes": [
+[
+"isamu",
+0,
+1,
+"",
+29
+],
+[
+"minato",
+1,
+1,
+"",
+29
+],
+[
+"goro",
+0,
+0,
+"",
+30
+],
+[
+"chiyo",
+2,
+1,
+"",
+28
+],
+[
+"sora",
+2,
+0,
+"",
+29
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Threshold",
+"foes": [
+[
+"kosuke",
+1,
+1,
+"",
+30
+],
+[
+"sora",
+2,
+1,
+"",
+29
+],
+[
+"isamu",
+0,
+1,
+"",
+29
+],
+[
+"hayato",
+1,
+0,
+"",
+31
+],
+[
+"ayaka",
+1,
+2,
+"",
+30
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Flooded Archive: Keeper",
+"foes": [
+[
+"shirotae",
+2,
+1,
+"elite",
+31
+],
+[
+"hisame",
+2,
+0,
+"",
+31
+],
+[
+"mayu",
+2,
+2,
+"",
+31
+],
+[
+"isamu",
+0,
+1,
+"",
+31
+]
+],
+"boss": true,
+"twist": "swift"
+},
+{
+"name": "Wind Loft: Door",
+"foes": [
+[
+"teruhiko",
+2,
+1,
+"",
+30
+],
+[
+"jinpei",
+1,
+1,
+"",
+31
+],
+[
+"sora",
+2,
+0,
+"",
+30
+],
+[
+"hayato",
+1,
+0,
+"",
+32
+],
+[
+"koharu",
+0,
+1,
+"",
+30
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Landing",
+"foes": [
+[
+"ganpachi",
+0,
+1,
+"",
+32
+],
+[
+"teruhiko",
+2,
+1,
+"",
+31
+],
+[
+"isamu",
+0,
+0,
+"",
+32
+],
+[
+"minato",
+1,
+1,
+"",
+32
+],
+[
+"daigo",
+0,
+2,
+"",
+30
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Passage",
+"foes": [
+[
+"hisame",
+2,
+1,
+"",
+32
+],
+[
+"suiren",
+2,
+0,
+"",
+32
+],
+[
+"kosuke",
+1,
+1,
+"",
+32
+],
+[
+"suzune",
+2,
+2,
+"",
+33
+],
+[
+"hayato",
+1,
+0,
+"",
+32
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Court",
+"foes": [
+[
+"itoha",
+2,
+1,
+"",
+34
+],
+[
+"ganpachi",
+0,
+1,
+"",
+33
+],
+[
+"teruhiko",
+2,
+0,
+"",
+34
+],
+[
+"kosuke",
+1,
+1,
+"",
+32
+],
+[
+"hayato",
+1,
+0,
+"",
+32
+]
+],
+"boss": false,
+"twist": "empty"
+},
+{
+"name": "Wind Loft: Alcove",
+"foes": [
+[
+"toma",
+1,
+1,
+"",
+34
+],
+[
+"shiori",
+2,
+1,
+"",
+32
+],
+[
+"akane",
+0,
+1,
+"",
+34
+],
+[
+"kosuke",
+1,
+0,
+"",
+32
+],
+[
+"ayaka",
+1,
+2,
+"",
+33
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Bridge",
+"foes": [
+[
+"ayame",
+0,
+1,
+"",
+35
+],
+[
+"teruhiko",
+2,
+1,
+"",
+34
+],
+[
+"suiren",
+2,
+0,
+"",
+34
+],
+[
+"shiori",
+2,
+2,
+"",
+35
+],
+[
+"sora",
+0,
+0,
+"",
+35
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Gallery",
+"foes": [
+[
+"ganpachi",
+0,
+1,
+"",
+34
+],
+[
+"raizo",
+1,
+1,
+"",
+33
+],
+[
+"shiori",
+2,
+1,
+"",
+34
+],
+[
+"suiren",
+2,
+0,
+"",
+35
+],
+[
+"kosuke",
+1,
+0,
+"",
+33
+]
+],
+"boss": false,
+"twist": "drain"
+},
+{
+"name": "Wind Loft: Sanctum",
+"foes": [
+[
+"itoha",
+2,
+1,
+"",
+35
+],
+[
+"ganpachi",
+0,
+1,
+"",
+35
+],
+[
+"akane",
+0,
+0,
+"",
+34
+],
+[
+"toma",
+1,
+1,
+"",
+35
+],
+[
+"hisame",
+2,
+0,
+"",
+35
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Threshold",
+"foes": [
+[
+"tsukasa",
+1,
+1,
+"",
+37
+],
+[
+"raizo",
+1,
+0,
+"",
+35
+],
+[
+"hisame",
+2,
+1,
+"",
+36
+],
+[
+"suiren",
+2,
+0,
+"",
+36
+],
+[
+"ayame",
+0,
+1,
+"",
+37
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Wind Loft: Keeper",
+"foes": [
+[
+"kagari",
+1,
+1,
+"elite",
+37
+],
+[
+"raizo",
+1,
+0,
+"",
+37
+],
+[
+"ayaka",
+1,
+2,
+"",
+37
+],
+[
+"daisu",
+0,
+1,
+"",
+37
+],
+[
+"akane",
+0,
+0,
+"",
+37
+]
+],
+"boss": true,
+"twist": "wall"
+},
+{
+"name": "Stone Cloister: Door",
+"foes": [
+[
+"akane",
+0,
+1,
+"",
+37
+],
+[
+"suiren",
+2,
+1,
+"",
+37
+],
+[
+"tsukasa",
+1,
+1,
+"",
+37
+],
+[
+"toma",
+1,
+0,
+"",
+37
+],
+[
+"hisame",
+2,
+0,
+"",
+37
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Landing",
+"foes": [
+[
+"tsukasa",
+1,
+1,
+"",
+37
+],
+[
+"tsubame",
+1,
+0,
+"",
+37
+],
+[
+"raizo",
+1,
+2,
+"",
+37
+],
+[
+"ganpachi",
+0,
+1,
+"",
+37
+],
+[
+"toma",
+0,
+0,
+"",
+36
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Passage",
+"foes": [
+[
+"ganpachi",
+0,
+1,
+"",
+39
+],
+[
+"hisame",
+2,
+1,
+"",
+37
+],
+[
+"itoha",
+2,
+0,
+"",
+39
+],
+[
+"ayame",
+0,
+0,
+"",
+39
+],
+[
+"shiori",
+2,
+2,
+"",
+38
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Court",
+"foes": [
+[
+"hisame",
+2,
+1,
+"",
+39
+],
+[
+"shiori",
+2,
+0,
+"",
+39
+],
+[
+"akane",
+0,
+1,
+"",
+38
+],
+[
+"ganpachi",
+0,
+0,
+"",
+39
+],
+[
+"raizo",
+1,
+1,
+"",
+39
+]
+],
+"boss": false,
+"twist": "drain"
+},
+{
+"name": "Stone Cloister: Alcove",
+"foes": [
+[
+"ayame",
+0,
+1,
+"",
+40
+],
+[
+"suiren",
+2,
+1,
+"",
+39
+],
+[
+"tsukasa",
+1,
+1,
+"",
+39
+],
+[
+"akane",
+0,
+0,
+"",
+39
+],
+[
+"tsubame",
+1,
+0,
+"",
+38
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Bridge",
+"foes": [
+[
+"hisame",
+2,
+1,
+"",
+39
+],
+[
+"ganpachi",
+0,
+1,
+"",
+40
+],
+[
+"tsubame",
+1,
+1,
+"",
+41
+],
+[
+"itoha",
+2,
+0,
+"",
+39
+],
+[
+"ayame",
+0,
+0,
+"",
+39
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Gallery",
+"foes": [
+[
+"raizo",
+1,
+1,
+"",
+41
+],
+[
+"shiori",
+2,
+1,
+"",
+40
+],
+[
+"suiren",
+2,
+0,
+"",
+40
+],
+[
+"tsubame",
+1,
+0,
+"",
+39
+],
+[
+"teruhiko",
+2,
+2,
+"",
+39
+]
+],
+"boss": false,
+"twist": "dry"
+},
+{
+"name": "Stone Cloister: Sanctum",
+"foes": [
+[
+"hisame",
+2,
+1,
+"",
+41
+],
+[
+"ganpachi",
+0,
+1,
+"",
+42
+],
+[
+"shiori",
+2,
+0,
+"",
+41
+],
+[
+"suiren",
+2,
+2,
+"",
+41
+],
+[
+"raizo",
+1,
+1,
+"",
+40
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Threshold",
+"foes": [
+[
+"teruhiko",
+2,
+1,
+"",
+42
+],
+[
+"akane",
+0,
+1,
+"",
+42
+],
+[
+"raizo",
+1,
+1,
+"",
+42
+],
+[
+"ayame",
+0,
+0,
+"",
+42
+],
+[
+"shiori",
+2,
+0,
+"",
+41
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Stone Cloister: Keeper",
+"foes": [
+[
+"tamaki",
+0,
+1,
+"elite",
+43
+],
+[
+"tesshin",
+0,
+0,
+"",
+43
+],
+[
+"chiyo",
+2,
+1,
+"",
+43
+],
+[
+"amane",
+2,
+0,
+"",
+43
+]
+],
+"boss": true,
+"twist": "ready"
+},
+{
+"name": "Moon Balcony: Door",
+"foes": [
+[
+"kagari",
+1,
+1,
+"",
+43
+],
+[
+"shiori",
+2,
+1,
+"",
+44
+],
+[
+"ganpachi",
+0,
+1,
+"",
+43
+],
+[
+"raizo",
+1,
+0,
+"",
+44
+],
+[
+"teruhiko",
+2,
+0,
+"",
+43
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Landing",
+"foes": [
+[
+"kagari",
+1,
+1,
+"",
+42
+],
+[
+"fujin",
+1,
+0,
+"",
+42
+],
+[
+"raizo",
+1,
+2,
+"",
+43
+],
+[
+"itoha",
+2,
+1,
+"",
+42
+],
+[
+"suiren",
+2,
+0,
+"",
+43
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Passage",
+"foes": [
+[
+"mitsuha",
+2,
+1,
+"",
+44
+],
+[
+"tesshin",
+0,
+1,
+"",
+43
+],
+[
+"raizo",
+1,
+1,
+"",
+45
+],
+[
+"hisame",
+2,
+0,
+"",
+45
+],
+[
+"shiori",
+2,
+2,
+"",
+44
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Court",
+"foes": [
+[
+"fujin",
+1,
+1,
+"",
+44
+],
+[
+"shinogi",
+1,
+0,
+"",
+45
+],
+[
+"amane",
+2,
+1,
+"",
+45
+],
+[
+"ayame",
+0,
+1,
+"",
+46
+],
+[
+"toma",
+1,
+2,
+"",
+46
+]
+],
+"boss": false,
+"twist": "dry"
+},
+{
+"name": "Moon Balcony: Alcove",
+"foes": [
+[
+"tamaki",
+0,
+1,
+"",
+44
+],
+[
+"amane",
+2,
+1,
+"",
+44
+],
+[
+"kagero",
+2,
+0,
+"",
+45
+],
+[
+"tsubame",
+1,
+1,
+"",
+45
+],
+[
+"shiori",
+2,
+2,
+"",
+45
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Bridge",
+"foes": [
+[
+"rin",
+1,
+1,
+"",
+45
+],
+[
+"tamaki",
+0,
+1,
+"",
+47
+],
+[
+"shinogi",
+1,
+0,
+"",
+45
+],
+[
+"mitsuha",
+2,
+1,
+"",
+45
+],
+[
+"toma",
+1,
+2,
+"",
+47
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Gallery",
+"foes": [
+[
+"kagari",
+1,
+1,
+"",
+45
+],
+[
+"shinogi",
+1,
+0,
+"",
+47
+],
+[
+"shirotae",
+2,
+1,
+"",
+47
+],
+[
+"fujin",
+1,
+2,
+"",
+47
+],
+[
+"suiren",
+2,
+0,
+"",
+46
+]
+],
+"boss": false,
+"twist": "swift"
+},
+{
+"name": "Moon Balcony: Sanctum",
+"foes": [
+[
+"tamaki",
+0,
+1,
+"",
+47
+],
+[
+"shinogi",
+1,
+1,
+"",
+48
+],
+[
+"mitsuha",
+2,
+1,
+"",
+47
+],
+[
+"kagari",
+1,
+0,
+"",
+47
+],
+[
+"shirotae",
+2,
+0,
+"",
+47
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Threshold",
+"foes": [
+[
+"amane",
+2,
+1,
+"",
+47
+],
+[
+"tesshin",
+0,
+1,
+"",
+48
+],
+[
+"kagero",
+2,
+0,
+"",
+48
+],
+[
+"mitsuha",
+2,
+2,
+"",
+46
+],
+[
+"tamaki",
+0,
+0,
+"",
+47
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Moon Balcony: Keeper",
+"foes": [
+[
+"shinogi",
+1,
+1,
+"elite",
+49
+],
+[
+"rin",
+1,
+0,
+"",
+49
+],
+[
+"kagero",
+2,
+1,
+"",
+49
+],
+[
+"mitsuha",
+2,
+0,
+"",
+49
+],
+[
+"itoha",
+2,
+2,
+"",
+49
+]
+],
+"boss": true,
+"twist": "fierce"
+},
+{
+"name": "Hushed Vault: Door",
+"foes": [
+[
+"shinogi",
+1,
+1,
+"",
+50
+],
+[
+"amane",
+2,
+1,
+"",
+50
+],
+[
+"rin",
+1,
+0,
+"",
+49
+],
+[
+"tesshin",
+0,
+1,
+"",
+49
+],
+[
+"fujin",
+1,
+2,
+"",
+48
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Landing",
+"foes": [
+[
+"tamaki",
+0,
+1,
+"",
+48
+],
+[
+"fujin",
+1,
+1,
+"",
+48
+],
+[
+"tesshin",
+0,
+0,
+"",
+50
+],
+[
+"kagari",
+1,
+0,
+"",
+50
+],
+[
+"shirotae",
+2,
+1,
+"",
+48
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Passage",
+"foes": [
+[
+"kagero",
+2,
+1,
+"",
+49
+],
+[
+"amane",
+2,
+0,
+"",
+50
+],
+[
+"shirotae",
+2,
+2,
+"",
+51
+],
+[
+"shinogi",
+1,
+1,
+"",
+50
+],
+[
+"kagari",
+1,
+0,
+"",
+51
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Court",
+"foes": [
+[
+"shirotae",
+2,
+1,
+"",
+50
+],
+[
+"mitsuha",
+2,
+0,
+"",
+50
+],
+[
+"shinogi",
+1,
+1,
+"",
+50
+],
+[
+"kagari",
+1,
+0,
+"",
+50
+],
+[
+"tamaki",
+0,
+1,
+"",
+51
+]
+],
+"boss": false,
+"twist": "swift"
+},
+{
+"name": "Hushed Vault: Alcove",
+"foes": [
+[
+"fujin",
+1,
+1,
+"",
+51
+],
+[
+"tamaki",
+0,
+1,
+"",
+51
+],
+[
+"mitsuha",
+2,
+1,
+"",
+51
+],
+[
+"tesshin",
+0,
+0,
+"",
+51
+],
+[
+"shinogi",
+1,
+0,
+"",
+51
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Bridge",
+"foes": [
+[
+"kagero",
+2,
+1,
+"",
+52
+],
+[
+"tesshin",
+0,
+1,
+"",
+51
+],
+[
+"tamaki",
+0,
+0,
+"",
+51
+],
+[
+"mitsuha",
+2,
+0,
+"",
+51
+],
+[
+"shirotae",
+2,
+2,
+"",
+52
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Gallery",
+"foes": [
+[
+"mitsuha",
+2,
+1,
+"",
+51
+],
+[
+"shinogi",
+1,
+1,
+"",
+52
+],
+[
+"amane",
+2,
+0,
+"",
+52
+],
+[
+"tesshin",
+0,
+1,
+"",
+51
+],
+[
+"fujin",
+1,
+0,
+"",
+51
+]
+],
+"boss": false,
+"twist": "wall"
+},
+{
+"name": "Hushed Vault: Sanctum",
+"foes": [
+[
+"kagari",
+1,
+1,
+"",
+54
+],
+[
+"tamaki",
+0,
+1,
+"",
+54
+],
+[
+"kagero",
+2,
+1,
+"",
+53
+],
+[
+"rin",
+1,
+0,
+"",
+53
+],
+[
+"tesshin",
+0,
+0,
+"",
+53
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Threshold",
+"foes": [
+[
+"rin",
+1,
+1,
+"",
+52
+],
+[
+"shirotae",
+2,
+1,
+"",
+54
+],
+[
+"kagari",
+1,
+0,
+"",
+53
+],
+[
+"shinogi",
+1,
+2,
+"",
+54
+],
+[
+"amane",
+2,
+0,
+"",
+54
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Hushed Vault: Keeper",
+"foes": [
+[
+"yorunagi",
+1,
+1,
+"elite",
+55
+],
+[
+"shijima",
+2,
+1,
+"",
+55
+],
+[
+"yumekaze",
+2,
+0,
+"",
+55
+],
+[
+"senrei",
+2,
+2,
+"",
+55
+],
+[
+"ryusen",
+0,
+1,
+"",
+55
+]
+],
+"boss": true,
+"twist": "shell"
+},
+{
+"name": "Crown of the Tower: Door",
+"foes": [
+[
+"ikazu",
+0,
+1,
+"",
+55
+],
+[
+"shinogi",
+1,
+1,
+"",
+55
+],
+[
+"kagari",
+1,
+0,
+"",
+55
+],
+[
+"rin",
+1,
+2,
+"",
+56
+],
+[
+"fujin",
+0,
+0,
+"",
+55
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Landing",
+"foes": [
+[
+"kanenari",
+2,
+1,
+"",
+54
+],
+[
+"yorunagi",
+1,
+1,
+"",
+56
+],
+[
+"shirotae",
+2,
+0,
+"",
+56
+],
+[
+"rin",
+1,
+0,
+"",
+56
+],
+[
+"fujin",
+1,
+2,
+"",
+55
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Passage",
+"foes": [
+[
+"asahiko",
+1,
+1,
+"",
+56
+],
+[
+"yorunagi",
+1,
+0,
+"",
+57
+],
+[
+"mitsuha",
+2,
+1,
+"",
+56
+],
+[
+"kagero",
+2,
+0,
+"",
+56
+],
+[
+"fujin",
+1,
+2,
+"",
+56
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Court",
+"foes": [
+[
+"homurei",
+1,
+1,
+"",
+56
+],
+[
+"senrei",
+2,
+1,
+"",
+57
+],
+[
+"shijima",
+2,
+0,
+"",
+56
+],
+[
+"rin",
+1,
+0,
+"",
+57
+],
+[
+"fujin",
+1,
+2,
+"",
+56
+]
+],
+"boss": false,
+"twist": "wall"
+},
+{
+"name": "Crown of the Tower: Alcove",
+"foes": [
+[
+"yumekaze",
+2,
+1,
+"",
+57
+],
+[
+"senrei",
+2,
+0,
+"",
+56
+],
+[
+"homurei",
+1,
+1,
+"",
+57
+],
+[
+"shinogi",
+1,
+0,
+"",
+57
+],
+[
+"tamaki",
+0,
+1,
+"",
+56
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Bridge",
+"foes": [
+[
+"senrei",
+2,
+1,
+"",
+58
+],
+[
+"hagane",
+1,
+1,
+"",
+59
+],
+[
+"shijima",
+2,
+0,
+"",
+58
+],
+[
+"yumekaze",
+2,
+2,
+"",
+58
+],
+[
+"kagero",
+0,
+1,
+"",
+58
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Gallery",
+"foes": [
+[
+"yorunagi",
+1,
+1,
+"",
+58
+],
+[
+"yumekaze",
+2,
+1,
+"",
+57
+],
+[
+"ikazu",
+0,
+1,
+"",
+58
+],
+[
+"hagane",
+1,
+0,
+"",
+58
+],
+[
+"amane",
+2,
+0,
+"",
+57
+]
+],
+"boss": false,
+"twist": "ready"
+},
+{
+"name": "Crown of the Tower: Sanctum",
+"foes": [
+[
+"hagane",
+1,
+1,
+"",
+58
+],
+[
+"yorunagi",
+1,
+0,
+"",
+59
+],
+[
+"ikazu",
+0,
+1,
+"",
+58
+],
+[
+"kanenari",
+2,
+1,
+"",
+59
+],
+[
+"yumekaze",
+2,
+0,
+"",
+58
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Threshold",
+"foes": [
+[
+"senrei",
+2,
+1,
+"",
+59
+],
+[
+"yorunagi",
+1,
+1,
+"",
+58
+],
+[
+"asahiko",
+1,
+0,
+"",
+60
+],
+[
+"kanenari",
+2,
+0,
+"",
+59
+],
+[
+"hagane",
+1,
+2,
+"",
+59
+]
+],
+"boss": false,
+"twist": ""
+},
+{
+"name": "Crown of the Tower: Keeper",
+"foes": [
+[
+"asahiko",
+1,
+1,
+"elite",
+60
+],
+[
+"hagane",
+1,
+0,
+"",
+60
+],
+[
+"ikazu",
+0,
+1,
+"",
+60
+],
+[
+"kanenari",
+2,
+1,
+"",
+60
+],
+[
+"homurei",
+1,
+2,
+"",
+60
+]
+],
+"boss": true,
+"twist": "empty"
+}
+]
+}

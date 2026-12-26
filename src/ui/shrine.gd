@@ -6,18 +6,20 @@ var _body: HBoxContainer
 
 func _ready() -> void:
 	Sound.music("town")
-	id = args.get("id", "asahiko")
+	id = args.get("id", list()[0])
 	UI.backdrop(self, "bg/belltower", 0.5)
 	var m := UI.safe(self, 18)
 	var v := UI.vbox(12)
 	m.add_child(v)
-	v.add_child(UI.header("Shrine of Ten", on_back))
+	v.add_child(UI.header(title(), on_back))
 	_body = UI.hbox(16)
 	_body.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(_body)
 	_fill()
 
-static func gods() -> Array:
+func title() -> String: return "Shrine of Ten"
+
+func list() -> Array:
 	return Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5)
 
 func _fill() -> void:
@@ -29,12 +31,17 @@ func _fill() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	for k in ["h_separation", "v_separation"]: grid.add_theme_constant_override(k, 8)
-	for g in gods():
-		var c := UI.card(g, 96, "With you" if Game.s.heroes.has(g) else "", func(): id = g; _fill(), g == id)
+	for g in list():
+		var c := UI.card(g, 96, "With you" if Game.s.heroes.has(g) else tag(g), func(): id = g; _fill(), g == id)
 		if not Game.s.heroes.has(g): c.modulate = Color(0.72, 0.68, 0.78)
 		grid.add_child(c)
 	lp.custom_minimum_size.x = 256
-	lp.add_child(UI.scroll(grid))
+	var lv := UI.vbox(8)
+	above(lv)
+	var gs := UI.scroll(grid)
+	gs.size_flags_vertical = SIZE_EXPAND_FILL
+	lv.add_child(gs)
+	lp.add_child(lv)
 	var d: Dictionary = Db.heroes[id]
 	var mid := Control.new()
 	mid.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -63,21 +70,19 @@ func _fill() -> void:
 	var sc := UI.scroll(r)
 	sc.size_flags_vertical = SIZE_EXPAND_FILL
 	side.add_child(sc)
-	r.add_child(UI.label("LR  %s" % d.role, 24, UI.RARITY[5], true))
+	r.add_child(UI.label("%s  %s" % [UI.RARITY_NAME[int(d.rarity)], d.role], 24, UI.RARITY[int(d.rarity)], true))
 	r.add_child(UI.para(d.bio, 18))
 	r.add_child(UI.label("%s fighter" % Db.CLASS_NAME[d["class"]], 18, UI.GOOD))
-	for k in d.skills:
-		var h := UI.hbox(10)
-		var ic := UI.pic("icons/sk_" + k, Vector2(54, 54))
-		ic.size_flags_vertical = SIZE_SHRINK_BEGIN
-		h.add_child(ic)
-		var t := UI.vbox(0)
-		t.size_flags_horizontal = SIZE_EXPAND_FILL
-		t.add_child(UI.label(Db.skills[k].name, 19, UI.GOLD))
-		t.add_child(UI.para(Db.skills[k].desc, 16))
-		h.add_child(t)
-		r.add_child(h)
-	for p in d.passives: r.add_child(UI.para("%s: %s" % [Db.passives[p].name, Db.passives[p].desc], 16, UI.DIM))
+	for k in d.skills: r.add_child(Hold.skill(k))
+	for p in d.passives: r.add_child(Hold.passive(p))
+	r.add_child(UI.center(UI.label("Hold a name to read about it", 16, UI.DIM)))
+	footer(side)
+
+func tag(_g: String) -> String: return ""
+func above(_v: VBoxContainer) -> void: pass
+
+func footer(side: VBoxContainer) -> void:
+	var d: Dictionary = Db.heroes[id]
 	var n := Game.prayers()
 	side.add_child(UI.label("Prayers: %d" % n, 22, UI.GOLD, true))
 	if Game.s.heroes.has(id): side.add_child(UI.button("Open Fighter", func(): Nav.go("ui/fighter", {"id": id}), "dark", 23, Vector2(200, 62)))

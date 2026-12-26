@@ -23,6 +23,9 @@ static func apply(b: CombatManager, u: Combatant, t: Combatant, e: Dictionary, f
 	if not t.alive(): return false
 	var d := info(b, id)
 	if not forced:
+		if PassiveAbilityManager.immune(b, t, id):
+			b.emit("resist", {"dst": t.idx, "id": id})
+			return false
 		for k in t.status:
 			if id in info(b, k).get("immune", []):
 				b.emit("resist", {"dst": t.idx, "id": id})
@@ -37,9 +40,20 @@ static func apply(b: CombatManager, u: Combatant, t: Combatant, e: Dictionary, f
 	# An effect gained during its owner's own turn must not lose a turn immediately.
 	var turns := int(e.turns) + (1 if b.acting == t.idx else 0)
 	t.status[id] = {"turns": maxi(int(old.turns), turns), "stacks": mini(int(old.stacks) + 1, int(d.get("max_stacks", 1))), "power": maxf(old.power, power)}
+	# Skills may set their own strength ("pct"). The stronger of the old and the new effect stays.
+	var k := strength(d, e)
+	if t.status[id].stacks > 0 and old.turns > 0: k = maxf(k, float(old.get("k", 1.0)))
+	if k != 1.0: t.status[id].k = k
 	b.emit("status", {"dst": t.idx, "id": id, "on": true})
 	if u.side != t.side and not b.reacting: b.inflicted[id] = t
 	return true
+
+## How strong an effect is next to its normal strength in data/statuses.json.
+static func strength(d: Dictionary, e: Dictionary) -> float:
+	if not e.has("pct"): return 1.0
+	var most := 0.0
+	for v in d.get("mods", {}).values(): most = maxf(most, absf(float(v)))
+	return float(e.pct) / most if most > 0.0 else 1.0
 
 static func give_shield(b: CombatManager, u: Combatant, t: Combatant, amount: int) -> void:
 	var now := t.shield()
@@ -52,12 +66,13 @@ static func remove(b: CombatManager, t: Combatant, id: String) -> void:
 
 ## Start of the owner's turn: damage and healing over time.
 static func tick(b: CombatManager, u: Combatant) -> void:
+	var more := 1.0 + CharacterStats.mod(b, u, "dot_taken")
 	for id in u.status.keys():
 		if not u.alive() or not u.status.has(id): continue
 		var d := info(b, id)
 		var s: Dictionary = u.status[id]
-		if d.has("dot"): b.hurt(null, u, maxi(1, int(s.power * int(s.stacks))), {"dot": id})
-		if d.has("dot_pct"): b.hurt(null, u, maxi(1, int(u.max_hp * float(d.dot_pct) * int(s.stacks) * (0.35 if u.rank == "boss" else 1.0))), {"dot": id})
+		if d.has("dot"): b.hurt(null, u, maxi(1, int(s.power * int(s.stacks) * (more + CharacterStats.mod(b, u, id + "_taken")))), {"dot": id})
+		if d.has("dot_pct"): b.hurt(null, u, maxi(1, int(u.max_hp * float(d.dot_pct) * int(s.stacks) * (0.35 if u.rank == "boss" else 1.0) * more)), {"dot": id})
 		if d.has("hot_pct"): b.heal(null, u, int(u.max_hp * float(d.hot_pct)))
 
 ## End of the owner's turn: durations run down.

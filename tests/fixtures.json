@@ -1,0 +1,339 @@
+{
+ "skills": {
+  "t_suzune_1": {
+   "name": "Chime",
+   "desc": "Deals 80% spiritual damage to the weakest enemy.",
+   "kind": "basic",
+   "category": "single",
+   "target": {
+    "side": "enemy",
+    "pick": "weakest",
+    "shape": "one"
+   },
+   "effects": [
+    {
+     "do": "damage",
+     "coef": 0.8,
+     "type": "spirit"
+    }
+   ],
+   "anim": "attack",
+   "fx": "spark",
+   "sfx": "spark",
+   "move": false
+  },
+  "t_suzune_2": {
+   "name": "Soft Bell",
+   "desc": "Heals the most wounded ally for 210% spiritual attack. Gives Oathbound for 1 turn.",
+   "kind": "skill",
+   "category": "heal",
+   "target": {
+    "side": "ally",
+    "pick": "lowest_pct",
+    "shape": "one"
+   },
+   "effects": [
+    {
+     "do": "heal",
+     "coef": 2.1
+    },
+    {
+     "do": "status",
+     "id": "oath",
+     "turns": 1,
+     "chance": 100
+    }
+   ],
+   "anim": "cast",
+   "fx": "heal",
+   "sfx": "heal",
+   "move": false,
+   "cd": 1,
+   "sig": "bell_dome"
+  },
+  "t_suzune_4": {
+   "name": "Call Home",
+   "desc": "Brings back a fallen ally with 35% health. Once per battle.",
+   "kind": "skill",
+   "category": "revive",
+   "target": {
+    "side": "ally",
+    "pick": "dead",
+    "shape": "one"
+   },
+   "effects": [
+    {
+     "do": "revive",
+     "pct": 35
+    }
+   ],
+   "anim": "cast",
+   "fx": "heal",
+   "sfx": "heal",
+   "move": false,
+   "limit": 1,
+   "sig": "bell_dome"
+  },
+  "t_daigo_2": {
+   "name": "Stand Fast",
+   "desc": "Gives Taunt to self for 2 turns. Gives Defence Up for 2 turns. Gives Guard to the ally Support row for 1 turn.",
+   "kind": "skill",
+   "category": "defence",
+   "target": {
+    "side": "ally",
+    "pick": "self",
+    "shape": "one"
+   },
+   "effects": [
+    {
+     "do": "status",
+     "id": "taunt",
+     "turns": 2,
+     "chance": 100
+    },
+    {
+     "do": "status",
+     "id": "def_up",
+     "turns": 2,
+     "chance": 100
+    },
+    {
+     "do": "status",
+     "id": "guard",
+     "turns": 1,
+     "chance": 100,
+     "to": "row2"
+    }
+   ],
+   "anim": "cast",
+   "fx": "buff",
+   "sfx": "buff",
+   "move": false,
+   "cd": 3,
+   "sig": "phantom_guard"
+  },
+  "t_daigo_u": {
+   "name": "Mountain's Answer",
+   "desc": "Deals 280% physical damage to the strongest enemy. Breaks Resolve faster. 75% chance of Stunned for 1 turn. Interrupts a charging attack. Gives 15 Resonance to the ally Assault row.",
+   "kind": "ult",
+   "category": "control",
+   "target": {
+    "side": "enemy",
+    "pick": "strongest",
+    "shape": "one"
+   },
+   "effects": [
+    {
+     "do": "damage",
+     "coef": 2.8,
+     "type": "phys",
+     "resolve": 2
+    },
+    {
+     "do": "status",
+     "id": "stun",
+     "turns": 1,
+     "chance": 75
+    },
+    {
+     "do": "interrupt"
+    },
+    {
+     "do": "energy",
+     "amount": 15,
+     "to": "row1"
+    }
+   ],
+   "anim": "attack",
+   "fx": "rock",
+   "sfx": "rock",
+   "move": true,
+   "cost": 100,
+   "sig": "phantom_axe"
+  },
+  "t_toma_2": {
+   "name": "Crimson Arc",
+   "desc": "Deals 165% physical damage to the weakest enemy. 90% chance of Burn for 2 turns. Gives 8 Resonance to the ally Assault row.",
+   "kind": "skill",
+   "category": "single",
+   "target": {
+    "side": "enemy",
+    "pick": "weakest",
+    "shape": "one"
+   },
+   "effects": [
+    {
+     "do": "damage",
+     "coef": 1.65,
+     "type": "phys"
+    },
+    {
+     "do": "status",
+     "id": "burn",
+     "turns": 2,
+     "chance": 90
+    },
+    {
+     "do": "energy",
+     "amount": 8,
+     "to": "row1"
+    }
+   ],
+   "anim": "attack",
+   "fx": "slash_big",
+   "sfx": "slash_big",
+   "move": true,
+   "cd": 2,
+   "sig": "ember_wave"
+  }
+ },
+ "passives": {
+  "t_desperate": {
+   "name": "Backs to the Wall",
+   "desc": "Deals 25% more damage below half health.",
+   "when": "always",
+   "scope": "self",
+   "if": {
+    "self_hp_below": 0.5
+   },
+   "mods": {
+    "deal": 0.25
+   }
+  },
+  "t_small_bell": {
+   "name": "Small Bell",
+   "desc": "While Suzune stands, allies are healed 10% more and resist effects better.",
+   "when": "always",
+   "scope": "allies",
+   "mods": {
+    "healed": 0.1,
+    "res": 10
+   }
+  },
+  "t_interpose": {
+   "name": "Interpose",
+   "desc": "In the Vanguard row, 35% chance to step in front of a single-target attack aimed at a row behind him.",
+   "when": "intercept",
+   "chance": 35
+  },
+  "t_resonant_edge": {
+   "name": "Ringing Edge",
+   "desc": "Defeating an enemy grants 30 Resonance and Keen for 2 turns.",
+   "when": "on_kill",
+   "effects": [
+    {
+     "do": "energy",
+     "amount": 30,
+     "to": "self"
+    },
+    {
+     "do": "status",
+     "id": "crit_up",
+     "turns": 2,
+     "chance": 100,
+     "to": "self"
+    }
+   ]
+  },
+  "t_homurei_team": {
+   "name": "Fan the Flames",
+   "desc": "When an ally Burns an enemy, Homurei gains 12 Resonance.",
+   "when": "on_inflict",
+   "on": [
+    "burn"
+   ],
+   "effects": [
+    {
+     "do": "energy",
+     "amount": 12,
+     "to": "self"
+    }
+   ]
+  },
+  "t_many": {
+   "name": "Many",
+   "desc": "",
+   "parts": [
+    {
+     "when": "always",
+     "scope": "self",
+     "mods": {
+      "patk": 0.1
+     }
+    },
+    {
+     "when": "always",
+     "scope": "allies",
+     "mods": {
+      "spd": 0.1
+     }
+    },
+    {
+     "when": "always",
+     "scope": "foes",
+     "mods": {
+      "energy_gain": -0.5
+     }
+    },
+    {
+     "when": "on_damaged",
+     "effects": [
+      {
+       "do": "status",
+       "id": "burn",
+       "turns": 2,
+       "chance": 100,
+       "to": "targets"
+      }
+     ]
+    },
+    {
+     "when": "on_damaged",
+     "effects": [
+      {
+       "do": "status",
+       "id": "slow",
+       "turns": 2,
+       "chance": 100,
+       "to": "targets"
+      },
+      {
+       "do": "energy",
+       "amount": 10,
+       "to": "self"
+      }
+     ]
+    },
+    {
+     "when": "on_damaged",
+     "chance": 0,
+     "effects": [
+      {
+       "do": "status",
+       "id": "stun",
+       "turns": 1,
+       "chance": 100,
+       "to": "targets"
+      }
+     ]
+    },
+    {
+     "when": "immune",
+     "to": [
+      "poison"
+     ]
+    },
+    {
+     "when": "immune",
+     "to": [
+      "stun"
+     ]
+    },
+    {
+     "when": "rise",
+     "pct": 30
+    }
+   ]
+  }
+ }
+}

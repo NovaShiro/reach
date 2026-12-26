@@ -233,5 +233,29 @@
   "name": "Afterimage",
   "desc": "The next attack misses.",
   "kind": "buff"
+ },
+ "blind": {
+  "name": "Blinded",
+  "desc": "Accuracy down 30. Many attacks miss.",
+  "kind": "debuff",
+  "mods": {
+   "acc": -30
+  }
+ },
+ "eva_down": {
+  "name": "Exposed",
+  "desc": "15 less evasion.",
+  "kind": "debuff",
+  "mods": {
+   "eva": -15
+  }
+ },
+ "heal_down": {
+  "name": "Withering",
+  "desc": "Healing received is 30% weaker.",
+  "kind": "debuff",
+  "mods": {
+   "healed": -0.3
+  }
  }
 }

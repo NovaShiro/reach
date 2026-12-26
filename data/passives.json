@@ -1,161 +1,1768 @@
 {
- "desperate": {
-  "name": "Backs to the Wall",
-  "desc": "Deals 25% more damage below half health.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "self_hp_below": 0.5
-  },
-  "mods": {
-   "deal": 0.25
-  }
- },
- "resonant_edge": {
-  "name": "Ringing Edge",
-  "desc": "Defeating an enemy grants 30 Resonance and Keen for 2 turns.",
-  "when": "on_kill",
-  "effects": [
+ "asahiko_p": {
+  "name": "Unsetting Crown",
+  "desc": "+20% attack, +15% Speed. Enemies: -10 accuracy. When hit, 50% chance of Burn on the attacker for 2 turns. Immune to Blind. Ember and Dawn allies: +10% damage.",
+  "parts": [
    {
-    "do": "energy",
-    "amount": 30,
-    "to": "self"
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.2,
+     "satk": 0.2,
+     "spd": 0.15
+    }
    },
    {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "self"
-   }
-  ]
- },
- "note": {
-  "name": "Lingering Note",
-  "desc": "Each ally Suzune heals gains 10 Resonance.",
-  "when": "on_heal",
-  "effects": [
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "acc": -10
+    }
+   },
    {
-    "do": "energy",
-    "amount": 10,
-    "to": "targets"
-   }
-  ]
- },
- "small_bell": {
-  "name": "Small Bell",
-  "desc": "While Suzune stands, allies are healed 10% more and resist effects better.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "healed": 0.1,
-   "res": 10
-  }
- },
- "rooted": {
-  "name": "Rooted",
-  "desc": "Takes 12% less damage in the Vanguard row.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "self_row": 0
-  },
-  "mods": {
-   "taken": -0.12
-  }
- },
- "interpose": {
-  "name": "Interpose",
-  "desc": "In the Vanguard row, 35% chance to step in front of a single-target attack aimed at a row behind him.",
-  "when": "intercept",
-  "chance": 35
- },
- "cold": {
-  "name": "Cold Read",
-  "desc": "Deals 30% more damage to Slowed or Frozen enemies.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "target_has": [
-    "slow",
-    "freeze"
-   ]
-  },
-  "mods": {
-   "deal": 0.3
-  }
- },
- "overdue": {
-  "name": "Overdue Notice",
-  "desc": "Starts battle by Slowing the fastest enemy for 1 turn.",
-  "when": "battle_start",
-  "target": {
-   "side": "enemy",
-   "pick": "fastest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
+    "when": "on_damaged",
+    "chance": 50,
+    "effects": [
+     {
+      "do": "status",
+      "id": "burn",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
    {
-    "do": "status",
-    "id": "slow",
-    "turns": 1,
-    "chance": 100
-   }
-  ]
- },
- "breaker": {
-  "name": "Red Heat",
-  "desc": "Every attack chips one extra point of Resolve.",
-  "when": "always",
-  "scope": "self",
-  "mods": {
-   "resolve": 1
-  }
- },
- "furnace": {
-  "name": "Furnace Skin",
-  "desc": "30% chance to Burn anyone who hits her up close.",
-  "when": "on_damaged",
-  "chance": 30,
-  "if": {
-   "melee": true
-  },
-  "effects": [
+    "when": "immune",
+    "to": [
+     "blind"
+    ]
+   },
    {
-    "do": "status",
-    "id": "burn",
-    "turns": 2,
-    "chance": 100,
-    "to": "targets"
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "ember",
+     "dawn"
+    ],
+    "mods": {
+     "deal": 0.1
+    }
    }
   ]
  },
- "tithe": {
-  "name": "Grave Tithe",
-  "desc": "Recovers 15% of damage dealt to Bleeding enemies.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "target_has": [
-    "bleed"
-   ]
-  },
-  "mods": {
-   "lifesteal": 0.15
-  }
+ "yorunagi_p": {
+  "name": "Drowned Moon",
+  "desc": "+22% Speed, +15 evasion. Enemies: -10% Speed. When hit, 60% chance of Slow on the attacker for 2 turns. Immune to Slow. Gains 12 Resonance when the team causes Bleed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.22,
+     "eva": 15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "spd": -0.1
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 60,
+    "effects": [
+     {
+      "do": "status",
+      "id": "slow",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "slow"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "bleed"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
  },
- "hunter": {
-  "name": "Night Hunter",
-  "desc": "Deals 20% more damage to enemies in the Support row.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "target_row": 2
-  },
-  "mods": {
-   "deal": 0.2
-  }
+ "ryusen_p": {
+  "name": "River Scales",
+  "desc": "+20% defence, +30% health. Allies: -10% damage taken. When hit, 40% chance of Frozen on the attacker for 1 turn. Immune to Freeze and Poison. Tide and Stone allies: +15% defence.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.3,
+     "pdef": 0.2,
+     "sdef": 0.2
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "taken": -0.1
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "freeze",
+      "turns": 1,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "freeze",
+     "poison"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "pdef": 0.15,
+     "sdef": 0.15
+    },
+    "tones": [
+     "tide",
+     "stone"
+    ]
+   }
+  ]
+ },
+ "homurei_p": {
+  "name": "Ashen Rebirth",
+  "desc": "+18% attack, +18% Speed. Allies recover 5% health each turn. Once per battle, returns from defeat with 30% health. Immune to Burn. Gains 12 Resonance when the team causes Burn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.18,
+     "satk": 0.18,
+     "spd": 0.18
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "regen": 0.05
+    }
+   },
+   {
+    "when": "rise",
+    "pct": 30
+   },
+   {
+    "when": "immune",
+    "to": [
+     "burn"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "burn"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "ikazu_p": {
+  "name": "Storm Drum",
+  "desc": "+15% attack, +25% health. Enemies: -10% defence. When hit, 80% chance of Stunned on the attacker for 1 turn. Immune to Stun. The Assault row: +4 Resonance each turn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.25,
+     "patk": 0.15,
+     "satk": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "pdef": -0.1,
+     "sdef": -0.1
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 80,
+    "effects": [
+     {
+      "do": "status",
+      "id": "stun",
+      "turns": 1,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "row1",
+    "mods": {
+     "energy": 4
+    }
+   }
+  ]
+ },
+ "senrei_p": {
+  "name": "Six Mercies",
+  "desc": "+30% health, +20% healing done. Enemies: -10% attack. Immune to Silence and Poison. Allies: +12% damage while they have Defence Up.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.3,
+     "heal": 0.2
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "patk": -0.1,
+     "satk": -0.1
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence",
+     "poison"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.12
+    },
+    "if": {
+     "self_has": [
+      "def_up"
+     ]
+    }
+   }
+  ]
+ },
+ "hagane_p": {
+  "name": "Sword Keeper",
+  "desc": "+25% attack, +15 critical chance. Enemies: -10 evasion. When hit, 50% chance to gain Counter for 1 turn. Immune to Defence Down. Allies: +10% damage against enemies with Defence Down.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.25,
+     "satk": 0.25,
+     "crit": 15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "eva": -10
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 50,
+    "effects": [
+     {
+      "do": "status",
+      "id": "counter",
+      "turns": 1,
+      "chance": 100,
+      "to": "self"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "def_down"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "def_down"
+     ]
+    }
+   }
+  ]
+ },
+ "yumekaze_p": {
+  "name": "Waking Dream",
+  "desc": "+22% Speed, +20 evasion. Enemies: -15 critical chance. When hit, 40% chance of Bewildered on the attacker for 1 turn. Immune to Bewilder. Gains 8 Resonance when the team causes Bewildered or Poison.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.22,
+     "eva": 20
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "crit": -15
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "chaos",
+      "turns": 1,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "chaos"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "chaos",
+     "poison"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 8,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "shijima_p": {
+  "name": "Broken Halo",
+  "desc": "+20% Speed, +20 resistance. Enemies: -20% Resonance gain. Immune to Silence and Blind. Enemies: -8% damage.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.2,
+     "res": 20
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "energy_gain": -0.2
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence",
+     "blind"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "deal": -0.08
+    }
+   }
+  ]
+ },
+ "kanenari_p": {
+  "name": "Great Bell",
+  "desc": "+25% health, +18% Speed. Allies: +10% attack, +10% Speed. Immune to Slow and Stun. Gives the Assault row 6 Resonance when the team causes Stunned or Bewildered.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.25,
+     "spd": 0.18
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "patk": 0.1,
+     "satk": 0.1,
+     "spd": 0.1
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "slow",
+     "stun"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "stun",
+     "chaos"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 6,
+      "to": "row1"
+     }
+    ]
+   }
+  ]
+ },
+ "rin_p": {
+  "name": "Reaper's Due",
+  "desc": "+18% attack, +12% Speed. Enemies: -15% healing received. When hit, 40% chance of Bleed on the attacker for 2 turns. Immune to Bleed. Allies: +10% damage against enemies with Bleed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.18,
+     "satk": 0.18,
+     "spd": 0.12
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "healed": -0.15
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "bleed",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "bleed"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "bleed"
+     ]
+    }
+   }
+  ]
+ },
+ "mitsuha_p": {
+  "name": "Spirit Lanterns",
+  "desc": "+20% health, +12% healing done. Enemies: -8 accuracy. Immune to Blind. Dusk allies: +10% damage.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.2,
+     "heal": 0.12
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "acc": -8
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "blind"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "dusk"
+    ],
+    "mods": {
+     "deal": 0.1
+    }
+   }
+  ]
+ },
+ "kagari_p": {
+  "name": "Living Forge",
+  "desc": "+20% attack, +15% defence. Enemies: +25% damage from Burn. When hit, 40% chance of Burn on the attacker for 2 turns. Immune to Burn. Gains 12 Resonance when the team causes Burn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.2,
+     "satk": 0.2,
+     "pdef": 0.15,
+     "sdef": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "burn_taken": 0.25
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "burn",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "burn"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "burn"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "shirotae_p": {
+  "name": "Kept Promise",
+  "desc": "+20% health, +15 resistance. Enemies: -8% Speed. When hit, 35% chance of Frozen on the attacker for 1 turn. Immune to Freeze. Gains 12 Resonance when the team causes Slow or Frozen.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.2,
+     "res": 15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "spd": -0.08
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 35,
+    "effects": [
+     {
+      "do": "status",
+      "id": "freeze",
+      "turns": 1,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "freeze"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "slow",
+     "freeze"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "fujin_p": {
+  "name": "Captain's Word",
+  "desc": "+12% attack, +20% Speed. Allies: +8% Speed. Immune to Slow. Gale allies: +8% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.2,
+     "patk": 0.12,
+     "satk": 0.12
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "spd": 0.08
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "slow"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "gale"
+    ],
+    "mods": {
+     "spd": 0.08
+    }
+   }
+  ]
+ },
+ "tamaki_p": {
+  "name": "Hard Facets",
+  "desc": "+20% defence, +28% health. Enemies: -10 critical chance. When hit, 40% chance to gain Counter for 1 turn. Immune to Bleed. The Vanguard row: -8% damage taken.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.28,
+     "pdef": 0.2,
+     "sdef": 0.2
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "crit": -10
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "counter",
+      "turns": 1,
+      "chance": 100,
+      "to": "self"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "bleed"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "row0",
+    "mods": {
+     "taken": -0.08
+    }
+   }
+  ]
+ },
+ "kagero_p": {
+  "name": "Old Authority",
+  "desc": "+18% health, +15% Speed. Enemies: -8% attack. Immune to Bewilder. Dusk allies: +10% damage.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.18,
+     "spd": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "patk": -0.08,
+     "satk": -0.08
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "chaos"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "dusk"
+    ],
+    "mods": {
+     "deal": 0.1
+    }
+   }
+  ]
+ },
+ "amane_p": {
+  "name": "Unstolen Voice",
+  "desc": "+20% health, +20% healing done. Allies: +15 resistance. Immune to Silence. Dawn allies: +15% Resonance gain.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.2,
+     "heal": 0.2
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "res": 15
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "dawn"
+    ],
+    "mods": {
+     "energy_gain": 0.15
+    }
+   }
+  ]
+ },
+ "shinogi_p": {
+  "name": "Night Court",
+  "desc": "+22% attack, +15 critical chance. Enemies: -8 evasion. When hit, 40% chance to gain Counter for 1 turn. Immune to Stun. Gains 12 Resonance when the team causes Bleed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.22,
+     "satk": 0.22,
+     "crit": 15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "eva": -8
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "counter",
+      "turns": 1,
+      "chance": 100,
+      "to": "self"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "bleed"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "tesshin_p": {
+  "name": "Iron Frame",
+  "desc": "+15% defence, +30% health. Allies: -8% damage taken. When hit, 40% chance of Stunned on the attacker for 1 turn. Immune to Stun. The Vanguard row: -8% damage taken.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.3,
+     "pdef": 0.15,
+     "sdef": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "taken": -0.08
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "stun",
+      "turns": 1,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "row0",
+    "mods": {
+     "taken": -0.08
+    }
+   }
+  ]
+ },
+ "toma_p": {
+  "name": "Cracked Bell",
+  "desc": "+15% attack. When hit, 30% chance of Burn on the attacker for 2 turns. Immune to Burn. Gains 12 Resonance when the team causes Burn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.15,
+     "satk": 0.15
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 30,
+    "effects": [
+     {
+      "do": "status",
+      "id": "burn",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "burn"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "burn"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "akane_p": {
+  "name": "Smith's Arm",
+  "desc": "+15% attack, +15% defence, +10% defence ignored. Gains 14 Resonance when the team causes Slow or Frozen.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.15,
+     "satk": 0.15,
+     "pdef": 0.15,
+     "sdef": 0.15,
+     "ignore": 0.1
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "slow",
+     "freeze"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 14,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "shiori_p": {
+  "name": "Cold Archive",
+  "desc": "+15% Speed. Attacks have a 25% chance of Slow for 2 turns. Immune to Freeze. Allies: +12% damage against enemies with Slow or Freeze.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.15
+    }
+   },
+   {
+    "when": "on_hit",
+    "chance": 25,
+    "effects": [
+     {
+      "do": "status",
+      "id": "slow",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "freeze"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.12
+    },
+    "if": {
+     "target_has": [
+      "slow",
+      "freeze"
+     ]
+    }
+   }
+  ]
+ },
+ "tsubame_p": {
+  "name": "War Dance",
+  "desc": "+18% Speed, +10 evasion. Immune to Slow. Gale allies: +10% damage.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.18,
+     "eva": 10
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "slow"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "gale"
+    ],
+    "mods": {
+     "deal": 0.1
+    }
+   }
+  ]
+ },
+ "ayame_p": {
+  "name": "Golden Guard",
+  "desc": "+15% defence. When hit, 40% chance to gain Counter for 1 turn. Immune to Blind. Dawn allies: +10% damage.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.15,
+     "sdef": 0.15
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "counter",
+      "turns": 1,
+      "chance": 100,
+      "to": "self"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "blind"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "dawn"
+    ],
+    "mods": {
+     "deal": 0.1
+    }
+   }
+  ]
+ },
+ "hisame_p": {
+  "name": "Cold Ink",
+  "desc": "+15 resistance, +10% Speed. Immune to Silence. Gains 12 Resonance when the team causes Slow or Frozen.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "res": 15,
+     "spd": 0.1
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "slow",
+     "freeze"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "raizo_p": {
+  "name": "Empty Purse",
+  "desc": "+18% attack. +20% attack below 50% health. Gains 12 Resonance when the team causes Bleed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.18,
+     "satk": 0.18
+    }
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "if": {
+     "self_hp_below": 0.5
+    },
+    "mods": {
+     "patk": 0.2,
+     "satk": 0.2
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "bleed"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "suiren_p": {
+  "name": "Mirror Step",
+  "desc": "+15% Speed, +10 evasion. Immune to Bewilder. Dawn allies: +8 critical chance.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.15,
+     "eva": 10
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "chaos"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "tones": [
+     "dawn"
+    ],
+    "mods": {
+     "crit": 8
+    }
+   }
+  ]
+ },
+ "ganpachi_p": {
+  "name": "Deep Roots",
+  "desc": "+22% health. Allies: -5% damage taken. Immune to Stun. The Vanguard row: +10% defence.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.22
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "taken": -0.05
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "row0",
+    "mods": {
+     "pdef": 0.1,
+     "sdef": 0.1
+    }
+   }
+  ]
+ },
+ "tsukasa_p": {
+  "name": "Keen Sight",
+  "desc": "+15% attack, +15 accuracy. Immune to Blind. Gains 12 Resonance when the team causes Bleed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.15,
+     "satk": 0.15,
+     "acc": 15
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "blind"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "bleed"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "itoha_p": {
+  "name": "Thread Sense",
+  "desc": "+15% Speed. When hit, 30% chance of Silenced on the attacker for 1 turn. Immune to Bleed. Gains 12 Resonance when the team causes Silenced.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.15
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 30,
+    "effects": [
+     {
+      "do": "status",
+      "id": "silence",
+      "turns": 1,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "bleed"
+    ]
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "silence"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 12,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "teruhiko_p": {
+  "name": "Big Picture",
+  "desc": "+12% Speed, +12% health. Allies: +8 accuracy. The Assault row: +8% damage.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.12,
+     "hp": 0.12
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "acc": 8
+    }
+   },
+   {
+    "when": "always",
+    "scope": "row1",
+    "mods": {
+     "deal": 0.08
+    }
+   }
+  ]
+ },
+ "suzune_p": {
+  "name": "Bell Grace",
+  "desc": "+15% healing done.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "heal": 0.15
+    }
+   }
+  ]
+ },
+ "daigo_p": {
+  "name": "Gate Guard",
+  "desc": "+18% defence. When hit, 25% chance to gain Counter for 1 turn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.18,
+     "sdef": 0.18
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 25,
+    "effects": [
+     {
+      "do": "status",
+      "id": "counter",
+      "turns": 1,
+      "chance": 100,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "minato_p": {
+  "name": "Ferryman",
+  "desc": "+12% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.12
+    }
+   }
+  ]
+ },
+ "goro_p": {
+  "name": "Bell Head",
+  "desc": "+18% health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.18
+    }
+   }
+  ]
+ },
+ "hayato_p": {
+  "name": "Slick Footing",
+  "desc": "+12 evasion.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "eva": 12
+    }
+   }
+  ]
+ },
+ "koharu_p": {
+  "name": "Bright Side",
+  "desc": "+15% defence.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.15,
+     "sdef": 0.15
+    }
+   }
+  ]
+ },
+ "rokuro_p": {
+  "name": "Deep Cuts",
+  "desc": "+12% attack.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.12,
+     "satk": 0.12
+    }
+   }
+  ]
+ },
+ "ayaka_p": {
+  "name": "Showwoman",
+  "desc": "+12% attack.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.12,
+     "satk": 0.12
+    }
+   }
+  ]
+ },
+ "sora_p": {
+  "name": "Light Step",
+  "desc": "+12% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.12
+    }
+   }
+  ]
+ },
+ "jinpei_p": {
+  "name": "Stage Presence",
+  "desc": "+12 critical chance.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "crit": 12
+    }
+   }
+  ]
+ },
+ "chiyo_p": {
+  "name": "Early Prayers",
+  "desc": "+15% health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.15
+    }
+   }
+  ]
+ },
+ "isamu_p": {
+  "name": "Barrel Chest",
+  "desc": "+20% health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.2
+    }
+   }
+  ]
+ },
+ "michiru_p": {
+  "name": "Night Owl",
+  "desc": "+10% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.1
+    }
+   }
+  ]
+ },
+ "kosuke_p": {
+  "name": "Cat Landing",
+  "desc": "+12 evasion.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "eva": 12
+    }
+   }
+  ]
+ },
+ "pim_p": {
+  "name": "Quick Feet",
+  "desc": "+8% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.08
+    }
+   }
+  ]
+ },
+ "ume_p": {
+  "name": "Home Remedy",
+  "desc": "+8% healing done.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "heal": 0.08
+    }
+   }
+  ]
+ },
+ "kanta_p": {
+  "name": "Light Sleeper",
+  "desc": "+10% health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.1
+    }
+   }
+  ]
+ },
+ "sayo_p": {
+  "name": "Steady Hands",
+  "desc": "+8% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.08
+    }
+   }
+  ]
+ },
+ "daisu_p": {
+  "name": "Kiln Skin",
+  "desc": "+8% attack.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.08,
+     "satk": 0.08
+    }
+   }
+  ]
+ },
+ "shiho_p": {
+  "name": "Long Lungs",
+  "desc": "+8% attack.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.08,
+     "satk": 0.08
+    }
+   }
+  ]
+ },
+ "yohei_p": {
+  "name": "Weather Eye",
+  "desc": "+8 accuracy.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "acc": 8
+    }
+   }
+  ]
+ },
+ "ringo_p": {
+  "name": "Sweet Tooth",
+  "desc": "+10% health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.1
+    }
+   }
+  ]
+ },
+ "genji_p": {
+  "name": "Seen It All",
+  "desc": "+10% defence.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.1,
+     "sdef": 0.1
+    }
+   }
+  ]
+ },
+ "mayu_p": {
+  "name": "Clear Water",
+  "desc": "+8 resistance.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "res": 8
+    }
+   }
+  ]
+ },
+ "tetsu_p": {
+  "name": "Spare Parts",
+  "desc": "+8% attack.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.08,
+     "satk": 0.08
+    }
+   }
+  ]
+ },
+ "kiku_p": {
+  "name": "Good Listener",
+  "desc": "+8 resistance.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "res": 8
+    }
+   }
+  ]
+ },
+ "shun_p": {
+  "name": "Iron Calves",
+  "desc": "+10% Speed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "spd": 0.1
+    }
+   }
+  ]
+ },
+ "tamae_p": {
+  "name": "Perfect Pour",
+  "desc": "+10% health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.1
+    }
+   }
+  ]
  },
  "gather": {
   "name": "Gathering Hush",
@@ -221,450 +1828,5 @@
   "mods": {
    "taken_spirit": -0.12
   }
- },
- "asahiko_p1": {
-  "name": "Noon Standard",
-  "desc": "While Asahiko stands, Ember and Dawn allies deal 20% more damage.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.2
-  },
-  "tones": [
-   "ember",
-   "dawn"
-  ]
- },
- "asahiko_p2": {
-  "name": "Early to Rise",
-  "desc": "On a kill, this fighter gains 30 Resonance.",
-  "when": "on_kill",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 30,
-    "to": "self"
-   }
-  ]
- },
- "yorunagi_p1": {
-  "name": "Low Tide Mercy",
-  "desc": "This fighter deals 35% more damage while below 50% health.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "self_hp_below": 0.5
-  },
-  "mods": {
-   "deal": 0.35
-  }
- },
- "yorunagi_p2": {
-  "name": "Waxing",
-  "desc": "Defeating an enemy gives Keen for 3 turns and 25 Resonance.",
-  "when": "on_kill",
-  "effects": [
-   {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 3,
-    "chance": 100,
-    "to": "self"
-   },
-   {
-    "do": "energy",
-    "amount": 25,
-    "to": "self"
-   }
-  ]
- },
- "ryusen_p1": {
-  "name": "River Ward",
-  "desc": "While Ryusen stands, all allies take 6% less damage.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "taken": -0.06
-  }
- },
- "ryusen_p2": {
-  "name": "Old Scales",
-  "desc": "When damaged, 40% chance to grant Regeneration to this fighter for 2 turns.",
-  "when": "on_damaged",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 2,
-    "chance": 40,
-    "to": "self"
-   }
-  ]
- },
- "homurei_p1": {
-  "name": "Kindled Step",
-  "desc": "This fighter deals 30% more damage against targets with Burn.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "target_has": [
-    "burn"
-   ]
-  },
-  "mods": {
-   "deal": 0.3
-  }
- },
- "homurei_p2": {
-  "name": "Last Feather",
-  "desc": "When an ally falls, grants Regeneration to all allies for 3 turns.",
-  "when": "on_ally_death",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 3,
-    "chance": 100,
-    "to": "allies"
-   }
-  ]
- },
- "ikazu_p1": {
-  "name": "Stormfront",
-  "desc": "This fighter takes 20% less damage while in the front row.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "self_row": 0
-  },
-  "mods": {
-   "taken": -0.2
-  }
- },
- "ikazu_p2": {
-  "name": "Backbeat",
-  "desc": "When damaged, this fighter gains 8 Resonance.",
-  "when": "on_damaged",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 8,
-    "to": "self"
-   }
-  ]
- },
- "senrei_p1": {
-  "name": "Many Hands",
-  "desc": "All allies receive 18% more healing.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "healed": 0.18
-  }
- },
- "senrei_p2": {
-  "name": "Lotus Remains",
-  "desc": "When an ally falls, grants Defence Up to all allies for 3 turns.",
-  "when": "on_ally_death",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 3,
-    "chance": 100,
-    "to": "allies"
-   }
-  ]
- },
- "hagane_p1": {
-  "name": "Finishing Edge",
-  "desc": "This fighter deals 30% more damage against targets with Bleed or Defence Down.",
-  "when": "always",
-  "scope": "self",
-  "if": {
-   "target_has": [
-    "bleed",
-    "def_down"
-   ]
-  },
-  "mods": {
-   "deal": 0.3
-  }
- },
- "hagane_p2": {
-  "name": "Thirsty Steel",
-  "desc": "This fighter heals for 15% of damage dealt.",
-  "when": "always",
-  "scope": "self",
-  "mods": {
-   "lifesteal": 0.15
-  }
- },
- "yumekaze_p1": {
-  "name": "Dreamwalker",
-  "desc": "While Yumekaze stands, all allies deal 15% more damage to Bewildered, Stunned or Frozen enemies.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.15
-  },
-  "if": {
-   "target_has": [
-    "chaos",
-    "stun",
-    "freeze"
-   ]
-  }
- },
- "yumekaze_p2": {
-  "name": "Drowsy Air",
-  "desc": "At battle start, all allies gain 15 Resonance.",
-  "when": "battle_start",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 15,
-    "to": "allies"
-   }
-  ]
- },
- "shijima_p1": {
-  "name": "Unspoken",
-  "desc": "Every attack chips one extra point of Resolve.",
-  "when": "always",
-  "scope": "self",
-  "mods": {
-   "resolve": 1
-  }
- },
- "shijima_p2": {
-  "name": "Hush Ward",
-  "desc": "All allies gain 25 Resistance.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "res": 25
-  }
- },
- "kanenari_p1": {
-  "name": "First Toll",
-  "desc": "The battle opens with every ally gaining 15 Resonance.",
-  "when": "battle_start",
-  "scope": "self",
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 15,
-    "to": "allies"
-   }
-  ]
- },
- "kanenari_p2": {
-  "name": "Rallying Tone",
-  "desc": "While Kanenari stands, allies with Attack Up or Blazing Heart deal 8% more damage.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.08
-  },
-  "if": {
-   "self_has": [
-    "atk_up",
-    "blaze"
-   ]
-  }
- },
- "toma_team": {
-  "name": "Pass the Flame",
-  "desc": "When an ally Burns an enemy, Toma gains 12 Resonance.",
-  "when": "on_inflict",
-  "on": [
-   "burn"
-  ],
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 12,
-    "to": "self"
-   }
-  ]
- },
- "suzune_team": {
-  "name": "Hold the Line",
-  "desc": "While Suzune stands, the ally Vanguard row takes 8% less damage.",
-  "when": "always",
-  "scope": "row0",
-  "mods": {
-   "taken": -0.08
-  }
- },
- "daigo_team": {
-  "name": "Behind the Gate",
-  "desc": "While Daigo stands, the ally Support row has 10% more defence and takes 8% less damage.",
-  "when": "always",
-  "scope": "row2",
-  "mods": {
-   "taken": -0.08,
-   "pdef": 0.1,
-   "sdef": 0.1
-  }
- },
- "shiori_team": {
-  "name": "Chill in the Air",
-  "desc": "While Shiori stands, all allies deal 12% more damage to Slowed or Frozen enemies.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.12
-  },
-  "if": {
-   "target_has": [
-    "slow",
-    "freeze"
-   ]
-  }
- },
- "akane_team": {
-  "name": "Strike While Hot",
-  "desc": "When an ally Slows or Freezes an enemy, Akane gains 14 Resonance.",
-  "when": "on_inflict",
-  "on": [
-   "slow",
-   "freeze"
-  ],
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 14,
-    "to": "self"
-   }
-  ]
- },
- "rin_team": {
-  "name": "Scent of Blood",
-  "desc": "While Rin stands, all allies deal 10% more damage to Marked enemies.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.1
-  },
-  "if": {
-   "target_has": [
-    "mark"
-   ]
-  }
- },
- "yorunagi_team": {
-  "name": "Moonlit Hunt",
-  "desc": "When an ally Marks an enemy or makes it Bleed, Yorunagi gains 12 Resonance.",
-  "when": "on_inflict",
-  "on": [
-   "mark",
-   "bleed"
-  ],
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 12,
-    "to": "self"
-   }
-  ]
- },
- "ryusen_team": {
-  "name": "Riverbed",
-  "desc": "While Ryusen stands, Tide and Stone allies have 15% more defence.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "pdef": 0.15,
-   "sdef": 0.15
-  },
-  "tones": [
-   "tide",
-   "stone"
-  ]
- },
- "homurei_team": {
-  "name": "Fan the Flames",
-  "desc": "When an ally Burns an enemy, Homurei gains 12 Resonance.",
-  "when": "on_inflict",
-  "on": [
-   "burn"
-  ],
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 12,
-    "to": "self"
-   }
-  ]
- },
- "ikazu_team": {
-  "name": "Keep the Beat",
-  "desc": "While Ikazu stands, the ally Assault row gains 4 extra Resonance each turn.",
-  "when": "always",
-  "scope": "row1",
-  "mods": {
-   "energy": 4
-  }
- },
- "senrei_team": {
-  "name": "Mended Stronger",
-  "desc": "While Senrei stands, allies with Regeneration deal 12% more damage.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.12
-  },
-  "if": {
-   "self_has": [
-    "regen"
-   ]
-  }
- },
- "hagane_team": {
-  "name": "Whetstone",
-  "desc": "While Hagane stands, all allies deal 10% more damage to enemies with Defence Down.",
-  "when": "always",
-  "scope": "allies",
-  "mods": {
-   "deal": 0.1
-  },
-  "if": {
-   "target_has": [
-    "def_down"
-   ]
-  }
- },
- "shijima_team": {
-  "name": "Hushed Field",
-  "desc": "While Shijima stands, enemy fighters deal 8% less damage.",
-  "when": "always",
-  "scope": "foes",
-  "mods": {
-   "deal": -0.08
-  }
- },
- "kanenari_team": {
-  "name": "Every Voice Counts",
-  "desc": "When an ally Stuns or Bewilders an enemy, the ally Assault row gains 6 Resonance.",
-  "when": "on_inflict",
-  "on": [
-   "stun",
-   "chaos"
-  ],
-  "effects": [
-   {
-    "do": "energy",
-    "amount": 6,
-    "to": "row1"
-   }
-  ]
  }
 }

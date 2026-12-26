@@ -2,7 +2,7 @@ extends Node
 ## Everything about the current playthrough, and the rules for changing it.
 
 signal changed
-const MAX_LEVEL := 40
+const MAX_LEVEL := 60
 const MAX_SKILL := 10
 const DEFAULT_SETTINGS := {"music": 0.7, "sfx": 0.8, "speed": 1, "auto": true, "shake": true, "cutins": true, "log": false}
 
@@ -11,7 +11,7 @@ var s: Dictionary = {}
 
 func new_game(slot_id: int) -> void:
 	slot = slot_id
-	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "gods_gift": false, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
+	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "gods_gift": false, "marks": 0, "tower": 0, "week": 0, "week_waves": 0, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
 	add_hero("toma")
 	add_hero("suzune")
 	save()
@@ -192,7 +192,9 @@ func gain_exp(id: String, n: int) -> int:
 
 func skill_cost(id: String, sk: String) -> int:
 	var lv: int = int(s.heroes[id].skills[sk])
-	return 80 * lv + 20 * lv * lv
+	return skill_price(lv)
+
+func skill_price(lv: int) -> int: return 80 * lv + 20 * lv * lv
 
 func upgrade_skill(id: String, sk: String) -> String:
 	var lv: int = int(s.heroes[id].skills[sk])
@@ -339,27 +341,79 @@ func training_run(i: int, lv: int) -> Dictionary:
 
 func survival_run() -> Dictionary:
 	var v: Dictionary = Db.modes.survival
-	return {"mode": "survival", "id": "survival", "name": v.name, "bg": v.bg, "music": "boss", "lv": 1, "fights": [], "recover": float(v.recover), "par": 8, "seed": randi() + 1}
+	var lv := 0
+	for t in s.team: lv += int(s.heroes[t.id].lv)
+	return {"mode": "survival", "id": "survival", "name": v.name, "bg": v.bg, "music": "boss", "lv": maxi(2, int(0.6 * lv / s.team.size())), "fights": [], "recover": float(v.recover), "par": 8, "seed": randi() + 1}
+
+## Trial Tower. n counts from 1.
+func tower_run(n: int) -> Dictionary:
+	var f: Dictionary = Db.tower.floors[n - 1]
+	var lv := 0
+	for x in f.foes: lv = maxi(lv, int(x[4]))
+	return {"mode": "tower", "id": str(n), "name": "Floor %d  %s" % [n, f.name], "bg": ["belltower", "courtyard", "forest"][(n - 1) / 10 % 3], "music": "boss" if f.boss else "battle", "lv": lv, "fights": [{"foes": f.foes, "lv": lv, "twist": Db.tower.twists.get(f.twist, {})}], "recover": 0.0, "par": 10}
+
+func tower_marks(n: int) -> int: return int(Db.tower.boss_marks if n % 10 == 0 else Db.tower.marks)
+
+## Weeks start on Monday, by the phone's own clock.
+func this_week() -> int:
+	return int((Time.get_unix_time_from_system() + int(Time.get_time_zone_from_system().bias) * 60 + 3 * 86400) / 604800)
+
+## Survival wins already paid for this week.
+func week_waves() -> int: return int(s.week_waves) if int(s.week) == this_week() else 0
+
+# ---- shop ----
+## Everyone who does not join through the story, cheapest first.
+func for_sale() -> Array:
+	var join := Db.stages.map(func(x): return x.get("join", ""))
+	var out: Array = Db.heroes.keys().filter(func(id): return not id in join and not id in ["toma", "suzune"])
+	out.sort_custom(func(a, b): return Db.heroes[a].rarity < Db.heroes[b].rarity if Db.heroes[a].rarity != Db.heroes[b].rarity else a < b)
+	return out
+
+func price(id: String) -> int: return int(Db.modes.shop.price[str(int(Db.heroes[id].rarity))])
+
+func buy_hero(id: String) -> String:
+	if s.heroes.has(id): return "Already with you."
+	if int(s.marks) < price(id): return "Not enough Bellmarks. Climb the Trial Tower or play Survival."
+	s.marks = int(s.marks) - price(id)
+	add_hero(id)
+	save()
+	return ""
+
+func buy_item(it: Dictionary) -> Dictionary:
+	if int(s.marks) < int(it.price): return {"error": "Not enough Bellmarks. Climb the Trial Tower or play Survival."}
+	s.marks = int(s.marks) - int(it.price)
+	var out := {}
+	if it.has("coins"): s.coins = int(s.coins) + int(it.coins)
+	else:
+		var lv := 1
+		for h in s.heroes.values(): lv = maxi(lv, int(h.lv))
+		out.item = add_item(Db.items.bases.keys().pick_random(), 3 if randf() < 0.25 else 2, lv)
+	save()
+	changed.emit()
+	return out
 
 ## Fight number i. Survival waves are built from the run's seed, so a wave is always the same within a run.
 func fight(run: Dictionary, i: int) -> Dictionary:
 	if run.mode != "survival": return run.fights[i] if i < run.fights.size() else {}
 	var r := RandomNumberGenerator.new()
 	r.seed = int(run.seed) + i * 7919
-	var pool: Array = Db.modes.survival.pool
+	var top := clampi(1 + i / 5, 1, 5) # rarer fighters come later
+	var pool: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) <= top and int(Db.heroes[h].rarity) >= top - 1)
+	if i < 5: pool += ["hushling", "emberling", "blade", "chanter", "cairn"]
 	var foes := []
 	var used := {}
-	if (i + 1) % 5 == 0: foes.append(["cairn" if r.randf() < 0.5 else "blade", 0, 1, "elite"])
-	for f in foes: used[[f[1], f[2]]] = 1
-	while foes.size() < mini(2 + i / 2, 6):
+	while foes.size() < mini(2 + i / 2, 5):
 		var id: String = pool[r.randi() % pool.size()]
-		var row := int(FormationManager.CLASS_ROW[Db.enemies[id]["class"]])
+		if foes.any(func(f): return f[0] == id) and Db.heroes.has(id): continue
+		var row := int(FormationManager.CLASS_ROW[_fighter(id)["class"]])
 		var sl := r.randi() % 3
 		if used.has([row, sl]): row = r.randi() % 3
 		if used.has([row, sl]): continue
 		used[[row, sl]] = 1
-		foes.append([id, row, sl])
-	return {"foes": foes, "lv": 2 + int(i * 1.5)}
+		foes.append([id, row, sl, "elite"] if (i + 1) % 5 == 0 and foes.is_empty() else [id, row, sl])
+	return {"foes": foes, "lv": int(run.lv) + int(i * 1.2)}
+
+func _fighter(id: String) -> Dictionary: return Db.heroes[id] if Db.heroes.has(id) else Db.enemies[id]
 
 func battle_team() -> Array:
 	var out := []
@@ -370,10 +424,10 @@ func battle_team() -> Array:
 	return out
 
 func foes(f: Dictionary) -> Array:
-	return f.foes.map(func(x): return CombatManager.make_enemy(Db.enemies, x[0], int(f.lv), x[3] if x.size() > 3 else "", int(x[1]), int(x[2]), Db.tune))
+	return f.foes.map(func(x): return CombatManager.make_enemy(Db.heroes if Db.heroes.has(x[0]) else Db.enemies, x[0], int(x[4]) if x.size() > 4 else int(f.lv), x[3] if x.size() > 3 else "", int(x[1]), int(x[2]), Db.tune))
 
 func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
-	return CombatManager.new().setup({"team": battle_team(), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"})}, Db.combat)
+	return CombatManager.new().setup({"team": battle_team(), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {})}, Db.combat)
 
 func mode_unlocked(need: String) -> bool: return s.cleared.has(need)
 
@@ -385,6 +439,7 @@ func first_clear(run: Dictionary) -> bool:
 		"story": return not s.cleared.has(run.id)
 		"elite": return not s.elite.has(run.id)
 		"dungeon": return not s.dungeon.has(run.id)
+		"tower": return int(run.id) > int(s.tower)
 	return false
 
 ## What a win pays. Based on enemy level, mode and rating only.
@@ -399,13 +454,14 @@ func rewards(run: Dictionary, grade := "S", waves := 0) -> Dictionary:
 			c = 0.0
 			e = 0.0
 			for i in waves:
-				c += 25 + 9 * (2 + i * 1.5)
-				e += 20 + 9 * (2 + i * 1.5)
+				c += 25 + 9 * (lv + i * 1.2)
+				e += 20 + 14 * (lv + i * 1.2)
 			return {"coins": int(c), "exp": int(e), "first": false, "drop": float(waves / 5), "luck": 0.02 * waves}
+		"tower": c *= 1.3; e *= 0.7
 		"elite": c *= 1.5; e *= 1.25
 		"dungeon": c *= 2.2; e *= 1.8
 	if first: c *= 2.5; e *= 1.5
-	var special: bool = run.mode in ["elite", "dungeon"]
+	var special: bool = run.mode in ["elite", "dungeon", "tower"]
 	return {"coins": int(c * GRADE_BONUS[grade]), "exp": int(e), "first": first, "drop": 1.0 if first or run.mode == "dungeon" else (0.6 if special else 0.3), "luck": 0.1 if special else (0.06 if first else 0.0)}
 
 ## Pays out a finished run once and reports exactly what changed.
@@ -413,13 +469,14 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 	var r := rewards(run, res.grade, waves)
 	r.levels = {}
 	r.items = []
+	r.marks = 0
 	s.coins = int(s.coins) + r.coins
 	for id in s.heroes:
 		var before: int = int(s.heroes[id].lv)
 		if r.exp > 0: gain_exp(id, r.exp if in_team(id) else int(r.exp * 0.6))
 		r.levels[id] = [before, int(s.heroes[id].lv)]
 	var n := int(r.drop) + int(randf() < r.drop - int(r.drop))
-	for i in n: r.items.append(_drop(int(run.lv) if run.mode != "survival" else 2 + int(waves * 1.5), r.luck))
+	for i in n: r.items.append(_drop(int(run.lv) + (int(waves * 1.2) if run.mode == "survival" else 0), r.luck))
 	match run.mode:
 		"story":
 			s.cleared[run.id] = maxi(int(s.cleared.get(run.id, 0)), res.stars)
@@ -427,9 +484,17 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 			if r.first and st.has("join") and add_hero(st.join): r.join = st.join
 		"elite": s.elite[run.id] = maxi(int(s.elite.get(run.id, 0)), res.stars)
 		"dungeon": s.dungeon[run.id] = maxi(int(s.dungeon.get(run.id, 0)), res.stars)
+		"tower":
+			if r.first: r.marks = tower_marks(int(run.id))
+			s.tower = maxi(int(s.tower), int(run.id))
 		"survival":
 			r.record = waves > int(s.best_wave)
+			var had := week_waves()
+			for m in Db.modes.survival.marks: if waves >= int(m[0]) and had < int(m[0]): r.marks += int(m[1])
+			s.week = this_week()
+			s.week_waves = maxi(had, waves)
 			s.best_wave = maxi(int(s.best_wave), waves)
+	s.marks = int(s.marks) + r.marks
 	if run.mode != "training": s.wins = int(s.wins) + 1
 	save()
 	changed.emit()

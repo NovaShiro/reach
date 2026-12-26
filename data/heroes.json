@@ -20,8 +20,6 @@
   },
   "skills": [
    "toma_1",
-   "toma_2",
-   "toma_3",
    "toma_u"
   ],
   "bio": "Toma hears bells no one else can. When the great bell of Kanedera cracked, its last note lodged in his sword, and it has been humming ever since. Loud, stubborn and always first through the gate.",
@@ -31,22 +29,11 @@
   ],
   "class": "assault",
   "passives": [
-   "desperate",
-   "resonant_edge",
-   "toma_team"
+   "toma_p"
   ],
   "ai": [
    {
     "use": "toma_u"
-   },
-   {
-    "use": "toma_3",
-    "if": {
-     "self_hp_below": 0.5
-    }
-   },
-   {
-    "use": "toma_2"
    }
   ]
  },
@@ -71,9 +58,6 @@
   },
   "skills": [
    "suzune_1",
-   "suzune_2",
-   "suzune_3",
-   "suzune_4",
    "suzune_u"
   ],
   "bio": "The last apprentice of the Kanedera bell shrine. Suzune remembers every name in the village ledger, which makes her the first to notice when one goes missing.",
@@ -83,42 +67,13 @@
   ],
   "class": "support",
   "passives": [
-   "note",
-   "small_bell",
-   "suzune_team"
+   "suzune_p"
   ],
   "ai": [
    {
-    "use": "suzune_4",
-    "if": {
-     "allies_dead_min": 1
-    }
-   },
-   {
     "use": "suzune_u",
     "if": {
-     "hurt_allies": [
-      2,
-      0.65
-     ]
-    }
-   },
-   {
-    "use": "suzune_3",
-    "if": {
-     "ally_debuffs_min": 3
-    }
-   },
-   {
-    "use": "suzune_2",
-    "if": {
-     "ally_hp_below": 0.72
-    }
-   },
-   {
-    "use": "suzune_u",
-    "if": {
-     "ally_hp_below": 0.4
+     "ally_hp_below": 0.85
     }
    }
   ]
@@ -144,8 +99,6 @@
   },
   "skills": [
    "daigo_1",
-   "daigo_2",
-   "daigo_3",
    "daigo_u"
   ],
   "bio": "Captain of a gate guard that no longer has a gate. Daigo has held one doorway for nine days without sleep and will tell you, modestly, that anyone would have.",
@@ -155,40 +108,9 @@
   ],
   "class": "vanguard",
   "passives": [
-   "rooted",
-   "interpose",
-   "daigo_team"
+   "daigo_p"
   ],
   "ai": [
-   {
-    "use": "daigo_u",
-    "if": {
-     "enemy_charging": true
-    }
-   },
-   {
-    "use": "daigo_3",
-    "if": {
-     "enemy_charging": true
-    }
-   },
-   {
-    "use": "daigo_2",
-    "if": {
-     "self_lacks": [
-      "taunt"
-     ]
-    }
-   },
-   {
-    "use": "daigo_3",
-    "if": {
-     "hurt_allies": [
-      2,
-      0.8
-     ]
-    }
-   },
    {
     "use": "daigo_u"
    }
@@ -215,8 +137,6 @@
   },
   "skills": [
    "shiori_1",
-   "shiori_2",
-   "shiori_3",
    "shiori_u"
   ],
   "bio": "An archivist who learned the sword because paper burns. Her frost keeps things exactly as they were, which is both a gift and the trouble with her.",
@@ -226,40 +146,11 @@
   ],
   "class": "support",
   "passives": [
-   "cold",
-   "overdue",
-   "shiori_team"
+   "shiori_p"
   ],
   "ai": [
    {
-    "use": "shiori_u",
-    "if": {
-     "enemies_min": 3
-    }
-   },
-   {
-    "use": "shiori_2",
-    "if": {
-     "target_lacks": [
-      "freeze",
-      "steadfast"
-     ]
-    }
-   },
-   {
-    "use": "shiori_3",
-    "if": {
-     "enemies_min": 2
-    }
-   },
-   {
-    "use": "shiori_u",
-    "if": {
-     "round_min": 3
-    }
-   },
-   {
-    "use": "shiori_2"
+    "use": "shiori_u"
    }
   ]
  },
@@ -284,8 +175,6 @@
   },
   "skills": [
    "akane_1",
-   "akane_2",
-   "akane_3",
    "akane_u"
   ],
   "bio": "She forged bells before she broke monsters, and insists it is the same job with a better view. Her greatsword was poured from the mould of a bell that never rang.",
@@ -295,53 +184,11 @@
   ],
   "class": "vanguard",
   "passives": [
-   "breaker",
-   "furnace",
-   "akane_team"
+   "akane_p"
   ],
   "ai": [
    {
-    "use": "akane_3",
-    "if": {
-     "enemy_resolve": true
-    }
-   },
-   {
-    "use": "akane_3",
-    "if": {
-     "target_has": [
-      "freeze"
-     ]
-    }
-   },
-   {
-    "use": "akane_u",
-    "if": {
-     "enemies_min": 2
-    }
-   },
-   {
-    "use": "akane_2",
-    "if": {
-     "front_enemies_min": 2
-    }
-   },
-   {
-    "use": "akane_u",
-    "if": {
-     "round_min": 3
-    }
-   },
-   {
-    "use": "akane_3",
-    "if": {
-     "target_lacks": [
-      "def_down"
-     ]
-    }
-   },
-   {
-    "use": "akane_2"
+    "use": "akane_u"
    }
   ]
  },
@@ -366,8 +213,6 @@
   },
   "skills": [
    "rin_1",
-   "rin_2",
-   "rin_3",
    "rin_u"
   ],
   "bio": "Rin collects the voices of the dead before the Hush can. She wears the ears so that people laugh first and ask about the scythe second.",
@@ -377,25 +222,11 @@
   ],
   "class": "assault",
   "passives": [
-   "tithe",
-   "hunter",
-   "rin_team"
+   "rin_p"
   ],
   "ai": [
    {
     "use": "rin_u"
-   },
-   {
-    "use": "rin_2"
-   },
-   {
-    "use": "rin_3",
-    "if": {
-     "target_lacks": [
-      "mark"
-     ],
-     "round_min": 2
-    }
    }
   ]
  },
@@ -420,9 +251,6 @@
   },
   "skills": [
    "asahiko_1",
-   "asahiko_2",
-   "asahiko_3",
-   "asahiko_4",
    "asahiko_u"
   ],
   "bio": "He holds the last light over Kanedera and refuses to clock off. Children say he is very bad at bedtimes.",
@@ -432,26 +260,11 @@
   ],
   "class": "assault",
   "passives": [
-   "asahiko_p1",
-   "asahiko_p2"
+   "asahiko_p"
   ],
   "ai": [
    {
     "use": "asahiko_u"
-   },
-   {
-    "use": "asahiko_4",
-    "if": {
-     "self_lacks": [
-      "atk_up"
-     ]
-    }
-   },
-   {
-    "use": "asahiko_3"
-   },
-   {
-    "use": "asahiko_2"
    }
   ],
   "face": [
@@ -480,9 +293,6 @@
   },
   "skills": [
    "yorunagi_1",
-   "yorunagi_2",
-   "yorunagi_3",
-   "yorunagi_4",
    "yorunagi_u"
   ],
   "bio": "A moon that sank into the harbour and came up with opinions. She counts the tides out loud.",
@@ -492,42 +302,11 @@
   ],
   "class": "assault",
   "passives": [
-   "yorunagi_p1",
-   "yorunagi_p2",
-   "yorunagi_team"
+   "yorunagi_p"
   ],
   "ai": [
    {
-    "use": "yorunagi_u",
-    "if": {
-     "target_has": [
-      "mark"
-     ]
-    }
-   },
-   {
-    "use": "yorunagi_3",
-    "if": {
-     "self_lacks": [
-      "crit_up"
-     ],
-     "round_min": 2
-    }
-   },
-   {
-    "use": "yorunagi_2"
-   },
-   {
-    "use": "yorunagi_4",
-    "if": {
-     "enemies_min": 2
-    }
-   },
-   {
-    "use": "yorunagi_u",
-    "if": {
-     "round_min": 4
-    }
+    "use": "yorunagi_u"
    }
   ],
   "face": [
@@ -556,9 +335,6 @@
   },
   "skills": [
    "ryusen_1",
-   "ryusen_2",
-   "ryusen_3",
-   "ryusen_4",
    "ryusen_u"
   ],
   "bio": "The river lent him its dragon and has not asked for it back. He keeps his promises and his puddles.",
@@ -568,30 +344,11 @@
   ],
   "class": "vanguard",
   "passives": [
-   "ryusen_p1",
-   "ryusen_p2",
-   "ryusen_team"
+   "ryusen_p"
   ],
   "ai": [
    {
-    "use": "ryusen_2",
-    "if": {
-     "self_lacks": [
-      "taunt"
-     ]
-    }
-   },
-   {
     "use": "ryusen_u"
-   },
-   {
-    "use": "ryusen_4",
-    "if": {
-     "ally_hp_below": 0.8
-    }
-   },
-   {
-    "use": "ryusen_3"
    }
   ],
   "face": [
@@ -620,9 +377,6 @@
   },
   "skills": [
    "homurei_1",
-   "homurei_2",
-   "homurei_3",
-   "homurei_4",
    "homurei_u"
   ],
   "bio": "Every time she burns out she comes back with a better dance. She is tired of applause for dying.",
@@ -632,42 +386,11 @@
   ],
   "class": "assault",
   "passives": [
-   "homurei_p1",
-   "homurei_p2",
-   "homurei_team"
+   "homurei_p"
   ],
   "ai": [
    {
-    "use": "homurei_u",
-    "if": {
-     "foe_has_min": [
-      "burn",
-      2
-     ]
-    }
-   },
-   {
-    "use": "homurei_4",
-    "if": {
-     "ally_hp_below": 0.45
-    }
-   },
-   {
-    "use": "homurei_2"
-   },
-   {
-    "use": "homurei_u",
-    "if": {
-     "round_min": 3
-    }
-   },
-   {
-    "use": "homurei_3",
-    "if": {
-     "self_lacks": [
-      "atk_up"
-     ]
-    }
+    "use": "homurei_u"
    }
   ],
   "face": [
@@ -696,9 +419,6 @@
   },
   "skills": [
    "ikazu_1",
-   "ikazu_2",
-   "ikazu_3",
-   "ikazu_4",
    "ikazu_u"
   ],
   "bio": "He drums up storms for farmers who ask nicely. He also does it for those who do not.",
@@ -708,27 +428,11 @@
   ],
   "class": "vanguard",
   "passives": [
-   "ikazu_p1",
-   "ikazu_p2",
-   "ikazu_team"
+   "ikazu_p"
   ],
   "ai": [
    {
-    "use": "ikazu_3",
-    "if": {
-     "self_lacks": [
-      "taunt"
-     ]
-    }
-   },
-   {
     "use": "ikazu_u"
-   },
-   {
-    "use": "ikazu_4"
-   },
-   {
-    "use": "ikazu_2"
    }
   ],
   "face": [
@@ -757,9 +461,6 @@
   },
   "skills": [
    "senrei_1",
-   "senrei_2",
-   "senrei_3",
-   "senrei_4",
    "senrei_u"
   ],
   "bio": "She has six hands and still says she is short of them. No one leaves her without a meal.",
@@ -769,42 +470,13 @@
   ],
   "class": "support",
   "passives": [
-   "senrei_p1",
-   "senrei_p2",
-   "senrei_team"
+   "senrei_p"
   ],
   "ai": [
    {
     "use": "senrei_u",
     "if": {
-     "hurt_allies": [
-      2,
-      0.6
-     ]
-    }
-   },
-   {
-    "use": "senrei_4",
-    "if": {
-     "ally_hp_below": 0.45
-    }
-   },
-   {
-    "use": "senrei_2",
-    "if": {
-     "hurt_allies": [
-      2,
-      0.85
-     ]
-    }
-   },
-   {
-    "use": "senrei_3"
-   },
-   {
-    "use": "senrei_u",
-    "if": {
-     "ally_hp_below": 0.8
+     "ally_hp_below": 0.85
     }
    }
   ],
@@ -834,9 +506,6 @@
   },
   "skills": [
    "hagane_1",
-   "hagane_2",
-   "hagane_3",
-   "hagane_4",
    "hagane_u"
   ],
   "bio": "He collects swords that lost their owners and lets them pick fights. Each has a name and a grudge.",
@@ -846,39 +515,11 @@
   ],
   "class": "assault",
   "passives": [
-   "hagane_p1",
-   "hagane_p2",
-   "hagane_team"
+   "hagane_p"
   ],
   "ai": [
    {
-    "use": "hagane_u",
-    "if": {
-     "target_has": [
-      "bleed"
-     ]
-    }
-   },
-   {
-    "use": "hagane_3",
-    "if": {
-     "self_hp_below": 0.7,
-     "self_lacks": [
-      "counter"
-     ]
-    }
-   },
-   {
-    "use": "hagane_4"
-   },
-   {
-    "use": "hagane_2"
-   },
-   {
-    "use": "hagane_u",
-    "if": {
-     "round_min": 4
-    }
+    "use": "hagane_u"
    }
   ],
   "face": [
@@ -907,9 +548,6 @@
   },
   "skills": [
    "yumekaze_1",
-   "yumekaze_2",
-   "yumekaze_3",
-   "yumekaze_4",
    "yumekaze_u"
   ],
   "bio": "She trades dreams and keeps the odd ones for herself. Nobody is sure they have woken up.",
@@ -919,27 +557,11 @@
   ],
   "class": "support",
   "passives": [
-   "yumekaze_p1",
-   "yumekaze_p2"
+   "yumekaze_p"
   ],
   "ai": [
    {
     "use": "yumekaze_u"
-   },
-   {
-    "use": "yumekaze_3",
-    "if": {
-     "ally_lacks": [
-      1,
-      "atk_up"
-     ]
-    }
-   },
-   {
-    "use": "yumekaze_2"
-   },
-   {
-    "use": "yumekaze_4"
    }
   ],
   "face": [
@@ -968,9 +590,6 @@
   },
   "skills": [
    "shijima_1",
-   "shijima_2",
-   "shijima_3",
-   "shijima_4",
    "shijima_u"
   ],
   "bio": "She took the Hush's quiet and taught it manners. She speaks rarely and is worth waiting for.",
@@ -980,25 +599,11 @@
   ],
   "class": "support",
   "passives": [
-   "shijima_p1",
-   "shijima_p2",
-   "shijima_team"
+   "shijima_p"
   ],
   "ai": [
    {
     "use": "shijima_u"
-   },
-   {
-    "use": "shijima_4",
-    "if": {
-     "ally_hp_below": 0.8
-    }
-   },
-   {
-    "use": "shijima_2"
-   },
-   {
-    "use": "shijima_3"
    }
   ],
   "face": [
@@ -1027,9 +632,6 @@
   },
   "skills": [
    "kanenari_1",
-   "kanenari_2",
-   "kanenari_3",
-   "kanenari_4",
    "kanenari_u"
   ],
   "bio": "He rings the great bell and the town remembers who it is. He is also terribly loud at breakfast.",
@@ -1039,30 +641,1700 @@
   ],
   "class": "support",
   "passives": [
-   "kanenari_p1",
-   "kanenari_p2",
-   "kanenari_team"
+   "kanenari_p"
   ],
   "ai": [
    {
     "use": "kanenari_u"
-   },
-   {
-    "use": "kanenari_2"
-   },
-   {
-    "use": "kanenari_3",
-    "if": {
-     "ally_hp_below": 0.85
-    }
-   },
-   {
-    "use": "kanenari_4"
    }
   ],
   "face": [
    0.555,
    0.4
+  ]
+ },
+ "mitsuha": {
+  "name": "Mitsuha Yomibune",
+  "title": "Lantern Medium",
+  "tone": "dusk",
+  "role": "Medium",
+  "rarity": 4,
+  "bio": "Carries a lantern for every soul who asked her to remember them. None of them has ever gone out.",
+  "lines": [
+   "They are only lost. I have a light.",
+   "Hush now. Someone is listening."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 965,
+   "patk": 90,
+   "satk": 163,
+   "pdef": 86,
+   "sdef": 107,
+   "spd": 102,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "mitsuha_1",
+   "mitsuha_u"
+  ],
+  "passives": [
+   "mitsuha_p"
+  ],
+  "ai": [
+   {
+    "use": "mitsuha_u"
+   }
+  ]
+ },
+ "kagari": {
+  "name": "Kagari Saiga",
+  "title": "Kiln Saint",
+  "tone": "ember",
+  "role": "Forge deity",
+  "rarity": 4,
+  "bio": "The kiln's own flame took her as apprentice and never let go. She forges bells that can scream.",
+  "lines": [
+   "Strike while it sings.",
+   "Be reforged."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 1075,
+   "patk": 101,
+   "satk": 193,
+   "pdef": 101,
+   "sdef": 92,
+   "spd": 105,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "kagari_1",
+   "kagari_u"
+  ],
+  "passives": [
+   "kagari_p"
+  ],
+  "ai": [
+   {
+    "use": "kagari_u"
+   }
+  ]
+ },
+ "shirotae": {
+  "name": "Shirotae Yukimura",
+  "title": "Glacier Bride",
+  "tone": "tide",
+  "role": "Frost queen",
+  "rarity": 4,
+  "bio": "Waits under a frozen lake for a name she promised to keep. She is patient, and very cold about it.",
+  "lines": [
+   "I keep my vows.",
+   "Sleep in winter."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 965,
+   "patk": 90,
+   "satk": 163,
+   "pdef": 86,
+   "sdef": 107,
+   "spd": 102,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "shirotae_1",
+   "shirotae_u"
+  ],
+  "passives": [
+   "shirotae_p"
+  ],
+  "ai": [
+   {
+    "use": "shirotae_u"
+   }
+  ]
+ },
+ "fujin": {
+  "name": "Fujin Tachiarai",
+  "title": "Gale Sovereign of Sails",
+  "tone": "gale",
+  "role": "Sky captain",
+  "rarity": 4,
+  "bio": "Captained a ship that sailed off the sea and into the clouds. He is looking for his crew's names.",
+  "lines": [
+   "Hoist everything!",
+   "The sky is wide."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 1114,
+   "patk": 186,
+   "satk": 98,
+   "pdef": 105,
+   "sdef": 95,
+   "spd": 102,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "fujin_1",
+   "fujin_u"
+  ],
+  "passives": [
+   "fujin_p"
+  ],
+  "ai": [
+   {
+    "use": "fujin_u"
+   }
+  ]
+ },
+ "tamaki": {
+  "name": "Tamaki Iwakura",
+  "title": "Crystal Matriarch",
+  "tone": "stone",
+  "role": "Colossus",
+  "rarity": 4,
+  "bio": "Grew a garden of crystal over a thousand quiet years. Intruders become part of the rockery.",
+  "lines": [
+   "Mind my garden.",
+   "Endure."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1528,
+   "patk": 134,
+   "satk": 77,
+   "pdef": 168,
+   "sdef": 142,
+   "spd": 83,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "tamaki_1",
+   "tamaki_u"
+  ],
+  "passives": [
+   "tamaki_p"
+  ],
+  "ai": [
+   {
+    "use": "tamaki_u"
+   }
+  ]
+ },
+ "kagero": {
+  "name": "Kagero Tsukumo",
+  "title": "Hundred-Lantern Regent",
+  "tone": "dusk",
+  "role": "Yokai lord",
+  "rarity": 4,
+  "bio": "Leads the night parade of forgotten household things. He is very strict about queueing.",
+  "lines": [
+   "Fall in line.",
+   "The parade begins."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 965,
+   "patk": 90,
+   "satk": 163,
+   "pdef": 86,
+   "sdef": 107,
+   "spd": 102,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "kagero_1",
+   "kagero_u"
+  ],
+  "passives": [
+   "kagero_p"
+  ],
+  "ai": [
+   {
+    "use": "kagero_u"
+   }
+  ]
+ },
+ "amane": {
+  "name": "Amane Utashiro",
+  "title": "Dawn Choir Maiden",
+  "tone": "dawn",
+  "role": "Miracle healer",
+  "rarity": 4,
+  "bio": "Her voice is the one thing the Hush has never managed to take. It keeps trying.",
+  "lines": [
+   "Sing with me.",
+   "I have your name."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 953,
+   "patk": 91,
+   "satk": 165,
+   "pdef": 85,
+   "sdef": 106,
+   "spd": 103,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "amane_1",
+   "amane_u"
+  ],
+  "passives": [
+   "amane_p"
+  ],
+  "ai": [
+   {
+    "use": "amane_u",
+    "if": {
+     "ally_hp_below": 0.85
+    }
+   }
+  ]
+ },
+ "shinogi": {
+  "name": "Shinogi Arakawa",
+  "title": "Red Moon Executioner",
+  "tone": "dusk",
+  "role": "Reaper duelist",
+  "rarity": 4,
+  "bio": "Cuts only what the court of spirits has sentenced. He reads every appeal first.",
+  "lines": [
+   "Your sentence is read.",
+   "No appeal."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 1075,
+   "patk": 193,
+   "satk": 101,
+   "pdef": 101,
+   "sdef": 92,
+   "spd": 105,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "shinogi_1",
+   "shinogi_u"
+  ],
+  "passives": [
+   "shinogi_p"
+  ],
+  "ai": [
+   {
+    "use": "shinogi_u"
+   }
+  ]
+ },
+ "tesshin": {
+  "name": "Tesshin Kumagai",
+  "title": "Iron Bell Titan",
+  "tone": "stone",
+  "role": "Juggernaut",
+  "rarity": 4,
+  "bio": "Wears a temple bell's worth of iron and apologises to doorframes. When he rings, the Hush flinches.",
+  "lines": [
+   "Excuse me. Coming through.",
+   "Hear this!"
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1528,
+   "patk": 134,
+   "satk": 77,
+   "pdef": 168,
+   "sdef": 142,
+   "spd": 83,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "tesshin_1",
+   "tesshin_u"
+  ],
+  "passives": [
+   "tesshin_p"
+  ],
+  "ai": [
+   {
+    "use": "tesshin_u"
+   }
+  ]
+ },
+ "tsubame": {
+  "name": "Tsubame Kazahaya",
+  "title": "Dancer of the Four Winds",
+  "tone": "gale",
+  "role": "Dancer",
+  "rarity": 3,
+  "bio": "Danced for lords until one tried to keep her. The roof of his hall was never found.",
+  "lines": [
+   "Watch my hands. Everyone does.",
+   "The wind takes requests."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 997,
+   "patk": 179,
+   "satk": 94,
+   "pdef": 94,
+   "sdef": 85,
+   "spd": 105,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "tsubame_1",
+   "tsubame_u"
+  ],
+  "passives": [
+   "tsubame_p"
+  ],
+  "ai": [
+   {
+    "use": "tsubame_u"
+   }
+  ]
+ },
+ "ayame": {
+  "name": "Ayame Hinode",
+  "title": "The Gilded Parasol",
+  "tone": "dawn",
+  "role": "Guardian",
+  "rarity": 3,
+  "bio": "Her parasol has turned aside rain, arrows and three marriage proposals.",
+  "lines": [
+   "Stand behind me and stay dry.",
+   "Gold does not rust. Neither do I."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1434,
+   "patk": 123,
+   "satk": 70,
+   "pdef": 158,
+   "sdef": 133,
+   "spd": 82,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "ayame_1",
+   "ayame_u"
+  ],
+  "passives": [
+   "ayame_p"
+  ],
+  "ai": [
+   {
+    "use": "ayame_u"
+   }
+  ]
+ },
+ "hisame": {
+  "name": "Hisame Kurogane",
+  "title": "Frost Calligrapher",
+  "tone": "tide",
+  "role": "Control mage",
+  "rarity": 3,
+  "bio": "Writes characters that freeze whatever they name. Her own name she keeps unfinished, just in case.",
+  "lines": [
+   "Hold that stroke.",
+   "Read it and shiver."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 917,
+   "patk": 81,
+   "satk": 148,
+   "pdef": 81,
+   "sdef": 102,
+   "spd": 100,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "hisame_1",
+   "hisame_u"
+  ],
+  "passives": [
+   "hisame_p"
+  ],
+  "ai": [
+   {
+    "use": "hisame_u"
+   }
+  ]
+ },
+ "raizo": {
+  "name": "Raizo Magami",
+  "title": "Ash Ronin",
+  "tone": "ember",
+  "role": "Berserker",
+  "rarity": 3,
+  "bio": "Owes money in every district and pays it off one monster at a time. The sums are not going down.",
+  "lines": [
+   "Put it on my tab.",
+   "Debt collected."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 985,
+   "patk": 181,
+   "satk": 95,
+   "pdef": 92,
+   "sdef": 84,
+   "spd": 106,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "raizo_1",
+   "raizo_u"
+  ],
+  "passives": [
+   "raizo_p"
+  ],
+  "ai": [
+   {
+    "use": "raizo_u"
+   }
+  ]
+ },
+ "suiren": {
+  "name": "Suiren Kagami",
+  "title": "Mirror Dancer",
+  "tone": "dawn",
+  "role": "Tempo",
+  "rarity": 3,
+  "bio": "Dances before the shrine mirrors, and her reflections keep time a beat ahead. She lets them lead.",
+  "lines": [
+   "Follow my step.",
+   "Once more, with light."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 906,
+   "patk": 82,
+   "satk": 149,
+   "pdef": 80,
+   "sdef": 101,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "suiren_1",
+   "suiren_u"
+  ],
+  "passives": [
+   "suiren_p"
+  ],
+  "ai": [
+   {
+    "use": "suiren_u"
+   }
+  ]
+ },
+ "ganpachi": {
+  "name": "Ganpachi Oyama",
+  "title": "Mountain Abbot",
+  "tone": "stone",
+  "role": "Fortress",
+  "rarity": 3,
+  "bio": "Came down from the mountain to complain about the noise, then stayed to protect it. He brought the mountain's temper with him.",
+  "lines": [
+   "Quiet. I am listening.",
+   "The mountain says no."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1401,
+   "patk": 126,
+   "satk": 72,
+   "pdef": 154,
+   "sdef": 130,
+   "spd": 84,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "ganpachi_1",
+   "ganpachi_u"
+  ],
+  "passives": [
+   "ganpachi_p"
+  ],
+  "ai": [
+   {
+    "use": "ganpachi_u"
+   }
+  ]
+ },
+ "tsukasa": {
+  "name": "Tsukasa Himura",
+  "title": "Storm Falconer",
+  "tone": "gale",
+  "role": "Hunter",
+  "rarity": 3,
+  "bio": "Her falcon fetches stolen sounds back from the clouds. It keeps the best ones.",
+  "lines": [
+   "Fly.",
+   "Eyes up, prey down."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 985,
+   "patk": 181,
+   "satk": 95,
+   "pdef": 92,
+   "sdef": 84,
+   "spd": 106,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "tsukasa_1",
+   "tsukasa_u"
+  ],
+  "passives": [
+   "tsukasa_p"
+  ],
+  "ai": [
+   {
+    "use": "tsukasa_u"
+   }
+  ]
+ },
+ "itoha": {
+  "name": "Itoha Nuibe",
+  "title": "Thread Seamstress",
+  "tone": "dusk",
+  "role": "Binder",
+  "rarity": 3,
+  "bio": "Sews torn memories back into their owners. Sometimes the seams show.",
+  "lines": [
+   "Hold still, one stitch.",
+   "Snip."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 896,
+   "patk": 83,
+   "satk": 151,
+   "pdef": 79,
+   "sdef": 100,
+   "spd": 102,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "itoha_1",
+   "itoha_u"
+  ],
+  "passives": [
+   "itoha_p"
+  ],
+  "ai": [
+   {
+    "use": "itoha_u"
+   }
+  ]
+ },
+ "teruhiko": {
+  "name": "Teruhiko Shinjo",
+  "title": "Star Cartographer",
+  "tone": "dawn",
+  "role": "Strategist",
+  "rarity": 3,
+  "bio": "Charts the stars so lost people can find home. He still gets lost on the way to breakfast.",
+  "lines": [
+   "North is that way. Probably.",
+   "The stars agree."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 928,
+   "patk": 80,
+   "satk": 146,
+   "pdef": 82,
+   "sdef": 103,
+   "spd": 99,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "teruhiko_1",
+   "teruhiko_u"
+  ],
+  "passives": [
+   "teruhiko_p"
+  ],
+  "ai": [
+   {
+    "use": "teruhiko_u"
+   }
+  ]
+ },
+ "minato": {
+  "name": "Minato Watase",
+  "title": "The River Ferryman",
+  "tone": "tide",
+  "role": "Ferryman",
+  "rarity": 2,
+  "bio": "Has rowed the black river since he was nine. Swears the water hums back if you row in time.",
+  "lines": [
+   "Mind the edge. The river minds you.",
+   "Sit still, or swim."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 939,
+   "patk": 169,
+   "satk": 88,
+   "pdef": 88,
+   "sdef": 81,
+   "spd": 105,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "minato_1",
+   "minato_u"
+  ],
+  "passives": [
+   "minato_p"
+  ],
+  "ai": [
+   {
+    "use": "minato_u"
+   }
+  ]
+ },
+ "goro": {
+  "name": "Goro Kanehira",
+  "title": "Founder's Heir",
+  "tone": "stone",
+  "role": "Bruiser",
+  "rarity": 2,
+  "bio": "Seventh in a family of bell founders. Tests every new bell by knocking his own head against it.",
+  "lines": [
+   "Good tone, that one.",
+   "If it cracks, it was going to."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1288,
+   "patk": 121,
+   "satk": 70,
+   "pdef": 142,
+   "sdef": 119,
+   "spd": 86,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "goro_1",
+   "goro_u"
+  ],
+  "passives": [
+   "goro_p"
+  ],
+  "ai": [
+   {
+    "use": "goro_u"
+   }
+  ]
+ },
+ "hayato": {
+  "name": "Hayato Mizuki",
+  "title": "Rain Courier",
+  "tone": "tide",
+  "role": "Duelist",
+  "rarity": 2,
+  "bio": "Carries letters between bell towers and has read none of them. Rain follows him, which is bad for the letters.",
+  "lines": [
+   "Signed, sealed, soaked.",
+   "Stay dry if you can."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 962,
+   "patk": 165,
+   "satk": 86,
+   "pdef": 90,
+   "sdef": 82,
+   "spd": 103,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "hayato_1",
+   "hayato_u"
+  ],
+  "passives": [
+   "hayato_p"
+  ],
+  "ai": [
+   {
+    "use": "hayato_u"
+   }
+  ]
+ },
+ "koharu": {
+  "name": "Koharu Endo",
+  "title": "Bell Polisher",
+  "tone": "dawn",
+  "role": "Warden",
+  "rarity": 2,
+  "bio": "Polishes the great bells until they remember their own voices. Her blade is just as spotless.",
+  "lines": [
+   "Hold still, you're tarnished.",
+   "There, good as new."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1351,
+   "patk": 115,
+   "satk": 66,
+   "pdef": 149,
+   "sdef": 125,
+   "spd": 82,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "koharu_1",
+   "koharu_u"
+  ],
+  "passives": [
+   "koharu_p"
+  ],
+  "ai": [
+   {
+    "use": "koharu_u"
+   }
+  ]
+ },
+ "rokuro": {
+  "name": "Rokuro Tagane",
+  "title": "Tombstone Carver",
+  "tone": "stone",
+  "role": "Breaker",
+  "rarity": 2,
+  "bio": "Carves names deep enough that the Hush breaks its teeth on them. Spells very carefully.",
+  "lines": [
+   "Hold that pose.",
+   "Carved and done."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1288,
+   "patk": 121,
+   "satk": 70,
+   "pdef": 142,
+   "sdef": 119,
+   "spd": 86,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "rokuro_1",
+   "rokuro_u"
+  ],
+  "passives": [
+   "rokuro_p"
+  ],
+  "ai": [
+   {
+    "use": "rokuro_u"
+   }
+  ]
+ },
+ "ayaka": {
+  "name": "Ayaka Tennoji",
+  "title": "Firework Heiress",
+  "tone": "ember",
+  "role": "Artillery",
+  "rarity": 2,
+  "bio": "Heir to a firework house that was told to be quieter. She took it personally.",
+  "lines": [
+   "Look up!",
+   "Louder? Gladly."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 928,
+   "patk": 89,
+   "satk": 171,
+   "pdef": 87,
+   "sdef": 80,
+   "spd": 106,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "ayaka_1",
+   "ayaka_u"
+  ],
+  "passives": [
+   "ayaka_p"
+  ],
+  "ai": [
+   {
+    "use": "ayaka_u"
+   }
+  ]
+ },
+ "sora": {
+  "name": "Sora Nishikawa",
+  "title": "Windmill Girl",
+  "tone": "gale",
+  "role": "Enabler",
+  "rarity": 2,
+  "bio": "Keeps the hill windmills turning so the bells can ring by themselves. Gets dizzy on purpose.",
+  "lines": [
+   "Round and round!",
+   "Catch the wind!"
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 854,
+   "patk": 78,
+   "satk": 141,
+   "pdef": 76,
+   "sdef": 95,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "sora_1",
+   "sora_u"
+  ],
+  "passives": [
+   "sora_p"
+  ],
+  "ai": [
+   {
+    "use": "sora_u"
+   }
+  ]
+ },
+ "jinpei": {
+  "name": "Jinpei Sakaki",
+  "title": "Masked Performer",
+  "tone": "dusk",
+  "role": "Phantom",
+  "rarity": 2,
+  "bio": "Dances the old festival plays and has forgotten which face is his. The audience prefers the red one.",
+  "lines": [
+   "Places, everyone.",
+   "Take your bow."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 928,
+   "patk": 171,
+   "satk": 89,
+   "pdef": 87,
+   "sdef": 80,
+   "spd": 106,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "jinpei_1",
+   "jinpei_u"
+  ],
+  "passives": [
+   "jinpei_p"
+  ],
+  "ai": [
+   {
+    "use": "jinpei_u"
+   }
+  ]
+ },
+ "chiyo": {
+  "name": "Chiyo Hasegawa",
+  "title": "Bridge Nun",
+  "tone": "dawn",
+  "role": "Cleric",
+  "rarity": 2,
+  "bio": "Guards the red bridge and blesses anyone crossing, invited or not. Her blessings are very loud.",
+  "lines": [
+   "Cross safely.",
+   "Blessings, like it or not!"
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 874,
+   "patk": 137,
+   "satk": 76,
+   "pdef": 77,
+   "sdef": 97,
+   "spd": 99,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "chiyo_1",
+   "chiyo_u"
+  ],
+  "passives": [
+   "chiyo_p"
+  ],
+  "ai": [
+   {
+    "use": "chiyo_u",
+    "if": {
+     "ally_hp_below": 0.85
+    }
+   }
+  ]
+ },
+ "isamu": {
+  "name": "Isamu Tokita",
+  "title": "Dock Wrestler",
+  "tone": "tide",
+  "role": "Brawler",
+  "rarity": 2,
+  "bio": "Unloads ships all day and wrestles for fun all evening. Cries at weddings and boat launches.",
+  "lines": [
+   "Come on, give me a push!",
+   "Heave ho!"
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1303,
+   "patk": 120,
+   "satk": 69,
+   "pdef": 144,
+   "sdef": 121,
+   "spd": 85,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "isamu_1",
+   "isamu_u"
+  ],
+  "passives": [
+   "isamu_p"
+  ],
+  "ai": [
+   {
+    "use": "isamu_u"
+   }
+  ]
+ },
+ "michiru": {
+  "name": "Michiru Onda",
+  "title": "Moth Collector",
+  "tone": "dusk",
+  "role": "Afflictor",
+  "rarity": 2,
+  "bio": "Studies the pale moths that feed on lost memories. She has named every one of them.",
+  "lines": [
+   "Shh, they're resting.",
+   "Aren't they lovely?"
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 843,
+   "patk": 79,
+   "satk": 142,
+   "pdef": 75,
+   "sdef": 94,
+   "spd": 102,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "michiru_1",
+   "michiru_u"
+  ],
+  "passives": [
+   "michiru_p"
+  ],
+  "ai": [
+   {
+    "use": "michiru_u"
+   }
+  ]
+ },
+ "kosuke": {
+  "name": "Kosuke Yaneda",
+  "title": "Lightning-Scarred Roofer",
+  "tone": "gale",
+  "role": "Skirmisher",
+  "rarity": 2,
+  "bio": "Fell off every roof in town and bounced each time. Now he jumps on purpose.",
+  "lines": [
+   "Look out below!",
+   "Nailed it."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 939,
+   "patk": 169,
+   "satk": 88,
+   "pdef": 88,
+   "sdef": 81,
+   "spd": 105,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "kosuke_1",
+   "kosuke_u"
+  ],
+  "passives": [
+   "kosuke_p"
+  ],
+  "ai": [
+   {
+    "use": "kosuke_u"
+   }
+  ]
+ },
+ "pim": {
+  "name": "Pim Okabe",
+  "title": "Noodle Runner",
+  "tone": "ember",
+  "role": "Runner",
+  "rarity": 1,
+  "bio": "Delivers ramen faster than the Hush can swallow the order. Has never spilled a bowl, only a few secrets.",
+  "lines": [
+   "Order up!",
+   "Still hot, promise."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 873,
+   "patk": 150,
+   "satk": 78,
+   "pdef": 82,
+   "sdef": 75,
+   "spd": 103,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "pim_1",
+   "pim_u"
+  ],
+  "passives": [
+   "pim_p"
+  ],
+  "ai": [
+   {
+    "use": "pim_u"
+   }
+  ]
+ },
+ "ume": {
+  "name": "Ume Tachibana",
+  "title": "Plum Seller",
+  "tone": "dawn",
+  "role": "Herbalist",
+  "rarity": 1,
+  "bio": "Sells pickled plums that can wake anyone from anything. She will not explain the recipe.",
+  "lines": [
+   "Eat first, fight after.",
+   "Too sour? Good."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 774,
+   "patk": 70,
+   "satk": 128,
+   "pdef": 69,
+   "sdef": 86,
+   "spd": 101,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "ume_1",
+   "ume_u"
+  ],
+  "passives": [
+   "ume_p"
+  ],
+  "ai": [
+   {
+    "use": "ume_u",
+    "if": {
+     "ally_hp_below": 0.85
+    }
+   }
+  ]
+ },
+ "kanta": {
+  "name": "Kanta Kidoguchi",
+  "title": "Night Watchman",
+  "tone": "stone",
+  "role": "Watchman",
+  "rarity": 1,
+  "bio": "Calls the hours through streets that forget what time it is. Sleeps only on alternate Tuesdays.",
+  "lines": [
+   "Past your bedtime.",
+   "All is well. Mostly."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1197,
+   "patk": 107,
+   "satk": 62,
+   "pdef": 132,
+   "sdef": 111,
+   "spd": 84,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "kanta_1",
+   "kanta_u"
+  ],
+  "passives": [
+   "kanta_p"
+  ],
+  "ai": [
+   {
+    "use": "kanta_u"
+   }
+  ]
+ },
+ "sayo": {
+  "name": "Sayo Kirihara",
+  "title": "Paper Folder",
+  "tone": "gale",
+  "role": "Trickster",
+  "rarity": 1,
+  "bio": "Folds wishes into cranes and charges by the wing. The cranes sometimes come back with replies.",
+  "lines": [
+   "Hold still, you're wrinkled.",
+   "Fold, don't tear."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 756,
+   "patk": 72,
+   "satk": 131,
+   "pdef": 67,
+   "sdef": 84,
+   "spd": 103,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "sayo_1",
+   "sayo_u"
+  ],
+  "passives": [
+   "sayo_p"
+  ],
+  "ai": [
+   {
+    "use": "sayo_u"
+   }
+  ]
+ },
+ "daisu": {
+  "name": "Daisuke Sumiya",
+  "title": "Charcoal Burner",
+  "tone": "ember",
+  "role": "Woodcutter",
+  "rarity": 1,
+  "bio": "Makes the charcoal that keeps the bell forge lit. Speaks softly because the kiln does the shouting.",
+  "lines": [
+   "Stand back, it's hot.",
+   "Slow burn wins."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1168,
+   "patk": 110,
+   "satk": 63,
+   "pdef": 129,
+   "sdef": 108,
+   "spd": 86,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "daisu_1",
+   "daisu_u"
+  ],
+  "passives": [
+   "daisu_p"
+  ],
+  "ai": [
+   {
+    "use": "daisu_u"
+   }
+  ]
+ },
+ "shiho": {
+  "name": "Shiho Misumi",
+  "title": "Shell Diver",
+  "tone": "tide",
+  "role": "Diver",
+  "rarity": 1,
+  "bio": "Dives the harbour for bells that sank with their names still inside. Holds her breath longer than a grudge.",
+  "lines": [
+   "Be right back up.",
+   "Found one!"
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 842,
+   "patk": 155,
+   "satk": 81,
+   "pdef": 79,
+   "sdef": 72,
+   "spd": 106,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "shiho_1",
+   "shiho_u"
+  ],
+  "passives": [
+   "shiho_p"
+  ],
+  "ai": [
+   {
+    "use": "shiho_u"
+   }
+  ]
+ },
+ "yohei": {
+  "name": "Yohei Kanda",
+  "title": "Kite Maker",
+  "tone": "gale",
+  "role": "Archer",
+  "rarity": 1,
+  "bio": "His kites carry messages over streets where voices vanish. Most of them are love letters he did not write.",
+  "lines": [
+   "Wind's good today.",
+   "Mind the string."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 862,
+   "patk": 151,
+   "satk": 79,
+   "pdef": 81,
+   "sdef": 74,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "yohei_1",
+   "yohei_u"
+  ],
+  "passives": [
+   "yohei_p"
+  ],
+  "ai": [
+   {
+    "use": "yohei_u"
+   }
+  ]
+ },
+ "ringo": {
+  "name": "Ringo Hayase",
+  "title": "Candy Hawker",
+  "tone": "dawn",
+  "role": "Cheerleader",
+  "rarity": 1,
+  "bio": "Spins candy so sweet the Hush once stopped to sniff it. She counts that as a victory.",
+  "lines": [
+   "One each, no shoving!",
+   "Sweet, right?"
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 765,
+   "patk": 129,
+   "satk": 71,
+   "pdef": 68,
+   "sdef": 85,
+   "spd": 102,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "ringo_1",
+   "ringo_u"
+  ],
+  "passives": [
+   "ringo_p"
+  ],
+  "ai": [
+   {
+    "use": "ringo_u"
+   }
+  ]
+ },
+ "genji": {
+  "name": "Genji Aoyama",
+  "title": "Retired Guard",
+  "tone": "stone",
+  "role": "Bulwark",
+  "rarity": 1,
+  "bio": "Retired three times and came back three times. His knees object to all of it.",
+  "lines": [
+   "In my day we had manners.",
+   "Sit down, youngster."
+  ],
+  "class": "vanguard",
+  "stats": {
+   "hp": 1226,
+   "patk": 105,
+   "satk": 60,
+   "pdef": 135,
+   "sdef": 114,
+   "spd": 82,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "genji_1",
+   "genji_u"
+  ],
+  "passives": [
+   "genji_p"
+  ],
+  "ai": [
+   {
+    "use": "genji_u"
+   }
+  ]
+ },
+ "mayu": {
+  "name": "Mayu Fujisawa",
+  "title": "Well Keeper",
+  "tone": "tide",
+  "role": "Water healer",
+  "rarity": 1,
+  "bio": "Tends the town well, where forgotten names sometimes float up. She writes each one down.",
+  "lines": [
+   "Drink slowly.",
+   "I remember you."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 756,
+   "patk": 72,
+   "satk": 131,
+   "pdef": 67,
+   "sdef": 84,
+   "spd": 103,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "mayu_1",
+   "mayu_u"
+  ],
+  "passives": [
+   "mayu_p"
+  ],
+  "ai": [
+   {
+    "use": "mayu_u",
+    "if": {
+     "ally_hp_below": 0.85
+    }
+   }
+  ]
+ },
+ "tetsu": {
+  "name": "Tetsuo Baba",
+  "title": "Tinker",
+  "tone": "ember",
+  "role": "Bombardier",
+  "rarity": 1,
+  "bio": "Repairs clocks, bells and anything that stands still long enough. About half of it works better afterwards.",
+  "lines": [
+   "Probably safe!",
+   "Cover your ears."
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 883,
+   "patk": 77,
+   "satk": 148,
+   "pdef": 83,
+   "sdef": 76,
+   "spd": 102,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "tetsu_1",
+   "tetsu_u"
+  ],
+  "passives": [
+   "tetsu_p"
+  ],
+  "ai": [
+   {
+    "use": "tetsu_u"
+   }
+  ]
+ },
+ "kiku": {
+  "name": "Kiku Nakahara",
+  "title": "Grave Tender",
+  "tone": "dusk",
+  "role": "Hexer",
+  "rarity": 1,
+  "bio": "Sweeps the hillside graves and chats with whoever answers. They mostly want to know the price of rice.",
+  "lines": [
+   "Mind the flowers.",
+   "Say hello nicely."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 784,
+   "patk": 70,
+   "satk": 126,
+   "pdef": 69,
+   "sdef": 87,
+   "spd": 100,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "kiku_1",
+   "kiku_u"
+  ],
+  "passives": [
+   "kiku_p"
+  ],
+  "ai": [
+   {
+    "use": "kiku_u"
+   }
+  ]
+ },
+ "shun": {
+  "name": "Shunpei Kurumaya",
+  "title": "Rickshaw Puller",
+  "tone": "gale",
+  "role": "Sprinter",
+  "rarity": 1,
+  "bio": "Knows every street, including two that are no longer on the map. Charges extra for those.",
+  "lines": [
+   "Hop on, or hop aside!",
+   "Nearly there!"
+  ],
+  "class": "assault",
+  "stats": {
+   "hp": 873,
+   "patk": 150,
+   "satk": 78,
+   "pdef": 82,
+   "sdef": 75,
+   "spd": 103,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "shun_1",
+   "shun_u"
+  ],
+  "passives": [
+   "shun_p"
+  ],
+  "ai": [
+   {
+    "use": "shun_u"
+   }
+  ]
+ },
+ "tamae": {
+  "name": "Tamae Yunomi",
+  "title": "Tea Mistress",
+  "tone": "stone",
+  "role": "Steward",
+  "rarity": 1,
+  "bio": "Runs the teahouse where quarrels go to cool down. Nobody has ever finished an argument there.",
+  "lines": [
+   "Sit. Breathe. Sip.",
+   "Manners, please."
+  ],
+  "class": "support",
+  "stats": {
+   "hp": 793,
+   "patk": 69,
+   "satk": 125,
+   "pdef": 70,
+   "sdef": 88,
+   "spd": 99,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "tamae_1",
+   "tamae_u"
+  ],
+  "passives": [
+   "tamae_p"
+  ],
+  "ai": [
+   {
+    "use": "tamae_u"
+   }
   ]
  }
 }

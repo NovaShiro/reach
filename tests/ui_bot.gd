@@ -26,7 +26,7 @@ func tap(p: Vector2) -> void:
 		await w(0.06)
 func find(text: String, node: Node = Nav.host) -> Button:
 	for c in node.find_children("*", "Button", true, false):
-		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and (c.text.begins_with(text) or c.get_children().any(func(k): return k is Label and k.text == text)): return c
+		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and (c.text.begins_with(text) or c.find_children("*", "Label", true, false).any(func(k): return k.text == text)): return c
 	return null
 func press(text: String) -> bool:
 	var b := find(text)
@@ -36,6 +36,21 @@ func press(text: String) -> bool:
 	await tap(b.get_global_rect().get_center())
 	await w(0.55)
 	return true
+func hold(text: String, pic: String) -> void:
+	var b := find(text)
+	if b == null: print("BOT FAIL nothing to hold: ", text); return
+	var q := get_viewport().get_screen_transform() * b.get_global_rect().get_center()
+	for d in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if d else 0
+		e.pressed = d
+		e.position = q
+		e.global_position = q
+		Input.parse_input_event(e)
+		await w(0.6)
+		if d: await shot(pic)
+		check("details %s for %s" % ["open" if d else "close", text], (b._tip != null) == d)
 func skip_talk() -> void:
 	while not Nav.overlays.is_empty() and Nav.overlays.back() is Dialogue: await press("Skip")
 func wipe() -> void:
@@ -96,7 +111,7 @@ func menus() -> void:
 	check("gear on", not Game.s.heroes[Nav.screen.id].gear.is_empty())
 	await w(1.0)
 	await shot("07_fighter")
-	await press("Change")
+	await press("Weapon")
 	await shot("07b_bag")
 	var up0: int = Game.s.coins
 	await press("Enhance")
@@ -290,3 +305,66 @@ func _run_move(b: Control, e: Dictionary, ev: Array) -> void:
 	await b._begin_action(e)
 	await b._play(ev)
 	await b._end_action()
+## Shop, Trial Tower and Survival. STAGE=a menus, b tower fight against fighters, c a survival run with a fallen fighter.
+func climb() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(14)
+	var part := OS.get_environment("STAGE")
+	if part == "a":
+		Game.s.marks = 100
+		await Nav.go("ui/town")
+		await w(0.5)
+		await shot("50_town")
+		await press("Shop")
+		await shot("51_shop")
+		await press("Buy")
+		await press("Pay")
+		await w(0.4)
+		await shot("52_bought")
+		await skip_talk()
+		check("bought", Game.s.heroes.size() == 7 and int(Game.s.marks) == 70)
+		await press("LR")
+		await shot("53_shop_lr")
+		await press("Coin pouch")
+		await press("Pay")
+		check("coins", int(Game.s.coins) == 7000 and int(Game.s.marks) == 50)
+		await Nav.go("ui/trials")
+		await w(0.4)
+		await shot("54_trials")
+		Game.s.tower = 23
+		await press("Open Tower")
+		await shot("55_tower")
+		await press("Prepare")
+		await shot("56_prepare")
+		for h in Db.heroes: Game.add_hero(h)
+		await Nav.go("ui/fighter", {"id": "kagari"})
+		await w(0.6)
+		await shot("57_fighter")
+		await hold(Db.skills.kagari_u.name, "57b_hold")
+		await hold(Db.passives.kagari_p.name, "57c_passive")
+		await Nav.go("ui/shop")
+		await w(0.4)
+		await hold(Db.passives[Db.heroes[Nav.screen.id].passives[0]].name, "57d_shop")
+	elif part == "b":
+		for h in ["pim", "kagari", "tamaki", "amane", "jinpei"]: Game.add_hero(h)
+		Game.s.team = []
+		for h in ["pim", "kagari", "tamaki", "amane", "jinpei"]: Game._place(h)
+		for h in Game.s.heroes: Game.s.heroes[h].lv = 20
+		await Nav.go("battle/battle", {"run": Game.tower_run(24), "seed": 3})
+		for i in 9:
+			await w(1.2)
+			if over(): break
+			await shot("58_%02d" % i)
+	else:
+		var carry := {}
+		for t in Game.s.team: carry[t.id] = {"hp": 0.0 if carry.is_empty() else 0.6, "energy": 50}
+		await Nav.go("battle/battle", {"run": Game.survival_run(), "index": 6, "carry": carry, "seed": 3, "results": []})
+		await w(0.8)
+		check("the fallen stay down", Nav.screen.views[0].dead and not Nav.screen.views[0].visible)
+		await shot("59_surv")
+		await press("Skip")
+		await until_result()
+		await shot("59_surv_end")
+	get_tree().quit()

@@ -20,7 +20,7 @@ static func hit_chance(b: CombatManager, u: Combatant, t: Combatant) -> float:
 static func expected(b: CombatManager, u: Combatant, t: Combatant, e: Dictionary, boost := 1.0, wide := false, pierce := false) -> float:
 	var phys: bool = e.type == "phys"
 	var a := CharacterStats.value(b, u, "patk" if phys else "satk")
-	var d := CharacterStats.value(b, t, "pdef" if phys else "sdef")
+	var d := CharacterStats.value(b, t, "pdef" if phys else "sdef") * maxf(0.3, 1.0 - CharacterStats.mod(b, u, "ignore"))
 	var x := a * float(e.coef) * boost * BASE * a / (a + d) * tone(u, t)
 	var deal := CharacterStats.mod(b, u, "deal", t)
 	if t.has("freeze") or t.has("slow"): deal += CharacterStats.mod(b, u, "deal_vs_cold", t)

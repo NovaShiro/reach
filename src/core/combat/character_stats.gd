@@ -13,5 +13,5 @@ static func mod(b: CombatManager, u: Combatant, key: String, target: Combatant =
 	var m := 0.0
 	for d in u.bonds: m += float(d.get(key, 0.0))
 	for id in u.status:
-		m += float(b.db.statuses[id].get("mods", {}).get(key, 0.0)) * int(u.status[id].stacks)
+		m += float(b.db.statuses[id].get("mods", {}).get(key, 0.0)) * int(u.status[id].stacks) * float(u.status[id].get("k", 1.0))
 	return m + PassiveAbilityManager.mod(b, u, key, target)

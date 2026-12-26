@@ -46,9 +46,9 @@ func _fill() -> void:
 	nm.add_child(UI.center(UI.label(d.name, 34, UI.GOLD, true, 10)))
 	nm.add_child(UI.center(UI.label(d.title, 20, UI.TEXT, false, 7)))
 	var rp := UI.panel("panel", 24)
-	rp.custom_minimum_size.x = 520
+	rp.custom_minimum_size.x = 560
 	_body.add_child(rp)
-	var r := UI.vbox(12)
+	var r := UI.vbox(7)
 	rp.add_child(UI.scroll(r))
 	var top := UI.hbox(10)
 	top.add_child(UI.pic("icons/tone_" + d.tone, Vector2(40, 40)))
@@ -59,82 +59,73 @@ func _fill() -> void:
 	var need := Game.exp_need(int(own.lv))
 	var maxed := int(own.lv) >= Game.MAX_LEVEL
 	r.add_child(UI.label("Level %d   %s" % [int(own.lv), "Highest level" if maxed else "EXP %d of %d" % [int(own.exp), need]], 21))
-	var b := Bar.new(Color("5ab0ff"), Vector2(440, 14))
+	var b := Bar.new(Color("5ab0ff"), Vector2(500, 12))
 	b.put(1.0 if maxed else float(own.exp) / need, true)
 	r.add_child(b)
 	var st := Game.stats(id)
-	r.add_child(UI.para("%s fighter. In the %s row: %s." % [Db.CLASS_NAME[d["class"]], Db.CLASS_NAME[d["class"]], Db.formation.rows[FormationManager.CLASS_ROW[d["class"]]].match.desc], 18, UI.GOOD))
 	var g := GridContainer.new()
-	g.columns = 4
-	g.add_theme_constant_override("h_separation", 14)
+	g.columns = 6
+	g.add_theme_constant_override("h_separation", 9)
 	for k in UI.STAT_NAME:
-		g.add_child(UI.label(UI.STAT_NAME[k], 16, UI.DIM))
-		g.add_child(UI.label(UI.stat_text(k, st[k]), 18))
+		g.add_child(UI.label(UI.STAT_NAME[k].replace("Physical", "Phys.").replace("Spiritual", "Spirit").replace("Critical", "Crit"), 15, UI.DIM))
+		g.add_child(UI.label(UI.stat_text(k, st[k]), 17))
 	r.add_child(g)
-	var eh := UI.hbox(10)
-	eh.add_child(UI.label("Equipment", 26, UI.GOLD, true))
+	var eh := UI.hbox(8)
+	for sl in ["weapon", "armour", "charm"]: eh.add_child(_slot(sl))
 	eh.add_child(UI.gap())
-	eh.add_child(UI.button("Equip Best", func():
+	var eq := UI.button("Equip Best", func():
 		var n := Game.best_gear(id)
 		Nav.toast("%d changed" % n if n > 0 else "Already wearing the best you have")
 		Sound.sfx("buff")
-		_fill(), "dark", 18, Vector2(140, 52)))
+		_fill(), "dark", 17, Vector2(124, 54))
+	eq.size_flags_vertical = SIZE_SHRINK_CENTER
+	eh.add_child(eq)
 	r.add_child(eh)
-	for sl in ["weapon", "armour", "charm"]: r.add_child(_slot(sl))
-	r.add_child(UI.label("Skills", 26, UI.GOLD, true))
 	for sk in d.skills: r.add_child(_skill(sk, own))
-	r.add_child(UI.label("Always active", 26, UI.GOLD, true))
-	for p in d.passives: r.add_child(UI.para("%s: %s" % [Db.passives[p].name, Db.passives[p].desc], 18))
-	var mates := Synergy.partners(id, Db.heroes.keys()).slice(0, 4)
-	if not mates.is_empty(): r.add_child(UI.label("Works well with", 26, UI.GOLD, true))
-	for f in mates:
-		var row := UI.hbox(12)
-		row.add_child(UI.card(f.id, 66))
-		var why := UI.vbox(2)
-		why.size_flags_horizontal = SIZE_EXPAND_FILL
-		why.add_child(UI.label(Db.unit_name(f.id).get_slice(" ", 0) + ("" if Game.s.heroes.has(f.id) else "  (not with you yet)"), 19, UI.GOLD))
-		for l in f.links.slice(0, 2): why.add_child(UI.para(l.text, 16))
-		row.add_child(why)
-		r.add_child(row)
-	r.add_child(UI.label("Story", 26, UI.GOLD, true))
-	r.add_child(UI.para(d.bio, 19))
+	for p in d.passives: r.add_child(Hold.passive(p))
+	var low := UI.hbox(8)
+	var home: Dictionary = Db.formation.rows[FormationManager.CLASS_ROW[d["class"]]]
+	low.add_child(Hold.new(Db.CLASS_NAME[d["class"]], "", "Best in the %s row: %s" % [home.name, home.match.desc]))
+	var why := ""
+	for f in Synergy.partners(id, Db.heroes.keys()).slice(0, 4):
+		why += "%s%s: %s. " % [Db.unit_name(f.id).get_slice(" ", 0), "" if Game.s.heroes.has(f.id) else " (not with you yet)", f.links[0].text.replace(". ", ", ").trim_suffix(".")]
+	low.add_child(Hold.new("Works well with", "", why if why != "" else "Helps every team equally."))
+	low.add_child(Hold.new("Story", "", d.bio))
+	r.add_child(low)
+	r.add_child(UI.center(UI.label("Hold a name to read about it", 16, UI.DIM)))
 
 func _skill(sk: String, own: Dictionary) -> Control:
-	var s: Dictionary = Db.skills[sk]
-	var h := UI.hbox(12)
-	var ic := UI.pic("icons/sk_" + sk, Vector2(66, 66))
-	ic.size_flags_vertical = SIZE_SHRINK_CENTER
-	h.add_child(ic)
-	var v := UI.vbox(0)
-	v.size_flags_horizontal = SIZE_EXPAND_FILL
-	var kind: String = {"basic": "Basic", "ult": "Ultimate, at full Resonance"}.get(s.get("kind", ""), "Once per battle" if s.has("limit") else "Every %d turns" % (int(s.get("cd", 0)) + 1))
-	v.add_child(UI.label("%s  Lv %d" % [s.name, int(own.skills[sk])], 20, UI.GOLD))
-	v.add_child(UI.label(kind, 16, UI.DIM))
-	v.add_child(UI.para(s.desc, 17))
-	h.add_child(v)
-	var up := UI.button("Mastered" if int(own.skills[sk]) >= Game.MAX_SKILL else "Upgrade\n%d" % Game.skill_cost(id, sk), func():
+	var lv := int(own.skills[sk])
+	var h := UI.hbox(8)
+	h.add_child(Hold.skill(sk, lv))
+	var up := UI.button("Mastered" if lv >= Game.MAX_SKILL else "Upgrade  %d" % Game.skill_cost(id, sk), func():
 		var err := Game.upgrade_skill(id, sk)
 		if err != "": Nav.toast(err, true)
 		else:
 			Sound.sfx("level")
-			Nav.toast("%s is now level %d: 8%% stronger" % [s.name, int(own.skills[sk])])
-			_fill(), "gold" if Game.skill_cost(id, sk) <= int(Game.s.coins) else "dark", 17, Vector2(112, 62))
+			Nav.toast("%s is now level %d: 8%% stronger" % [Db.skills[sk].name, int(own.skills[sk])])
+			_fill(), "gold" if Game.skill_cost(id, sk) <= int(Game.s.coins) else "dark", 17, Vector2(142, 52))
 	up.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(up)
 	return h
 
+## Tap to change. The colour of the name shows how good the item is.
 func _slot(sl: String) -> Control:
 	var it := Game.item(int(Game.s.heroes[id].gear.get(sl, -1)))
-	var h := UI.hbox(12)
-	if it.is_empty(): h.add_child(UI.gap(false, 60))
-	else: h.add_child(UI.item_icon(it, 60))
+	var b := UI.button("", _bag.bind(sl), "dark", 16, Vector2(100, 80))
 	var v := UI.vbox(0)
-	v.size_flags_horizontal = SIZE_EXPAND_FILL
-	v.add_child(UI.label(sl.capitalize() + ": empty" if it.is_empty() else Game.item_name(it), 19, UI.DIM if it.is_empty() else UI.item_color(it)))
-	if not it.is_empty(): v.add_child(UI.para(UI.item_text(it), 16))
-	h.add_child(v)
-	h.add_child(UI.button("Change", _bag.bind(sl), "dark", 18, Vector2(112, 54)))
-	return h
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	b.add_child(v)
+	UI.full(v)
+	if not it.is_empty():
+		var ic := UI.item_icon(it, 44)
+		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
+		ic.mouse_filter = MOUSE_FILTER_IGNORE
+		v.add_child(ic)
+	v.add_child(UI.center(UI.label(sl.capitalize(), 15, UI.DIM if it.is_empty() else UI.item_color(it))))
+	if it.is_empty(): v.add_child(UI.center(UI.label("empty", 14, UI.DIM)))
+	return b
 
 func _bag(sl: String) -> void:
 	var o := UI.overlay(900)

@@ -6,7 +6,8 @@ const SWAP := {"dash": "idle", "leap": "idle", "attack2": "attack"} # for monste
 const TRAIL := 0.13 # seconds a trail lasts
 var sheet: Dictionary
 var tex: Texture2D
-var tex2: Texture2D # the gods' sheets take two pages
+var small := false
+var tex2: Texture2D # the most detailed fighters take two pages
 var anim := ""
 var flip := false
 var trail_color := Color.WHITE
@@ -26,6 +27,7 @@ func _init(id: String, kind := "sheet") -> void:
 	tex = Db.tex("units/%s_%s" % [id, kind])
 	if sheet.has("split"): tex2 = Db.tex("units/%s_sheet2" % id)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	small = kind == "sheet" and sheet.has("tip") and int(Db.heroes.get(id, {}).get("rarity", 0)) < 5
 	if sheet.has("tip"):
 		_trail = Node2D.new()
 		var m := CanvasItemMaterial.new()
@@ -72,6 +74,7 @@ func _age_trail(dt: float, was: float) -> void:
 		for k in range(1, n + 1):
 			var at := lerpf(was, _t, float(k) / n)
 			if at < _count - 1: _pts.append([_blade(at, 0), _blade(at, 2), dt * (1.0 - float(k) / n)])
+	_trail.scale.x = -1 if flip else 1
 	_trail.queue_redraw()
 
 func _blade(at: float, o: int) -> Vector2:
@@ -104,7 +107,8 @@ func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color,
 	_trail.draw_primitive([a, c, d], [ca, db, da], [])
 
 ## The gods' wide sheets are drawn at a smaller scale; this brings them back to everyone else's size.
-func fit() -> float: return 205.0 / float(sheet.ppm) if tex2 else 1.0
+## Sheets of the later fighters are stored a little smaller to keep the app light.
+func fit() -> float: return 220.18 / float(sheet.ppm) if small else (205.0 / float(sheet.ppm) if tex2 else 1.0)
 
 func page() -> Texture2D: return tex2 if tex2 and frame >= int(sheet.split) else tex
 
@@ -138,7 +142,7 @@ func ghost(col: Color, life := 0.26) -> void:
 	var host := get_parent().get_parent()
 	host.add_child(g)
 	host.move_child(g, 0)
-	g.global_transform = global_transform
+	g.global_transform = global_transform * (Transform2D.FLIP_X if flip else Transform2D.IDENTITY)
 	var t := g.create_tween()
 	t.tween_property(g, "modulate:a", 0.0, life)
 	t.tween_callback(g.queue_free)

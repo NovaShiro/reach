@@ -73,7 +73,18 @@ A repeated effect refreshes its duration. Only stacking ones add up.
 | Clear Mind | buff | Cannot be Stunned, Frozen, Silenced, Rooted or Bewildered. |
 | Afterimage | buff | The next attack misses. |
 
+| Blinded | debuff | Accuracy down 30. |
+| Exposed | debuff | Evasion down 15. |
+| Withering | debuff | Healing received is 30% weaker. |
+
+A skill may set its own strength with `pct` (0.2 = 20%). The stronger effect stays when two meet.
+
 After being Stunned or Frozen, a fighter is Steadfast for a short time, so nobody can be locked forever.
+
+## A fighter's kit
+Every fighter has one basic attack, one big skill (100 Resonance) and one passive. The higher the rarity, the more a kit does. The numbers for all 60 come from the plan agreed with the game director.
+
+A passive holds any number of rules under `parts` in `data/passives.json`. Several rules may share a trigger: all of them happen, each rolls its own chance. Rules: `always` (stats and auras), `on_damaged`, `on_hit`, `on_inflict`, `on_kill`, `on_heal`, `on_ally_death`, `battle_start`, `intercept`, `immune`, `rise` (returns once from defeat).
 
 ## Skills in parts
 One skill can do several things to different groups. Each part of a skill in `data/skills.json` may name its own group with `to`: `self`, `allies`, `others`, `row0` to `row2` (the ally Vanguard, Assault and Support rows), `foes`, `foe_row0` to `foe_row2`, `foe_random` (with `n`). `tones` narrows a group to those elements. `burst` sets off an effect that is already on the target, using it up. The style is modelled on Unlimited Ninja; the fighters and skills are our own.
@@ -83,7 +94,7 @@ After editing skills run `python3 tools/describe_skills.py`, which writes the de
 ## Teamwork
 Fighters help each other in four ways: they help a row, their aura favours an element or row, they cause an effect another fighter profits from, or they answer when an ally causes it (`on_inflict`, once per action). `src/core/synergy.gd` reads this from the data to show "Works well with", rate a team and build the recommended one.
 
-`tests/pairs.tscn` measures it by playing. Run it plain for pairs, or with `TEAMS=1` for whole teams. At 0.5.0 the 40 best matched teams did 42% better in battle than the 40 worst matched of the same roles, although their members were about 19% weaker alone.
+`tests/pairs.tscn` measures it by playing. Run it plain for pairs, or with `TEAMS=1` for whole teams. At 0.5.0 the 40 best matched teams did 42% better in battle than the 40 worst matched of the same roles, although their members were about 19% weaker alone. Not measured again for the 0.6.0 kits.
 
 ## Team bonds
 - **Bell and Ringer**: Toma +8% damage. Suzune +8% healing.
@@ -105,6 +116,15 @@ Fighters help each other in four ways: they help a row, their aura favours an el
 - **Under One Roof**: Daigo is healed 15% more. Senrei takes 10% less damage.
 - **One Voice**: Three fighters of the same tone: whole team +6% attack and +6 resistance.
 - **Three Rows Held**: Every row has a fighter: whole team +5% health and attack.
+
+## Trial Tower, Survival and Bellmarks
+`data/tower.json` holds the 100 floors and their special rules (`twist`). A first clear pays 10 Bellmarks, a Keeper floor (every tenth) 50: 1,400 in all. The team is healed between floors.
+
+Survival builds teams from the fighters themselves, rarer ones later. Health, Resonance and fallen fighters carry over; effects do not. Bellmarks are paid once a week at 3, 6, 10, 15, 20 and 25 wins.
+
+The shop sells every fighter who does not join through the story, at a fixed price and with no chance involved: R 30, SR 80, SSR 250, UR 600, LR 1,500.
+
+Simulated win rates on Keeper floors at the Keeper's own level, no equipment: the story team wins most up to floor 80 and none of 90 and 100; a UR team 41% and 16%; an LR team 83% and 83%.
 
 ## Rank and stars
 Score combines survivors, remaining health and speed of victory. S from 92, A from 80, B from 65, else C. Better ranks pay more coins and EXP. Battle Power is only a guide; it does not decide fights.

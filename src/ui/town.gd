@@ -125,6 +125,7 @@ func _hud() -> void:
 	bot.mouse_filter = MOUSE_FILTER_IGNORE
 	bot.add_child(UI.gap())
 	bot.add_child(UI.icon_button("icons/ui_quest", "Shrine", func(): Nav.go("ui/shrine")))
+	bot.add_child(UI.icon_button("icons/ui_bag", "Shop", func(): Nav.go("ui/shop")))
 	bot.add_child(UI.icon_button("icons/ui_weapon", "Fighters", func(): Nav.go("ui/fighter")))
 	bot.add_child(UI.icon_button("icons/ui_form", "Formation", func(): Nav.go("ui/team")))
 	bot.add_child(UI.icon_button("icons/ui_recruit", "Trials", func(): Nav.go("ui/trials")))

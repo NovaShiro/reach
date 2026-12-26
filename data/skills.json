@@ -21,109 +21,38 @@
   "sfx": "slash",
   "move": true
  },
- "toma_2": {
-  "name": "Crimson Arc",
-  "desc": "Deals 165% physical damage to the weakest enemy. 90% chance of Burn for 2 turns. Gives 8 Resonance to the ally Assault row.",
-  "kind": "skill",
-  "category": "single",
+ "toma_u": {
+  "name": "Ember Toll",
+  "desc": "Deals 170% physical damage to all enemies. Inflicts Burn for 2 turns. Gives 30 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
   "target": {
    "side": "enemy",
-   "pick": "weakest",
-   "shape": "one"
+   "pick": "nearest",
+   "shape": "all"
   },
   "effects": [
    {
     "do": "damage",
-    "coef": 1.65,
+    "coef": 1.7,
     "type": "phys"
    },
    {
     "do": "status",
     "id": "burn",
     "turns": 2,
-    "chance": 90
-   },
-   {
-    "do": "energy",
-    "amount": 8,
-    "to": "row1"
-   }
-  ],
-  "anim": "attack",
-  "fx": "slash_big",
-  "sfx": "slash_big",
-  "move": true,
-  "cd": 2,
-  "sig": "ember_wave"
- },
- "toma_3": {
-  "name": "Second Wind",
-  "desc": "Restores 18% health to self. Gives Attack Up for 3 turns. Gives Keen to the ally Assault row for 2 turns.",
-  "kind": "skill",
-  "category": "buff",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "heal_pct",
-    "pct": 18
-   },
-   {
-    "do": "status",
-    "id": "atk_up",
-    "turns": 3,
     "chance": 100
    },
    {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "sfx": "buff",
-  "move": false,
-  "cd": 4
- },
- "toma_u": {
-  "name": "Bellfire Requiem",
-  "desc": "Deals 95% physical damage 4 times to the weakest enemy, 35% more if Burn. Gives Attack Up to the ally Assault row for 2 turns.",
-  "kind": "ult",
-  "category": "special",
-  "target": {
-   "side": "enemy",
-   "pick": "weakest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 0.95,
-    "type": "phys",
-    "hits": 4,
-    "vs": [
-     "burn"
-    ],
-    "bonus": 0.35
-   },
-   {
-    "do": "status",
-    "id": "atk_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
+    "do": "energy",
+    "amount": 30,
+    "to": "self"
    }
   ],
   "anim": "attack",
   "fx": "fire_pillar",
   "sfx": "fire_pillar",
-  "move": true,
+  "move": false,
   "cost": 100,
   "sig": "ember_cross"
  },
@@ -149,115 +78,24 @@
   "sfx": "spark",
   "move": false
  },
- "suzune_2": {
-  "name": "Soft Bell",
-  "desc": "Heals the most wounded ally for 210% spiritual attack. Gives Oathbound for 1 turn.",
-  "kind": "skill",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "heal",
-    "coef": 2.1
-   },
-   {
-    "do": "status",
-    "id": "oath",
-    "turns": 1,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "sfx": "heal",
-  "move": false,
-  "cd": 1,
-  "sig": "bell_dome"
- },
- "suzune_3": {
-  "name": "Clear Note",
-  "desc": "Removes all harmful effects from all allies. Gives Regeneration to all allies for 3 turns.",
-  "kind": "skill",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "cleanse",
-    "count": 9
-   },
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 3,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "sfx": "heal",
-  "move": false,
-  "cd": 4,
-  "sig": "bell_dome"
- },
- "suzune_4": {
-  "name": "Call Home",
-  "desc": "Brings back a fallen ally with 35% health. Once per battle.",
-  "kind": "skill",
-  "category": "revive",
-  "target": {
-   "side": "ally",
-   "pick": "dead",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "revive",
-    "pct": 35
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "sfx": "heal",
-  "move": false,
-  "limit": 1,
-  "sig": "bell_dome"
- },
  "suzune_u": {
-  "name": "Dawn Chorus",
-  "desc": "Heals all allies for 220% spiritual attack. Gives Attack Up to the ally Assault row for 2 turns. Gives Defence Up to the ally Vanguard row for 2 turns.",
+  "name": "Mending Chime",
+  "desc": "Restores 22% health to all allies. Removes 1 harmful effect.",
   "kind": "ult",
   "category": "heal",
   "target": {
    "side": "ally",
-   "pick": "self",
+   "pick": "lowest_pct",
    "shape": "all"
   },
   "effects": [
    {
-    "do": "heal",
-    "coef": 2.2
+    "do": "heal_pct",
+    "pct": 22
    },
    {
-    "do": "status",
-    "id": "atk_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   },
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row0"
+    "do": "cleanse",
+    "count": 1
    }
   ],
   "anim": "cast",
@@ -295,97 +133,27 @@
   "sfx": "slash",
   "move": true
  },
- "daigo_2": {
-  "name": "Stand Fast",
-  "desc": "Gives Taunt to self for 2 turns. Gives Defence Up for 2 turns. Gives Guard to the ally Support row for 1 turn.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "taunt",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "guard",
-    "turns": 1,
-    "chance": 100,
-    "to": "row2"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "sfx": "buff",
-  "move": false,
-  "cd": 3,
-  "sig": "phantom_guard"
- },
- "daigo_3": {
-  "name": "Iron Canopy",
-  "desc": "Shields all allies for 12% of own health.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "shield",
-    "hp": 0.12
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "sfx": "buff",
-  "move": false,
-  "cd": 4,
-  "sig": "phantom_guard"
- },
  "daigo_u": {
-  "name": "Mountain's Answer",
-  "desc": "Deals 280% physical damage to the strongest enemy. Breaks Resolve faster. 75% chance of Stunned for 1 turn. Interrupts a charging attack. Gives 15 Resonance to the ally Assault row.",
+  "name": "Gate Slam",
+  "desc": "Deals 130% physical damage to the enemy front row. 30% chance of Stunned for 1 turn.",
   "kind": "ult",
-  "category": "control",
+  "category": "row",
   "target": {
    "side": "enemy",
-   "pick": "strongest",
-   "shape": "one"
+   "pick": "nearest",
+   "shape": "row"
   },
   "effects": [
    {
     "do": "damage",
-    "coef": 2.8,
-    "type": "phys",
-    "resolve": 2
+    "coef": 1.3,
+    "type": "phys"
    },
    {
     "do": "status",
     "id": "stun",
     "turns": 1,
-    "chance": 75
-   },
-   {
-    "do": "interrupt"
-   },
-   {
-    "do": "energy",
-    "amount": 15,
-    "to": "row1"
+    "chance": 30
    }
   ],
   "anim": "attack",
@@ -418,101 +186,27 @@
   "sfx": "ice",
   "move": false
  },
- "shiori_2": {
-  "name": "Frost Crescent",
-  "desc": "Deals 130% spiritual damage to the strongest enemy. Inflicts Slow for 2 turns. 45% chance of Frozen for 1 turn.",
-  "kind": "skill",
-  "category": "control",
-  "target": {
-   "side": "enemy",
-   "pick": "strongest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.3,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "slow",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "freeze",
-    "turns": 1,
-    "chance": 45
-   }
-  ],
-  "anim": "attack",
-  "fx": "ice",
-  "sfx": "ice",
-  "move": false,
-  "cd": 2,
-  "sig": "frost_path"
- },
- "shiori_3": {
-  "name": "Still Water",
-  "desc": "85% chance of Attack Down on all enemies for 2 turns. 35% chance of Silenced for 1 turn.",
-  "kind": "skill",
-  "category": "debuff",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "atk_down",
-    "turns": 2,
-    "chance": 85
-   },
-   {
-    "do": "status",
-    "id": "silence",
-    "turns": 1,
-    "chance": 35
-   }
-  ],
-  "anim": "cast",
-  "fx": "ice",
-  "sfx": "ice",
-  "move": false,
-  "cd": 4,
-  "sig": "frost_mist"
- },
  "shiori_u": {
-  "name": "Winter Without End",
-  "desc": "Deals 155% spiritual damage to all enemies. 45% chance of Frozen for 1 turn. 80% chance of Slow for 2 turns.",
+  "name": "Frozen Page",
+  "desc": "Deals 180% spiritual damage to the enemy front row. 40% chance of Frozen for 1 turn.",
   "kind": "ult",
-  "category": "multi",
+  "category": "row",
   "target": {
    "side": "enemy",
    "pick": "nearest",
-   "shape": "all"
+   "shape": "row"
   },
   "effects": [
    {
     "do": "damage",
-    "coef": 1.55,
+    "coef": 1.8,
     "type": "spirit"
    },
    {
     "do": "status",
     "id": "freeze",
     "turns": 1,
-    "chance": 45
-   },
-   {
-    "do": "status",
-    "id": "slow",
-    "turns": 2,
-    "chance": 80
+    "chance": 40
    }
   ],
   "anim": "cast",
@@ -544,10 +238,10 @@
   "sfx": "slash",
   "move": true
  },
- "akane_2": {
-  "name": "Furnace Sweep",
-  "desc": "Deals 110% physical damage to the enemy front row. 50% chance of Burn for 2 turns.",
-  "kind": "skill",
+ "akane_u": {
+  "name": "Forge Breaker",
+  "desc": "Deals 200% physical damage to the enemy front row. Inflicts Defence Down (25%) for 2 turns. 40% chance of Burn for 2 turns.",
+  "kind": "ult",
   "category": "row",
   "target": {
    "side": "enemy",
@@ -557,87 +251,21 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.1,
+    "coef": 2.0,
     "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "burn",
-    "turns": 2,
-    "chance": 50
-   }
-  ],
-  "anim": "attack",
-  "fx": "slash_big",
-  "sfx": "slash_big",
-  "move": true,
-  "cd": 2,
-  "sig": "fire_wall"
- },
- "akane_3": {
-  "name": "Shatterpoint",
-  "desc": "Deals 150% physical damage to the strongest enemy, 45% more if Frozen or Slow. Breaks Resolve faster. Inflicts Defence Down for 2 turns.",
-  "kind": "skill",
-  "category": "debuff",
-  "target": {
-   "side": "enemy",
-   "pick": "strongest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.5,
-    "type": "phys",
-    "resolve": 2,
-    "vs": [
-     "freeze",
-     "slow"
-    ],
-    "bonus": 0.45
    },
    {
     "do": "status",
     "id": "def_down",
     "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "attack",
-  "fx": "rock",
-  "sfx": "rock",
-  "move": true,
-  "cd": 3,
-  "sig": "fire_slam"
- },
- "akane_u": {
-  "name": "Sunfall",
-  "desc": "Deals 170% physical damage to all enemies. 90% chance of Burn for 2 turns. Gives Guard to self for 2 turns.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.7,
-    "type": "phys"
+    "chance": 100,
+    "pct": 0.25
    },
    {
     "do": "status",
     "id": "burn",
     "turns": 2,
-    "chance": 90
-   },
-   {
-    "do": "status",
-    "id": "guard",
-    "turns": 2,
-    "chance": 100,
-    "to": "self"
+    "chance": 40
    }
   ],
   "anim": "attack",
@@ -670,90 +298,38 @@
   "sfx": "dark",
   "move": false
  },
- "rin_2": {
-  "name": "Reaping Moon",
-  "desc": "Deals 115% physical damage to a whole line of enemies, front to back. Inflicts Bleed for 3 turns.",
-  "kind": "skill",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "rear",
-   "shape": "lane",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.15,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "bleed",
-    "turns": 3,
-    "chance": 100
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "sfx": "dark",
-  "move": false,
-  "cd": 2,
-  "sig": "shadow_cuts"
- },
- "rin_3": {
-  "name": "Night Toll",
-  "desc": "Inflicts Marked on the weakest enemy for 3 turns. Inflicts Death Toll for 2 turns.",
-  "kind": "skill",
-  "category": "debuff",
-  "target": {
-   "side": "enemy",
-   "pick": "weakest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "mark",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "toll",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "dark",
-  "sfx": "dark",
-  "move": false,
-  "cd": 4,
-  "sig": "shadow_mark"
- },
  "rin_u": {
-  "name": "Hundred Moons",
-  "desc": "Deals 72% physical damage 7 times to random enemies, 20% more if Bleed.",
+  "name": "Last Harvest",
+  "desc": "Deals 220% physical damage to all enemies. Inflicts Bleed for 2 turns. 50% chance of Slow for 2 turns. Gives 40 Resonance to self.",
   "kind": "ult",
   "category": "multi",
   "target": {
    "side": "enemy",
    "pick": "nearest",
-   "shape": "random",
-   "pierce": true
+   "shape": "all"
   },
   "effects": [
    {
     "do": "damage",
-    "coef": 0.72,
-    "type": "phys",
-    "hits": 7,
-    "vs": [
-     "bleed"
-    ],
-    "bonus": 0.2
+    "coef": 2.2,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 50
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
    }
   ],
   "anim": "attack",
@@ -762,6 +338,3063 @@
   "move": false,
   "cost": 100,
   "sig": "shadow_cuts"
+ },
+ "asahiko_1": {
+  "name": "Dayblade",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "move": true,
+  "sfx": "fire"
+ },
+ "asahiko_u": {
+  "name": "Daybreak Verdict",
+  "desc": "Deals 260% physical damage to all enemies. 60% chance of Blinded for 2 turns. Inflicts Burn for 2 turns. Gives 20 Resonance to all other allies. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.6,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "others"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire",
+  "sig": "sunbeam"
+ },
+ "yorunagi_1": {
+  "name": "Ebb Cut",
+  "desc": "Deals 100% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": true,
+  "sfx": "dark"
+ },
+ "yorunagi_u": {
+  "name": "Black Tide",
+  "desc": "Deals 250% spiritual damage to all enemies. 70% chance of Slow for 2 turns. Inflicts Poison for 3 turns. Inflicts Withering for 2 turns. Gives 50 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.5,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "heal_down",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 50,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "sig": "moonfall"
+ },
+ "ryusen_1": {
+  "name": "Fang Thrust",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "move": true,
+  "sfx": "ice"
+ },
+ "ryusen_u": {
+  "name": "Dragon Flood",
+  "desc": "Deals 200% physical damage to all enemies. 45% chance of Frozen for 1 turn. Inflicts Slow for 2 turns. Shields all allies for 15% of own health. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "freeze",
+    "turns": 1,
+    "chance": 45
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "shield",
+    "hp": 0.15,
+    "to": "allies"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "move": false,
+  "cost": 100,
+  "sfx": "ice",
+  "sig": "dragon"
+ },
+ "homurei_1": {
+  "name": "Feather Flick",
+  "desc": "Deals 95% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "move": true,
+  "sfx": "fire"
+ },
+ "homurei_u": {
+  "name": "Thousand Wings",
+  "desc": "Deals 240% spiritual damage to all enemies. Inflicts Burn for 3 turns. 50% chance of Blinded for 1 turn. Restores 20% health to all allies. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.4,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "heal_pct",
+    "pct": 20,
+    "to": "allies"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire",
+  "sig": "phoenix"
+ },
+ "ikazu_1": {
+  "name": "Drum Blow",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "move": true,
+  "sfx": "spark"
+ },
+ "ikazu_u": {
+  "name": "Sky Encore",
+  "desc": "Deals 230% physical damage to all enemies. 65% chance of Stunned for 1 turn. Drains 20 Resonance from all enemies. Gives 30 Resonance to all other allies. Gives 50 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 65
+   },
+   {
+    "do": "energy",
+    "amount": -20,
+    "to": "foes"
+   },
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "others"
+   },
+   {
+    "do": "energy",
+    "amount": 50,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "move": false,
+  "cost": 100,
+  "sfx": "spark",
+  "sig": "thunder"
+ },
+ "senrei_1": {
+  "name": "Bell Tap",
+  "desc": "Deals 100% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "move": false,
+  "sfx": "spark"
+ },
+ "senrei_u": {
+  "name": "Lotus Unfolding",
+  "desc": "Restores 35% health to all allies. Removes all harmful effects. Gives Defence Up (25%) for 2 turns. Inflicts Attack Down (20%) on all enemies for 2 turns. Gives 30 Resonance to all other allies.",
+  "kind": "ult",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 35
+   },
+   {
+    "do": "cleanse",
+    "count": 9
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.25
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 100,
+    "to": "foes",
+    "pct": 0.2
+   },
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "others"
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "sig": "lotus"
+ },
+ "hagane_1": {
+  "name": "Paired Edge",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "move": true,
+  "sfx": "slash"
+ },
+ "hagane_u": {
+  "name": "Every Blade",
+  "desc": "Deals 280% physical damage to all enemies. Inflicts Bleed for 3 turns. Inflicts Defence Down (30%) for 2 turns. Gives 50 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.3
+   },
+   {
+    "do": "energy",
+    "amount": 50,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash",
+  "sig": "swords"
+ },
+ "yumekaze_1": {
+  "name": "Parasol Tap",
+  "desc": "Deals 95% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": true,
+  "sfx": "dark"
+ },
+ "yumekaze_u": {
+  "name": "Nine Nightmares",
+  "desc": "Deals 190% spiritual damage to all enemies. 55% chance of Bewildered for 2 turns. Inflicts Poison for 2 turns. Gives 30 Resonance to all other allies. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 2,
+    "chance": 55
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "others"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "sig": "foxfire"
+ },
+ "shijima_1": {
+  "name": "Dim Light",
+  "desc": "Deals 95% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "move": false,
+  "sfx": "dark"
+ },
+ "shijima_u": {
+  "name": "Quiet Hour",
+  "desc": "Deals 200% spiritual damage to all enemies. 65% chance of Silenced for 2 turns. 40% chance of Blinded for 2 turns. Inflicts Slow (20%) for 2 turns. Gives 20 Resonance to all other allies. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 65
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 40
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "others"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "sig": "hush"
+ },
+ "kanenari_1": {
+  "name": "Chime Strike",
+  "desc": "Deals 100% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "move": false,
+  "sfx": "spark"
+ },
+ "kanenari_u": {
+  "name": "Every Name Rings",
+  "desc": "Deals 160% spiritual damage to all enemies. 35% chance of Stunned for 1 turn. Gives Attack Up (30%) to all allies for 2 turns. Gives Haste for 2 turns. Gives 40 Resonance to all allies.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 35
+   },
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100,
+    "to": "allies",
+    "pct": 0.3
+   },
+   {
+    "do": "status",
+    "id": "haste",
+    "turns": 2,
+    "chance": 100,
+    "to": "allies"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "sig": "bell_dome"
+ },
+ "pim_1": {
+  "name": "Ladle Cut",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "pim_u": {
+  "name": "Lunch Rush",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "move": true,
+  "cost": 100,
+  "sfx": "fire_pillar",
+  "desc": "Deals 180% physical damage to the strongest enemy."
+ },
+ "ume_1": {
+  "name": "Stick Tap",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "desc": "Deals 95% spiritual damage to the nearest enemy."
+ },
+ "ume_u": {
+  "name": "Grandmother's Jar",
+  "kind": "ult",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 15
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "desc": "Restores 15% health to all allies."
+ },
+ "kanta_1": {
+  "name": "Pole Jab",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "kanta_u": {
+  "name": "Curfew",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "move": false,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 100% physical damage to the enemy front row."
+ },
+ "sayo_1": {
+  "name": "Crease",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "desc": "Deals 95% spiritual damage to the nearest enemy."
+ },
+ "sayo_u": {
+  "name": "Thousand Folds",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 25
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 80% spiritual damage to all enemies. 25% chance of Slow for 2 turns."
+ },
+ "daisu_1": {
+  "name": "Chop",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "daisu_u": {
+  "name": "Kiln Roar",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 25
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire_pillar",
+  "desc": "Deals 100% physical damage to the enemy front row. 25% chance of Burn for 2 turns."
+ },
+ "shiho_1": {
+  "name": "Gaff Poke",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "shiho_u": {
+  "name": "Pearl Surge",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 25
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice_storm",
+  "move": true,
+  "cost": 100,
+  "sfx": "ice_storm",
+  "desc": "Deals 180% physical damage to the strongest enemy. 25% chance of Bleed for 2 turns."
+ },
+ "yohei_1": {
+  "name": "Loose String",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "cast",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "yohei_u": {
+  "name": "Festival Volley",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 80% physical damage to all enemies."
+ },
+ "ringo_1": {
+  "name": "Parasol Poke",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "ringo_u": {
+  "name": "Festival Treats",
+  "kind": "ult",
+  "category": "buff",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.1
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "move": false,
+  "cost": 100,
+  "sfx": "buff",
+  "desc": "Gives Attack Up (10%) to all allies for 2 turns."
+ },
+ "genji_1": {
+  "name": "Old Swing",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "genji_u": {
+  "name": "Back In My Day",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 20
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "move": false,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 100% physical damage to the enemy front row. 20% chance of Stunned for 1 turn."
+ },
+ "mayu_1": {
+  "name": "Ripple",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "desc": "Deals 95% spiritual damage to the nearest enemy."
+ },
+ "mayu_u": {
+  "name": "Overflowing Well",
+  "kind": "ult",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 14
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "desc": "Restores 14% health to all allies."
+ },
+ "tetsu_1": {
+  "name": "Wrench Whack",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "desc": "Deals 95% spiritual damage to the nearest enemy."
+ },
+ "tetsu_u": {
+  "name": "Big Firework",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 20
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire_pillar",
+  "desc": "Deals 80% spiritual damage to all enemies. 20% chance of Blinded for 2 turns."
+ },
+ "kiku_1": {
+  "name": "Weed Cut",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "desc": "Deals 95% spiritual damage to the nearest enemy."
+ },
+ "kiku_u": {
+  "name": "Evening Rites",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 25
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 75% spiritual damage to all enemies. 25% chance of Poison for 2 turns."
+ },
+ "shun_1": {
+  "name": "Shaft Bump",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "desc": "Deals 95% physical damage to the nearest enemy."
+ },
+ "shun_u": {
+  "name": "No Brakes",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": true,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 180% physical damage to the strongest enemy."
+ },
+ "tamae_1": {
+  "name": "Steam Puff",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "desc": "Deals 95% spiritual damage to the nearest enemy."
+ },
+ "tamae_u": {
+  "name": "Long Ceremony",
+  "kind": "ult",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.12
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "desc": "Shields all allies for 12% of own health."
+ },
+ "hayato_1": {
+  "name": "Twin Drizzle",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "hayato_u": {
+  "name": "Monsoon Cut",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.2,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice_storm",
+  "move": true,
+  "cost": 100,
+  "sfx": "ice_storm",
+  "desc": "Deals 220% physical damage to the strongest enemy. 40% chance of Slow for 2 turns."
+ },
+ "koharu_1": {
+  "name": "Broad Sweep",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "koharu_u": {
+  "name": "Daybreak Polish",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 1,
+    "chance": 30
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "move": false,
+  "cost": 100,
+  "sfx": "spark",
+  "desc": "Deals 130% physical damage to the enemy front row. 30% chance of Blinded for 1 turn."
+ },
+ "rokuro_1": {
+  "name": "Chisel Chop",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "rokuro_u": {
+  "name": "Epitaph",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "move": true,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 210% physical damage to the strongest enemy. 35% chance of Stunned for 1 turn."
+ },
+ "ayaka_1": {
+  "name": "Spark Arrow",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "ayaka_u": {
+  "name": "Summer Finale",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire_pillar",
+  "desc": "Deals 120% spiritual damage to all enemies. 40% chance of Burn for 2 turns."
+ },
+ "sora_1": {
+  "name": "Breeze Flick",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "sora_u": {
+  "name": "Great Gust",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.15
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 100% spiritual damage to all enemies. Inflicts Slow (15%) for 2 turns."
+ },
+ "jinpei_1": {
+  "name": "Stage Cut",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "jinpei_u": {
+  "name": "Final Act",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": true,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 230% physical damage to the strongest enemy. 35% chance of Silenced for 1 turn."
+ },
+ "chiyo_1": {
+  "name": "Temple Tap",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "chiyo_u": {
+  "name": "Sunrise Sutra",
+  "kind": "ult",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 20
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.15
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "desc": "Restores 20% health to all allies. Gives Defence Up (15%) for 2 turns."
+ },
+ "isamu_1": {
+  "name": "Oar Slap",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "isamu_u": {
+  "name": "Tidal Toss",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 30
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice_storm",
+  "move": false,
+  "cost": 100,
+  "sfx": "ice_storm",
+  "desc": "Deals 130% physical damage to the enemy front row. 30% chance of Stunned for 1 turn."
+ },
+ "michiru_1": {
+  "name": "Dust Flick",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "michiru_u": {
+  "name": "Moth Swarm",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 3,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 100% spiritual damage to all enemies. Inflicts Poison for 3 turns."
+ },
+ "kosuke_1": {
+  "name": "Roof Nail",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "kosuke_u": {
+  "name": "Ridgeline Dive",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.2,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": true,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 220% physical damage to the strongest enemy. 35% chance of Stunned for 1 turn."
+ },
+ "minato_1": {
+  "name": "Oar Jab",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "minato_u": {
+  "name": "Oar Sweep",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice_storm",
+  "move": false,
+  "cost": 100,
+  "sfx": "ice_storm",
+  "desc": "Deals 130% physical damage to the enemy front row. 40% chance of Slow for 2 turns."
+ },
+ "goro_1": {
+  "name": "Bell Knock",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "goro_u": {
+  "name": "Founder's Hammer",
+  "kind": "ult",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "move": false,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 130% physical damage to the enemy front row. Inflicts Defence Down (20%) for 2 turns."
+ },
+ "tsubame_1": {
+  "name": "Fan Cut",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "tsubame_u": {
+  "name": "Gale Fans",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2
+   },
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 160% physical damage to all enemies. Inflicts Slow (20%) for 2 turns. Gives 30 Resonance to self."
+ },
+ "ayame_1": {
+  "name": "Parasol Thrust",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "ayame_u": {
+  "name": "Golden Rain",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 40
+   },
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100,
+    "to": "allies",
+    "pct": 0.15
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "move": false,
+  "cost": 100,
+  "sfx": "spark",
+  "desc": "Deals 150% physical damage to all enemies. 40% chance of Blinded for 2 turns. Gives Attack Up (15%) to all allies for 2 turns."
+ },
+ "hisame_1": {
+  "name": "Cold Stroke",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "hisame_u": {
+  "name": "Last Brushline",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "freeze",
+    "turns": 1,
+    "chance": 35
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice_storm",
+  "move": false,
+  "cost": 100,
+  "sfx": "ice_storm",
+  "desc": "Deals 170% spiritual damage to all enemies. 35% chance of Frozen for 1 turn. Inflicts Slow for 2 turns.",
+  "sig": "frost_path"
+ },
+ "raizo_1": {
+  "name": "Cinder Cleave",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "raizo_u": {
+  "name": "Unpaid Debt",
+  "kind": "ult",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 3.2,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "move": true,
+  "cost": 100,
+  "sfx": "fire_pillar",
+  "desc": "Deals 320% physical damage to the strongest enemy. Inflicts Burn for 3 turns. Gives 30 Resonance to self.",
+  "sig": "ember_wave"
+ },
+ "suiren_1": {
+  "name": "Glint",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "suiren_u": {
+  "name": "Hall of Mirrors",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.4,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 1,
+    "chance": 35
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "allies"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "move": false,
+  "cost": 100,
+  "sfx": "spark",
+  "desc": "Deals 140% spiritual damage to all enemies. 35% chance of Bewildered for 1 turn. Gives 20 Resonance to all allies."
+ },
+ "ganpachi_1": {
+  "name": "Walking Staff",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "cast",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "ganpachi_u": {
+  "name": "Mountain Answers",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 40
+   },
+   {
+    "do": "shield",
+    "hp": 0.15,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "rock",
+  "move": false,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 150% physical damage to all enemies. 40% chance of Stunned for 1 turn. Shields all allies for 15% of own health."
+ },
+ "tsukasa_1": {
+  "name": "Fletched Gust",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "cast",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "tsukasa_u": {
+  "name": "Sky of Talons",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.7,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "eva_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 15.0
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 170% physical damage to all enemies. Inflicts Bleed for 2 turns. Inflicts Exposed for 2 turns."
+ },
+ "itoha_1": {
+  "name": "Snip",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "itoha_u": {
+  "name": "Cut Threads",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 40
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 160% spiritual damage to all enemies. 40% chance of Silenced for 2 turns. Inflicts Poison for 2 turns.",
+  "sig": "shadow_cuts"
+ },
+ "teruhiko_1": {
+  "name": "Compass Point",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "teruhiko_u": {
+  "name": "Night Map",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.4,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "allies"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "move": false,
+  "cost": 100,
+  "sfx": "spark",
+  "desc": "Deals 140% spiritual damage to all enemies. Inflicts Defence Down (20%) for 2 turns. Gives 20 Resonance to all allies."
+ },
+ "kagari_1": {
+  "name": "Forge Strike",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "kagari_u": {
+  "name": "First Kiln",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire_pillar",
+  "desc": "Deals 220% spiritual damage to all enemies. Inflicts Burn for 3 turns. Inflicts Defence Down (20%) for 2 turns. Gives 40 Resonance to self.",
+  "sig": "sunfall"
+ },
+ "shirotae_1": {
+  "name": "Frost Petal",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "shirotae_u": {
+  "name": "Winter Vow",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "freeze",
+    "turns": 1,
+    "chance": 45
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice_storm",
+  "move": false,
+  "cost": 100,
+  "sfx": "ice_storm",
+  "desc": "Deals 190% spiritual damage to all enemies. 45% chance of Frozen for 1 turn. Inflicts Slow for 2 turns. Gives 40 Resonance to self.",
+  "sig": "frost_mist"
+ },
+ "fujin_1": {
+  "name": "Keel Cleave",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "fujin_u": {
+  "name": "Sky Ocean",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.25
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 40
+   },
+   {
+    "do": "energy",
+    "amount": 25,
+    "to": "allies"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "slash_big",
+  "desc": "Deals 210% physical damage to all enemies. Inflicts Slow (25%) for 2 turns. 40% chance of Bleed for 2 turns. Gives 25 Resonance to all allies."
+ },
+ "tamaki_1": {
+  "name": "Facet Cut",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "tamaki_u": {
+  "name": "Crystal Bloom",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.15
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "move": false,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 180% physical damage to all enemies. 50% chance of Stunned for 1 turn. Inflicts Attack Down (15%) for 2 turns. Gives 40 Resonance to self."
+ },
+ "kagero_1": {
+  "name": "Wisp Lash",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "kagero_u": {
+  "name": "Night Parade",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 1,
+    "chance": 45
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 25,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 190% spiritual damage to all enemies. 45% chance of Bewildered for 1 turn. Inflicts Poison for 2 turns. Gives 25 Resonance to all allies.",
+  "sig": "foxfire"
+ },
+ "amane_1": {
+  "name": "Clear Note",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "amane_u": {
+  "name": "Returning Song",
+  "kind": "ult",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 35
+   },
+   {
+    "do": "cleanse",
+    "count": 9
+   },
+   {
+    "do": "status",
+    "id": "haste",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.15
+   },
+   {
+    "do": "energy",
+    "amount": 25,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "move": false,
+  "cost": 100,
+  "sfx": "heal",
+  "desc": "Restores 35% health to all allies. Removes all harmful effects. Gives Haste (15%) for 2 turns. Gives 25 Resonance to all allies.",
+  "sig": "bell_dome"
+ },
+ "shinogi_1": {
+  "name": "Crescent Pair",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "shinogi_u": {
+  "name": "Moonfall Sentence",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 50,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 230% physical damage to all enemies. 50% chance of Blinded for 1 turn. Inflicts Bleed for 3 turns. Gives 50 Resonance to self.",
+  "sig": "shadow_cuts"
+ },
+ "tesshin_1": {
+  "name": "Toll Blow",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "desc": "Deals 100% physical damage to the nearest enemy."
+ },
+ "tesshin_u": {
+  "name": "Ending Night Peal",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "move": false,
+  "cost": 100,
+  "sfx": "rock",
+  "desc": "Deals 180% physical damage to all enemies. 50% chance of Stunned for 1 turn. Inflicts Slow (20%) for 2 turns. Gives 40 Resonance to self.",
+  "sig": "toll"
+ },
+ "mitsuha_1": {
+  "name": "Wisp",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "desc": "Deals 100% spiritual damage to the nearest enemy."
+ },
+ "mitsuha_u": {
+  "name": "Lantern Procession",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 50
+   },
+   {
+    "do": "heal_pct",
+    "pct": 20,
+    "to": "allies"
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "others"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "move": false,
+  "cost": 100,
+  "sfx": "dark",
+  "desc": "Deals 180% spiritual damage to all enemies. 50% chance of Blinded for 2 turns. Restores 20% health to all allies. Gives 20 Resonance to all other allies.",
+  "sig": "foxfire"
  },
  "claw": {
   "name": "Claw",
@@ -1303,1580 +3936,5 @@
    ]
   },
   "sig": "toll_fire"
- },
- "asahiko_1": {
-  "name": "Dayblade",
-  "desc": "Deals 100% physical damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "phys"
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": true,
-  "sfx": "fire"
- },
- "asahiko_2": {
-  "name": "Noon Verdict",
-  "desc": "Deals 170% physical damage to the strongest enemy. 90% chance of Defence Down for 2 turns.",
-  "kind": "skill",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "strongest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.7,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "def_down",
-    "turns": 2,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": true,
-  "cd": 2,
-  "sfx": "fire",
-  "sig": "sunbeam"
- },
- "asahiko_3": {
-  "name": "Horizon Sweep",
-  "desc": "Deals 115% physical damage to the enemy front row. 90% chance of Burn for 3 turns.",
-  "kind": "skill",
-  "category": "row",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "row"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.15,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "burn",
-    "turns": 3,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": false,
-  "cd": 3,
-  "sfx": "fire",
-  "sig": "sunbeam"
- },
- "asahiko_4": {
-  "name": "Gilded Ascent",
-  "desc": "Gives Keen to self for 3 turns. Shields self for 10% of own health. Gives Blazing Heart to the ally Assault row for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "shield",
-    "hp": 0.1
-   },
-   {
-    "do": "status",
-    "id": "blaze",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 4,
-  "sfx": "buff"
- },
- "asahiko_u": {
-  "name": "Sun That Will Not Set",
-  "desc": "Deals 170% physical damage to all enemies. Inflicts Burn for 3 turns. Gives 15 Resonance to other Ember and Dawn allies.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.7,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "burn",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "energy",
-    "amount": 15,
-    "tones": [
-     "ember",
-     "dawn"
-    ],
-    "to": "others"
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": false,
-  "cost": 100,
-  "sfx": "fire",
-  "sig": "sunbeam"
- },
- "yorunagi_1": {
-  "name": "Ebb Cut",
-  "desc": "Deals 100% spiritual damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "spirit"
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": true,
-  "sfx": "dark"
- },
- "yorunagi_2": {
-  "name": "Undertow Moon",
-  "desc": "Deals 165% spiritual damage to the most wounded enemy. 60% chance of Bleed for 3 turns.",
-  "kind": "skill",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "lowest_pct",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.65,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "bleed",
-    "turns": 3,
-    "chance": 60
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": true,
-  "cd": 2,
-  "sfx": "dark",
-  "sig": "moonfall"
- },
- "yorunagi_3": {
-  "name": "Starlit Shroud",
-  "desc": "Gives Keen to self for 3 turns. Gives Counter for 2 turns. Gives Afterimage for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "counter",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "dodge",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff"
- },
- "yorunagi_4": {
-  "name": "Tide of Stars",
-  "desc": "Deals 115% spiritual damage to a whole line of enemies, front to back. 90% chance of Withered for 2 turns.",
-  "kind": "skill",
-  "category": "piercing",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "lane",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.15,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "wither",
-    "turns": 2,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": true,
-  "cd": 4,
-  "sfx": "dark",
-  "sig": "moonfall"
- },
- "yorunagi_u": {
-  "name": "Moonfall Deep",
-  "desc": "Deals 250% spiritual damage to the strongest enemy, 60% more if Marked. Inflicts Bleed for 3 turns.",
-  "kind": "ult",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "strongest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 2.5,
-    "type": "spirit",
-    "vs": [
-     "mark"
-    ],
-    "bonus": 0.6
-   },
-   {
-    "do": "status",
-    "id": "bleed",
-    "turns": 3,
-    "chance": 100
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": true,
-  "cost": 100,
-  "sfx": "dark",
-  "sig": "moonfall"
- },
- "ryusen_1": {
-  "name": "Fang Thrust",
-  "desc": "Deals 100% physical damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "phys"
-   }
-  ],
-  "anim": "attack",
-  "fx": "ice",
-  "move": true,
-  "sfx": "ice"
- },
- "ryusen_2": {
-  "name": "Coil Guard",
-  "desc": "Gives Taunt to self for 2 turns. Shields self for 15% of own health. Gives Counter for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "taunt",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "shield",
-    "hp": 0.15
-   },
-   {
-    "do": "status",
-    "id": "counter",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 2,
-  "sfx": "buff"
- },
- "ryusen_3": {
-  "name": "River's Bend",
-  "desc": "Deals 115% physical damage to a whole line of enemies, front to back. 90% chance of Slow for 2 turns.",
-  "kind": "skill",
-  "category": "piercing",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "lane",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.15,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "slow",
-    "turns": 2,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "ice",
-  "move": true,
-  "cd": 3,
-  "sfx": "ice",
-  "sig": "dragon"
- },
- "ryusen_4": {
-  "name": "Rain Blessing",
-  "desc": "Shields all allies for 8% of own health. Gives Regeneration for 3 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "shield",
-    "hp": 0.08
-   },
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 3,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 4,
-  "sfx": "buff",
-  "sig": "dragon"
- },
- "ryusen_u": {
-  "name": "Dragon Rises",
-  "desc": "Deals 155% physical damage to all enemies. 40% chance of Frozen for 1 turn. Gives Oathbound to the ally Support row for 2 turns.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.55,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "freeze",
-    "turns": 1,
-    "chance": 40
-   },
-   {
-    "do": "status",
-    "id": "oath",
-    "turns": 2,
-    "chance": 100,
-    "to": "row2"
-   }
-  ],
-  "anim": "attack",
-  "fx": "ice",
-  "move": false,
-  "cost": 100,
-  "sfx": "ice",
-  "sig": "dragon"
- },
- "homurei_1": {
-  "name": "Feather Flick",
-  "desc": "Deals 95% spiritual damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 0.95,
-    "type": "spirit"
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": true,
-  "sfx": "fire"
- },
- "homurei_2": {
-  "name": "Cinder Waltz",
-  "desc": "Deals 115% spiritual damage to the enemy front row. 60% chance of Burn for 3 turns.",
-  "kind": "skill",
-  "category": "row",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "row"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.15,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "burn",
-    "turns": 3,
-    "chance": 60
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": false,
-  "cd": 2,
-  "sfx": "fire",
-  "sig": "phoenix"
- },
- "homurei_3": {
-  "name": "Rising Heat",
-  "desc": "Gives Attack Up to self for 3 turns. Gives Haste for 3 turns. Gives Haste to other Ember allies for 2 turns.",
-  "kind": "skill",
-  "category": "buff",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "atk_up",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "haste",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "haste",
-    "turns": 2,
-    "chance": 100,
-    "tones": [
-     "ember"
-    ],
-    "to": "others"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff"
- },
- "homurei_4": {
-  "name": "Warm Ashes",
-  "desc": "Heals the most wounded ally for 160% spiritual attack. Removes 2 harmful effects.",
-  "kind": "skill",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "heal",
-    "coef": 1.6
-   },
-   {
-    "do": "cleanse",
-    "count": 2
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "move": false,
-  "cd": 4,
-  "sfx": "heal"
- },
- "homurei_u": {
-  "name": "Thousand Wings of Flame",
-  "desc": "Deals 130% spiritual damage to all enemies. Sets off Burn on them for 65% damage per stack. Inflicts Burn for 2 turns.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.3,
-    "type": "spirit"
-   },
-   {
-    "do": "burst",
-    "id": "burn",
-    "coef": 0.65,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "burn",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "attack",
-  "fx": "fire",
-  "move": false,
-  "cost": 100,
-  "sfx": "fire",
-  "sig": "phoenix"
- },
- "ikazu_1": {
-  "name": "Drum Blow",
-  "desc": "Deals 100% physical damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "phys"
-   }
-  ],
-  "anim": "attack",
-  "fx": "spark",
-  "move": true,
-  "sfx": "spark"
- },
- "ikazu_2": {
-  "name": "Rolling Beat",
-  "desc": "Deals 105% physical damage to the enemy front row. 45% chance of Stunned for 1 turn. Gives 6 Resonance to the ally Assault row.",
-  "kind": "skill",
-  "category": "row",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "row"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.05,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "stun",
-    "turns": 1,
-    "chance": 45
-   },
-   {
-    "do": "energy",
-    "amount": 6,
-    "to": "row1"
-   }
-  ],
-  "anim": "attack",
-  "fx": "spark",
-  "move": false,
-  "cd": 2,
-  "sfx": "spark",
-  "sig": "thunder"
- },
- "ikazu_3": {
-  "name": "Come and Get It",
-  "desc": "Gives Taunt to self for 2 turns. Gives Defence Up for 3 turns. Gives Regeneration for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "taunt",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff"
- },
- "ikazu_4": {
-  "name": "Quickening Rhythm",
-  "desc": "Gives Haste to all allies for 2 turns. Gives 15 Resonance to all allies. Gives 10 Resonance to the ally Assault row.",
-  "kind": "skill",
-  "category": "buff",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "haste",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "energy",
-    "amount": 15
-   },
-   {
-    "do": "energy",
-    "amount": 10,
-    "to": "row1"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 4,
-  "sfx": "buff"
- },
- "ikazu_u": {
-  "name": "Sky-Splitting Encore",
-  "desc": "Deals 150% physical damage to all enemies. 45% chance of Stunned for 1 turn. Drains 20 Resonance from all enemies.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.5,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "stun",
-    "turns": 1,
-    "chance": 45
-   },
-   {
-    "do": "energy",
-    "amount": -20,
-    "to": "foes"
-   }
-  ],
-  "anim": "attack",
-  "fx": "spark",
-  "move": false,
-  "cost": 100,
-  "sfx": "spark",
-  "sig": "thunder"
- },
- "senrei_1": {
-  "name": "Bell Tap",
-  "desc": "Deals 100% spiritual damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "spirit"
-   }
-  ],
-  "anim": "cast",
-  "fx": "spark",
-  "move": false,
-  "sfx": "spark"
- },
- "senrei_2": {
-  "name": "Six Gentle Hands",
-  "desc": "Heals all allies for 130% spiritual attack. Removes 1 harmful effect.",
-  "kind": "skill",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "heal",
-    "coef": 1.3
-   },
-   {
-    "do": "cleanse",
-    "count": 1
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "move": false,
-  "cd": 2,
-  "sfx": "heal",
-  "sig": "lotus"
- },
- "senrei_3": {
-  "name": "Lotus Shelter",
-  "desc": "Shields all allies for 12% of own health. Gives Oathbound to the ally Vanguard row for 2 turns. Gives Defence Up to the ally Support row for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "shield",
-    "hp": 0.12
-   },
-   {
-    "do": "status",
-    "id": "oath",
-    "turns": 2,
-    "chance": 100,
-    "to": "row0"
-   },
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row2"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff",
-  "sig": "lotus"
- },
- "senrei_4": {
-  "name": "Quiet Mercy",
-  "desc": "Restores 35% health to the most wounded ally. Gives Regeneration for 3 turns. Gives Clear Mind for 2 turns.",
-  "kind": "skill",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "heal_pct",
-    "pct": 35
-   },
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "clear",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "move": false,
-  "cd": 4,
-  "sfx": "heal"
- },
- "senrei_u": {
-  "name": "Great Lotus Unfolding",
-  "desc": "Restores 40% health to all allies. Removes 3 harmful effects. Gives Regeneration for 3 turns.",
-  "kind": "ult",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "heal_pct",
-    "pct": 40
-   },
-   {
-    "do": "cleanse",
-    "count": 3
-   },
-   {
-    "do": "status",
-    "id": "regen",
-    "turns": 3,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "move": false,
-  "cost": 100,
-  "sfx": "heal",
-  "sig": "lotus"
- },
- "hagane_1": {
-  "name": "Paired Edge",
-  "desc": "Deals 100% physical damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "phys"
-   }
-  ],
-  "anim": "attack",
-  "fx": "slash",
-  "move": true,
-  "sfx": "slash"
- },
- "hagane_2": {
-  "name": "Flying Steel",
-  "desc": "Deals 100% physical damage to the 2 weakest enemies. 90% chance of Bleed for 3 turns.",
-  "kind": "skill",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "weakest",
-   "shape": "multi",
-   "count": 2,
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "bleed",
-    "turns": 3,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "slash",
-  "move": false,
-  "cd": 2,
-  "sfx": "slash",
-  "sig": "swords"
- },
- "hagane_3": {
-  "name": "Sword Wall",
-  "desc": "Gives Counter to self for 3 turns. Gives Defence Up for 2 turns. Gives Counter to the ally Vanguard row for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "self",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "counter",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "counter",
-    "turns": 2,
-    "chance": 100,
-    "to": "row0"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff"
- },
- "hagane_4": {
-  "name": "Iron Rain",
-  "desc": "Deals 110% physical damage to the enemy front row. 90% chance of Defence Down for 3 turns.",
-  "kind": "skill",
-  "category": "row",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "row"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.1,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "def_down",
-    "turns": 3,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "slash",
-  "move": false,
-  "cd": 4,
-  "sfx": "slash",
-  "sig": "swords"
- },
- "hagane_u": {
-  "name": "Every Blade Answers",
-  "desc": "Deals 240% physical damage to the strongest enemy. Sets off Bleed on them for 55% damage per stack. Inflicts Defence Down for 3 turns.",
-  "kind": "ult",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "strongest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 2.4,
-    "type": "phys"
-   },
-   {
-    "do": "burst",
-    "id": "bleed",
-    "coef": 0.55,
-    "type": "phys"
-   },
-   {
-    "do": "status",
-    "id": "def_down",
-    "turns": 3,
-    "chance": 100
-   }
-  ],
-  "anim": "attack",
-  "fx": "slash",
-  "move": true,
-  "cost": 100,
-  "sfx": "slash",
-  "sig": "swords"
- },
- "yumekaze_1": {
-  "name": "Parasol Tap",
-  "desc": "Deals 95% spiritual damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 0.95,
-    "type": "spirit"
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": true,
-  "sfx": "dark"
- },
- "yumekaze_2": {
-  "name": "Lullaby Breeze",
-  "desc": "Deals 120% spiritual damage to the strongest enemy. 75% chance of Bewildered for 2 turns.",
-  "kind": "skill",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "strongest",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.2,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "chaos",
-    "turns": 2,
-    "chance": 75
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": true,
-  "cd": 2,
-  "sfx": "dark",
-  "sig": "foxfire"
- },
- "yumekaze_3": {
-  "name": "Sweet Dream",
-  "desc": "Gives Attack Up to the ally Assault row for 2 turns. Gives Keen for 2 turns. Gives Afterimage to the ally Support row for 2 turns.",
-  "kind": "skill",
-  "category": "buff",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "atk_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   },
-   {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   },
-   {
-    "do": "status",
-    "id": "dodge",
-    "turns": 2,
-    "chance": 100,
-    "to": "row2"
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff"
- },
- "yumekaze_4": {
-  "name": "Fox Trick",
-  "desc": "Deals 100% spiritual damage to the enemy Assault row. 55% chance of Bewildered for 1 turn. 90% chance of Attack Down for 2 turns.",
-  "kind": "skill",
-  "category": "row",
-  "target": {
-   "side": "enemy",
-   "pick": "row1",
-   "shape": "row",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "chaos",
-    "turns": 1,
-    "chance": 55
-   },
-   {
-    "do": "status",
-    "id": "atk_down",
-    "turns": 2,
-    "chance": 90
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": false,
-  "cd": 4,
-  "sfx": "dark",
-  "sig": "foxfire"
- },
- "yumekaze_u": {
-  "name": "Night of Nine Dreams",
-  "desc": "Deals 150% spiritual damage to all enemies. Inflicts Slow for 3 turns. 50% chance of Bewildered for 2 turns.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.5,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "slow",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "status",
-    "id": "chaos",
-    "turns": 2,
-    "chance": 50
-   }
-  ],
-  "anim": "attack",
-  "fx": "dark",
-  "move": false,
-  "cost": 100,
-  "sfx": "dark",
-  "sig": "foxfire"
- },
- "shijima_1": {
-  "name": "Dim Light",
-  "desc": "Deals 95% spiritual damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 0.95,
-    "type": "spirit"
-   }
-  ],
-  "anim": "cast",
-  "fx": "dark",
-  "move": false,
-  "sfx": "dark"
- },
- "shijima_2": {
-  "name": "Still Tongue",
-  "desc": "Deals 120% spiritual damage to an enemy in the Support row. 90% chance of Silenced for 2 turns. 90% chance of Hollow for 2 turns.",
-  "kind": "skill",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "row2",
-   "shape": "one",
-   "pierce": true
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.2,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "silence",
-    "turns": 2,
-    "chance": 90
-   },
-   {
-    "do": "status",
-    "id": "hollow",
-    "turns": 2,
-    "chance": 90
-   }
-  ],
-  "anim": "cast",
-  "fx": "dark",
-  "move": false,
-  "cd": 2,
-  "sfx": "dark",
-  "sig": "hush"
- },
- "shijima_3": {
-  "name": "Glass Feathers",
-  "desc": "Deals 105% spiritual damage to the enemy front row. 90% chance of Defence Down for 2 turns. Inflicts Marked on a random enemy for 2 turns.",
-  "kind": "skill",
-  "category": "row",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "row"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.05,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "def_down",
-    "turns": 2,
-    "chance": 90
-   },
-   {
-    "do": "status",
-    "id": "mark",
-    "turns": 2,
-    "chance": 100,
-    "to": "foe_random"
-   }
-  ],
-  "anim": "cast",
-  "fx": "dark",
-  "move": false,
-  "cd": 3,
-  "sfx": "dark",
-  "sig": "hush"
- },
- "shijima_4": {
-  "name": "Muffled Ward",
-  "desc": "Shields all allies for 10% of own health. Removes 2 harmful effects.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "shield",
-    "hp": 0.1
-   },
-   {
-    "do": "cleanse",
-    "count": 2
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 4,
-  "sfx": "buff"
- },
- "shijima_u": {
-  "name": "The Quiet Hour",
-  "desc": "Deals 150% spiritual damage to all enemies. 80% chance of Silenced for 1 turn. Inflicts Hollow for 2 turns. Strips 2 helpful effects from all enemies.",
-  "kind": "ult",
-  "category": "multi",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.5,
-    "type": "spirit"
-   },
-   {
-    "do": "status",
-    "id": "silence",
-    "turns": 1,
-    "chance": 80
-   },
-   {
-    "do": "status",
-    "id": "hollow",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "dispel",
-    "count": 2
-   }
-  ],
-  "anim": "cast",
-  "fx": "dark",
-  "move": false,
-  "cost": 100,
-  "sfx": "dark",
-  "sig": "hush"
- },
- "kanenari_1": {
-  "name": "Chime Strike",
-  "desc": "Deals 100% spiritual damage to the nearest enemy.",
-  "kind": "basic",
-  "category": "single",
-  "target": {
-   "side": "enemy",
-   "pick": "nearest",
-   "shape": "one"
-  },
-  "effects": [
-   {
-    "do": "damage",
-    "coef": 1.0,
-    "type": "spirit"
-   }
-  ],
-  "anim": "cast",
-  "fx": "spark",
-  "move": false,
-  "sfx": "spark"
- },
- "kanenari_2": {
-  "name": "Call to Arms",
-  "desc": "Gives Attack Up to the ally Assault row for 2 turns. Gives 12 Resonance to all allies.",
-  "kind": "skill",
-  "category": "buff",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "atk_up",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   },
-   {
-    "do": "energy",
-    "amount": 12
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 2,
-  "sfx": "buff",
-  "sig": "bell_dome"
- },
- "kanenari_3": {
-  "name": "Ringing Ward",
-  "desc": "Shields all allies for 10% of own health. Gives Oathbound to the ally Vanguard row for 2 turns. Gives Defence Up to all allies for 2 turns.",
-  "kind": "skill",
-  "category": "defence",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "shield",
-    "hp": 0.1
-   },
-   {
-    "do": "status",
-    "id": "oath",
-    "turns": 2,
-    "chance": 100,
-    "to": "row0"
-   },
-   {
-    "do": "status",
-    "id": "def_up",
-    "turns": 2,
-    "chance": 100
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 3,
-  "sfx": "buff",
-  "sig": "bell_dome"
- },
- "kanenari_4": {
-  "name": "Peal of Haste",
-  "desc": "Gives Haste to all allies for 3 turns. Removes 1 harmful effect.",
-  "kind": "skill",
-  "category": "buff",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "status",
-    "id": "haste",
-    "turns": 3,
-    "chance": 100
-   },
-   {
-    "do": "cleanse",
-    "count": 1
-   }
-  ],
-  "anim": "cast",
-  "fx": "buff",
-  "move": false,
-  "cd": 4,
-  "sfx": "buff",
-  "sig": "bell_dome"
- },
- "kanenari_u": {
-  "name": "Every Name Rings",
-  "desc": "Heals all allies for 160% spiritual attack. Gives Blazing Heart to the ally Assault row for 2 turns. Gives Keen to all allies for 2 turns. Gives 12 Resonance to all allies.",
-  "kind": "ult",
-  "category": "heal",
-  "target": {
-   "side": "ally",
-   "pick": "lowest_pct",
-   "shape": "all"
-  },
-  "effects": [
-   {
-    "do": "heal",
-    "coef": 1.6
-   },
-   {
-    "do": "status",
-    "id": "blaze",
-    "turns": 2,
-    "chance": 100,
-    "to": "row1"
-   },
-   {
-    "do": "status",
-    "id": "crit_up",
-    "turns": 2,
-    "chance": 100
-   },
-   {
-    "do": "energy",
-    "amount": 12
-   }
-  ],
-  "anim": "cast",
-  "fx": "heal",
-  "move": false,
-  "cost": 100,
-  "sfx": "heal",
-  "sig": "bell_dome"
  }
 }

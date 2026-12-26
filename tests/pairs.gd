@@ -13,8 +13,8 @@ func power(ids: Array, whole := false) -> float:
 			if id == "suzune_plain":
 				h = Db.heroes.suzune.duplicate(true)
 				h.passives = []
-				h.skills = ["suzune_1", "suzune_2"]
-				h.ai = [{"use": "suzune_2", "if": {"ally_hp_below": 0.75}}]
+				h.skills = ["suzune_1", "suzune_u"]
+				h.ai = [{"use": "suzune_u", "if": {"ally_hp_below": 0.75}}]
 				h.id = id
 			else:
 				h = (Db.heroes[id] if Db.heroes.has(id) else Db.enemies[id]).duplicate(true)

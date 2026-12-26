@@ -16,6 +16,8 @@ var stats: Dictionary
 var skills: Array
 var skill_lv: Dictionary
 var passives: Array
+var auras: Array = [] # the "always" parts of its passives
+var risen := false # has used its one return from defeat
 var ai: Array
 var phases: Array
 var weak: Array
