@@ -14,6 +14,14 @@ var home := Vector2.ZERO
 var state: Dictionary
 var dead := false
 var tall := 200.0
+var aura: ColorRect
+var _aura: ShaderMaterial
+var flare := 0.0 # extra aura while powering up, fades by itself
+var _power := 0.0
+var ghosting := false
+var base_y := 0.0
+var _mv: Tween
+var _ghost_t := 0.0
 var _icons_key := ""
 
 func _init(card: Dictionary, bars: Node2D) -> void:
@@ -24,8 +32,12 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	ring.modulate.a = 0.55
 	ring.scale = Vector2(0.44, 0.44) * maxf(1.0, u.scale * 0.95)
 	add_child(ring)
+	_aura = Vfx.shade("aura", {"col": Db.TONE_COLOR[u.tone], "seed": randf(), "power": 0.0})
+	aura = Vfx.quad(_aura, Vector2(10, 10))
+	add_child(aura)
 	sprite = UnitSprite.new(u.id)
 	add_child(sprite)
+	sprite.trail_color = Db.TONE_COLOR[u.tone].lightened(0.25)
 	hud = Node2D.new()
 	bars.add_child(hud)
 	var w := 96.0 if u.rank == "" else 150.0
@@ -48,8 +60,8 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	icons = Node2D.new()
 	icons.position = Vector2(-w / 2, 20)
 	hud.add_child(icons)
-	sprite.play("idle", 9.0)
-	sprite._t = randf() * 8
+	sprite.play("idle", 13.0)
+	sprite._t = randf() * 12
 	show_state(u.s, true)
 
 func place(p: Vector2, sc: float) -> void:
@@ -58,12 +70,26 @@ func place(p: Vector2, sc: float) -> void:
 	var wraith: bool = u.id in ["hushling", "emberling", "chanter"]
 	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.id == "gong" else 1.0)
 	sprite.scale = Vector2(s, s)
-	if u.id == "gong": sprite.position.y = 34
+	base_y = 34.0 if u.id == "gong" else 0.0
+	sprite.position.y = base_y
 	tall = float(sprite.sheet.py) * s if wraith or u.id in ["gong", "cairn"] else 1.78 * float(sprite.sheet.ppm) * s
+	aura.size = Vector2(maxf(150.0, tall * 0.92), tall * 1.45)
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	if ghosting:
+		_ghost_t -= d
+		if _ghost_t <= 0.0:
+			_ghost_t = 0.024
+			sprite.ghost(sprite.trail_color)
 	var p := position + Vector2(0, -tall - 34)
 	hud.position = Vector2(p.x, maxf(p.y, 92.0))
+
+	flare = move_toward(flare, 0.0, d * 0.9)
+	# Every fighter smoulders. It grows with Resonance, and elites and bosses always burn.
+	var want: float = 0.2 + 0.6 * state.energy / 100.0 if u.side == 0 else {"": 0.15, "elite": 0.6, "boss": 0.8}[u.rank]
+	_power = lerpf(_power, 0.0 if dead else minf(want + flare, 1.0), 1.0 - exp(-d * 9.0))
+	_aura.set_shader_parameter("power", _power)
+	aura.position = Vector2(-aura.size.x / 2, sprite.position.y - base_y - aura.size.y + 16)
 
 func chest() -> Vector2: return home + Vector2(0, -tall * 0.52)
 
@@ -72,32 +98,89 @@ func area() -> Rect2: return Rect2(home + Vector2(-52 * maxf(1, u.scale), -tall 
 func has(id: String) -> bool: return state.status.any(func(s): return s[0] == id)
 
 func idle() -> void:
-	if not dead: sprite.play("idle", 9.0)
+	if not dead: sprite.play("idle", 13.0)
 
 func flash() -> void:
-	sprite.modulate = Color(3, 2.6, 2.6)
+	sprite.modulate = Color(1.75, 1.6, 1.6)
 	sprite.create_tween().tween_property(sprite, "modulate", _tint(), 0.25)
 
 func _tint() -> Color:
 	return Color(0.6, 0.88, 1.25) if has("freeze") else Color.WHITE
 
-func hurt(dir: float) -> void:
+## Every body movement goes through here, so a new one always replaces the old one cleanly.
+func move_to(p: Vector2, dur: float, trans := Tween.TRANS_QUAD, ease_ := Tween.EASE_IN_OUT, hop := 0.0) -> void:
+	_stop()
+	_mv = create_tween().set_parallel()
+	_mv.tween_property(self, "position", p, dur).set_trans(trans).set_ease(ease_)
+	if hop > 0: _mv.tween_method(func(k: float): sprite.position.y = base_y - sin(k * PI) * hop, 0.0, 1.0, dur)
+
+func _stop() -> void:
+	if _mv: _mv.kill()
+	ghosting = false
+	sprite.position.y = base_y
+	sprite.rotation = 0.0
+	sprite.scale.x = absf(sprite.scale.x) # face the enemy again after striking from behind
+
+func settle() -> void:
+	_stop()
+	sprite.trailing = false
+	position = home
+
+## Runs in, leaving afterimages. Returns how long it takes.
+func dash_to(p: Vector2) -> float:
+	var dur := clampf(position.distance_to(p) / 2700.0, 0.1, 0.24)
+	move_to(p, dur, Tween.TRANS_QUAD, Tween.EASE_IN)
+	sprite.play("dash", 18.0)
+	if not sprite.sheet.an.has("dash"): sprite.rotation = 0.16 * signf(p.x - position.x)
+	ghosting = true
+	return dur
+
+## Springs back home and settles.
+func leap_home() -> void:
+	sprite.trailing = false
+	if position.distance_to(home) < 4: idle(); return
+	move_to(home, 0.3, Tween.TRANS_SINE, Tween.EASE_OUT, 46.0)
+	sprite.play("leap", 9.0, false)
+	ghosting = true
+	_mv.chain().tween_callback(func(): ghosting = false; idle())
+
+## Starts a swing part-way in, so combos flow. Returns the time until the blade lands.
+func swing(anim: String, fps := 38.0, from := 0) -> float:
+	if sprite.sheet.an[anim if sprite.sheet.an.has(anim) else "attack"][1] < 15: fps *= 0.8
+	sprite.play(anim, fps, false, from)
+	sprite.trailing = true
+	ghosting = false
+	sprite.rotation = 0.0
+	return maxf(0.03, (sprite.hit_frame(anim) - from) / fps)
+
+## Impact: a short freeze with a shiver, then a slide back and recovery. force 0.5 light, 1 normal, 2 heavy.
+func hurt(dir: float, force := 1.0) -> void:
 	flash()
 	if dead: return
-	sprite.play("hurt", 8.0, false)
-	var t := create_tween()
-	t.tween_property(self, "position", home + Vector2(16 * dir, 0), 0.05)
-	t.tween_property(self, "position", home, 0.22)
-	t.tween_callback(idle)
+	sprite.play("hurt", 13.0, false)
+	_stop()
+	var stop := 0.045 * force
+	sprite.frozen = stop
+	var solid := 0.35 if u.rank == "boss" else 1.0
+	var from := position
+	_mv = create_tween()
+	for i in 2: _mv.tween_property(self, "position", from + Vector2(5 * force * (1 if i == 0 else -1), 0), stop / 2)
+	var back := home + Vector2(34 * force * dir * solid, 0)
+	_mv.tween_property(self, "position", back, 0.13).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	if force >= 2 and solid == 1.0: _mv.parallel().tween_method(func(k: float): sprite.position.y = base_y - sin(k * PI) * 52, 0.0, 1.0, 0.3)
+	_mv.tween_property(self, "position", home, 0.26).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_mv.tween_callback(idle)
 
 func die() -> void:
 	if dead: return
 	dead = true
+	sprite.trailing = false
+	ghosting = false
 	sprite.set_process(true)
-	sprite.play("defeat", 6.0, false)
+	sprite.play("defeat", 12.0, false)
 	var t := create_tween()
-	t.tween_interval(0.35)
-	t.tween_property(self, "modulate:a", 0.0, 0.5)
+	t.tween_interval(0.62)
+	t.tween_property(self, "modulate:a", 0.0, 0.45)
 	t.parallel().tween_property(hud, "modulate:a", 0.0, 0.4)
 
 func revive() -> void:

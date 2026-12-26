@@ -206,19 +206,39 @@ func boss() -> void:
 	await until_result()
 	await shot("2%s_end" % OS.get_environment("STAGE"))
 	get_tree().quit()
-func cutins() -> void:
+## Film strips of real moves. SHOTS: frames, at 30 per second of game time.
+func film() -> void:
 	wipe()
-	await w(0.5)
+	await get_tree().process_frame
 	Game.new_game(0)
 	grow(13)
-	await Nav.go("battle/battle", {"run": Game.training_run(0, 1)})
-	await w(0.5)
-	get_tree().paused = false
-	for h in ["toma", "akane", "daigo", "suzune", "shiori", "rin"]:
-		Nav.screen._cut_in({"id": h, "tone": Db.heroes[h].tone}, Db.skills[h + "_u"])
-		await w(0.4)
-		get_tree().paused = true # hold the cut-in still while the slow screenshot is taken
-		await shot("40_" + h)
-		get_tree().paused = false
-		await w(1.0)
+	Game.s.settings.speed = 1
+	var hero := OS.get_environment("STAGE")
+	if hero == "rin": for i in Game.s.team.size(): if Game.s.team[i].id == "toma": Game.s.team[i].id = "rin"
+	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5, "demo": true})
+	var b: Control = Nav.screen
+	while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
+	b.ui.visible = true
+	RenderingServer.render_loop_enabled = true
+	if hero == "kuro": b._add_view(Game.combat(Game.story_run("1-6").fights[0], {}, 1).start_cards.filter(func(c): return c.id == "kuro").map(func(c): c.idx = b.views.size(); return c)[0])
+	var src: UnitView = b.views.filter(func(v): return v.u.id == hero)[0]
+	var foes: Array = b.views.filter(func(v): return v.u.side != src.u.side).map(func(v): return v.u.idx)
+	print("film ready")
+	for id in OS.get_environment("MOVES").split(","):
+		var s: Dictionary = Db.skills[id]
+		var tg: Array = [foes[0]] if s.target.shape in ["one", "random"] else foes.slice(0, 5)
+		if s.target.side == "ally": tg = b.views.filter(func(v): return v.u.side == src.u.side).map(func(v): return v.u.idx).slice(0, 1 if s.target.shape == "one" else 5)
+		var ev := []
+		for i in tg:
+			for h in (s.effects.reduce(func(m, e): return maxi(m, int(e.get("hits", 1))), 1) as int): ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": h == 3, "s": b.views[i].state})
+		_run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
+		var f := 0
+		while f < int(OS.get_environment("FRAMES")):
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
+			f += 1
 	get_tree().quit()
+func _run_move(b: Control, e: Dictionary, ev: Array) -> void:
+	await b._begin_action(e)
+	await b._play(ev)
+	await b._end_action()

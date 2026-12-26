@@ -15,3 +15,6 @@
 - Only the six heroes appear in town; no other townspeople yet.
 - Names and health bars can overlap when fighters stand close together.
 - AAB for Google Play is not set up.
+
+## 0.3.0
+New battle animation: 83-frame hero sheets, dashes, blade trails, afterimages, moving camera, auras, and one original signature style per fighter. Not yet tried on a real phone.

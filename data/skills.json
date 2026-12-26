@@ -48,7 +48,8 @@
   "fx": "slash_big",
   "sfx": "slash_big",
   "move": true,
-  "cd": 2
+  "cd": 2,
+  "sig": "ember_wave"
  },
  "toma_3": {
   "name": "Second Wind",
@@ -104,7 +105,8 @@
   "fx": "fire_pillar",
   "sfx": "fire_pillar",
   "move": true,
-  "cost": 100
+  "cost": 100,
+  "sig": "ember_cross"
  },
  "suzune_1": {
   "name": "Chime",
@@ -148,7 +150,8 @@
   "fx": "heal",
   "sfx": "heal",
   "move": false,
-  "cd": 1
+  "cd": 1,
+  "sig": "bell_dome"
  },
  "suzune_3": {
   "name": "Clear Note",
@@ -176,7 +179,8 @@
   "fx": "heal",
   "sfx": "heal",
   "move": false,
-  "cd": 4
+  "cd": 4,
+  "sig": "bell_dome"
  },
  "suzune_4": {
   "name": "Call Home",
@@ -198,7 +202,8 @@
   "fx": "heal",
   "sfx": "heal",
   "move": false,
-  "limit": 1
+  "limit": 1,
+  "sig": "bell_dome"
  },
  "suzune_u": {
   "name": "Dawn Chorus",
@@ -226,7 +231,8 @@
   "fx": "heal",
   "sfx": "heal",
   "move": false,
-  "cost": 100
+  "cost": 100,
+  "sig": "bell_dome"
  },
  "daigo_1": {
   "name": "Gate Strike",
@@ -284,7 +290,8 @@
   "fx": "buff",
   "sfx": "buff",
   "move": false,
-  "cd": 3
+  "cd": 3,
+  "sig": "phantom_guard"
  },
  "daigo_3": {
   "name": "Iron Canopy",
@@ -306,7 +313,8 @@
   "fx": "buff",
   "sfx": "buff",
   "move": false,
-  "cd": 4
+  "cd": 4,
+  "sig": "phantom_guard"
  },
  "daigo_u": {
   "name": "Mountain's Answer",
@@ -339,7 +347,8 @@
   "fx": "rock",
   "sfx": "rock",
   "move": true,
-  "cost": 100
+  "cost": 100,
+  "sig": "phantom_axe"
  },
  "shiori_1": {
   "name": "Pale Edge",
@@ -398,7 +407,8 @@
   "fx": "ice",
   "sfx": "ice",
   "move": false,
-  "cd": 2
+  "cd": 2,
+  "sig": "frost_path"
  },
  "shiori_3": {
   "name": "Still Water",
@@ -428,7 +438,8 @@
   "fx": "ice",
   "sfx": "ice",
   "move": false,
-  "cd": 4
+  "cd": 4,
+  "sig": "frost_mist"
  },
  "shiori_u": {
   "name": "Winter Without End",
@@ -457,7 +468,8 @@
   "fx": "ice_storm",
   "sfx": "ice_storm",
   "move": false,
-  "cost": 100
+  "cost": 100,
+  "sig": "frost_path"
  },
  "akane_1": {
   "name": "Hammer Out",
@@ -502,7 +514,8 @@
   "fx": "slash_big",
   "sfx": "slash_big",
   "move": true,
-  "cd": 2
+  "cd": 2,
+  "sig": "fire_wall"
  },
  "akane_3": {
   "name": "Shatterpoint",
@@ -536,7 +549,8 @@
   "fx": "rock",
   "sfx": "rock",
   "move": true,
-  "cd": 3
+  "cd": 3,
+  "sig": "fire_slam"
  },
  "akane_u": {
   "name": "Sunfall",
@@ -572,7 +586,8 @@
   "fx": "fire_pillar",
   "sfx": "fire_pillar",
   "move": true,
-  "cost": 100
+  "cost": 100,
+  "sig": "sunfall"
  },
  "rin_1": {
   "name": "Crescent Hook",
@@ -625,7 +640,8 @@
   "fx": "dark",
   "sfx": "dark",
   "move": false,
-  "cd": 2
+  "cd": 2,
+  "sig": "shadow_cuts"
  },
  "rin_3": {
   "name": "Night Toll",
@@ -656,7 +672,8 @@
   "fx": "dark",
   "sfx": "dark",
   "move": false,
-  "cd": 4
+  "cd": 4,
+  "sig": "shadow_mark"
  },
  "rin_u": {
   "name": "Hundred Moons",
@@ -681,7 +698,8 @@
   "fx": "dark",
   "sfx": "dark",
   "move": false,
-  "cost": 100
+  "cost": 100,
+  "sig": "shadow_cuts"
  },
  "claw": {
   "name": "Claw",
@@ -1048,7 +1066,8 @@
   "fx": "dark",
   "sfx": "dark",
   "move": true,
-  "cd": 2
+  "cd": 2,
+  "sig": "charm_storm"
  },
  "kuro_3": {
   "name": "Moonless Guard",
@@ -1111,7 +1130,8 @@
   "cd": 3,
   "if": {
    "self_hp_below": 0.5
-  }
+  },
+  "sig": "charm_storm"
  },
  "gong_1": {
   "name": "Iron Grasp",
@@ -1162,7 +1182,8 @@
   "fx": "dark",
   "sfx": "dark",
   "move": false,
-  "cd": 3
+  "cd": 3,
+  "sig": "toll"
  },
  "gong_c": {
   "name": "Drawing Breath",
@@ -1218,6 +1239,7 @@
    "self_has": [
     "charge"
    ]
-  }
+  },
+  "sig": "toll_fire"
  }
 }

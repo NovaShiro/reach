@@ -33,7 +33,7 @@ func _ready() -> void:
 		h.add_child(s)
 		v.add_child(h)
 	v.add_child(_toggle("Screen shake", "shake"))
-	v.add_child(_toggle("Ultimate cut-in animations", "cutins"))
+	v.add_child(_toggle("Skill name bar", "cutins"))
 	v.add_child(UI.para("The game saves by itself after every battle, upgrade and team change, and whenever you leave the app.", 18, UI.DIM))
 	v.add_child(UI.button("Credits", _credits, "dark"))
 	if Nav.name_now != "ui/title":

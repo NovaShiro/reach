@@ -25,14 +25,38 @@ const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.k
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
 function mixP(a,b,t){const o={hy:lp(a.hy,b.hy,t),rot:{},v:{},two:t<.5?a.two:b.two,sway:lp(a.sway,b.sway,t),wind:lp(a.wind,b.wind,t),exp:t<.5?a.exp:b.exp,wface:a.wface||b.wface};for(const k in a.rot)o.rot[k]=la3(a.rot[k],b.rot[k],t);for(const k in a.v)o.v[k]=la3(nz(a.v[k]),nz(b.v[k]),t);return o}
 function fin(p){return{hy:p.hy,rot:p.rot,two:p.two,wdir:p.v.w,wface:p.wface,aim:[["leftUpperLeg",D,p.v.lu],["leftLowerLeg",D,p.v.ll],["rightUpperLeg",D,p.v.ru],["rightLowerLeg",D,p.v.rl],["rightUpperArm",RA,p.v.ra],["rightLowerArm",RA,p.v.rf],["leftUpperArm",LA,p.v.la],["leftLowerArm",LA,p.v.lf]]}}
-const COUNT={idle:8,attack:7,cast:5,hurt:2,defeat:2,victory:4},MCOUNT={idle:8,attack:6,cast:4,hurt:2,defeat:2,victory:2};
+const COUNT={idle:12,attack:16,attack2:13,dash:4,leap:3,cast:13,hurt:6,defeat:8,victory:8},MCOUNT={idle:12,attack:14,cast:10,hurt:6,defeat:8,victory:6};
 function br(p,t,a=1){const s=Math.sin(t*6.283),c=Math.cos(t*6.283);return{...p,hy:p.hy+s*.010*a,sway:p.sway+c*.045,wind:p.wind+.12*s,rot:{...p.rot,chest:[p.rot.chest[0]-s*.025,p.rot.chest[1],0],head:[p.rot.head[0]+s*.015,...p.rot.head.slice(1)]},v:{...p.v,ra:[p.v.ra[0],p.v.ra[1],p.v.ra[2]+s*.025],w:[p.v.w[0],p.v.w[1]+s*.03,p.v.w[2]]}}}
-function heroFrame(st,an,i){const S=ST[st],I=S.idle;let p;
- if(an==='idle')p=br(I,i/8);if(an==='attack')p=[mixP(I,S.wind,.55),S.wind,mixP(S.wind,S.hit,.5),S.hit,{...S.hit,hy:S.hit.hy-.02,sway:.3},mixP(S.hit,I,.45),mixP(S.hit,I,.8)][i];
- if(an==='cast')p=[mixP(I,S.cast,.45),S.cast,{...S.cast,sway:.38,hy:S.cast.hy+.015},{...S.cast,sway:.26},mixP(S.cast,I,.6)][i];
- if(an==='hurt')p=[hurt(st),mixP(hurt(st),I,.45)][i];if(an==='defeat')p=[mixP(hurt(st),kneel,.6),kneel][i];if(an==='victory')p=br(S.vic,i/4);
+// Keyframed motion. A track is [time, pose, easing into it]. Cloth follows the body a little late.
+const EZ={lin:t=>t,in:t=>t*t,out:t=>1-(1-t)*(1-t)*(1-t),io:t=>t*t*(3-2*t)};
+function track(K,t){let i=1;while(i<K.length-1&&t>K[i][0])i++;const A=K[i-1],B=K[i],u=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0])));return mixP(A[1],B[1],EZ[B[2]||'io'](u))}
+function lag(K,t,d=.07){const p=track(K,t),q=track(K,Math.max(0,t-d));return{...p,sway:q.sway,wind:q.wind}}
+const V2=(p,o)=>{const q={...p,rot:{...p.rot},v:{...p.v}};for(const k in o){if(k in q.v)q.v[k]=o[k];else if(k in q.rot)q.rot[k]=o[k];else q[k]=o[k]}return q};
+const MOVES={};
+function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.wind,H=S.hit,sf=st==='staff';
+ const coil=V2(W,{hy:W.hy-.035,spine:[W.rot.spine[0]-.03,W.rot.spine[1]-.12,0],sway:.0,wind:.1});
+ const over=V2(mixP(W,H,.55),{ra:[-.45,.55,.6],rf:[.3,.85,.55],w:[.05,1,.3],exp:shout,sway:-.05,wind:.4});
+ const thru=V2(H,{hy:H.hy-.035,spine:[H.rot.spine[0]+.06,H.rot.spine[1]+.28,0],ra:[.1,-.55,.9],rf:[.55,-.6,.55],w:sf?[.45,.5,.75]:[.75,-.55,.35],sway:.5,wind:1.2});
+ const low=V2(thru,{hy:thru.hy-.03,spine:[.3,.72,0],chest:[.1,.4,0],w:sf?[.7,.2,.6]:[.9,-.45,-.05],exp:ang,sway:.2,wind:.4});
+ const rise=V2(mixP(H,W,.3),{hy:-.12,spine:[.1,.05,0],chest:[0,0,0],ra:[-.25,-.05,1],rf:[.05,.15,1],w:sf?[.05,.8,.6]:[.12,.3,1],la:[.7,-.6,-.3],lf:[.6,-.3,-.3],exp:shout,sway:.35,wind:.9});
+ const high=V2(rise,{hy:-.05,spine:[-.1,-.42,0],chest:[-.08,-.25,0],neck:[0,.3,0],head:[.02,.25,0],ra:[-.8,.4,.45],rf:[-.35,.75,.55],w:[-.55,.8,.15],sway:.5,wind:1.1});
+ const gather=V2(I,{hy:I.hy-.14,spine:[.3,-.25,0],chest:[.08,-.1,0],head:[.1,.15,0],ra:[-.4,-.85,.35],rf:[.25,-.45,.9],w:sf?[.1,.7,.7]:[.35,-.3,.9],exp:ang,sway:-.08,wind:0});
+ const rel=V2(S.cast,{hy:S.cast.hy+.02,sway:.42,wind:1.2}),h=hurt(st),h2=V2(h,{hy:h.hy-.03,spine:[-.36,-.18,0],sway:-.2});
+ const run=(L)=>V2(I,{hy:-.17,spine:[.5,-.12,0],chest:[.14,-.05,0],neck:[-.25,.08,0],head:[-.28,.08,0],lu:L[0],ll:L[1],ru:L[2],rl:L[3],ra:[-.45,-.75,-.55],rf:[-.15,-.6,-.35],w:[-.22,sf?.35:.12,-1],la:[.5,-.8,-.5],lf:[.25,-.5,-.7],two:0,exp:ang,sway:.5,wind:1.4});
+ const r1=run([[.12,-.55,.95],[.03,-1,-.35],[-.12,-.75,-.75],[-.08,-.35,-1]]),r2=run([[.12,-.8,-.65],[.06,-.4,-1],[-.12,-.6,.9],[-.05,-1,-.3]]);
+ const lp0=V2(I,{hy:-.1,spine:[-.1,-.1,0],...{lu:[.14,-.8,.6],ll:[.05,-1,-.35],ru:[-.18,-.85,.2],rl:[-.1,-.9,-.6]},exp:calm,sway:-.16,wind:-.4});
+ return MOVES[st]={attack:[[0,I],[.2,W,'out'],[.33,coil,'io'],[.44,over,'in'],[.52,H,'lin'],[.64,thru,'out'],[.74,thru,'lin'],[1,I,'io']],
+  attack2:[[0,thru],[.16,low,'out'],[.3,rise,'in'],[.4,high,'out'],[.6,V2(high,{sway:.3,wind:.6}),'lin'],[1,I,'io']],
+  dash:[[0,r1],[.5,r2,'io'],[1,r1,'io']],leap:[[0,lp0],[1,V2(lp0,{hy:-.15,sway:-.05}),'io']],
+  cast:[[0,I],[.24,gather,'out'],[.42,rel,'in'],[.55,S.cast,'out'],[.75,V2(S.cast,{sway:.34,wind:1}),'lin'],[1,I,'io']],
+  hurt:[[0,mixP(I,h,.7)],[.25,h2,'out'],[.5,h,'io'],[1,I,'io']],defeat:[[0,h],[.3,h2,'out'],[.75,V2(kneel,{hy:-.53}),'in'],[1,kneel,'io']]}}
+// When each frame is taken. Frames crowd into the strike, where the eye needs them; HIT is the frame that lands.
+const AT={attack:[0,.07,.14,.22,.33,.375,.41,.44,.467,.493,.52,.57,.66,.8,.9,1],attack2:[0,.1,.17,.2,.23,.26,.29,.33,.38,.46,.62,.8,1],cast:[0,.1,.2,.26,.32,.37,.42,.47,.55,.68,.8,.9,1]};
+const HIT={attack:10,attack2:7,cast:6},MHIT={attack:7,attack2:7,cast:4};
+function heroFrame(st,an,i){const S=ST[st];let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
  return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp}}
-function monFrame(an,i){const n=MCOUNT[an],t=i/n;if(an==='idle')return{t,a:{}};if(an==='attack')return{t:0,a:[{lunge:-.3,open:.3},{lunge:-.5,open:.6},{lunge:.5,open:1},{lunge:1,open:.4},{lunge:.7,open:.1},{lunge:.25}][i]};if(an==='cast')return{t:0,a:[{open:.5},{open:1},{open:1.1},{open:.4}][i]};if(an==='hurt')return{t:0,a:[{hurt:1},{hurt:.4}][i]};if(an==='defeat')return{t:0,a:[{hurt:.6,down:.5},{down:1}][i]};return{t:i/2,a:{open:.5}}}
+const MM={attack:[[0,{}],[.3,{lunge:-.5,open:.6},'out'],[.4,{lunge:-.55,open:.75}],[.55,{lunge:1,open:1},'in'],[.68,{lunge:.95,open:.35},'out'],[1,{}]],cast:[[0,{}],[.4,{open:1,lunge:-.15},'out'],[.7,{open:1.12,lunge:.1}],[1,{}]],hurt:[[0,{hurt:.7}],[.25,{hurt:1.1},'out'],[1,{}]],defeat:[[0,{hurt:.9}],[.8,{hurt:.1,down:1},'in'],[1,{down:.96}]]};
+function monFrame(an,i){const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);
  const p={hy:-.03+Math.abs(c)*.035,rot:{spine:[.1,s*.12,0],chest:[.03,s*.1,0],neck:[-.05,-s*.1,0],head:[-.03,-s*.1,0]},v:{lu:[.07,...A[0].slice(1)],ll:[.03,...A[1].slice(1)],ru:[-.07,...B[0].slice(1)],rl:[-.03,...B[1].slice(1)],ra:[-.3,-1,s*.35],rf:[-.15,-1,.35+s*.35],la:[.3,-1,-s*.35],lf:[.1,-1,.35-s*.35],w:[-.2,-.5,-1]},two:0};return{pose:fin(p),sway:.24,wind:.6,exp:{}}}
 function restFrame(i,st){const p=br({...ST.sword.vic,exp:{},v:{...ST.sword.vic.v,ra:[-.36,-1,.05],rf:[-.2,-1,.28],la:[.36,-1,.05],lf:[.12,-1,.35],w:[-.18,-.62,-.8]},...(st==='staff'||st==='scythe'?{}:{})},i/4);if(st==='staff'||st==='scythe'){const q=br(ST.staff.idle,i/4);q.wface=[0,0,-1];return{pose:fin(q),sway:q.sway,wind:.2,exp:{}}}return{pose:fin(p),sway:.06,wind:.2,exp:{}}}

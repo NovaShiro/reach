@@ -1,47 +1,137 @@
 class_name UnitSprite
 extends Node2D
 ## Draws one character from its pre-rendered sheet. The origin is at the feet.
+## Battle sheets are packed frame by frame ("fr") and know where the blade is ("tip"), so swings leave a trail.
+const SWAP := {"dash": "idle", "leap": "idle", "attack2": "attack"} # for monsters without that move
+const TRAIL := 0.13 # seconds a trail lasts
 var sheet: Dictionary
 var tex: Texture2D
 var anim := ""
 var flip := false
+var trail_color := Color.WHITE
+var trailing := false
+var frozen := 0.0 # seconds left of an impact freeze
+var frame := 0
 var _t := 0.0
 var _fps := 9.0
 var _loop := true
 var _start := 0
 var _count := 1
-var frame := 0
+var _trail: Node2D
+var _pts: Array = [] # [inner, tip, age]
 
 func _init(id: String, kind := "sheet") -> void:
 	sheet = Db.sheets[id + "_" + kind]
 	tex = Db.tex("units/%s_%s" % [id, kind])
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if sheet.has("tip"):
+		_trail = Node2D.new()
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_trail.material = m
+		_trail.draw.connect(_draw_trail)
+		add_child(_trail)
 
-func play(a: String, fps := 9.0, loop := true) -> void:
+func play(a: String, fps := 9.0, loop := true, from := 0) -> void:
+	if not sheet.an.has(a): a = SWAP.get(a, "idle")
 	if a == anim and loop and _loop: return
 	anim = a
 	_start = int(sheet.an[a][0])
 	_count = int(sheet.an[a][1])
 	_fps = fps
 	_loop = loop
-	_t = 0.0
-	frame = _start
+	_t = from
+	frame = _start + mini(from, _count - 1)
 	queue_redraw()
 
+## The frame on which this move lands.
+func hit_frame(a: String) -> int: return int(sheet.hit[a])
+
 func _process(dt: float) -> void:
+	if frozen > 0.0:
+		frozen -= dt
+		return
+	var was := _t
 	_t += dt * _fps
 	var i := int(_t)
 	var f := _start + (i % _count if _loop else mini(i, _count - 1))
 	if f != frame:
 		frame = f
 		queue_redraw()
+	if _trail: _age_trail(dt, was)
+
+## Samples the blade several times between frames so the ribbon stays round at any frame rate.
+func _age_trail(dt: float, was: float) -> void:
+	if _pts.is_empty() and not trailing: return
+	for p in _pts: p[2] += dt
+	while not _pts.is_empty() and _pts[0][2] > TRAIL: _pts.pop_front()
+	if trailing and not _loop:
+		var n := 6
+		for k in range(1, n + 1):
+			var at := lerpf(was, _t, float(k) / n)
+			if at < _count - 1: _pts.append([_blade(at, 0), _blade(at, 2), dt * (1.0 - float(k) / n)])
+	_trail.queue_redraw()
+
+func _blade(at: float, o: int) -> Vector2:
+	var i := int(at)
+	var p := []
+	for k in range(-1, 3):
+		var q: Array = sheet.tip[_start + clampi(i + k, 0, _count - 1)]
+		p.append(Vector2(q[o], q[o + 1]))
+	return (p[1] as Vector2).cubic_interpolate(p[2], p[0], p[3], at - i)
+
+func _draw_trail() -> void:
+	for i in range(1, _pts.size()):
+		var a: Array = _pts[i - 1]
+		var b: Array = _pts[i]
+		var ka := 1.0 - float(a[2]) / TRAIL
+		var kb := 1.0 - float(b[2]) / TRAIL
+		if ka <= 0 or (a[1] as Vector2).distance_squared_to(b[1]) < 4.0: continue
+		var ca := Color(trail_color, 0.8 * ka)
+		var cb := Color(trail_color, 0.8 * kb)
+		var ia: Vector2 = (a[1] as Vector2).lerp(a[0], ka)
+		var ib: Vector2 = (b[1] as Vector2).lerp(b[0], kb)
+		_quad(a[1], b[1], ib, ia, ca, cb, 0.0)
+		# A thin white-hot edge along the tip.
+		_quad(a[1], b[1], (b[1] as Vector2).lerp(b[0], 0.16 * kb), (a[1] as Vector2).lerp(a[0], 0.16 * ka), Color(1, 1, 1, ka), Color(1, 1, 1, kb), 0.3)
+
+func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color, inner: float) -> void:
+	var da := Color(ca, ca.a * inner)
+	var db := Color(cb, cb.a * inner)
+	_trail.draw_primitive([a, b, c], [ca, cb, db], [])
+	_trail.draw_primitive([a, c, d], [ca, db, da], [])
 
 func height() -> float: return float(sheet.ppm) * 1.75
 
-func _draw() -> void:
-	var w := float(sheet.w)
-	var h := float(sheet.h)
+## [part of the texture, where it goes relative to the feet]
+func region() -> Array:
+	if sheet.has("fr"):
+		var f: Array = sheet.fr[frame]
+		return [Rect2(f[0], f[1], f[2], f[3]), Rect2(f[4], f[5], f[2], f[3])]
+	var s := Vector2(sheet.w, sheet.h)
 	var c := int(sheet.cols)
-	var p := Vector2(sheet.px, sheet.py)
+	return [Rect2(Vector2(frame % c, frame / c) * s, s), Rect2(-Vector2(sheet.px, sheet.py), s)]
+
+func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(-1 if flip else 1, 1))
-	draw_texture_rect_region(tex, Rect2(-p, Vector2(w, h)), Rect2((frame % c) * w, (frame / c) * h, w, h))
+	var r := region()
+	draw_texture_rect_region(tex, r[1], r[0])
+
+## A fading copy of the current frame, left behind while moving fast.
+func ghost(col: Color, life := 0.26) -> void:
+	var g := Sprite2D.new()
+	var r := region()
+	g.texture = tex
+	g.region_enabled = true
+	g.region_rect = r[0]
+	g.centered = false
+	g.offset = (r[1] as Rect2).position
+	g.texture_filter = texture_filter
+	g.modulate = Color(col, 0.5)
+	var host := get_parent().get_parent()
+	host.add_child(g)
+	host.move_child(g, 0)
+	g.global_transform = global_transform
+	var t := g.create_tween()
+	t.tween_property(g, "modulate:a", 0.0, life)
+	t.tween_callback(g.queue_free)

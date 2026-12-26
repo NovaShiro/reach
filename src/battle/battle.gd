@@ -18,6 +18,7 @@ var world: Node2D
 var ground: Node2D
 var bars: Node2D
 var fx: Fx
+var back: Node2D # effects that belong behind the fighters
 var ui: MarginContainer
 var line: HBoxContainer
 var round_l: Label
@@ -41,6 +42,16 @@ var _tone := Color.WHITE
 var _actor: UnitView
 var _moved := false
 var _big := false
+var _swings := false # the current skill is a weapon attack
+var _multi := false # it lands several blows
+var _hits := 0
+var _bar: Control
+var _skill := {}
+var _cam := Vector2(0, 360) # the point of the field in the middle of the screen
+var _zoom := 1.0
+var _cam_to := Vector2(0, 360)
+var _cam_zoom := 1.0
+var _base := 1.0
 
 func _ready() -> void:
 	run = args.run
@@ -62,6 +73,8 @@ func _ready() -> void:
 	dark.position = Vector2(-2000, -600)
 	dark.mouse_filter = MOUSE_FILTER_IGNORE
 	world.add_child(dark)
+	back = Node2D.new()
+	world.add_child(back)
 	ground = Node2D.new()
 	ground.y_sort_enabled = true
 	world.add_child(ground)
@@ -75,10 +88,11 @@ func _ready() -> void:
 		_layout()
 		for v in views: v.place(spot(v.u), scale_of(v.u)))
 	_hud()
-	_run()
+	if not args.has("demo"): _run()
 
 func _layout() -> void:
 	var z := maxf(size.x / 1680.0, size.y / 720.0)
+	_base = z
 	world.scale = Vector2(z, z)
 	_spread = clampf(size.x / z / 2.0 / 500.0, 0.95, 1.4)
 	world.position = Vector2(size.x / 2, size.y - 720 * z)
@@ -337,9 +351,15 @@ func _jump(from: int) -> void:
 		if e.has("s"): views[e.dst].state = e.s
 	for v in views:
 		if v.state.hp > 0: v.revive()
-		v.position = v.home
+		v.settle()
 		v.show_state(v.state, true)
 		_team(v)
+
+## Where an attacker stands to strike these targets.
+func _reach(v: UnitView, foes: Array) -> Vector2:
+	var to := Vector2.ZERO
+	for i in foes: to += views[i].home
+	return to / foes.size() + Vector2(-(118 + 30 * views[foes[0]].u.scale) * _dir, 4)
 
 func _begin_action(h: Dictionary) -> void:
 	await _end_action(false)
@@ -350,46 +370,314 @@ func _begin_action(h: Dictionary) -> void:
 	_tone = Db.TONE_COLOR[v.u.tone]
 	_effect = s.fx
 	_big = s.kind == "ult" or h.id == "gong_big"
-	if _big and Game.setting("cutins"): await _cut_in(v.u, s)
-	elif s.kind != "basic": _pop(v, s.name, Color("ffe9b0"), 24, -26)
-	var foes: Array = h.targets.filter(func(i): return views[i].u.side != v.u.side)
-	if s.anim == "attack" and not foes.is_empty() and s.get("move", false) and v.u.id != "gong":
-		_moved = true
-		var to := Vector2.ZERO
-		for i in foes: to += views[i].home
-		to = to / foes.size() + Vector2(-(112 + 30 * views[foes[0]].u.scale) * _dir, 4)
-		v.sprite.anim = ""
-		v.sprite.play("attack", 0.01, false)
-		v.create_tween().tween_property(v, "position", to, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		await wait(0.17)
-	if s.anim == "attack":
-		v.sprite.anim = ""
-		v.sprite.play("attack", 14.0, false)
+	_hits = 0
+	_swings = s.anim == "attack"
+	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
+	Vfx.gain = fx.gain
+	_multi = s.effects.any(func(e): return int(e.get("hits", 1)) > 1)
+	if _multi: # fast cuts overlap
+		fx.gain = minf(fx.gain, 0.6)
+		Vfx.gain = fx.gain
+	_skill = s
+	if s.kind != "basic":
+		if Game.setting("cutins"): _name_bar(v.u, s.name)
+		else: _pop(v, s.name, Color("ffe9b0"), 24, -26)
+		_power_up(v)
 		await wait(0.2)
+		if skipping: return
+	if _big:
+		# The background dims a little so the light of the skill stands out. The fighters stay fully lit.
+		dark.create_tween().tween_property(dark, "color:a", 0.5, 0.15)
+		Sound.sfx("ult")
+		Vfx.make(fx, "orbit", v.home, _tone.lightened(0.15), 1.15, _dir, 0.6)
+		fx.gather(v.chest(), v.home, _tone, 0.3)
+		await wait(0.3)
+	if skipping: return
+	var foes: Array = h.targets.filter(func(i): return views[i].u.side != v.u.side)
+	var mid := v.home
+	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
+	if _swings and not foes.is_empty() and v.u.id != "gong" and (s.get("move", false) or (_big and _multi)):
+		_prelude(v, foes)
+		_moved = true
+		var to := _reach(v, foes if s.get("move", false) else [foes[0]])
+		cam(to + Vector2(60 * _dir, -120), 1.24 if _big else (1.14 if s.kind != "basic" else 1.08))
+		fx.dust(v.home, _dir)
+		Sound.sfx("slash")
+		if _big: _blink(v, to)
+		else: await wait(v.dash_to(to) - 0.02)
+		await wait(v.swing("attack", 34.0 if _big else 40.0, 0 if _big else 3))
+		_strike(h.targets)
+	elif _swings:
+		cam(mid + Vector2(0, -120), 1.07)
+		await wait(v.swing("attack", 34.0))
+		var t := 0.0
+		for i in foes: t = maxf(t, _send(v.chest() + Vector2(50 * _dir, 0), i, 1.5 if _big else 1.0))
+		Sound.sfx("slash")
+		await wait(t)
+		_strike(h.targets)
 	else:
-		v.sprite.anim = ""
-		v.sprite.play("cast", 10.0, false)
-		fx.hit("buff", v.chest(), v.home, _dir, _tone)
-		await wait(0.32)
+		_prelude(v, foes)
+		v.sprite.play("cast", 24.0, false)
+		cam(v.home.lerp(mid, 0.4) + Vector2(0, -120), 1.2 if _big else 1.07)
+		fx.gather(v.chest(), v.home, _tone, 0.24)
+		await wait(v.sprite.hit_frame("cast") / 24.0)
+		if _big: shake(8)
+		fx.spr("ring", v.chest(), Color(_tone, 0.9), fx.one(0.1), fx.one(1.1), 0.35)
+		var t := 0.0
+		if foes.is_empty(): fx.hit("buff", v.chest(), v.home, _dir, _tone)
+		else: cam(mid + Vector2(70 * _dir, -120), 1.12 if _big else 1.05)
+		for i in foes: t = maxf(t, _send(v.chest() + Vector2(30 * _dir, -60), i, 1.2))
+		await wait(maxf(t, 0.06))
+		_strike(h.targets)
+
+## Sends a skill across the field to one target. Returns the flight time.
+func _send(from: Vector2, i: int, k: float) -> float:
+	if _skill.get("sig", "") != "charm_storm": return fx.shoot(_effect, from, views[i].chest(), _tone, k)
+	var flock := Vfx.make(fx, "charms", _actor.home + Vector2(50 * _dir, 0), Color("9a5cff"), 0.5, _dir, 0.42)
+	flock.create_tween().tween_property(flock, "position", views[i].home, 0.24)
+	return 0.22
+
+func _strike(targets: Array) -> void:
 	if skipping: return
 	Sound.sfx(fx.sound(_effect))
-	for i in h.targets: fx.hit(_effect, views[i].chest(), views[i].home, _dir, _tone)
-	if _big: shake(16)
+	for i in targets:
+		if not _skill.has("sig") or views[i].u.side == _actor.u.side: fx.hit(_effect, views[i].chest(), views[i].home, _dir, _tone)
+		if _skill.kind != "basic": _signature(views[i], targets.size())
+	if _big: shake(18)
+	elif _skill.kind == "skill" and _skill.anim == "attack": shake(9)
+
+## Each fighter's own way of showing power. Skills without a signature use the plain effect of their element.
+func _signature(v: UnitView, many: int, last := false) -> void:
+	var foe: bool = _actor == null or v.u.side != _actor.u.side
+	var k := (1.3 if _big else 1.0) * clampf(v.tall / 210.0, 0.9, 1.5)
+	var foot := v.home + Vector2(0, 6)
+	var mid := v.chest()
+	var ember := Color("ff6a1c")
+	match str(_skill.get("sig", "")):
+		"ember_wave": # Toma: the cut leaves the blade and keeps going
+			_wave(mid + Vector2(-90 * _dir, 0), ember, k, 0.0)
+			_erupt(v, many)
+		"ember_cross": # Toma: four cuts, then a crossed pair with the bell's ring inside it
+			if _multi and not last: _wave(mid + Vector2(-70 * _dir, 0), ember, 0.8 * k, randf_range(-0.5, 0.5))
+			else:
+				for a in [-0.62, 0.62]: _wave(mid + Vector2(-90 * _dir, 0), ember, 1.15 * k, a)
+				for i in 3: fx.spr("ring", mid, Color(1, 0.85, 0.5, 0.9), fx.one(0.1), fx.one(1.0 + i * 0.35), 0.5, 0, 0, i * 0.08)
+				_erupt(v, many)
+		"fire_wall": # Akane: flame runs along the whole row
+			for i in 3: Vfx.energy(back if i < 2 else fx, foot + Vector2((i - 1) * 62, (i - 1) * 9), Vector2(230, 300 - 70 * int(i == 2)) * k, Color("ff5210"), 0.75 + i * 0.1, 0.8, 1.0 if i < 2 else 0.5)
+			_erupt_dust(foot, ember)
+			Vfx.make(fx, "crescent", mid + Vector2(-40 * _dir, 0), ember, 1.15 * k, _dir, 0.42)
+		"fire_slam":
+			Vfx.make(fx, "cut", mid, ember, 1.1 * k, 1, 0.4).rotation = PI / 2
+			_erupt(v, many)
+			_erupt_dust(foot, ember)
+		"sunfall":
+			_effect = "fire_pillar"
+			_erupt(v, many)
+			for i in 2: fx.spr("ring", foot, Color(1, 0.7, 0.3, 0.9), Vector2(0.1, 0.04), Vector2(2.2, 0.75) * k, 0.55, 0, 0, i * 0.09)
+		"phantom_axe":
+			_erupt(v, many)
+			Vfx.make(fx, "cut", mid, Color("ffd27a"), 1.6 * k, 1, 0.5).rotation = PI / 2
+			Vfx.make(back, "fissure", foot, Color("ffb84a"), 1.8 * k, 1, 1.0)
+		"phantom_guard":
+			fx.spr("ground", foot, Color(1, 0.8, 0.4, 1), fx.one(0.3), fx.one(0.9), 0.8)
+			Vfx.make(fx, "orbit", foot, Color("ffc860"), 0.95, 1, 0.8)
+		"bell_dome":
+			Vfx.make(fx, "dome", foot, Color("ffd468"), clampf(v.tall / 215.0, 0.8, 1.2), 1, 1.0)
+			fx.burst("petal", mid, Color(1, 0.86, 0.75, 0.9), 14, 200, 1.2, 0.5, -70, true, 60, false)
+		"frost_path": # Shiori: ice races along the ground to the target, then blooms
+			_frost(foot)
+			_erupt(v, many)
+			fx.spr("rays", mid, Color(0.7, 0.93, 1, 0.8), fx.one(0.05), fx.one(0.5) * k, 0.5, 0, 0.5)
+		"frost_mist":
+			fx.burst("smoke", foot, Color(0.7, 0.9, 1, 0.45), 14, 200, 1.1, 1.1, -20, false, 70, false)
+			Vfx.make(back, "crystals", foot, Color("62c8ff"), 0.6, 1, 0.8)
+		"shadow_cuts": # Rin: copies strike from every side; the last blow opens every cut at once
+			_shadows(v, 5 if last or not _multi else 1)
+			for i in (6 if last or not _multi else 1): Vfx.make(fx, "cut", mid + Vector2(randf_range(-24, 24), randf_range(-40, 30)), Color("b04aff"), k, 1, 0.5).rotation = randf() * PI
+			if last or not _multi: _erupt(v, many)
+		"shadow_mark":
+			_shadows(v, 2)
+			Vfx.make(fx, "orbit", foot, Color("b04aff"), 0.9, -1, 0.8)
+		"charm_storm": # Kuro: hundreds of black paper charms
+			Vfx.make(fx, "charms", foot, Color("9a5cff"), 0.95 * k, _dir, 1.0)
+			Vfx.energy(back, foot, Vector2(280, 330) * k, Color("6a28d0"), 0.9, -1.4, 0.8)
+			for i in 3: Vfx.make(fx, "cut", mid, Color("b07aff"), 0.8 * k, 1, 0.45).rotation = randf() * PI
+		"toll", "toll_fire":
+			for i in 3: fx.spr("ring", mid, Color(1, 0.35, 0.2, 0.9), fx.one(0.05), Vector2(1.0, 1.0) * k, 0.45, 0, 0, i * 0.1)
+			if _skill.sig == "toll_fire": _erupt(v, many)
+		_: if foe: _erupt(v, many)
+
+## A flying sword arc that passes through the target and off the field.
+func _wave(p: Vector2, c: Color, k: float, tilt: float) -> void:
+	var w := Vfx.make(fx, "wave", p, c, k, _dir, 0.42)
+	w.rotation = tilt
+	w.create_tween().tween_property(w, "position", p + Vector2(620 * _dir, 0).rotated(tilt * 0.35), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func _erupt_dust(foot: Vector2, c: Color) -> void:
+	fx.burst("flame", foot + Vector2(0, -10), Color(1, 0.55, 0.2, 0.8), 16, 460, 0.8, 0.55, -240, true, 90)
+	fx.burst("spark", foot + Vector2(0, -40), c.lightened(0.4), 20, 600, 0.8, 0.4, 300)
+
+func _frost(foot: Vector2) -> void:
+	if _actor == null: return
+	var from := _actor.home + Vector2(60 * _dir, 6)
+	for i in 7:
+		var p := from.lerp(foot, i / 7.0)
+		var t := fx.create_tween()
+		t.tween_interval(0.001 + i * 0.014)
+		t.tween_callback(func():
+			Vfx.make(back, "crystals", p, Color("62c8ff"), 0.2 + 0.05 * i, 1, 0.6)
+			fx.burst("spark", p, Color(0.8, 0.95, 1), 4, 160, 0.5, 0.35))
+
+## Fading copies of the attacker cutting from around the target.
+func _shadows(v: UnitView, n: int) -> void:
+	if _actor == null: return
+	for i in n:
+		var a := TAU * i / n + randf() * 0.8
+		var p := v.home + Vector2(cos(a) * 125, sin(a) * 34)
+		var side := signf(v.home.x - p.x) * _dir
+		var t := fx.create_tween()
+		t.tween_interval(0.001 + i * 0.045)
+		t.tween_callback(func(): _echo(_actor, p, Color("9a4aff"), side, 1.0, 0.4, "attack2" if i % 2 else "attack"))
+
+## A see-through copy of a fighter that performs a swing of its own, then fades.
+func _echo(v: UnitView, p: Vector2, c: Color, side: float, k: float, life: float, move: String, host: Node2D = null) -> void:
+	if v == null or skipping: return
+	var e := UnitSprite.new(v.u.id)
+	e.trail_color = c
+	e.scale = Vector2(absf(v.sprite.scale.x) * side, v.sprite.scale.y) * k
+	e.position = p
+	e.modulate = Color(c.lightened(0.35), 0.0)
+	(host if host else fx).add_child(e)
+	e.play(move, 40.0 if k < 2 else 30.0, false, 4 if k < 2 else 1)
+	e.trailing = true
+	var t := e.create_tween()
+	t.tween_property(e, "modulate:a", 0.75, 0.08)
+	t.tween_interval(life * 0.55)
+	t.tween_property(e, "modulate:a", 0.0, life * 0.45)
+	t.tween_callback(e.queue_free)
+
+## What must be on screen before the blow lands.
+func _prelude(v: UnitView, foes: Array) -> void:
+	match str(_skill.get("sig", "")):
+		"phantom_axe", "phantom_guard": # Daigo: a golden giant stands up behind him and copies the swing
+			_echo(v, v.home + Vector2(-46 * _dir, 0), Color("ffb93a"), 1.0, 2.1, 1.0, "attack" if _swings else "cast", back)
+			Vfx.energy(back, v.home, Vector2(380, 470), Color("ffa62a"), 1.0, 0.6, 0.8)
+		"sunfall": # Akane: a small sun forms overhead and falls with the sword
+			var c := Vector2.ZERO
+			for i in foes: c += views[i].home / foes.size()
+			var sun := Vfx.make(fx, "sun", c + Vector2(-30 * _dir, -330), Color("ff7a1e"), 1.25, 1, 0.62)
+			var t := sun.create_tween()
+			t.tween_interval(0.2)
+			t.tween_property(sun, "position", c + Vector2(0, -70), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+## The main effect of a skill on a target: part glows behind the fighter, part in front, nothing hides them.
+func _erupt(v: UnitView, many: int) -> void:
+	var c := _tone
+	var k := (1.3 if _big else 1.0) * (0.85 if many > 2 else 1.0) * clampf(v.tall / 210.0, 0.9, 1.5)
+	var foot := v.home + Vector2(0, 6)
+	var mid := v.chest()
+	match _effect:
+		"fire", "fire_pillar":
+			c = Color("ff5a14")
+			Vfx.energy(back, foot, Vector2(330, 400) * k, c, 0.95, 1.0, 1.15)
+			Vfx.energy(fx, foot, Vector2(250, 250) * k, Color("ffa030"), 0.8, 1.4, 0.55)
+			Vfx.make(back, "fissure", foot, c, k, _dir, 0.9)
+			fx.burst("flame", foot + Vector2(0, -20), Color(1, 0.55, 0.18, 0.8), 18, 520, 0.8, 0.55, -260, true, 60)
+			fx.burst("spark", mid, Color(1, 0.75, 0.35), 26, 620, 0.9, 0.4, 260)
+		"dark":
+			Vfx.energy(back, foot, Vector2(320, 390) * k, c, 0.9, -1.6, 1.1)
+			for i in 2: Vfx.make(fx, "crescent", mid, c, (0.75 + i * 0.2) * k, _dir if i == 0 else -_dir, 0.45).rotation = randf_range(-0.8, 0.8)
+			Vfx.make(back, "orbit", foot, c, k, _dir, 0.7)
+			fx.burst("spark", mid, c.lightened(0.35), 26, 560, 0.8, 0.5)
+		"ice", "ice_storm":
+			Vfx.energy(back, foot, Vector2(330, 360) * k, Color("3a9ce8"), 0.9, 0.7, 0.9)
+			Vfx.make(back, "crystals", foot + Vector2(0, -14), Color("62c8ff"), 1.25 * k, _dir, 0.95)
+			Vfx.make(fx, "crystals", foot + Vector2(0, 10), Color("8adcff"), 0.55 * k, _dir, 0.85)
+			fx.burst("spark", mid, Color(0.85, 0.97, 1), 30, 480, 1.0, 0.45, 160)
+			fx.burst("smoke", foot, Color(0.75, 0.92, 1, 0.4), 12, 260, 0.8, 0.9, -30, false, 50, false)
+		"rock":
+			c = Color("ffb04a")
+			Vfx.make(back, "fissure", foot, c, 1.35 * k, _dir, 1.0)
+			Vfx.make(back, "crystals", foot + Vector2(0, -14), Color("b08a58"), 1.15 * k, _dir, 0.9)
+			Vfx.energy(back, foot, Vector2(330, 280) * k, c, 0.8, 0.4, 0.8)
+			fx.burst("rock", foot + Vector2(0, -20), Color.WHITE, 16, 880, 0.9, 0.42, 1500, true, 70, false)
+			fx.burst("smoke", foot, Color(0.72, 0.64, 0.54, 0.6), 14, 330, 0.9, 1.0, -40, false, 60, false)
+		"slash", "slash_big":
+			Vfx.make(fx, "crescent", mid + Vector2(-50 * _dir, 0), c, 1.1 * k, _dir, 0.42)
+			Vfx.make(fx, "crescent", mid + Vector2(-20 * _dir, 0), c.lightened(0.2), 0.85 * k, _dir, 0.4).rotation = 0.9 * _dir
+			Vfx.make(fx, "cut", mid, c, k, _dir, 0.4).rotation = -0.5 * _dir
+			Vfx.energy(back, foot, Vector2(300, 320) * k, c, 0.7, 1.0, 0.7)
+			fx.burst("spark", mid, c.lightened(0.4), 26, 700, 0.6, 0.5, 300)
+		"spark":
+			c = Color("ffcf50")
+			Vfx.make(fx, "bolt", foot, c, 1.1 * k, _dir, 0.45)
+			Vfx.energy(back, foot, Vector2(280, 360) * k, c, 0.8, 0.6, 0.9)
+	fx.spr("ground", foot, Color(c, 1), fx.one(0.3), Vector2(1.15, 0.95) * k, 0.8)
+	fx.spr("ring", foot + Vector2(0, -8), Color(c.lightened(0.4), 0.9), Vector2(0.1, 0.03), Vector2(1.3, 0.42) * k, 0.4)
+
+## Vanishes in a flurry of afterimages and reappears in range.
+func _blink(v: UnitView, to: Vector2) -> void:
+	v._stop()
+	var from := v.position
+	for i in 7:
+		v.position = from.lerp(to, i / 6.0)
+		v.sprite.ghost(v.sprite.trail_color, 0.16 + i * 0.05)
+	v.position = to
+
+## The next blow of a combo: forehand and backhand flow into each other.
+func _next_swing(v: UnitView) -> void:
+	if _actor == null or not _swings: await wait(0.12); return
+	_hits += 1
+	if _skill.get("sig", "") == "shadow_cuts": # a different side every time
+		var sd := 1.0 if _hits % 2 else -1.0
+		_blink(_actor, v.home + Vector2(-122 * _dir * sd, randf_range(-6, 14)))
+		_actor.sprite.scale.x = absf(_actor.sprite.scale.x) * sd
+	elif _moved and absf(_actor.position.x - _reach(_actor, [v.u.idx]).x) + absf(_actor.position.y - v.home.y) > 60: _blink(_actor, _reach(_actor, [v.u.idx]))
+	await wait(_actor.swing("attack2", 46.0, 2) if _hits % 2 == 1 else _actor.swing("attack", 46.0, 5))
+	if skipping: return
+	if not _moved: await wait(fx.shoot(_effect, _actor.chest(), v.chest(), _tone))
+	var last: bool = _hits + 1 >= int(_skill.effects.reduce(func(m, e): return maxi(m, int(e.get("hits", 1))), 1))
+	if _big:
+		if not last: _signature(v, 1)
+		Vfx.make(fx, "crescent", v.chest() + Vector2(-60 * _dir, 0), _tone, 0.8, _dir, 0.34).rotation = randf_range(-1.1, 1.1)
+		if last: _signature(v, 1, true); shake(20)
+	fx.hit("slash" if _effect in ["fire_pillar", "slash_big"] else _effect, v.chest() + Vector2(randf_range(-14, 14), randf_range(-22, 22)), v.home, _dir, _tone)
+	Sound.sfx("slash")
 
 func _end_action(pause := true) -> void:
+	fx.gain = 1.0
+	Vfx.gain = 1.0
 	if _actor == null: return
 	var v := _actor
 	_actor = null
 	v.ring.modulate.a = 0.55
+	v.sprite.trailing = false
 	if _moved:
-		v.create_tween().tween_property(v, "position", v.home, 0.2).set_trans(Tween.TRANS_QUAD)
-		await wait(0.2)
+		if not v.dead and not skipping: v.leap_home()
+		await wait(0.16) # the next fighter starts while this one is still landing
+	elif v.sprite.anim in ["attack", "attack2", "cast"]: _settle_later(v)
 	_moved = false
 	_effect = ""
-	if v.sprite.anim in ["attack", "cast"]: v.idle()
+	cam_reset()
 	if _big: dark.create_tween().tween_property(dark, "color:a", 0.0, 0.25)
 	_big = false
-	if pause: await wait(0.14)
+	if pause: await wait(0.1)
+
+## Lets a swing or cast finish its recovery before breathing again.
+func _settle_later(v: UnitView) -> void:
+	var t := v.create_tween()
+	t.tween_interval(0.16)
+	t.tween_callback(func(): if v.sprite.anim in ["attack", "attack2", "cast"] and v != _actor: v.idle())
+
+func cam(focus: Vector2, zoom: float) -> void:
+	if not Game.setting("shake"): return # camera movement follows the same comfort setting
+	_cam_to = focus
+	_cam_zoom = zoom
+
+func cam_reset() -> void:
+	_cam_to = Vector2(0, 360)
+	_cam_zoom = 1.0
 
 ## Shows a group of events. Hits on different targets land together; repeat hits are spaced out.
 func _play(ev: Array) -> void:
@@ -410,12 +698,10 @@ func _play(ev: Array) -> void:
 			continue
 		if not e.has("dst"): continue
 		var v := views[e.dst]
-		if e.t == "dmg" and hit.has(e.dst):
-			await wait(0.13)
+		if e.t == "dmg" and not e.has("dot") and _effect != "" and (hit.has(e.dst) or (_multi and not hit.is_empty())):
 			hit.clear()
-			if _effect != "" and not e.has("dot"):
-				fx.hit("slash" if _effect == "fire_pillar" else _effect, v.chest() + Vector2(randf_range(-16, 16), randf_range(-24, 24)), v.home, _dir, _tone)
-				Sound.sfx("slash")
+			await _next_swing(v)
+			if skipping: return
 		v.show_state(e.s)
 		_team(v)
 		if e.t != "sync": any = true
@@ -425,7 +711,11 @@ func _play(ev: Array) -> void:
 				if e.has("dot"): _pop(v, str(e.amt), Color("ff8a5a") if e.dot == "burn" else (Color("a8e060") if e.dot == "poison" else Color("ff5a70")), 28)
 				else:
 					_number(v, e.amt, e.get("crit", false), e.get("weak", false), e.get("strong", false))
-					v.hurt(1.0 if v.u.side == 1 else -1.0)
+					var force := 2.0 if _big and not _multi else (1.5 if e.get("crit", false) else (0.6 if _multi else 1.0))
+					var side := 1.0 if v.u.side == 1 else -1.0
+					v.hurt(side, force)
+					fx.impact(v.chest(), side, _tone, minf(force, 1.6))
+					if _actor and _swings: _actor.sprite.frozen = 0.045 * force
 					Sound.sfx("crit" if e.get("crit", false) else "hit")
 					shake(9 if e.get("crit", false) else 4)
 			"miss": _pop(v, "Dodge", Color("d8f0ff"), 28)
@@ -439,12 +729,16 @@ func _play(ev: Array) -> void:
 			"intercept":
 				var g := views[e.src]
 				_pop(g, "Interpose!", Color("ffe0a0"), 26, -20)
-				g.create_tween().tween_property(g, "position", v.home + Vector2(50 * (1 if v.u.side == 0 else -1), 6), 0.1)
-				await wait(0.12)
-				g.create_tween().tween_property(g, "position", g.home, 0.3).set_delay(0.35)
+				await wait(g.dash_to(v.home + Vector2(50 * (1 if v.u.side == 0 else -1), 6)))
+				g.idle()
+				var back := g.create_tween()
+				back.tween_interval(0.5)
+				back.tween_callback(func(): if not g.dead: g.leap_home())
 			"counter":
 				await wait(0.2)
 				_pop(views[e.src], "Counter!", Color("d08aff"), 28)
+				await wait(views[e.src].swing("attack", 44.0, 3))
+				_settle_later(views[e.src])
 				fx.hit("dark", v.chest(), v.home, -_dir, _tone)
 			"break":
 				fx.spr("rays", v.chest(), Color(1, 0.9, 0.4), fx.one(0.1), fx.one(1.0), 0.7, 0, 0.8)
@@ -458,7 +752,10 @@ func _play(ev: Array) -> void:
 				Sound.sfx("ult")
 				fx.hit("charge", v.chest(), v.home, 1, Db.TONE_COLOR[v.u.tone])
 				await wait(0.7)
-			"death": v.die()
+			"death":
+				v.die()
+				fx.burst("spark", v.chest(), Db.TONE_COLOR[v.u.tone].lightened(0.3), 22, 200, 1.1, 0.5, -160, true, 40)
+				if not views.any(func(x): return x.u.side == v.u.side and x.state.hp > 0): await _last_blow(v)
 			"revive":
 				v.u.row = e.row
 				v.u.slot = e.slot
@@ -468,47 +765,83 @@ func _play(ev: Array) -> void:
 				_pop(v, "Returned!", Color("fff0a0"), 32, -20)
 	if any: await wait(0.3)
 
-func _cut_in(u: Dictionary, s: Dictionary) -> void:
-	Sound.sfx("ult")
-	dark.create_tween().tween_property(dark, "color:a", 0.62, 0.15)
+## The blow that ends the fight plays in slow motion.
+func _last_blow(v: UnitView) -> void:
+	if skipping: return
+	cam(v.home + Vector2(0, -110), 1.3)
+	Engine.time_scale = 0.35
+	await wait(0.3)
+	_labels()
+
+## The name bar: white flash, a run of lightning, then the skill name beside its user's face. Does not stop the fight.
+func _name_bar(u: Dictionary, text: String) -> void:
+	if _bar and is_instance_valid(_bar): _bar.queue_free()
+	var left: bool = u.side == 0
+	var h := 62.0
 	var o := Control.new()
+	_bar = o
 	o.mouse_filter = MOUSE_FILTER_IGNORE
+	o.clip_contents = true
 	add_child(o)
-	UI.full(o)
+	o.position = Vector2(0, 74 + Nav.pad.y) # a slim strip under the buttons, above the fighters
+	o.size = Vector2(size.x, h)
 	var col: Color = Db.TONE_COLOR[u.tone]
-	var strip := ColorRect.new()
-	strip.color = Color(col.darkened(0.55), 0.92)
-	strip.size = Vector2(size.x + 200, 250)
-	strip.position = Vector2(-100, size.y * 0.5 - 125)
-	strip.clip_contents = true
-	strip.mouse_filter = MOUSE_FILTER_IGNORE
-	strip.pivot_offset = strip.size / 2
-	strip.scale.y = 0.02
-	o.add_child(strip)
-	for i in 14:
-		var b := UI.pic("fx/beam", Vector2(randf_range(300, 800), randf_range(4, 14)))
-		b.stretch_mode = TextureRect.STRETCH_SCALE
-		b.modulate = Color(col.lightened(0.4), 0.6)
-		b.position = Vector2(randf_range(0, size.x), randf_range(0, 240))
-		strip.add_child(b)
-		b.create_tween().tween_property(b, "position:x", b.position.x - 900, 1.0)
-	var has_art := ResourceLoader.exists("res://assets/units/%s_full.webp" % u.id)
-	var art := UI.pic("units/%s_%s" % [u.id, "full" if has_art else "face"], Vector2(1000, 1000) if has_art else Vector2(330, 330))
-	# Tall weapons push heads down in the portraits, so centre each face in the strip.
-	var y: float = 110.0 - 1000.0 * float(FACE_Y.get(u.id, 0.13)) if has_art else -40.0
-	art.position = Vector2(-500, y)
-	strip.add_child(art)
-	var n := UI.label(s.name, 62, Color("fff4cc"), true, 18)
-	n.position = Vector2(size.x, size.y * 0.5 - 40)
+	var back := ColorRect.new()
+	back.color = Color(0.02, 0.02, 0.04, 0.94)
+	back.size = o.size
+	o.add_child(back)
+	var arc := Control.new() # lightning along the bar
+	arc.size = o.size
+	arc.draw.connect(func():
+		var y := h / 2
+		var p := Vector2(0, y)
+		while p.x < size.x:
+			var q := Vector2(p.x + randf_range(40, 110), y + randf_range(-26, 26))
+			arc.draw_line(p, q, Color(col, 0.7), 11)
+			arc.draw_line(p, q, Color.WHITE, 4)
+			p = q)
+	o.add_child(arc)
+	for y in [0.0, h - 3]:
+		var l := ColorRect.new()
+		l.color = col
+		l.position.y = y
+		l.size = Vector2(size.x, 3)
+		o.add_child(l)
+	var full := ResourceLoader.exists("res://assets/units/%s_full.webp" % u.id)
+	var art := UI.pic("units/%s_%s" % [u.id, "full" if full else "face"], Vector2(420, 420) if full else Vector2(90, 90))
+	art.flip_h = not left and u.id != "kuro" and full
+	var x := size.x * (0.2 if left else 0.8)
+	var ay := h * 0.5 - 420 * float(FACE_Y.get(u.id, 0.13)) if full else -13.0
+	o.add_child(art)
+	var n := UI.label(text, 32, Color("fff8e4"), true, 12)
 	o.add_child(n)
+	n.size = Vector2(size.x * 0.5, h)
+	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	UI.center(n)
+	var white := ColorRect.new()
+	white.size = o.size
+	o.add_child(white)
+	for c in [back, arc, white, n]: (c as Control).mouse_filter = MOUSE_FILTER_IGNORE
+	art.position = Vector2(x - art.size.x / 2 + (-260 if left else 260), ay)
+	n.position.x = size.x * 0.25 + (160 if left else -160)
 	var t := o.create_tween()
-	t.tween_property(strip, "scale:y", 1.0, 0.12)
-	t.parallel().tween_property(art, "position:x", 60.0 if has_art else 260.0, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	t.parallel().tween_property(n, "position:x", size.x * 0.52, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	t.tween_interval(0.55)
-	t.tween_property(o, "modulate:a", 0.0, 0.14)
+	t.tween_property(white, "color:a", 0.0, 0.16)
+	t.parallel().tween_property(art, "position:x", x - art.size.x / 2, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(n, "position:x", size.x * 0.25, 0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	for i in 5: t.parallel().tween_callback(arc.queue_redraw).set_delay(0.05 * i)
+	t.parallel().tween_property(arc, "modulate:a", 0.0, 0.16).set_delay(0.14)
+	t.tween_interval(0.42)
+	t.tween_property(o, "scale:y", 0.0, 0.1)
+	t.parallel().tween_property(o, "position:y", o.position.y + h / 2, 0.1)
 	t.tween_callback(o.queue_free)
-	await wait(0.88)
+
+## The caster flares: white column, ring on the ground, aura at full.
+func _power_up(v: UnitView) -> void:
+	v.flare = 1.0
+	v.flash()
+	var c: Color = Db.TONE_COLOR[v.u.tone]
+	fx.spr("ground", v.home, Color(c.lightened(0.3), 1), fx.one(0.2), fx.one(1.15), 0.5)
+	fx.spr("pillar", v.home + Vector2(0, -190), Color(1, 1, 1, 0.85), Vector2(0.75, 1.0), Vector2(0.1, 1.1), 0.3)
 
 func _number(v: UnitView, amt: int, crit: bool, weak: bool, resist: bool) -> void:
 	var l := _pop(v, str(amt), Color("ffd84a") if not resist else Color("c8c0b0"), 62 if crit else (50 if weak else 42), 0, true)
@@ -571,22 +904,33 @@ func shake(a: float) -> void:
 
 func _process(dt: float) -> void:
 	_shake = move_toward(_shake, 0.0, dt * 46.0)
-	var z := world.scale.x
-	world.position = Vector2(size.x / 2, size.y - 720 * z) + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
+	var k := 1.0 - exp(-dt * 11.0)
+	_zoom = lerpf(_zoom, _cam_zoom, k)
+	_cam = _cam.lerp(_cam_to, k)
+	var z := _base * _zoom
+	world.scale = Vector2(z, z)
+	var p := size / 2 - _cam * z
+	# Never show past the edge of the painting. At rest the ground sits on the bottom of the screen.
+	p.x = clampf(p.x, minf(size.x - 840 * z, size.x / 2), maxf(840 * z, size.x / 2))
+	p.y = clampf(p.y, size.y - 720 * z, maxf(size.y - 720 * z, 0.0))
+	if _cam_zoom == 1.0: p.y = lerpf(size.y - 720 * z, p.y, clampf((_zoom - 1.0) * 12.0, 0, 1))
+	world.position = p + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
 
 # ---------------- results ----------------
 func _finish() -> void:
 	over = true
+	if _bar and is_instance_valid(_bar): _bar.queue_free()
 	skipping = false
 	Engine.time_scale = 1.0
 	ui.visible = false
 	dark.color.a = 0.0
+	cam_reset()
 	var res := BattleResultManager.build(core, int(run.par))
 	var won: bool = res.outcome == "win"
 	var all: Array = args.get("results", []) + [res]
 	await wait(0.4)
 	for v in views:
-		if not v.dead and v.u.side == (0 if won else 1): v.sprite.play("victory", 6.0, false)
+		if not v.dead and v.u.side == (0 if won else 1): v.sprite.play("victory", 9.0)
 	Sound.sfx("win" if won else "lose", 0)
 	await wait(1.0)
 	var more := won and not Game.fight(run, index + 1).is_empty()

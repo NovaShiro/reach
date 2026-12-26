@@ -7,6 +7,7 @@ func _init() -> void:
 	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
 func spr(tex: String, p: Vector2, col: Color, from: Vector2, to: Vector2, dur: float, rot := 0.0, spin := 0.0, delay := 0.0, glow := true) -> Sprite2D:
+	if glow: col.a *= gain
 	var s := Sprite2D.new()
 	s.texture = Db.tex("fx/" + tex)
 	s.position = p
@@ -25,6 +26,7 @@ func spr(tex: String, p: Vector2, col: Color, from: Vector2, to: Vector2, dur: f
 	return s
 
 func burst(tex: String, p: Vector2, col: Color, n: int, speed: float, life: float, sc: float, grav := 0.0, up := false, area := 8.0, glow := true) -> void:
+	if glow: col.a *= lerpf(gain, 1.0, 0.4)
 	var c := CPUParticles2D.new()
 	c.texture = Db.tex("fx/" + tex)
 	c.position = p
@@ -53,6 +55,8 @@ func burst(tex: String, p: Vector2, col: Color, n: int, speed: float, life: floa
 	var t := c.create_tween()
 	t.tween_interval(life + 0.4)
 	t.tween_callback(c.queue_free)
+
+var gain := 1.0 # attacks on a whole team glow less per target, so the light never hides the fighters
 
 func one(v: float) -> Vector2: return Vector2(v, v)
 
@@ -104,6 +108,55 @@ func hit(kind: String, p: Vector2, foot: Vector2, d: float, tone: Color) -> void
 		"charge":
 			for i in 3: spr("ring", p, Color(1, 0.3, 0.12, 0.8), one(1.8), one(0.2), 0.7, 0, 0, i * 0.18)
 			spr("glow", p, Color(1, 0.3, 0.1, 0.9), one(0.5), one(4), 1.0)
+
+## A blow landing: star flash, shock ring and sparks thrown along the swing.
+func impact(p: Vector2, d: float, tone: Color, force := 1.0) -> void:
+	spr("glow", p, Color(1, 1, 1, 0.9), one(0.7 * force), one(1.5 * force), 0.13)
+	spr("rays", p, Color(1, 0.97, 0.85, 1), one(0.08), one(0.26 * force), 0.17, randf() * 6.0)
+	spr("ring", p, Color(tone.lightened(0.4), 0.85), one(0.05), Vector2(0.42, 0.55) * force, 0.24)
+	for i in int(3 + 3 * force):
+		var a := randf_range(-0.55, 0.55)
+		var v := Vector2(d, 0).rotated(a)
+		var s := spr("beam", p + v * 26, Color(tone.lightened(0.55), 0.95), Vector2(0.1, 0.35), Vector2(0.3, 0.05), 0.24, v.angle())
+		s.create_tween().tween_property(s, "position", p + v * randf_range(120, 210) * force, 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+func dust(foot: Vector2, d: float) -> void:
+	burst("smoke", foot + Vector2(-14 * d, -6), Color(0.8, 0.76, 0.7, 0.5), 7, 170, 0.5, 0.5, -30, false, 16, false)
+	for i in 3: spr("beam", foot + Vector2(-50 * d, -40 - i * 52), Color(1, 1, 1, 0.4), Vector2(0.2, 0.08), Vector2(0.6, 0.02), 0.22)
+
+## Energy sent across the field. Returns the flight time.
+func shoot(kind: String, from: Vector2, to: Vector2, tone: Color, size := 1.0) -> float:
+	var dur := clampf(from.distance_to(to) / 2300.0, 0.1, 0.3)
+	var d := signf(to.x - from.x)
+	var tex: String = {"ice": "shard", "ice_storm": "shard", "fire": "flame", "fire_pillar": "flame", "dark": "moon", "spark": "spark", "rock": "rock"}.get(kind, "slash")
+	var rot := (to - from).angle()
+	for i in 6: # the body and a tail that lags behind it
+		var s := Sprite2D.new()
+		s.texture = Db.tex("fx/" + ("glow" if i == 5 else tex))
+		s.material = null if tex == "rock" else _add
+		s.position = from
+		s.rotation = rot + (PI / 2 if tex in ["shard", "flame"] else 0.0)
+		if tex == "moon": s.rotation = randf() * 6.0
+		var k := size * (0.62 - i * 0.08)
+		s.scale = one(0.9 * size) if i == 5 else (Vector2(k * d, k) if tex == "slash" else one(k))
+		s.modulate = Color(tone if i > 0 else tone.lightened(0.6), 0.95 - i * 0.14)
+		add_child(s)
+		var t := s.create_tween()
+		t.tween_interval(0.001 + i * 0.012)
+		t.tween_property(s, "position", to, dur)
+		if tex in ["moon", "rock"]: t.parallel().tween_property(s, "rotation", s.rotation + 9.0 * d, dur)
+		t.tween_property(s, "modulate:a", 0.0, 0.07)
+		t.tween_callback(s.queue_free)
+	return dur
+
+## Power gathering before a release.
+func gather(p: Vector2, foot: Vector2, tone: Color, dur: float) -> void:
+	for i in 10:
+		var a := randf() * TAU
+		var s := spr("spark", p + Vector2(cos(a), sin(a)) * randf_range(90, 170), Color(tone.lightened(0.4), 1), one(0.55), one(0.15), dur, 0, 0, i * 0.012)
+		s.create_tween().tween_property(s, "position", p, dur + i * 0.012).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	spr("ground", foot, Color(tone, 0.9), one(0.9), one(0.5), dur * 1.3, 0, 1.2)
+	spr("glow", p, Color(tone, 0.8), one(0.2), one(1.6), dur * 1.2)
 
 func sound(kind: String) -> String:
 	return {"slash": "slash", "slash_big": "heavy", "fire": "fire", "fire_pillar": "fire", "ice": "ice", "ice_storm": "ice", "dark": "dark", "rock": "rock", "heal": "heal", "buff": "buff", "spark": "coin", "charge": "ult"}.get(kind, "hit")
