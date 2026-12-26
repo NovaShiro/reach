@@ -142,6 +142,7 @@ func _hud() -> void:
 	bot.add_child(UI.icon_button("icons/ui_party", "Recruit", func(): Nav.go("ui/recruit")))
 	bot.add_child(UI.icon_button("icons/ui_bag", "Shop", func(): Nav.go("ui/shop")))
 	bot.add_child(UI.icon_button("icons/ui_weapon", "Fighters", func(): Nav.go("ui/fighter")))
+	bot.add_child(UI.icon_button("icons/ui_blade", "Blades", func(): Nav.go("ui/blades")))
 	bot.add_child(UI.icon_button("icons/ui_form", "Formation", func(): Nav.go("ui/team")))
 	bot.add_child(UI.icon_button("icons/ui_recruit", "Trials", func(): Nav.go("ui/trials")))
 	bot.add_child(UI.icon_button("icons/ui_map", "Adventure", func(): Nav.go("ui/map"), 100))

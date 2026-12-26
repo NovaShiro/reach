@@ -198,6 +198,7 @@ func _field() -> void:
 	_mid.add_theme_constant_override("separation", 6)
 	var pw := UI.hbox(12)
 	pw.alignment = BoxContainer.ALIGNMENT_CENTER
+	pw.add_child(_blade_slot())
 	pw.add_child(UI.label("Total Battle Power", 20, UI.TEXT, true))
 	pw.add_child(UI.label(UI.commas(Game.team_power()), 32, UI.GOLD, true, 8))
 	pw.add_child(UI.button("Recommended", _recommend, "gold", 17, Vector2(150, 46)))
@@ -235,6 +236,17 @@ func _field() -> void:
 		bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bonus.custom_minimum_size.y = 40
 		col.add_child(bonus)
+
+## The spirit blade you carry. It has no place on the field, so it sits above it.
+func _blade_slot() -> Button:
+	Spirits.own()
+	var id: String = Game.s.blade
+	var b := Kit.press(Vector2(208, 52), Vector2.ZERO, func(): Nav.go("ui/blades", {"back": "ui/team"}))
+	var p := UI.rect(Db.tex("blades/%s_card" % id), Vector2(104, 52), TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	b.add_child(p)
+	b.add_child(Kit.text(Spirits.blade(id).name, Vector2(108, 2), Vector2(100, 26), 17, SpiritPic.GLOW[id].lightened(0.4)))
+	b.add_child(Kit.text("Blade Lv %d" % int(Game.s.blades[id].lv), Vector2(108, 26), Vector2(100, 22), 14, UI.DIM, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false, 4))
+	return b
 
 func _stand(s: Slot, order: Dictionary) -> void:
 	var id := Game.at(s.row, s.lane)

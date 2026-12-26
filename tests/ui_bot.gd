@@ -462,3 +462,53 @@ func climb() -> void:
 		await until_result()
 		await shot("59_surv_end")
 	get_tree().quit()
+## Films a spirit blade in a real battle, frame by frame at exact speed. STAGE=<blade id> FRAMES=<count>
+func spirit() -> void:
+	wipe()
+	await get_tree().process_frame
+	Game.new_game(0)
+	grow(30)
+	Game.s.settings.speed = 1
+	Spirits.own()
+	var id := OS.get_environment("STAGE")
+	Game.s.blades[id] = {"lv": 10, "exp": 0}
+	Game.s.blade = id
+	await Nav.go("battle/battle", {"run": Game.story_run("1-8"), "seed": 5})
+	RenderingServer.render_loop_enabled = true
+	for f in int(OS.get_environment("FRAMES")):
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.88)
+	get_tree().quit()
+## The Blade Hall through real taps, then a full battle with a blade and its results.
+func blades() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(30)
+	Nav.go("ui/town")
+	await w(1.0)
+	await press("Blades")
+	await w(2.6)
+	await shot("blades_first")
+	await press("Yatsukage")
+	await w(2.4)
+	await shot("blades_locked")
+	check("a sleeping blade cannot be carried", find("Carry This Blade") == null)
+	Game.s.blades["mizuhane"] = {"lv": 4, "exp": 40}
+	Nav.screen.fill()
+	await press("Mizuhane")
+	await w(2.4)
+	await press("Carry This Blade")
+	check("blade carried", Game.s.blade == "mizuhane")
+	await w(2.4)
+	await shot("blades_carried")
+	Nav.go("ui/team")
+	await w(1.0)
+	await shot("blades_team")
+	Nav.go("battle/battle", {"run": Game.story_run("1-3"), "seed": 5})
+	await w(1.0)
+	while Nav.screen.get("over") != true: await w(0.5)
+	await w(3.0)
+	await shot("blades_result")
+	check("the blade learned", int(Game.s.blades.mizuhane.exp) != 40)
+	get_tree().quit()

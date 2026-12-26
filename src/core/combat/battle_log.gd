@@ -6,10 +6,11 @@ static func line(e: Dictionary, names: Array, db: Dictionary) -> String:
 	match e.t:
 		"round": return "— Round %d —" % e.n
 		"skill": return "%s uses %s" % [a, db.skills[e.id].name]
+		"blade": return "The spirit blade answers: %s" % e.skill
 		"dmg":
 			if e.has("dot"): return "%s loses %d to %s" % [d, e.amt, db.statuses[e.dot].name]
 			return "%s takes %d%s%s" % [d, e.amt, ", critical" if e.get("crit", false) else "", ", weak point" if e.get("weak", false) else ""]
-		"miss": return "%s dodges %s" % [d, a]
+		"miss": return "%s dodges %s" % [d, a if a != "" else "the spirit"]
 		"heal": return "%s recovers %d" % [d, e.amt] if e.amt > 0 else ""
 		"shield": return "%s gains a %d shield" % [d, e.amt]
 		"status": return "%s: %s" % [d, db.statuses[e.id].name] if e.on else ""

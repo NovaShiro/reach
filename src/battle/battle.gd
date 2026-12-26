@@ -339,10 +339,16 @@ func _run() -> void:
 				_actor.ring.modulate.a = 1.0
 			"skill": await _begin_action(e)
 			"end": await _end_action()
+			"blade": await _spirit(e, ev, i)
+			"blade_end":
+				_big = false
+				dark.create_tween().tween_property(dark, "color:a", 0.0, 0.3)
+				cam_reset()
+				await wait(0.15)
 			_:
 				# Everything up to the next action plays as one group.
 				var group := [e]
-				while i + 1 < ev.size() and not ev[i + 1].t in ["round", "turn", "skill", "end"]:
+				while i + 1 < ev.size() and not ev[i + 1].t in ["round", "turn", "skill", "end", "blade", "blade_end"]:
 					i += 1
 					group.append(ev[i])
 					_note(ev[i])
@@ -353,7 +359,7 @@ func _run() -> void:
 func _note(e: Dictionary) -> void:
 	if e.t == "summon": names.append(e.card.name)
 	var t := BattleLog.line(e, names, Db.combat)
-	if t != "": log_t.append_text(("[color=#ffdf94]%s[/color]" % t if e.t in ["round", "skill", "break", "phase"] else t) + "\n")
+	if t != "": log_t.append_text(("[color=#ffdf94]%s[/color]" % t if e.t in ["round", "skill", "blade", "break", "phase"] else t) + "\n")
 
 ## Skips to the end: applies the last recorded state of everyone.
 func _jump(from: int) -> void:
@@ -366,6 +372,179 @@ func _jump(from: int) -> void:
 		v.settle()
 		v.show_state(v.state, true)
 		_team(v)
+
+# ---------------- spirit blade ----------------
+## The spirit rises out of its own fire with its sword, then drifts away to the top left while it fades. The skill lands only once it has gone.
+func _spirit(e: Dictionary, ev: Array, at: int) -> void:
+	await _end_action()
+	if skipping: return
+	var b := Spirits.blade(e.id)
+	Sound.sfx("ult")
+	dark.create_tween().tween_property(dark, "color:a", 0.5, 0.25)
+	if Game.setting("cutins"):
+		var w := minf(size.x * 1.05, size.y * 2.05)
+		var s := Vector2(w, w / 2)
+		var home := Vector2((size.x - w) / 2, size.y - s.y + 10)
+		var o := Control.new()
+		o.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(o)
+		o.size = s
+		var pic := SpiritPic.new(e.id, s)
+		o.add_child(pic)
+		var words := UI.vbox(-4)
+		for x in [[b.title, 0.021, Color("fff4dc")], [b.name, 0.056, Color.WHITE], [b.skill, 0.029, SpiritPic.GLOW[e.id].lightened(0.45)]]:
+			words.add_child(UI.label(x[0], int(w * x[1]), x[2], true, 12))
+		words.position = Vector2(w * 0.09, s.y * 0.3)
+		words.modulate.a = 0.0
+		o.add_child(words)
+		pic.enter()
+		for v in views: v.hud.create_tween().tween_property(v.hud, "modulate:a", 0.0, 0.2) # name bars step aside
+		o.position = home + Vector2(0, size.y * 0.3)
+		pic.put("fade", 0.0)
+		var t := o.create_tween()
+		t.tween_property(o, "position", home, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_method(func(v: float): pic.put("fade", v), 0.0, 1.0, 0.2)
+		t.parallel().tween_property(words, "modulate:a", 1.0, 0.25).set_delay(0.4)
+		t.tween_property(o, "position", home + Vector2(-14, -10), 1.0)
+		t.tween_property(o, "position", Vector2(-w * 0.62, -s.y * 0.75), 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(words, "modulate:a", 0.0, 0.6)
+		t.parallel().tween_method(func(v: float): pic.put("fade", v), 1.0, 0.0, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		while t.is_valid() and t.is_running() and not skipping: await get_tree().process_frame
+		o.queue_free()
+		for v in views: if not v.dead: v.hud.create_tween().tween_property(v.hud, "modulate:a", 1.0, 0.15)
+	else:
+		_banner("%s: %s" % [b.name, b.skill])
+		await wait(0.8)
+	if skipping: return
+	var foes: Array = []
+	var allies: Array = []
+	for x in ev.slice(at + 1): # who this skill touches
+		if x.t == "blade_end": break
+		if not x.has("dst") or int(x.dst) >= views.size(): continue
+		var list := foes if views[x.dst].u.side == 1 else allies
+		if not list.has(views[x.dst]): list.append(views[x.dst])
+	_tone = SpiritPic.GLOW[e.id]
+	_dir = 1.0
+	_big = true
+	_multi = false
+	_swings = false
+	await _spirit_skill(e.id, foes, allies)
+	fx.gain = 1.0
+	Vfx.gain = 1.0
+
+func _middle(list: Array) -> Vector2:
+	var c := Vector2.ZERO
+	for v in list: c += v.home / list.size()
+	return c
+
+## The strength of one eruption, in the look of an element.
+func _burst(v: UnitView, kind: String, many: int) -> void:
+	_effect = kind
+	_erupt(v, many)
+	_effect = ""
+
+## Each spirit's skill on the battlefield. Ends at the moment the numbers should appear.
+func _spirit_skill(id: String, foes: Array, allies: Array) -> void:
+	var c := _tone
+	var f := _middle(foes)
+	var a := _middle(allies)
+	var n := maxi(foes.size(), allies.size())
+	fx.gain = 0.55 if n > 2 else 0.8
+	Vfx.gain = fx.gain
+	if not foes.is_empty(): cam(f + Vector2(-40, -120), 1.1)
+	match id:
+		"enrakuma": # a black sun comes down and the whole field burns
+			var sun := Vfx.make(fx, "sun", f + Vector2(-60, -420), Color("ff5a14"), 1.7, 1, 0.75)
+			sun.create_tween().tween_property(sun, "position", f + Vector2(0, -60), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			await wait(0.48)
+			Sound.sfx("fire")
+			for i in 2: fx.spr("ring", f, Color(1, 0.6, 0.25, 0.9), Vector2(0.1, 0.04), Vector2(3.4, 1.1), 0.6, 0, 0, i * 0.1)
+			for v in foes:
+				_burst(v, "fire_pillar", n)
+				fx.burst("smoke", v.home, Color(0.1, 0.03, 0.06, 0.8), 10, 220, 1.1, 1.0, -160, true, 40, false)
+		"mizuhane": # a tide rolls through the team and leaves lotus light
+			var from := a + Vector2(-620, -70)
+			for i in 4:
+				var w := Vfx.make(fx, "wave", from + Vector2(-i * 90, i * 24 - 30), c, 1.5 - i * 0.15, 1, 0.75)
+				w.create_tween().tween_property(w, "position", w.position + Vector2(980, 0), 0.75)
+			await wait(0.4)
+			Sound.sfx("heal")
+			for v in allies:
+				Vfx.make(back, "lotus", v.home + Vector2(0, 6), Color("60d8ff"), 1.0, 1, 1.25)
+				fx.hit("heal", v.chest(), v.home, 1, c)
+		"iwakura": # rock breaks out of the ground and closes around the team
+			Sound.sfx("rock")
+			shake(14)
+			for v in allies:
+				Vfx.make(back, "fissure", v.home, c, 1.1, 1, 1.0)
+				Vfx.make(back, "crystals", v.home + Vector2(0, -12), Color("c8a060"), 1.15, 1, 1.1)
+				fx.hit("rock", v.chest(), v.home, 1, c)
+			await wait(0.25)
+			for v in allies: Vfx.make(fx, "dome", v.home + Vector2(0, 6), Color("ffd468"), 1.0, 1, 1.0)
+		"yatsukage": # serpents of shadow sweep across, then bite
+			for i in 2: Vfx.make(fx, "dragon", f + Vector2(0, i * 60 - 40), Color("9a40ff") if i == 0 else Color("a0ff40"), 1.15 - i * 0.2, 1.0 if i == 0 else -1.0, 1.25).modulate *= 1.3
+			await wait(0.45)
+			Sound.sfx("dark")
+			_tone = Color("9a40ff")
+			for v in foes:
+				_burst(v, "dark", n)
+				fx.burst("smoke", v.chest(), Color(0.45, 0.85, 0.2, 0.6), 12, 190, 1.2, 0.8, -40, false, 40, false)
+				for i in 2: Vfx.make(fx, "cut", v.chest(), Color("b0ff50"), 0.8, 1, 0.5).rotation = 1.2 + i * 0.7
+		"arashima": # the drums sound, and every beat is a bolt
+			Vfx.make(fx, "drums", f + Vector2(0, -290), Color("ffe04a"), 1.25, 1, 1.2)
+			await wait(0.3)
+			Sound.sfx("ult")
+			for v in foes:
+				for i in 3: _later(i * 0.1 + randf() * 0.05, func(): Vfx.make(fx, "bolt", v.home + Vector2((i - 1) * 34, 6), Color("e8ff70") if i % 2 == 0 else Color("70ffe0"), 1.25, 1, 0.42))
+				Vfx.make(back, "fissure", v.home, Color("80ffe0"), 1.0, 1, 0.9)
+				Vfx.energy(back, v.home, Vector2(290, 360), Color("30c8a0"), 0.9, 0.6, 0.9)
+			shake(16)
+			await wait(0.2)
+		"fuyugami": # frost runs along the ground, then the field freezes
+			for i in 9: _later(i * 0.035, func(): Vfx.make(back, "crystals", a.lerp(f, i / 9.0) if not allies.is_empty() else f + Vector2(-60 * (9 - i), 0), Color("62c8ff"), 0.3 + i * 0.05, 1, 0.9))
+			fx.burst("smoke", f, Color(0.8, 0.95, 1, 0.5), 20, 420, 1.3, 1.3, -20, false, 160, false)
+			await wait(0.36)
+			Sound.sfx("ice")
+			for v in foes: _burst(v, "ice_storm", n)
+		"muragetsu": # a red moon, one long cut through everyone, and the life flows home
+			var moon := Vfx.make(back, "moon", f + Vector2(0, -210), Color("ff3a40"), 1.9, 1, 1.5)
+			moon.modulate = Color(1.2, 0.7, 0.7)
+			await wait(0.35)
+			Sound.sfx("heavy")
+			for i in 2:
+				var k := Vfx.make(fx, "cut", f + Vector2(0, -95 - i * 30), Color("ff2834"), 3.4, 1, 0.6)
+				k.rotation = -0.12 + i * 0.24
+			for v in foes:
+				Vfx.make(fx, "crescent", v.chest(), Color("ff3038"), 1.0, 1, 0.45).rotation = randf_range(-0.6, 0.6)
+				fx.burst("spark", v.chest(), Color(1, 0.25, 0.25), 20, 560, 0.8, 0.45, 200)
+				fx.burst("petal", v.chest(), Color(0.9, 0.1, 0.18, 0.9), 8, 240, 1.2, 0.45, 60, false, 40, false)
+			for v in allies:
+				for i in 4:
+					var s := fx.spr("spark", f + Vector2(randf_range(-80, 80), -100 + randf_range(-50, 50)), Color(1, 0.35, 0.4), fx.one(0.7), fx.one(0.3), 0.6, 0, 0, i * 0.05)
+					s.create_tween().tween_property(s, "position", v.chest(), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		"amatsurugi": # the sky opens: a pillar of light and feathers over each ally
+			Sound.sfx("buff")
+			var g := fx.spr("rays", a + Vector2(0, -330), Color(1, 0.95, 0.7, 0.9), fx.one(0.3), fx.one(2.2), 1.2, 0, 0.5)
+			g.z_index = 1
+			for v in allies:
+				fx.spr("pillar", v.home + Vector2(0, -190), Color(1, 0.94, 0.7, 0.85), Vector2(0.1, 1.2), Vector2(0.95, 1.2), 1.0)
+				Vfx.make(back, "lotus", v.home + Vector2(0, 6), Color("ffd860"), 0.95, 1, 1.2)
+				fx.burst("petal", v.home + Vector2(0, -260), Color(1, 1, 0.94, 0.95), 14, 130, 1.6, 0.5, 130, false, 80, false)
+			await wait(0.45)
+		"owari": # one great bell closes over the enemy and is struck
+			var bell := Vfx.make(fx, "dome", f + Vector2(0, 30), Color("b070ff"), 2.3, 1, 1.3)
+			bell.position.y -= 260
+			bell.create_tween().tween_property(bell, "position:y", f.y + 30, 0.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			await wait(0.45)
+			Sound.sfx("heavy")
+			shake(20)
+			for i in 4: fx.spr("ring", f + Vector2(0, -110), Color(0.85, 0.65, 1, 0.9), fx.one(0.1), fx.one(2.6), 0.7, 0, 0, i * 0.09)
+			_tone = Color("8a4aff")
+			for v in foes:
+				_burst(v, "dark", n)
+				Vfx.make(fx, "hush", v.home, Color("b0a0ff"), 1.0, 1, 1.0)
+	if not foes.is_empty(): shake(16)
+	await wait(0.12)
 
 ## Where an attacker stands to strike these targets.
 func _reach(v: UnitView, foes: Array) -> Vector2:
@@ -1063,6 +1242,7 @@ func _sum(all: Array) -> Dictionary:
 		t.stars = mini(t.stars, r.stars)
 		t.rounds += r.rounds
 		for k in ["dealt", "taken", "healed", "shielded", "kills"]: t[k] += r[k]
+		if r != all[-1] and t.get("blade", {}).has("dealt"): t.blade.dealt += int(r.get("blade", {}).get("dealt", 0))
 		for f in r.fighters: for g in t.fighters: if g.id == f.id: for k in g.tally: g.tally[k] += f.tally[k]
 	t.grade = "S" if t.score >= 92 else ("A" if t.score >= 80 else ("B" if t.score >= 65 else "C"))
 	if t.outcome != "win": t.stars = 0
@@ -1136,6 +1316,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 		var lv: Array = pay.get("levels", {}).get(f.id, [1, 1])
 		g.add_child(UI.label("" if pay.is_empty() or pay.exp == 0 else ("Lv %d, up!" % lv[1] if lv[1] > lv[0] else "+%d" % pay.exp), 18, UI.GOOD if lv[1] > lv[0] else UI.DIM))
 	v.add_child(g)
+	_blade_row(v, r.get("blade", {}), pay.get("blade", {}))
 	if not pay.is_empty():
 		var w := UI.hbox(14)
 		w.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1159,6 +1340,21 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 	b.add_child(UI.button("Continue", _leave) if won else UI.button("Try Again", func(): Nav.go("battle/battle", {"run": run})))
 	v.add_child(b)
 	Nav.open(o)
+
+## What the spirit blade did and learned.
+func _blade_row(v: VBoxContainer, did: Dictionary, got: Dictionary) -> void:
+	if did.is_empty() and got.is_empty(): return
+	var id: String = did.id if did.has("id") else got.id
+	var h := UI.hbox(14)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(UI.pic("blades/%s_card" % id, Vector2(112, 56)))
+	h.add_child(UI.label(Spirits.blade(id).name, 20, SpiritPic.GLOW[id].lightened(0.35), true))
+	if int(did.get("dealt", 0)) > 0: h.add_child(UI.label("%s damage" % UI.commas(int(did.dealt)), 18))
+	if int(got.get("exp", 0)) > 0:
+		h.add_child(UI.label("+%d EXP" % got.exp, 18, UI.DIM))
+		if got.to > got.from: h.add_child(UI.label("Lv %d, up!" % got.to, 18, UI.GOOD))
+	v.add_child(h)
+	if str(got.get("new", "")) != "": v.add_child(UI.center(UI.label("A new spirit blade answers you: %s, %s" % [Spirits.blade(got.new).name, Spirits.blade(got.new).title], 22, UI.GOOD, true)))
 
 ## Points at the most likely reason for a loss, from what actually happened.
 func _advice(r: Dictionary) -> String:
