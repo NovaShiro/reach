@@ -288,29 +288,5 @@
   "name": "Elite",
   "unlock": "1-4",
   "plus": 6
- },
- "shop": {
-  "price": {
-   "1": 30,
-   "2": 80,
-   "3": 250,
-   "4": 600,
-   "5": 1500
-  },
-  "items": [
-   {
-    "id": "coins",
-    "name": "Coin pouch",
-    "text": "2,000 coins",
-    "price": 20,
-    "coins": 2000
-   },
-   {
-    "id": "gear",
-    "name": "Smith's crate",
-    "text": "One Rare or better item at your best fighter's level",
-    "price": 40
-   }
-  ]
  }
 }

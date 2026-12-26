@@ -2,7 +2,7 @@
 - [x] Stage 1 Foundation: project, saves, navigation, art and sound pipeline, tests, signed APK
 - [x] Stage 2 First playable: title, town, story, formation, battle, rewards, Chapter 1 (8 stages, 2 bosses)
 - [x] Automatic combat system: rows, initiative, targeting, effects, passives, bonds, AI, log, ranks
-- [ ] Stage 3 RPG systems: done: equipment, enhancing, elite, dungeons, survival, training, Trial Tower, Bellmark shop. To do: arena, new Formation screen, awakening forms, ascension, quests, achievements
+- [ ] Stage 3 RPG systems: done: equipment, enhancing, elite, dungeons, survival, training, Trial Tower, shops, Gold and events, stars, new Formation screen. To do: arena, Hush Maze, festivals, outfits, Spirit companions, Great Beasts, awakening forms, ascension, quests, achievements
 - [ ] Stage 4 World: chapters 2-6, new locations, enemies, bosses and fighters
 - [ ] Stage 5 Polish: more animation, tutorials, difficulty tuning, performance on real phones
 - [ ] Stage 6 Delivery: store-ready AAB, store key, final checks
@@ -28,3 +28,6 @@ All 16 fighters' skills redone in parts: hit a row, help a row, set up or set of
 ## 0.6.0
 All 60 fighters playable. New kits for everyone: one basic attack, one big skill, one passive with any number of rules, several on one trigger. Trial Tower (100 floors), Survival reworked, Bellmark shop, level cap 60. Older saves: levels bought for removed skills are paid back in coins. Tuned by simulation only. Next: Arena and the new Formation screen.
 The APK is about 409 MB, most of it battle animation.
+
+## 0.7.0
+Gold, earned only by playing, and an Events page: daily login, three Growth Funds, Boss of the Day, Daily Forge, Featured Week, Money Tree, Black Market, Frog Bank. Fighters R to UR are recruited with shards, LR only for 6,000 Gold; Prayers are gone and Bellmarks no longer buy fighters. Five stars per fighter. New Formation screen with dragging and one Vanguard. All events run on the phone's own clock, ignoring any date earlier than the latest seen; setting the clock forward cannot be detected offline. Prices and payouts are starting values, not yet tried over real weeks.

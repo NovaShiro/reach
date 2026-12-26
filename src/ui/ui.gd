@@ -211,14 +211,40 @@ static func backdrop(parent: Control, path: String, dim := 0.45) -> void:
 	full(c)
 
 ## Standard top row: back button, title, coins.
-static func header(title: String, on_back: Callable, coins := true) -> HBoxContainer:
+static func header(title: String, on_back: Callable, coins: Variant = true) -> HBoxContainer:
 	var h := hbox(16)
 	h.add_child(button("Back", on_back, "dark", 22, Vector2(120, 58)))
 	var t := label(title, 34, GOLD, true, 8)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
-	if coins: h.add_child(purse())
+	if coins is Array: h.add_child(wallet(coins))
+	elif coins: h.add_child(purse())
 	return h
+
+const MONEY := {"gold": "Gold", "marks": "Bellmarks", "dust": "Star Dust", "tokens": "Boss tokens", "coins": "Coins", "shards": "Shards"}
+const MONEY_ICON := {"gold": "gold", "marks": "mark", "dust": "dust", "tokens": "token", "coins": "bag", "shards": "shard"}
+
+static func money(kind: String, n: int, size := 24) -> HBoxContainer:
+	var h := hbox(5)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(pic("icons/ui_" + MONEY_ICON[kind], Vector2(size, size) * 1.45))
+	h.add_child(label(commas(n), size, GOLD))
+	return h
+
+## What the player owns of several currencies, kept up to date.
+static func wallet(kinds: Array) -> Control:
+	var p := panel("dark", 10)
+	var h := hbox(16)
+	p.add_child(h)
+	var up := func():
+		for c in h.get_children():
+			h.remove_child(c)
+			c.queue_free()
+		for k in kinds: h.add_child(money(k, int(Game.s[k]), 20))
+	up.call()
+	Game.changed.connect(up)
+	p.tree_exited.connect(func(): if Game.changed.is_connected(up): Game.changed.disconnect(up))
+	return p
 
 static func purse() -> Control:
 	var p := panel("dark", 10)
@@ -303,10 +329,10 @@ static func item_text(it: Dictionary) -> String:
 ## Small picture of a formation. list entries: [id, row, slot, rank]. Enemies face left, so their front is on the left.
 static func mini_field(list: Array, cell: float, foe := true) -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(cell * 3 + 16, cell * 3 + 34)
+	c.custom_minimum_size = Vector2(cell * 3 + 36, cell * 3 + 34)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for row in 3:
-		var x := (row if foe else 2 - row) * (cell + 6)
+		var x := 12 + (row if foe else 2 - row) * (cell + 6)
 		var l := label(["Vanguard", "Assault", "Support"][row], 13, DIM)
 		center(l)
 		l.position = Vector2(x - 10, cell * 3 + 12)

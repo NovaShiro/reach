@@ -48,7 +48,7 @@ func _fill() -> void:
 	var rp := UI.panel("panel", 24)
 	rp.custom_minimum_size.x = 560
 	_body.add_child(rp)
-	var r := UI.vbox(7)
+	var r := UI.vbox(5)
 	rp.add_child(UI.scroll(r))
 	var top := UI.hbox(10)
 	top.add_child(UI.pic("icons/tone_" + d.tone, Vector2(40, 40)))
@@ -58,7 +58,12 @@ func _fill() -> void:
 	r.add_child(top)
 	var need := Game.exp_need(int(own.lv))
 	var maxed := int(own.lv) >= Game.MAX_LEVEL
-	r.add_child(UI.label("Level %d   %s" % [int(own.lv), "Highest level" if maxed else "EXP %d of %d" % [int(own.exp), need]], 21))
+	var lr := UI.hbox(8)
+	r.add_child(lr)
+	lr.add_child(UI.label("Level %d   %s" % [int(own.lv), "Highest level" if maxed else "EXP %d of %d" % [int(own.exp), need]], 19))
+	lr.add_child(UI.gap())
+	lr.add_child(UI.stars(Events.stars(id), 5, 22))
+	if Events.stars(id) < 5: lr.add_child(UI.button("Raise", _star, "gold" if int(Game.s.dust) >= int(Events.star_cost(id).dust) and int(Game.s.marks) >= int(Events.star_cost(id).marks) else "dark", 16, Vector2(84, 40)))
 	var b := Bar.new(Color("5ab0ff"), Vector2(500, 12))
 	b.put(1.0 if maxed else float(own.exp) / need, true)
 	r.add_child(b)
@@ -93,6 +98,16 @@ func _fill() -> void:
 	low.add_child(Hold.new("Story", "", d.bio))
 	r.add_child(low)
 	r.add_child(UI.center(UI.label("Hold a name to read about it", 16, UI.DIM)))
+
+func _star() -> void:
+	var c := Events.star_cost(id)
+	UI.confirm("Raise to %d stars?" % (Events.stars(id) + 1), "Costs %d Star Dust%s. Health, attack and defence grow by %d%%. You have %d Star Dust%s." % [int(c.dust), " and %d Bellmarks" % int(c.marks) if int(c.marks) else "", int(float(Db.events.star_bonus) * 100), int(Game.s.dust), " and %d Bellmarks" % int(Game.s.marks) if int(c.marks) else ""], "Raise", func():
+		var err := Events.star_up(id)
+		if err != "": Nav.toast(err, true)
+		else:
+			Sound.sfx("level")
+			Nav.toast("%d star%s!" % [Events.stars(id), "" if Events.stars(id) == 1 else "s"])
+			_fill())
 
 func _skill(sk: String, own: Dictionary) -> Control:
 	var lv := int(own.skills[sk])

@@ -16,6 +16,7 @@ var formation: Dictionary
 var synergies: Array
 var modes: Dictionary
 var tower: Dictionary
+var events: Dictionary
 var items: Dictionary
 var tune: Dictionary
 var combat: Dictionary
@@ -33,6 +34,7 @@ func _init() -> void:
 	synergies = _any("synergies")
 	modes = _load("modes")
 	tower = _load("tower")
+	events = _load("events")
 	items = _load("items")
 	combat = {"skills": skills, "statuses": statuses, "passives": passives, "formation": formation, "synergies": synergies, "enemies": enemies}
 	sheets = _load("sheets")

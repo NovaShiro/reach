@@ -1,43 +1,55 @@
-extends "res://src/ui/shrine.gd"
-## The Bellmark shop. You pick exactly who you want; Bellmarks come from the Trial Tower and Survival only.
-static var rank := 1
+extends Control
+## Materials for Bellmarks (Trial Tower, Survival) and for Gold. Neither is ever sold for money, and fighters are found on the Recruit page.
+var args := {}
 
-func title() -> String: return "Bellmark Shop"
-func list() -> Array: return Game.for_sale().filter(func(h): return int(Db.heroes[h].rarity) == rank)
-func tag(g: String) -> String: return str(Game.price(g))
+func _ready() -> void:
+	Sound.music("town")
+	UI.backdrop(self, "bg/courtyard", 0.55)
+	var m := UI.safe(self, 18)
+	var v := UI.vbox(14)
+	m.add_child(v)
+	v.add_child(UI.header("Shop", on_back, ["gold", "marks", "dust", "coins"]))
+	var h := UI.hbox(16)
+	h.size_flags_vertical = SIZE_EXPAND_FILL
+	v.add_child(h)
+	for with in ["marks", "gold"]:
+		var p := UI.panel("panel", 24)
+		p.size_flags_horizontal = SIZE_EXPAND_FILL
+		h.add_child(p)
+		var l := UI.vbox(12)
+		p.add_child(UI.scroll(l))
+		l.add_child(UI.label("For Bellmarks" if with == "marks" else "For Gold", 28, UI.GOLD, true))
+		l.add_child(UI.para("Won in the Trial Tower and Survival. Also needed for a fighter's fourth and fifth star." if with == "marks" else "Earned by logging in and playing events. LR fighters wait on the Recruit page.", 17, UI.DIM))
+		for it in Db.events.shop[with]:
+			var row := UI.hbox(12)
+			var t := UI.vbox(0)
+			t.size_flags_horizontal = SIZE_EXPAND_FILL
+			t.add_child(UI.label(it.name, 22, UI.GOLD))
+			t.add_child(UI.para(it.text, 17))
+			row.add_child(UI.pic("icons/" + ("it_sword" if it.has("gear") else "ui_" + ("dust" if it.has("dust") else "bag")), Vector2(56, 56)))
+			row.add_child(t)
+			row.add_child(price_button(int(it.price), with, _buy.bind(it, with)))
+			l.add_child(row)
 
-func above(v: VBoxContainer) -> void:
-	v.add_child(UI.label("Bellmarks: %s" % UI.commas(int(Game.s.marks)), 21, UI.GOLD, true))
-	var tabs := UI.hbox(3)
-	for r in [1, 2, 3, 4, 5]:
-		tabs.add_child(UI.button(UI.RARITY_NAME[r], func(): rank = r; id = list()[0]; _fill(), "gold" if r == rank else "dark", 14, Vector2(42, 48)))
-	v.add_child(tabs)
+static func price_button(n: int, kind: String, cb: Callable) -> Button:
+	var b := UI.button("", cb, "gold" if int(Game.s[kind]) >= n else "dark", 18, Vector2(140, 58))
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var c := CenterContainer.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mo := UI.money(kind, n, 20)
+	(mo.get_child(1) as Label).add_theme_color_override("font_color", Color.WHITE)
+	(mo.get_child(1) as Label).add_theme_color_override("font_outline_color", Color("2a1608"))
+	(mo.get_child(1) as Label).add_theme_constant_override("outline_size", 6)
+	c.add_child(mo)
+	b.add_child(c)
+	UI.full(c)
+	return b
 
-func footer(side: VBoxContainer) -> void:
-	var who: String = Db.heroes[id].name.get_slice(" ", 0)
-	if Game.s.heroes.has(id): side.add_child(UI.button("Open Fighter", func(): Nav.go("ui/fighter", {"id": id}), "dark", 23, Vector2(200, 62)))
-	elif int(Game.s.marks) >= Game.price(id): side.add_child(UI.button("Buy %s   %d" % [who, Game.price(id)], _buy, "red", 24, Vector2(200, 64)))
-	else: side.add_child(UI.para("%s costs %d Bellmarks. You need %d more, from the Trial Tower or Survival." % [who, Game.price(id), Game.price(id) - int(Game.s.marks)], 18, UI.BAD))
-	var h := UI.hbox(8)
-	for it in Db.modes.shop.items:
-		var b := UI.button("%s   %d" % [it.name, int(it.price)], _item.bind(it), "dark", 17, Vector2(150, 52))
-		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		h.add_child(b)
-	side.add_child(h)
-
-func _buy() -> void:
-	UI.confirm("Buy %s?" % Db.heroes[id].name, "This costs %d Bellmarks. You have %d." % [Game.price(id), int(Game.s.marks)], "Pay", func():
-		var err := Game.buy_hero(id)
-		if err != "": Nav.toast(err, true); return
-		Sound.sfx("ult")
-		_fill()
-		Nav.open(Dialogue.new([[id, Db.heroes[id].lines[0]]]))
-		Nav.toast("%s joins you" % Db.heroes[id].name))
-
-func _item(it: Dictionary) -> void:
-	UI.confirm("Buy a %s?" % it.name, "%s for %d Bellmarks. You have %d." % [it.text, int(it.price), int(Game.s.marks)], "Pay", func():
-		var r := Game.buy_item(it)
+func _buy(it: Dictionary, with: String) -> void:
+	UI.confirm("Buy %s?" % it.name, "%s, for %d %s. You have %s." % [it.text, int(it.price), UI.MONEY[with], UI.commas(int(Game.s[with]))], "Pay", func():
+		var r := Game.buy_item(it, with)
 		if r.has("error"): Nav.toast(r.error, true); return
 		Sound.sfx("coin")
-		Nav.toast("You got %s" % (Game.item_name(r.item) if r.has("item") else it.text))
-		_fill())
+		Nav.toast("You got %s" % (r.item if r.item != "" else it.text)))
+
+func on_back() -> void: Nav.go("ui/town")

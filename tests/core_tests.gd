@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -141,8 +141,8 @@ func _formation() -> void:
 			var r := BattleResultManager.build(Game.combat({"foes": Db.stage("1-7").foes, "lv": 11}, {}, 50 + i).run())
 			hp += r.score
 		return hp / 25
-	var good: float = rate.call({"daigo": 0, "akane": 0, "toma": 1, "suzune": 2, "shiori": 2})
-	var bad: float = rate.call({"suzune": 0, "shiori": 0, "toma": 1, "akane": 2, "daigo": 2})
+	var good: float = rate.call({"daigo": 0, "akane": 1, "toma": 1, "suzune": 2, "shiori": 2})
+	var bad: float = rate.call({"suzune": 0, "shiori": 1, "toma": 1, "akane": 2, "daigo": 2})
 	print("formation score, sensible %.0f vs reversed %.0f" % [good, bad])
 	ok(good > bad + 5, "4 formation changes results")
 
@@ -432,11 +432,7 @@ func _replay() -> void:
 
 func _shrine() -> void:
 	Game.new_game(1)
-	ok(Game.prayers() == 1, "a new game has one prayer")
-	ok(Game.call_god("hagane") == "" and Game.s.heroes.has("hagane") and Game.prayers() == 0, "a prayer calls the chosen god")
-	ok(Game.call_god("hagane") != "" and Game.call_god("senrei") != "" and not Game.s.heroes.has("senrei"), "no prayer, no god; never twice")
 	Game.s.erase("gods_gift") # as written by an older version
-	Game.s.heroes.erase("hagane")
 	var line_up := func() -> Array: return Game.s.team.map(func(t): return [t.id, int(t.col), int(t.lane)])
 	var team: Array = line_up.call()
 	Game.save()
@@ -445,9 +441,6 @@ func _shrine() -> void:
 	Game.new_game(1)
 	Game.save()
 	ok(Game.load_game(1) and Game.s.heroes.size() == 2, "a new game is not")
-	Game.call_god("hagane")
-	Game.s.cleared["1-1"] = 3
-	ok(Game.prayers() == 1 and Game.call_god("senrei") == "", "clearing a stage earns one")
 	for id in Db.heroes:
 		var h: Dictionary = Db.heroes[id]
 		ok(int(h.rarity) in UI.RARITY and Db.sheets.has(id + "_sheet") and FileAccess.file_exists("res://assets/units/%s_full.webp.import" % id), "%s has a rank and art" % id)
@@ -551,12 +544,12 @@ func _marks() -> void:
 	Game.s.week = Game.this_week() - 1
 	Game.finish(Game.survival_run(), win, 3)
 	ok(int(Game.s.marks) == 120, "a new week pays again")
-	ok(Game.buy_hero("asahiko") != "" and not Game.s.heroes.has("asahiko"), "no marks, no god")
-	ok(Game.buy_hero("pim") == "" and Game.s.heroes.has("pim") and int(Game.s.marks) == 90 and Game.buy_hero("pim") != "", "buying costs once")
 	var c: int = Game.s.coins
-	Game.buy_item(Db.modes.shop.items[0])
-	ok(int(Game.s.coins) == c + 2000 and int(Game.s.marks) == 70, "coins for marks")
-	ok(Game.buy_item(Db.modes.shop.items[1]).has("item") and int(Game.s.marks) == 30, "crate holds an item")
+	var items: Array = Db.events.shop.marks
+	ok(not Game.buy_item(items[0]).has("error") and int(Game.s.coins) == c + 2000 and int(Game.s.marks) == 100, "coins for marks")
+	ok(Game.buy_item(items[1]).item != "" and int(Game.s.marks) == 60, "crate holds an item")
+	ok(Game.buy_item(Db.events.shop.gold[0], "gold").has("error"), "no gold, no sale")
+	ok(not items.any(func(i): return i.has("god") or i.has("shards")), "Bellmarks never buy fighters")
 	ok(Game.for_sale().size() + 6 == 60, "everyone else is for sale, %d" % Game.for_sale().size())
 	for i in 40:
 		var w: Dictionary = Game.fight(Game.survival_run(), i)
@@ -567,6 +560,144 @@ func _marks() -> void:
 	ok(is_equal_approx(CharacterStats.mod(b, b.units[1], "taken") - CharacterStats.mod(mk([dummy("a")], [dummy("x")]), mk([dummy("a")], [dummy("x")]).units[1], "taken"), -0.2), "row rule")
 	b._turn(b.units[0])
 	ok(b.units[0].hp == 970, "draining floor, %d" % b.units[0].hp)
+
+func _vanguard() -> void:
+	Game.new_game(1)
+	for h in ["daigo", "akane", "shiori", "rin"]: Game.add_hero(h)
+	Game.s.team = [{"id": "daigo", "col": 0, "lane": 0}, {"id": "akane", "col": 0, "lane": 2}, {"id": "toma", "col": 1, "lane": 1}, {"id": "shiori", "col": 2, "lane": 1}, {"id": "suzune", "col": 2, "lane": 0}]
+	Game.save()
+	Game.load_game(1)
+	ok(Game.at(0, 1) == "daigo" and Game.s.team.size() == 5 and Game.s.team.filter(func(t): return int(t.col) == 0).size() == 1, "older teams keep one Vanguard")
+	ok(Game.put("akane", 0, 2) == "" and Game.at(0, 1) == "akane" and Game.s.team.size() == 5, "a second one swaps with the first")
+	for h in Db.heroes: Game.add_hero(h)
+	Game.recommend()
+	ok(Game.s.team.size() == 5 and Game.s.team.filter(func(t): return int(t.col) == 0).size() == 1, "recommended has one Vanguard")
+
+# Gold, login, funds, shards, stars and every event
+func _events() -> void:
+	Events.shift = 0
+	Game.new_game(1)
+	var day := func(n := 1): Events.shift += 86400 * n
+	ok(int(Game.s.gold) == 0 and Events.can_claim(), "a new game can claim its first day")
+	ok(Events.claim().gold == 100 and Events.claim().is_empty() and int(Game.s.gold) == 100, "one claim a day")
+	day.call(-3)
+	ok(not Events.can_claim() and int(Game.s.gold) == 100, "turning the clock back gives nothing")
+	day.call(3)
+	for i in 5: day.call(); Events.claim()
+	day.call(9) # a long break only pauses
+	var seventh := Events.claim()
+	ok(seventh.day == 7 and seventh.gold == 300 and int(Game.s.gold) == 900, "day 7 pays 300 even after a break, %d" % int(Game.s.gold))
+	var f: Dictionary = Db.events.funds[0]
+	ok(Events.buy_fund(f) == "" and int(Game.s.gold) == 400 and Events.buy_fund(f) != "", "a fund is bought once")
+	ok(not Events.can_claim(), "the first payment waits for tomorrow")
+	var from_fund := 0
+	for i in 25:
+		day.call(2)
+		for x in Events.claim().funds: from_fund += int(x[1])
+	ok(from_fund == 1000, "500 comes back as 1000, %d" % from_fund)
+	# shards
+	ok(Game.for_sale().all(func(h): return int(Db.heroes[h].rarity) == 5 or Events.need(h) > 0), "everyone has a price")
+	Game.s.seek = "pim"
+	ok(Events.recruit("pim") != "" and Events.add_shards(12) == "pim" and Events.recruit("pim") == "" and Game.s.heroes.has("pim"), "shards recruit the fighter you seek")
+	ok(Events.seek() != "pim" and Events.shards(Events.seek()) == 2, "spare shards move on")
+	Game.s.gold = 5999
+	ok(Events.recruit("asahiko") != "" and not Game.s.heroes.has("asahiko"), "a god costs 6000")
+	Game.s.gold = 6000
+	ok(Events.recruit("asahiko") == "" and Game.s.heroes.has("asahiko") and int(Game.s.gold) == 0, "gold calls a god")
+	for i in 300: ok(int(Db.heroes[Events.add_shards(1)].rarity) < 5, "shards never go to a god") if i % 100 == 0 else Events.add_shards(1)
+	# stars
+	var hp: int = Game.stats("toma").hp
+	ok(Events.star_up("toma") != "", "stars need dust")
+	Game.s.dust = 999
+	Game.s.marks = 210
+	for i in 5: ok(Events.star_up("toma") == "", "star %d" % (i + 1))
+	ok(Events.star_up("toma") != "" and int(Game.s.marks) == 0 and int(Game.s.dust) == 999 - 460, "five is the most")
+	ok(absf(float(Game.stats("toma").hp) / hp - 1.3) < 0.01, "five stars add 30%")
+	# boss of the day
+	for h in ["daigo", "shiori", "akane"]: Game.add_hero(h)
+	Game.recommend()
+	for i in 20:
+		var id := Events.boss_id()
+		ok(int(Db.heroes[id].rarity) >= 4, "boss %s" % id)
+		day.call()
+	ok(Events.boss_tries() == 3, "three tries")
+	var run := Events.boss_run()
+	ok(Events.begin(run) and Events.boss_tries() == 2, "starting uses a try")
+	var core := Game.combat(run.fights[0], {}, 5).run()
+	var res := BattleResultManager.build(core)
+	ok(core.round_n <= 8 and res.boss_hp > 0, "the boss fight ends within 8 rounds")
+	var g0: int = Game.s.gold
+	var pay := Game.finish(run, res)
+	ok(pay.gold == 20 and int(Game.s.gold) == g0 + 20 and int(Game.s.boss.best) == int(res.dealt), "first try pays gold")
+	ok(Game.finish(run, res).gold == 0, "the second does not")
+	Events.begin(run); Events.begin(run)
+	ok(not Events.begin(run) and Events.more_tries() != "", "no fourth try without gold")
+	Game.s.gold = 100
+	ok(Events.more_tries() == "" and Events.begin(run) and int(Game.s.gold) == 50, "an extra try costs 50")
+	res.dealt = res.boss_hp
+	ok(Game.finish(run, res).tokens == 12, "full damage pays most")
+	Game.s.tokens = 10
+	ok(Events.swap(Db.events.boss.swap[1]) == "" and int(Game.s.tokens) == 0 and Events.swap(Db.events.boss.swap[1]) != "", "tokens swap")
+	day.call()
+	ok(not Events.begin(run) and Events.boss_tries() == 3, "yesterday's fight is over, today's has three tries")
+	# forge, featured week, tree
+	var win := {"grade": "S", "stars": 3, "dealt": 1, "boss_hp": 1}
+	var d0: int = Game.s.dust
+	ok(Game.finish(Events.forge_run("hard"), win).dust == 15 and Game.finish(Events.forge_run("easy"), win).dust == 0 and int(Game.s.dust) == d0 + 15, "one forge win a day")
+	while Events.week() == (Events.today() + 4) / 7: day.call() # to a Monday-safe spot
+	day.call()
+	var who := Events.featured_id()
+	var before := Events.shards(who)
+	var owned: bool = Game.s.heroes.has(who)
+	for n in range(1, 11):
+		var fr := Events.featured_run(n)
+		ok(not Game.combat(fr.fights[0], {}, n).run().outcome == "", "featured fight %d runs" % n)
+		pay = Game.finish(fr, win)
+	ok(Events.featured_done() == 10 and pay.gold == 200 and (owned or Events.shards(who) == before + 30), "ten featured wins")
+	ok(Game.finish(Events.featured_run(10), win).gold == 0, "only once a week")
+	Game.s.tree = {}
+	for i in 20: Events.water()
+	ok(Events.pick_tree() == 300 and Events.pick_tree() == 0, "a full tree pays 300 once")
+	# markets
+	var seen := {"m": 0, "f": 0}
+	Game.new_game(1)
+	Game.s.day0 = Events.today()
+	for i in 60:
+		seen.m += int(Events.market_open())
+		seen.f += int(Events.frog_open())
+		day.call()
+	ok(seen.m == 20 and seen.f == 10, "market 5 days in 15, frog 5 days in 30, %s" % seen)
+	Game.s.gold = 100000
+	var gods := 0
+	for i in 200:
+		var o := Events.offers()
+		ok(o.size() == 6 or o.size() == 7, "six offers") if i % 50 == 0 else null
+		for x in o: if x.has("god"): gods += 1; ok(int(x.price) == 4800, "a guest god costs 4800")
+		Events.refresh_market()
+	ok(gods > 2 and gods < 40, "gods visit rarely, %d of 200" % gods)
+	var o1: Dictionary = Events.offers().filter(func(x): return x.has("for"))[0]
+	var sh := Events.shards(o1["for"])
+	ok(Events.buy_offer(o1) == "" and Events.buy_offer(o1) != "" and Events.shards(o1["for"]) == sh + 10 and int(Events.market().points) == int(o1.price), "an offer sells once and pays points")
+	Events.shift += 43200
+	ok(Events.market().sold.is_empty() and int(Events.market().points) == int(o1.price), "new offers after 12 hours, points stay")
+	while not Events.frog_open(): day.call()
+	Game.s.gold = 5000
+	for i in 5:
+		ok(Events.frog_put(5000) == "" and Events.frog_put(10) != "" and Events.frog_ready() == 0, "deposit %d" % (i + 1))
+		day.call()
+	ok(int(Game.s.gold) == 0 and Events.frog_take() == 6500 and int(Game.s.gold) == 6500 and Events.frog_take() == 0, "5000 returns as 6500")
+	while not Events.frog_open(): day.call()
+	Events.frog_put(500)
+	day.call(40)
+	ok(Events.frog_take() == 550, "one deposit returns 10% more, however late")
+	# saves
+	Game.s.gold = 77
+	Game.save()
+	ok(Game.load_game(1) and int(Game.s.gold) == 77 and int(Game.s.day0) > 0, "gold is saved")
+	for k in Events.FRESH: Game.s.erase(k)
+	Game.save()
+	ok(Game.load_game(1) and int(Game.s.gold) == 0 and Events.can_claim(), "an older save starts its events today")
+	Events.shift = 0
 
 # 17
 func _progress() -> void:
@@ -670,20 +801,11 @@ func _tower_climb() -> void:
 	for st in Db.stages:
 		Game.finish(Game.story_run(st.id), {"grade": "A", "stars": 3})
 		for h in Game.s.heroes: Game.best_gear(h)
-	var saving := OS.get_environment("BUY") # who to save up for
 	var fights := 0
 	var lost := 0
 	var t0 := Time.get_ticks_msec()
 	while int(Game.s.tower) < 100 and Time.get_ticks_msec() - t0 < 95000:
 		var n := int(Game.s.tower) + 1
-		if saving != "none":
-			var best := ""
-			for h in Game.for_sale():
-				if not Game.s.heroes.has(h) and Game.price(h) <= int(Game.s.marks) and Game.price(h) >= (80 if n < 30 else 250): best = h
-			if saving != "" and not Game.s.heroes.has(saving): best = saving if Game.price(saving) <= int(Game.s.marks) else ""
-			if best != "":
-				Game.buy_hero(best)
-				print("   floor %d: %s joins at level %d" % [n, best, int(Game.s.heroes[best].lv)])
 		if fights % 6 == 0:
 			Game.recommend()
 			for t in Game.s.team:

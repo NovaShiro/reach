@@ -57,6 +57,11 @@ func _ready() -> void:
 	run = args.run
 	index = int(args.get("index", 0))
 	fight = Game.fight(run, index)
+	if index == 0 and not args.has("demo") and not Events.begin(run):
+		Nav.toast.call_deferred("No tries left", true)
+		Nav.go.call_deferred("ui/events", {"tab": "boss"})
+		set_process(false)
+		return
 	st = Db.stage(run.id) if run.mode == "story" else {}
 	Sound.music(run.music)
 	core = Game.combat(fight, args.get("carry", {}), int(args.get("seed", 0))).run()
@@ -180,6 +185,7 @@ func _hud() -> void:
 func _goal() -> String:
 	var o: Dictionary = core.objective
 	if run.mode == "survival": return "Win %d" % (index + 1)
+	if run.mode == "boss": return "Most damage in %d rounds" % int(o.rounds)
 	if o.type == "survive": return "Hold %d rounds" % int(o.rounds)
 	if o.type == "leader": return "Defeat the leader"
 	return "Fight %d of %d" % [index + 1, run.fights.size()] if run.fights.size() > 1 else "Defeat all"
@@ -224,7 +230,7 @@ func on_back() -> void:
 	v.add_child(UI.center(UI.label("Paused", 34, UI.GOLD, true)))
 	v.add_child(UI.button("Resume", func(): Nav.close(o)))
 	v.add_child(UI.button("Settings", func(): Nav.open(load("res://src/ui/settings.gd").new()), "dark"))
-	if run.mode != "survival" or index == 0: v.add_child(UI.button("Restart", func(): Nav.go("battle/battle", {"run": run}), "dark"))
+	if run.mode != "boss" and (run.mode != "survival" or index == 0): v.add_child(UI.button("Restart", func(): Nav.go("battle/battle", {"run": run}), "dark"))
 	v.add_child(UI.button("Retreat", _leave, "dark"))
 	o.set_meta("closed", func(): get_tree().paused = false)
 	Nav.open(o)
@@ -232,6 +238,7 @@ func on_back() -> void:
 func _leave() -> void:
 	if run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
 	elif run.mode == "tower": Nav.go("ui/tower")
+	elif run.mode in ["boss", "forge", "featured"]: Nav.go("ui/events", {"tab": run.mode})
 	else: Nav.go("ui/trials")
 
 func _notification(w: int) -> void:
@@ -1037,6 +1044,7 @@ func _finish() -> void:
 		await talk("post")
 		Engine.time_scale = 1.0
 		_result(total, pay)
+	elif run.mode == "boss": _result(res, Game.finish(run, res))
 	elif run.mode == "survival" and index > 0:
 		_result(_sum(all), Game.finish(run, {"grade": "S", "stars": 0}, index))
 	else: _result(_sum(all), {})
@@ -1096,10 +1104,11 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 	v.add_theme_constant_override("separation", 9)
 	var title: String = {"win": "Victory", "lose": "Defeat", "draw": "Draw"}[r.outcome]
 	if run.mode == "survival": title = "%d won in a row" % (index + (1 if r.outcome == "win" else 0))
+	if run.mode == "boss": title = "%s damage" % UI.commas(int(r.dealt))
 	var top := UI.hbox(24)
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_child(UI.label(title, 48, Color("ffe08a") if won else Color("c8b0c0"), true, 12))
-	if r.outcome == "win":
+	if r.outcome == "win" and run.mode != "boss":
 		top.add_child(UI.stars(r.stars, 3, 40))
 		top.add_child(UI.label("Rank %s" % r.grade, 40, Color("fff4cc"), true, 10))
 	v.add_child(top)
@@ -1135,7 +1144,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 		for it in pay.items:
 			w.add_child(UI.item_icon(it, 56))
 			w.add_child(UI.label(Game.item_name(it), 20, UI.item_color(it)))
-		if int(pay.marks) > 0: w.add_child(UI.label("+%d Bellmarks" % pay.marks, 24, UI.GOOD))
+		for k in ["gold", "marks", "dust", "tokens", "shards"]: if int(pay.get(k, 0)) > 0: w.add_child(UI.money(k, int(pay[k]), 22))
 		if run.mode == "story": w.add_child(UI.label("Chapter 1: %d of %d" % [Game.s.cleared.size(), Db.stages.size()], 18, UI.DIM))
 		if pay.get("record", false): w.add_child(UI.label("New best!", 22, UI.GOOD))
 		v.add_child(w)
@@ -1146,7 +1155,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 	b.alignment = BoxContainer.ALIGNMENT_CENTER
 	b.add_child(UI.button("Full Log", _full_log, "dark"))
 	b.add_child(UI.button("Fighters", func(): Nav.go("ui/fighter"), "dark"))
-	b.add_child(UI.button("Formation", func(): Nav.go("ui/team", {"run": run} if run.mode != "survival" else {}), "dark"))
+	b.add_child(UI.button("Formation", func(): Nav.go("ui/team", {"run": run} if not run.mode in ["survival", "boss"] else {}), "dark"))
 	b.add_child(UI.button("Continue", _leave) if won else UI.button("Try Again", func(): Nav.go("battle/battle", {"run": run})))
 	v.add_child(b)
 	Nav.open(o)

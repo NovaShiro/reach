@@ -235,7 +235,7 @@
      "id": "1-6",
      "name": "The Man Who Remembers",
      "bg": "forest",
-     "lv": 13,
+     "lv": 12,
      "music": "boss",
      "elite": true,
      "foes": [
@@ -281,7 +281,7 @@
      "id": "1-7",
      "name": "Ashes of the Stair",
      "bg": "belltower",
-     "lv": 11,
+     "lv": 10,
      "music": "battle",
      "foes": [
       [

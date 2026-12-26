@@ -68,6 +68,13 @@ func _ready() -> void:
 	world.add_child(lf)
 	_hud()
 	_camera(1.0)
+	if Events.can_claim() and not Game.s.cleared.is_empty(): _daily.call_deferred()
+
+## The first visit of the day opens the login page; claiming stays one tap.
+func _daily() -> void:
+	if Nav.screen == self and Nav.overlays.is_empty() and not Game.has_meta("greeted"):
+		Game.set_meta("greeted", true)
+		Nav.go("ui/events", {"tab": "login"})
 
 func _sprite(path: String, pos: Vector2, parent: Node, mid: bool) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -104,6 +111,9 @@ func _hud() -> void:
 	id.add_child(h)
 	top.add_child(id)
 	top.add_child(UI.gap())
+	var gl := UI.wallet(["gold"])
+	gl.size_flags_vertical = SIZE_SHRINK_BEGIN
+	top.add_child(gl)
 	var pr := UI.purse()
 	pr.size_flags_vertical = SIZE_SHRINK_BEGIN
 	top.add_child(pr)
@@ -124,7 +134,12 @@ func _hud() -> void:
 	var bot := UI.hbox(14)
 	bot.mouse_filter = MOUSE_FILTER_IGNORE
 	bot.add_child(UI.gap())
-	bot.add_child(UI.icon_button("icons/ui_quest", "Shrine", func(): Nav.go("ui/shrine")))
+	bot.add_child(UI.icon_button("icons/ui_event", "Events", func(): Nav.go("ui/events")))
+	if Events.waiting():
+		var dot := UI.label("!", 26, Color("ff6a4a"), true, 8)
+		dot.position = Vector2(72, -8)
+		bot.get_child(-1).add_child(dot)
+	bot.add_child(UI.icon_button("icons/ui_party", "Recruit", func(): Nav.go("ui/recruit")))
 	bot.add_child(UI.icon_button("icons/ui_bag", "Shop", func(): Nav.go("ui/shop")))
 	bot.add_child(UI.icon_button("icons/ui_weapon", "Fighters", func(): Nav.go("ui/fighter")))
 	bot.add_child(UI.icon_button("icons/ui_form", "Formation", func(): Nav.go("ui/team")))

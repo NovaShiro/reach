@@ -1,0 +1,41 @@
+{
+ "login": [100, 100, 100, 100, 100, 100, 300],
+ "funds": [
+  {"id": "sprout", "name": "Sprout Fund", "cost": 500, "pay": 50, "times": 20},
+  {"id": "branch", "name": "Branch Fund", "cost": 2000, "pay": 200, "times": 20},
+  {"id": "tree", "name": "Great Tree Fund", "cost": 5000, "pay": 500, "times": 20}
+ ],
+ "god_price": 6000,
+ "shards": {"1": 10, "2": 25, "3": 60, "4": 120},
+ "stars": [
+  {"dust": 20, "marks": 0}, {"dust": 40, "marks": 0}, {"dust": 80, "marks": 0}, {"dust": 120, "marks": 60}, {"dust": 200, "marks": 150}
+ ],
+ "star_bonus": 0.06,
+ "story_shards": {"first": 5, "again": 1, "a_day": 10},
+ "boss": {"tries": 3, "gold": 20, "extra": 50, "extra_max": 3, "rounds": 8, "health": 25, "tiers": [[0.05, 2], [0.15, 4], [0.3, 6], [0.5, 8], [0.8, 12]],
+  "swap": [
+   {"name": "5 shards of the fighter you seek", "tokens": 10, "shards": 5},
+   {"name": "10 Star Dust", "tokens": 10, "dust": 10},
+   {"name": "1,500 coins", "tokens": 6, "coins": 1500}
+  ]},
+ "forge": {"easy": {"plus": -2, "wave": 3, "dust": 8, "coins": 600}, "hard": {"plus": 2, "wave": 7, "dust": 15, "coins": 1200}},
+ "featured": {"shards": 3, "dust": 4, "gold": 200, "bonus": 0.2},
+ "tree": {"gold": 20, "full": 15},
+ "market": {"refresh": 20, "off": 0.2, "god_chance": 0.08,
+  "points": [
+   {"name": "25 Star Dust", "points": 100, "dust": 25},
+   {"name": "20 shards of the fighter you seek", "points": 200, "shards": 20},
+   {"name": "Relic equipment", "points": 300, "relic": 1}
+  ]},
+ "frog": {"most": 1000, "back": 0.1, "full": 0.3},
+ "shop": {
+  "marks": [
+   {"id": "coins", "name": "Coin pouch", "text": "2,000 coins", "price": 20, "coins": 2000},
+   {"id": "gear", "name": "Smith's crate", "text": "One Rare or better item at your best fighter's level", "price": 40, "gear": 1},
+   {"id": "dust", "name": "Star Dust", "text": "15 Star Dust, for raising a fighter's stars", "price": 40, "dust": 15}
+  ],
+  "gold": [
+   {"id": "gcoins", "name": "Coin chest", "text": "3,000 coins", "price": 50, "coins": 3000},
+   {"id": "gdust", "name": "Star Dust", "text": "10 Star Dust, for raising a fighter's stars", "price": 60, "dust": 10}
+  ]}
+}

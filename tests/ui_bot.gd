@@ -5,6 +5,7 @@ var n := 0
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	Save.root = "user://bot_" + OS.get_environment("BOT")
+	Game.set_meta("greeted", true) # keeps the town from opening the login page during other checks
 	call(OS.get_environment("BOT"))
 func w(t: float) -> void: await get_tree().create_timer(t, true, false, true).timeout
 func shot(name_: String) -> void:
@@ -24,12 +25,31 @@ func tap(p: Vector2) -> void:
 		e.global_position = q
 		Input.parse_input_event(e)
 		await w(0.06)
+func drag(from: Control, to: Control) -> void:
+	var a := from.get_global_rect().get_center()
+	var b := to.get_global_rect().get_center()
+	var k := get_viewport().get_screen_transform()
+	for i in 14:
+		var e: InputEventMouse
+		if i in [0, 13]:
+			e = InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = i == 0
+		else:
+			e = InputEventMouseMotion.new()
+			e.relative = k.basis_xform((b - a) / 11.0)
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if i < 13 else 0
+		e.position = k * a.lerp(b, clampf((i - 1) / 11.0, 0.0, 1.0))
+		e.global_position = e.position
+		Input.parse_input_event(e)
+		await w(0.04)
+	await w(0.3)
 func find(text: String, node: Node = Nav.host) -> Button:
 	for c in node.find_children("*", "Button", true, false):
 		if c.is_visible_in_tree() and not c.is_queued_for_deletion() and (c.text.begins_with(text) or c.find_children("*", "Label", true, false).any(func(k): return k.text == text)): return c
 	return null
-func press(text: String) -> bool:
-	var b := find(text)
+func press(text: String, node: Node = Nav.host) -> bool:
+	var b := find(text, node)
 	if b == null:
 		print("BOT FAIL no button: ", text)
 		return false
@@ -84,23 +104,36 @@ func menus() -> void:
 	await w(0.3)
 	await shot("06_team")
 	var tm: Control = Nav.screen
-	await tap(tm._board.global_position + tm.tile(0, 0))
-	await tap(tm._board.global_position + tm.tile(2, 1))
-	await w(0.2)
-	await tap(tm._list.get_child(0).get_global_rect().get_center())
-	await w(0.2)
+	var free: String = tm.roster().filter(func(h): return not Game.in_team(h))[0]
+	var place: Control = tm.slots[Vector2i(1, 0)]
+	await drag(tm.cards[free].b, place)
+	check("dragging puts a fighter in", Game.at(1, 0) == free)
+	await drag(tm.slots[Vector2i(1, 0)], tm.slots[Vector2i(0, 1)])
+	check("dragging swaps places", Game.at(0, 1) == free)
+	await drag(tm.slots[Vector2i(0, 1)], tm._grid)
+	check("dragging back takes out", not Game.in_team(free))
+	await tap(tm.cards[free].b.get_global_rect().get_center())
+	await w(0.3)
 	await shot("06b_pick")
+	await press("Put In", Nav.overlays.back())
+	check("the card puts in too", Game.in_team(free))
+	await press("?")
+	await shot("06b_help")
+	await press("Close", Nav.overlays.back())
+	await press("Teamwork")
+	await shot("06b_teamwork")
+	await press("Close", Nav.overlays.back())
 	await press("Recommended")
 	check("recommended fills five", Game.s.team.size() == 5)
-	await press("Back")
-	await press("Shrine")
-	await shot("06c_shrine")
-	var had: int = Game.prayers()
-	await press("Call Asahiko")
-	await press("Use Prayer")
-	await w(0.5)
-	await shot("06d_called")
-	check("a god is called", Game.s.heroes.has("asahiko") and Game.prayers() == had - 1)
+	await press("X")
+	Game.s.gold = 6000
+	await press("Recruit")
+	await press("LR")
+	await shot("06c_recruit")
+	await press("Call ")
+	await press("Yes")
+	await w(0.4)
+	check("a god is called", Game.s.heroes.has("asahiko") and int(Game.s.gold) == 0)
 	await skip_talk()
 	await press("Open Fighter")
 	await w(0.5)
@@ -286,10 +319,10 @@ func gods() -> void:
 	await Nav.go("ui/team")
 	await w(0.6)
 	await shot("40_team_" + OS.get_environment("STAGE"))
-	Nav.screen._choose("homurei")
+	Nav.screen.info("homurei")
 	await w(0.5)
 	await shot("40b_pick_" + OS.get_environment("STAGE"))
-	Nav.screen._choose("homurei")
+	await press("Close", Nav.overlays.back())
 	await press("Recommended")
 	await shot("40c_rec_" + OS.get_environment("STAGE"))
 	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5})
@@ -317,19 +350,40 @@ func climb() -> void:
 		await Nav.go("ui/town")
 		await w(0.5)
 		await shot("50_town")
+		Game.s.gold = 5000
+		Game.s.dust = 60
+		Game.s.tokens = 10
 		await press("Shop")
 		await shot("51_shop")
-		await press("Buy")
-		await press("Pay")
+		await press("Back")
+		Game.s.shards = {"pim": 10}
+		await press("Recruit")
+		Nav.screen.id = "pim"
+		Nav.screen.rank = 1
+		Nav.screen._fill()
+		await w(0.3)
+		await press("Recruit Pim")
+		await press("Yes")
 		await w(0.4)
-		await shot("52_bought")
 		await skip_talk()
-		check("bought", Game.s.heroes.size() == 7 and int(Game.s.marks) == 70)
+		check("recruited", Game.s.heroes.has("pim"))
+		await shot("52_recruit")
 		await press("LR")
-		await shot("53_shop_lr")
-		await press("Coin pouch")
-		await press("Pay")
-		check("coins", int(Game.s.coins) == 7000 and int(Game.s.marks) == 50)
+		await shot("53_recruit_lr")
+		await press("Back")
+		await press("Events")
+		await press("Claim")
+		check("claimed", int(Game.s.gold) == 5100)
+		for t in [["Daily Login", "a"], ["Growth Funds", "b"], ["Boss of the Day", "c"], ["Daily Forge", "d"], ["Featured Week", "e"], ["Money Tree", "f"], ["Black Market", "g"], ["Frog Bank", "h"]]:
+			await press(t[0])
+			await shot("60_" + t[1])
+		Events.shift = 86400 * 8
+		await press("Frog Bank")
+		await shot("60_i")
+		await press("1,000")
+		await press("Put in")
+		await press("Yes")
+		check("deposit", int(Game.s.gold) == 4100)
 		await Nav.go("ui/trials")
 		await w(0.4)
 		await shot("54_trials")
@@ -344,9 +398,31 @@ func climb() -> void:
 		await shot("57_fighter")
 		await hold(Db.skills.kagari_u.name, "57b_hold")
 		await hold(Db.passives.kagari_p.name, "57c_passive")
-		await Nav.go("ui/shop")
+		await Nav.go("ui/recruit")
 		await w(0.4)
-		await hold(Db.passives[Db.heroes[Nav.screen.id].passives[0]].name, "57d_shop")
+		await hold(Db.passives[Db.heroes[Nav.screen.id].passives[0]].name, "57d_recruit")
+	elif part == "d":
+		await w(1.0)
+		await Nav.go("ui/events", {"tab": "boss"})
+		await w(0.6)
+		await press("Prepare")
+		await shot("61_prepare")
+		await press("Fight")
+		await w(3.0)
+		await shot("61_boss")
+		await press("Skip")
+		await until_result()
+		await shot("61_end")
+		check("boss paid", int(Game.s.gold) == 20 and int(Game.s.tokens) > 0 and Events.boss_tries() == 2)
+		await press("Continue")
+		check("back at the events", Nav.screen.scene_file_path.contains("events") or Nav.screen.get_script().resource_path.contains("events"))
+		Game.s.dust = 60
+		await Nav.go("ui/fighter", {"id": "toma"})
+		await w(0.6)
+		await press("Raise")
+		await press("Raise", Nav.overlays.back())
+		check("star", Events.stars("toma") == 1)
+		await shot("62_star")
 	elif part == "b":
 		for h in ["pim", "kagari", "tamaki", "amane", "jinpei"]: Game.add_hero(h)
 		Game.s.team = []

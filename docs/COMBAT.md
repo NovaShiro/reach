@@ -16,7 +16,7 @@ The whole fight is worked out from a seed before the first frame and stored as a
 | Assault | 12% more damage dealt | +8 critical chance, +15 critical damage |
 | Support | 15% stronger healing and shields, +6 Resonance a turn | +8% Speed, +10 resistance |
 
-Class and row are separate: anyone can stand anywhere. Ordinary attacks reach only the front-most row still standing. Piercing attacks reach any row. While someone stands in front, row-wide and team-wide attacks do 15% less to the rows behind.
+Class and row are separate: anyone can stand anywhere, but your team has only one Vanguard place (three Assault, three Support). Ordinary attacks reach only the front-most row still standing. Piercing attacks reach any row. While someone stands in front, row-wide and team-wide attacks do 15% less to the rows behind.
 
 ## Damage
 `Attack x skill x upgrade x 1.9 x Attack / (Attack + Defence)`, then multiplied by:
@@ -122,7 +122,7 @@ Fighters help each other in four ways: they help a row, their aura favours an el
 
 Survival builds teams from the fighters themselves, rarer ones later. Health, Resonance and fallen fighters carry over; effects do not. Bellmarks are paid once a week at 3, 6, 10, 15, 20 and 25 wins.
 
-The shop sells every fighter who does not join through the story, at a fixed price and with no chance involved: R 30, SR 80, SSR 250, UR 600, LR 1,500.
+Fighters who do not join through the story are recruited with shards (R 10, SR 25, SSR 60, UR 120), or 6,000 Gold for an LR. Each star adds 6% health, attack and defence, up to five. Prices, events and the calendar live in `data/events.json` and `src/core/events.gd`.
 
 Simulated win rates on Keeper floors at the Keeper's own level, no equipment: the story team wins most up to floor 80 and none of 90 and 100; a UR team 41% and 16%; an LR team 83% and 83%.
 
