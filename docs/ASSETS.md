@@ -10,3 +10,7 @@
 | three.js, three-vrm, esbuild (build tools only, not in the game) | npm | MIT |
 
 Nothing from Bleach or Bleach Online is used.
+
+## Added for the 60-fighter roster (in progress)
+- Base bodies `Vita.vrm`, `Vivi.vrm`, `Sendagaya_Shibu.vrm`: licence field in each file says CC0.
+- Outfits, weapons, wings, halos and other ornaments: made in code for this project (`tools/models/char2.js`, `gods.js`, `roster.js`).

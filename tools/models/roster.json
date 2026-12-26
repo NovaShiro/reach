@@ -1,0 +1,6513 @@
+[
+{
+"id": "pim",
+"name": "Pim Okabe",
+"title": "Noodle Runner",
+"rarity": "R",
+"tone": "ember",
+"class": "assault",
+"role": "runner",
+"fem": false,
+"body": "HairSample_Male",
+"st": "sword",
+"hair": "#6b3a22",
+"hairS": "#462616",
+"eye": "#d9822b",
+"weapon": {
+"t": "katana",
+"col": "#b9bec6",
+"edge": "#ffd8b2",
+"trim": "#f2d9a6",
+"grip": "#291d18"
+},
+"robe": {
+"main": "#b8462f",
+"inner": "#f7e8ca",
+"trim": "#f2d9a6",
+"skirt": "#843222",
+"skFade": "#cd7e6d",
+"sash": "#3a2a22",
+"motif": "flame",
+"mc": "#f5e2bc",
+"short": 0.02
+},
+"head": "band",
+"hairdo": "none",
+"extras": [],
+"bio": "Delivers ramen faster than the Hush can swallow the order. Has never spilled a bowl, only a few secrets.",
+"lines": [
+"Order up!",
+"Still hot, promise."
+],
+"skills": [
+{
+"id": "pim_1",
+"name": "Ladle Cut",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "pim_2",
+"name": "Hot Delivery",
+"desc": "Deals 140% physical damage to the weakest enemy.",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "weakest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.4,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": true,
+"cd": 2
+},
+{
+"id": "pim_3",
+"name": "Broth Splash",
+"desc": "Deals 90% spirit damage to a row of enemies. 40% chance to inflict Burn on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.4
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": false,
+"cd": 3
+},
+{
+"id": "pim_u",
+"name": "Lunch Rush",
+"desc": "Deals 250% physical damage to the nearest enemy. Applies Haste on self for 2 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 2.5,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0,
+"to": "self"
+}
+],
+"anim": "attack",
+"fx": "fire_pillar",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Quick Feet",
+"desc": "Starts fights already moving."
+},
+{
+"name": "Regular Customers",
+"desc": "Townsfolk slip him rumours and dumplings."
+}
+],
+"fxNote": "A spinning dash leaves a ring of steaming orange arcs."
+},
+{
+"id": "ume",
+"name": "Ume Tachibana",
+"title": "Plum Seller",
+"rarity": "R",
+"tone": "dawn",
+"class": "support",
+"role": "herbalist",
+"fem": true,
+"body": "Darkness_Shibu",
+"st": "staff",
+"hair": "#4a2a3a",
+"hairS": "#301b26",
+"eye": "#c95f8a",
+"weapon": {
+"t": "staff",
+"col": "#b9bec6",
+"edge": "#fff8d8",
+"trim": "#fff1e0",
+"grip": "#552939"
+},
+"robe": {
+"main": "#e9a3b5",
+"inner": "#fff7ec",
+"trim": "#fff1e0",
+"skirt": "#a87582",
+"skFade": "#f0bfcb",
+"sash": "#7a3b52",
+"motif": "petal",
+"mc": "#fff4e8",
+"short": 0.02
+},
+"head": "flower",
+"hairdo": "bun",
+"extras": [],
+"bio": "Sells pickled plums that can wake anyone from anything. She will not explain the recipe.",
+"lines": [
+"Eat first, fight after.",
+"Too sour? Good."
+],
+"skills": [
+{
+"id": "ume_1",
+"name": "Stick Tap",
+"desc": "Deals 80% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.8,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "spark",
+"move": false
+},
+{
+"id": "ume_2",
+"name": "Pickled Plum",
+"desc": "Heals the ally with the lowest HP % (130% power).",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.3
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 2
+},
+{
+"id": "ume_3",
+"name": "Sour Face",
+"desc": "Deals 110% spirit damage to the nearest enemy. 70% chance to inflict ATK Down on the nearest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "atk_down",
+"turns": 2,
+"chance": 0.7
+}
+],
+"anim": "cast",
+"fx": "spark",
+"move": false,
+"cd": 3
+},
+{
+"id": "ume_u",
+"name": "Grandmother's Jar",
+"desc": "Heals all allies (140% power). Cleanses 1 debuff(s) from all allies.",
+"kind": "ult",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.4
+},
+{
+"do": "cleanse",
+"count": 1
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Home Remedy",
+"desc": "Knows a cure for most bad days."
+},
+{
+"name": "Haggler",
+"desc": "Never pays full price."
+}
+],
+"fxNote": "A giant clay jar tips over and plum blossoms wash across the party."
+},
+{
+"id": "kanta",
+"name": "Kanta Mori",
+"title": "Night Watchman",
+"rarity": "R",
+"tone": "stone",
+"class": "vanguard",
+"role": "watchman",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "scythe",
+"hair": "#2e2a28",
+"hairS": "#1e1b1a",
+"eye": "#8a7a55",
+"weapon": {
+"t": "spear",
+"col": "#b9bec6",
+"edge": "#ece7dc",
+"trim": "#c9b98f",
+"grip": "#24221e"
+},
+"robe": {
+"main": "#5d6b5a",
+"inner": "#dfd5bc",
+"trim": "#c9b98f",
+"skirt": "#434d41",
+"skFade": "#8e978c",
+"sash": "#33302b",
+"motif": "diamond",
+"mc": "#d6caab",
+"short": 0.02,
+"pad": "#706e6b",
+"padN": 1
+},
+"head": "kasa",
+"hairdo": "none",
+"extras": [],
+"bio": "Calls the hours through streets that forget what time it is. Sleeps only on alternate Tuesdays.",
+"lines": [
+"Past your bedtime.",
+"All is well. Mostly."
+],
+"skills": [
+{
+"id": "kanta_1",
+"name": "Pole Jab",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "kanta_2",
+"name": "Halt There",
+"desc": "Deals 110% physical damage to the nearest enemy. Applies Taunt on self for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0,
+"to": "self"
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": true,
+"cd": 2
+},
+{
+"id": "kanta_3",
+"name": "Plant Feet",
+"desc": "Shields self for 12% HP. Applies Guard on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.12
+},
+{
+"do": "status",
+"id": "guard",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "kanta_u",
+"name": "Curfew",
+"desc": "Deals 130% physical damage to a row of enemies. 40% chance to inflict Stun on a row of enemies for 1 turn(s).",
+"kind": "ult",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.3,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.4
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Light Sleeper",
+"desc": "Hard to catch off guard."
+},
+{
+"name": "Lantern Route",
+"desc": "Knows every shortcut in Kanedera."
+}
+],
+"fxNote": "He slams the spear butt and a row of stone posts erupts."
+},
+{
+"id": "sayo",
+"name": "Sayo Kirihara",
+"title": "Paper Folder",
+"rarity": "R",
+"tone": "gale",
+"class": "support",
+"role": "trickster",
+"fem": true,
+"body": "HairSample_Female",
+"st": "sword",
+"hair": "#1f2a3a",
+"hairS": "#141b26",
+"eye": "#6fb3b8",
+"weapon": {
+"t": "fan",
+"col": "#b9bec6",
+"edge": "#e4fff2",
+"trim": "#f4f1e8",
+"grip": "#293f45"
+},
+"robe": {
+"main": "#7fa7a0",
+"inner": "#f8f7f1",
+"trim": "#f4f1e8",
+"skirt": "#5b7873",
+"skFade": "#a5c1bc",
+"sash": "#3b5a63",
+"motif": "diamond",
+"mc": "#f7f4ee",
+"short": 0.02
+},
+"head": "none",
+"hairdo": "twin",
+"extras": [],
+"bio": "Folds wishes into cranes and charges by the wing. The cranes sometimes come back with replies.",
+"lines": [
+"Hold still, you're wrinkled.",
+"Fold, don't tear."
+],
+"skills": [
+{
+"id": "sayo_1",
+"name": "Crease",
+"desc": "Deals 85% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.85,
+"type": "spirit"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "sayo_2",
+"name": "Paper Cranes",
+"desc": "Deals 100% spirit damage to a random enemy. 60% chance to inflict Mark on a random enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "random"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "mark",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 2
+},
+{
+"id": "sayo_3",
+"name": "Folded Luck",
+"desc": "Applies Haste on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "sayo_u",
+"name": "Thousand Folds",
+"desc": "Deals 130% spirit damage to all enemies. 60% chance to inflict Slow on all enemies for 2 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.3,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Steady Hands",
+"desc": "Never drops a stitch or a crease."
+},
+{
+"name": "Spare Paper",
+"desc": "Always has one more sheet."
+}
+],
+"fxNote": "A blizzard of white cranes spirals through the enemy side."
+},
+{
+"id": "daisu",
+"name": "Daisuke Ueno",
+"title": "Charcoal Burner",
+"rarity": "R",
+"tone": "ember",
+"class": "vanguard",
+"role": "woodcutter",
+"fem": false,
+"body": "HairSample_Male",
+"st": "heavy",
+"hair": "#1c1a19",
+"hairS": "#121110",
+"eye": "#e0662a",
+"weapon": {
+"t": "axe",
+"col": "#b9bec6",
+"edge": "#ffd8b2",
+"trim": "#c4763a",
+"grip": "#1d1816"
+},
+"robe": {
+"main": "#4a3b36",
+"inner": "#dcad89",
+"trim": "#c4763a",
+"skirt": "#352a27",
+"skFade": "#807672",
+"sash": "#2a2220",
+"motif": "flame",
+"mc": "#d3986b",
+"short": 0.02,
+"pad": "#6a6463",
+"padN": 1
+},
+"head": "none",
+"hairdo": "topknot",
+"extras": [],
+"bio": "Makes the charcoal that keeps the bell forge lit. Speaks softly because the kiln does the shouting.",
+"lines": [
+"Stand back, it's hot.",
+"Slow burn wins."
+],
+"skills": [
+{
+"id": "daisu_1",
+"name": "Chop",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "daisu_2",
+"name": "Split the Log",
+"desc": "Deals 160% physical damage to the nearest enemy. 50% chance to inflict DEF Down on the nearest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "def_down",
+"turns": 2,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": true,
+"cd": 2
+},
+{
+"id": "daisu_3",
+"name": "Banked Coals",
+"desc": "Shields self for 10% HP. Applies Regen on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.1
+},
+{
+"do": "status",
+"id": "regen",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "daisu_u",
+"name": "Kiln Roar",
+"desc": "Deals 150% physical damage to a row of enemies. 60% chance to inflict Burn on a row of enemies for 2 turn(s).",
+"kind": "ult",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "fire_pillar",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Kiln Skin",
+"desc": "Used to worse heat than this."
+},
+{
+"name": "Early Riser",
+"desc": "Up before the rooster, grumbles less."
+}
+],
+"fxNote": "The axe head glows and a low wave of embers rolls across a row."
+},
+{
+"id": "shiho",
+"name": "Shiho Sugiura",
+"title": "Shell Diver",
+"rarity": "R",
+"tone": "tide",
+"class": "assault",
+"role": "diver",
+"fem": true,
+"body": "Sendagaya_Shino",
+"st": "scythe",
+"hair": "#123a4a",
+"hairS": "#0c2630",
+"eye": "#3fd0c9",
+"weapon": {
+"t": "spear",
+"col": "#b9bec6",
+"edge": "#dff4ff",
+"trim": "#d6f0ee",
+"grip": "#142c3b"
+},
+"robe": {
+"main": "#2f6f86",
+"inner": "#e6f6f5",
+"trim": "#d6f0ee",
+"skirt": "#225060",
+"skFade": "#6d9aaa",
+"sash": "#1d3f55",
+"motif": "wave",
+"mc": "#e0f4f2",
+"short": 0.02
+},
+"head": "goggles",
+"hairdo": "pony",
+"extras": [],
+"bio": "Dives the harbour for bells that sank with their names still inside. Holds her breath longer than a grudge.",
+"lines": [
+"Be right back up.",
+"Found one!"
+],
+"skills": [
+{
+"id": "shiho_1",
+"name": "Gaff Poke",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "shiho_2",
+"name": "Deep Breath",
+"desc": "Applies ATK Up on self for 3 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "atk_up",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "shiho_3",
+"name": "Riptide Thrust",
+"desc": "Deals 100% physical damage to a lane of enemies, piercing.",
+"kind": "skill",
+"category": "piercing",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "lane",
+"pierce": true
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "ice",
+"move": true,
+"cd": 3
+},
+{
+"id": "shiho_u",
+"name": "Pearl Surge",
+"desc": "Deals 280% physical damage to the strongest enemy. 70% chance to inflict Bleed on the strongest enemy for 2 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 2.8,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 2,
+"chance": 0.7
+}
+],
+"anim": "attack",
+"fx": "ice_storm",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Long Lungs",
+"desc": "Stays calm under pressure."
+},
+{
+"name": "Finders Keepers",
+"desc": "Spots shiny things first."
+}
+],
+"fxNote": "She dives into the floor and bursts up beneath the foe in a column of water."
+},
+{
+"id": "yohei",
+"name": "Yohei Kanda",
+"title": "Kite Maker",
+"rarity": "R",
+"tone": "gale",
+"class": "assault",
+"role": "archer",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "sword",
+"hair": "#5a4632",
+"hairS": "#3a2e20",
+"eye": "#77c06a",
+"weapon": {
+"t": "bow",
+"col": "#b9bec6",
+"edge": "#e4fff2",
+"trim": "#e8dca8",
+"grip": "#212c1d"
+},
+"robe": {
+"main": "#6d8f4e",
+"inner": "#f1eacb",
+"trim": "#e8dca8",
+"skirt": "#4e6738",
+"skFade": "#99b183",
+"sash": "#2f3f2a",
+"motif": "diamond",
+"mc": "#eee5be",
+"short": 0.02
+},
+"head": "band",
+"hairdo": "pony",
+"extras": [],
+"bio": "His kites carry messages over streets where voices vanish. Most of them are love letters he did not write.",
+"lines": [
+"Wind's good today.",
+"Mind the string."
+],
+"skills": [
+{
+"id": "yohei_1",
+"name": "Loose String",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false
+},
+{
+"id": "yohei_2",
+"name": "High Wind Shot",
+"desc": "Deals 140% physical damage to a rear enemy.",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "rear",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.4,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 2
+},
+{
+"id": "yohei_3",
+"name": "Kite Line",
+"desc": "Deals 110% physical damage to the fastest enemy. 50% chance to inflict Root on the fastest enemy for 1 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "fastest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "root",
+"turns": 1,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 3
+},
+{
+"id": "yohei_u",
+"name": "Festival Volley",
+"desc": "Deals 140% physical damage to all enemies.",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.4,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Weather Eye",
+"desc": "Reads a breeze before it arrives."
+},
+{
+"name": "Spare Twine",
+"desc": "Ties up loose ends."
+}
+],
+"fxNote": "A painted kite unfurls overhead and rains green-tailed arrows."
+},
+{
+"id": "ringo",
+"name": "Ringo Hayase",
+"title": "Candy Hawker",
+"rarity": "R",
+"tone": "dawn",
+"class": "support",
+"role": "cheerleader",
+"fem": true,
+"body": "Victoria_Rubin",
+"st": "sword",
+"hair": "#c2562e",
+"hairS": "#7e381e",
+"eye": "#f0b429",
+"weapon": {
+"t": "parasol",
+"col": "#b9bec6",
+"edge": "#fff8d8",
+"trim": "#d9455f",
+"grip": "#552029"
+},
+"robe": {
+"main": "#f4c04f",
+"inner": "#e88f9f",
+"trim": "#d9455f",
+"skirt": "#b08a39",
+"skFade": "#f7d384",
+"sash": "#7a2e3a",
+"motif": "petal",
+"mc": "#e27487",
+"short": 0.02
+},
+"head": "none",
+"hairdo": "twin",
+"extras": [],
+"bio": "Spins candy so sweet the Hush once stopped to sniff it. She counts that as a victory.",
+"lines": [
+"One each, no shoving!",
+"Sweet, right?"
+],
+"skills": [
+{
+"id": "ringo_1",
+"name": "Parasol Poke",
+"desc": "Deals 80% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.8,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "ringo_2",
+"name": "Sugar Rush",
+"desc": "Applies Haste on the ally with the lowest HP % for 2 turn(s). Applies ATK Up on the ally with the lowest HP % for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "atk_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "ringo_3",
+"name": "Sticky Toffee",
+"desc": "Deals 110% physical damage to the nearest enemy. 80% chance to inflict Slow on the nearest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "spark",
+"move": true,
+"cd": 3
+},
+{
+"id": "ringo_u",
+"name": "Festival Treats",
+"desc": "Heals all allies (110% power). Applies ATK Up on all allies for 2 turn(s).",
+"kind": "ult",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.1
+},
+{
+"do": "status",
+"id": "atk_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Sweet Tooth",
+"desc": "Keeps emergency candy."
+},
+{
+"name": "Loud Voice",
+"desc": "Very hard to silence at parties."
+}
+],
+"fxNote": "Her parasol spins and scatters glowing sweets over the party."
+},
+{
+"id": "genji",
+"name": "Genji Aoyama",
+"title": "Retired Guard",
+"rarity": "R",
+"tone": "stone",
+"class": "vanguard",
+"role": "bulwark",
+"fem": false,
+"body": "HairSample_Male",
+"st": "heavy",
+"hair": "#9a958c",
+"hairS": "#64615b",
+"eye": "#6a5a48",
+"weapon": {
+"t": "hammer",
+"col": "#b9bec6",
+"edge": "#ece7dc",
+"trim": "#b59b63",
+"grip": "#292521"
+},
+"robe": {
+"main": "#6e665c",
+"inner": "#d3c3a1",
+"trim": "#b59b63",
+"skirt": "#4f4942",
+"skFade": "#9a948d",
+"sash": "#3b352f",
+"motif": "diamond",
+"mc": "#c8b48a",
+"short": 0.02,
+"pad": "#76726d",
+"padN": 1
+},
+"head": "none",
+"hairdo": "topknot",
+"extras": [],
+"bio": "Retired three times and came back three times. His knees object to all of it.",
+"lines": [
+"In my day we had manners.",
+"Sit down, youngster."
+],
+"skills": [
+{
+"id": "genji_1",
+"name": "Old Swing",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "genji_2",
+"name": "Lecture",
+"desc": "Deals 110% physical damage to the nearest enemy. Applies Taunt on self for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0,
+"to": "self"
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": true,
+"cd": 2
+},
+{
+"id": "genji_3",
+"name": "Stiff Back",
+"desc": "Applies DEF Up on self for 3 turn(s). Applies Counter on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "def_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "counter",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "genji_u",
+"name": "Back In My Day",
+"desc": "Deals 150% physical damage to a row of enemies. 50% chance to inflict Stun on a row of enemies for 1 turn(s).",
+"kind": "ult",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Seen It All",
+"desc": "Little surprises him."
+},
+{
+"name": "Creaky Joints",
+"desc": "Predicts rain accurately."
+}
+],
+"fxNote": "A huge overhead blow cracks the ground in a straight line."
+},
+{
+"id": "mayu",
+"name": "Mayu Fujisawa",
+"title": "Well Keeper",
+"rarity": "R",
+"tone": "tide",
+"class": "support",
+"role": "water healer",
+"fem": true,
+"body": "Vita",
+"st": "staff",
+"hair": "#24334f",
+"hairS": "#172133",
+"eye": "#7fb8f0",
+"weapon": {
+"t": "staff",
+"col": "#b9bec6",
+"edge": "#dff4ff",
+"trim": "#eef6ff",
+"grip": "#1e2c47"
+},
+"robe": {
+"main": "#6b93c4",
+"inner": "#f5faff",
+"trim": "#eef6ff",
+"skirt": "#4d6a8d",
+"skFade": "#97b3d6",
+"sash": "#2b3f66",
+"motif": "wave",
+"mc": "#f2f8ff",
+"short": 0.02
+},
+"head": "none",
+"hairdo": "bun",
+"extras": [],
+"bio": "Tends the town well, where forgotten names sometimes float up. She writes each one down.",
+"lines": [
+"Drink slowly.",
+"I remember you."
+],
+"skills": [
+{
+"id": "mayu_1",
+"name": "Ripple",
+"desc": "Deals 85% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.85,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "ice",
+"move": false
+},
+{
+"id": "mayu_2",
+"name": "Cool Draught",
+"desc": "Heals the ally with the lowest HP % (140% power).",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.4
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 2
+},
+{
+"id": "mayu_3",
+"name": "Rinse",
+"desc": "Cleanses 2 debuff(s) from the ally with the lowest HP %. Shields the ally with the lowest HP % for 8% HP.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "cleanse",
+"count": 2
+},
+{
+"do": "shield",
+"hp": 0.08
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "mayu_u",
+"name": "Overflowing Well",
+"desc": "Restores 18% HP to all allies. Applies Regen on all allies for 2 turn(s).",
+"kind": "ult",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal_pct",
+"pct": 0.18
+},
+{
+"do": "status",
+"id": "regen",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Clear Water",
+"desc": "Her head stays cool."
+},
+{
+"name": "Name Ledger",
+"desc": "Never forgets a face twice."
+}
+],
+"fxNote": "A ring of clear water rises around the party and falls as soft rain."
+},
+{
+"id": "tetsu",
+"name": "Tetsuo Baba",
+"title": "Tinker",
+"rarity": "R",
+"tone": "ember",
+"class": "assault",
+"role": "bombardier",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "heavy",
+"hair": "#3d2b1f",
+"hairS": "#281c14",
+"eye": "#ff8a3d",
+"weapon": {
+"t": "hammer",
+"col": "#b9bec6",
+"edge": "#ffd8b2",
+"trim": "#d0a15a",
+"grip": "#291e1a"
+},
+"robe": {
+"main": "#80553b",
+"inner": "#e3c79c",
+"trim": "#d0a15a",
+"skirt": "#5c3d2a",
+"skFade": "#a68876",
+"sash": "#3a2b25",
+"motif": "flame",
+"mc": "#dcb883",
+"short": 0.02
+},
+"head": "goggles",
+"hairdo": "none",
+"extras": [],
+"bio": "Repairs clocks, bells and anything that stands still long enough. About half of it works better afterwards.",
+"lines": [
+"Probably safe!",
+"Cover your ears."
+],
+"skills": [
+{
+"id": "tetsu_1",
+"name": "Wrench Whack",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "tetsu_2",
+"name": "Popper Charm",
+"desc": "Deals 100% spirit damage to a random enemy. 50% chance to inflict Burn on a random enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "random"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": false,
+"cd": 2
+},
+{
+"id": "tetsu_3",
+"name": "Overclock",
+"desc": "Applies Crit Up on self for 3 turn(s). Applies Haste on self for 3 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "crit_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "haste",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "tetsu_u",
+"name": "Big Firework",
+"desc": "Deals 150% spirit damage to all enemies. 50% chance to inflict Burn on all enemies for 2 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "fire_pillar",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Spare Parts",
+"desc": "Pockets full of springs."
+},
+{
+"name": "Singed Brows",
+"desc": "Unbothered by sparks."
+}
+],
+"fxNote": "A crooked rocket loops overhead and bursts into a huge coloured bloom."
+},
+{
+"id": "kiku",
+"name": "Kiku Nakahara",
+"title": "Grave Tender",
+"rarity": "R",
+"tone": "dusk",
+"class": "support",
+"role": "hexer",
+"fem": true,
+"body": "Vivi",
+"st": "scythe",
+"hair": "#2a2035",
+"hairS": "#1b1522",
+"eye": "#b184e0",
+"weapon": {
+"t": "scythe",
+"col": "#b9bec6",
+"edge": "#ecdcff",
+"trim": "#cdbde6",
+"grip": "#191424"
+},
+"robe": {
+"main": "#5b4a74",
+"inner": "#e1d7f0",
+"trim": "#cdbde6",
+"skirt": "#423554",
+"skFade": "#8c809e",
+"sash": "#241c33",
+"motif": "moon",
+"mc": "#daceec",
+"short": 0.02
+},
+"head": "veil",
+"hairdo": "mane",
+"extras": [],
+"bio": "Sweeps the hillside graves and chats with whoever answers. They mostly want to know the price of rice.",
+"lines": [
+"Mind the flowers.",
+"Say hello nicely."
+],
+"skills": [
+{
+"id": "kiku_1",
+"name": "Weed Cut",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "kiku_2",
+"name": "Cold Offering",
+"desc": "Deals 120% spirit damage to the strongest enemy. 80% chance to inflict ATK Down on the strongest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "atk_down",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": true,
+"cd": 2
+},
+{
+"id": "kiku_3",
+"name": "Quiet Prayer",
+"desc": "Heals the ally with the lowest HP % (120% power).",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.2
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 3
+},
+{
+"id": "kiku_u",
+"name": "Evening Rites",
+"desc": "Deals 130% spirit damage to all enemies. 70% chance to inflict DEF Down on all enemies for 2 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.3,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "def_down",
+"turns": 2,
+"chance": 0.7
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Good Listener",
+"desc": "The departed confide in her."
+},
+{
+"name": "Calm Heart",
+"desc": "Does not scare."
+}
+],
+"fxNote": "Violet fireflies rise from the ground and drift through the enemy ranks."
+},
+{
+"id": "shun",
+"name": "Shunpei Doi",
+"title": "Rickshaw Puller",
+"rarity": "R",
+"tone": "gale",
+"class": "assault",
+"role": "sprinter",
+"fem": false,
+"body": "HairSample_Male",
+"st": "scythe",
+"hair": "#22201f",
+"hairS": "#161514",
+"eye": "#8fd6c0",
+"weapon": {
+"t": "halberd",
+"col": "#b9bec6",
+"edge": "#e4fff2",
+"trim": "#e6e0c8",
+"grip": "#1b2926"
+},
+"robe": {
+"main": "#3f7d6e",
+"inner": "#f0ecde",
+"trim": "#e6e0c8",
+"skirt": "#2d5a4f",
+"skFade": "#79a49a",
+"sash": "#263a37",
+"motif": "wave",
+"mc": "#ece8d6",
+"short": 0.02
+},
+"head": "band",
+"hairdo": "none",
+"extras": [],
+"bio": "Knows every street, including two that are no longer on the map. Charges extra for those.",
+"lines": [
+"Hop on, or hop aside!",
+"Nearly there!"
+],
+"skills": [
+{
+"id": "shun_1",
+"name": "Shaft Bump",
+"desc": "Deals 90% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "shun_2",
+"name": "Full Tilt",
+"desc": "Deals 150% physical damage to a rear enemy.",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "rear",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true,
+"cd": 2
+},
+{
+"id": "shun_3",
+"name": "Sharp Corner",
+"desc": "Deals 90% physical damage to a row of enemies. 60% chance to inflict Slow on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 3
+},
+{
+"id": "shun_u",
+"name": "No Brakes",
+"desc": "Deals 160% physical damage to a lane of enemies, piercing. Applies Haste on self for 2 turn(s).",
+"kind": "ult",
+"category": "piercing",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "lane",
+"pierce": true
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0,
+"to": "self"
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Iron Calves",
+"desc": "Tireless on any slope."
+},
+{
+"name": "Street Sense",
+"desc": "Never lost, only early."
+}
+],
+"fxNote": "He charges the whole lane in a blur of teal wind."
+},
+{
+"id": "tamae",
+"name": "Tamae Shiraishi",
+"title": "Tea Mistress",
+"rarity": "R",
+"tone": "stone",
+"class": "support",
+"role": "steward",
+"fem": true,
+"body": "Sendagaya_Shibu",
+"st": "staff",
+"hair": "#3a2a20",
+"hairS": "#261b15",
+"eye": "#a7b86a",
+"weapon": {
+"t": "lantern",
+"col": "#b9bec6",
+"edge": "#ece7dc",
+"trim": "#efe6cc",
+"grip": "#363423"
+},
+"robe": {
+"main": "#8a9465",
+"inner": "#f5f0e0",
+"trim": "#efe6cc",
+"skirt": "#636b49",
+"skFade": "#adb493",
+"sash": "#4d4a32",
+"motif": "petal",
+"mc": "#f3ecd9",
+"short": 0.02
+},
+"head": "none",
+"hairdo": "bun",
+"extras": [],
+"bio": "Runs the teahouse where quarrels go to cool down. Nobody has ever finished an argument there.",
+"lines": [
+"Sit. Breathe. Sip.",
+"Manners, please."
+],
+"skills": [
+{
+"id": "tamae_1",
+"name": "Steam Puff",
+"desc": "Deals 80% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.8,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "rock",
+"move": false
+},
+{
+"id": "tamae_2",
+"name": "Strong Brew",
+"desc": "Heals the ally with the lowest HP % (100% power). Applies ATK Up on the ally with the lowest HP % for 2 turn(s).",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.0
+},
+{
+"do": "status",
+"id": "atk_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 2
+},
+{
+"id": "tamae_3",
+"name": "Hearth Ward",
+"desc": "Shields all allies for 7% HP.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.07
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "tamae_u",
+"name": "The Long Ceremony",
+"desc": "Shields all allies for 14% HP. Cleanses 1 debuff(s) from all allies.",
+"kind": "ult",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.14
+},
+{
+"do": "cleanse",
+"count": 1
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Perfect Pour",
+"desc": "Never spills."
+},
+{
+"name": "Town Gossip",
+"desc": "Hears everything by noon."
+}
+],
+"fxNote": "Steam from a great iron kettle hardens into translucent shields."
+},
+{
+"id": "hayato",
+"name": "Hayato Mizuki",
+"title": "Rain Courier",
+"rarity": "SR",
+"tone": "tide",
+"class": "assault",
+"role": "duelist",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "sword",
+"hair": "#1d2c4a",
+"hairS": "#131d30",
+"eye": "#58c4ff",
+"weapon": {
+"t": "katana",
+"col": "#b9bec6",
+"edge": "#dff4ff",
+"trim": "#cfe9ff",
+"grip": "#0e192b",
+"dual": true
+},
+"robe": {
+"main": "#2c5a8c",
+"inner": "#e2f2ff",
+"trim": "#cfe9ff",
+"skirt": "#204165",
+"skFade": "#6b8cae",
+"sash": "#14243d",
+"motif": "wave",
+"mc": "#dbeeff",
+"short": 0.04,
+"coat": "#14243d",
+"coatFade": "#4c739d",
+"coatL": 0.6
+},
+"head": "kasa",
+"hairdo": "pony",
+"extras": [
+"ribbon"
+],
+"bio": "Carries letters between bell towers and has read none of them. Rain follows him, which is bad for the letters.",
+"lines": [
+"Signed, sealed, soaked.",
+"Stay dry if you can."
+],
+"skills": [
+{
+"id": "hayato_1",
+"name": "Twin Drizzle",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "hayato_2",
+"name": "Downpour Step",
+"desc": "Deals 170% physical damage to a rear enemy.",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "rear",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "ice",
+"move": true,
+"cd": 2
+},
+{
+"id": "hayato_3",
+"name": "Puddle Mirror",
+"desc": "Applies Counter on self for 2 turn(s). Applies Crit Up on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "counter",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "crit_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "hayato_u",
+"name": "Monsoon Delivery",
+"desc": "Deals 300% physical damage to the weakest enemy. 80% chance to inflict Slow on the weakest enemy for 2 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "weakest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 3.0,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "ice_storm",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Slick Footing",
+"desc": "Moves easily on wet stone."
+},
+{
+"name": "Sealed Lips",
+"desc": "Keeps every secret he has not read."
+}
+],
+"fxNote": "Twin blades carve an X of water while rain freezes mid-fall around the target."
+},
+{
+"id": "koharu",
+"name": "Koharu Endo",
+"title": "Bell Polisher",
+"rarity": "SR",
+"tone": "dawn",
+"class": "vanguard",
+"role": "warden",
+"fem": true,
+"body": "Darkness_Shibu",
+"st": "heavy",
+"hair": "#8a5a2a",
+"hairS": "#5a3a1b",
+"eye": "#ffd76a",
+"weapon": {
+"t": "great",
+"col": "#b9bec6",
+"edge": "#fff8d8",
+"trim": "#fff6dd",
+"grip": "#553b19"
+},
+"robe": {
+"main": "#e8b85a",
+"inner": "#fffaeb",
+"trim": "#fff6dd",
+"skirt": "#a78441",
+"skFade": "#efcd8c",
+"sash": "#7a5424",
+"motif": "diamond",
+"mc": "#fff8e6",
+"short": 0.04,
+"coat": "#7a5424",
+"coatFade": "#ebc373",
+"coatL": 0.6
+},
+"head": "band",
+"hairdo": "pony",
+"extras": [
+"faulds"
+],
+"bio": "Polishes the great bells until they remember their own voices. Her blade is just as spotless.",
+"lines": [
+"Hold still, you're tarnished.",
+"There, good as new."
+],
+"skills": [
+{
+"id": "koharu_1",
+"name": "Broad Sweep",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "koharu_2",
+"name": "Mirror Shine",
+"desc": "Applies Taunt on self for 2 turn(s). Shields self for 12% HP.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "shield",
+"hp": 0.12
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "koharu_3",
+"name": "Gleaming Arc",
+"desc": "Deals 100% physical damage to a row of enemies. 50% chance to inflict DEF Down on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "def_down",
+"turns": 2,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "spark",
+"move": false,
+"cd": 3
+},
+{
+"id": "koharu_u",
+"name": "Daybreak Polish",
+"desc": "Deals 170% physical damage to a row of enemies. Applies ATK Up on all allies for 2 turn(s).",
+"kind": "ult",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "atk_up",
+"turns": 2,
+"chance": 1.0,
+"to": "allies"
+}
+],
+"anim": "attack",
+"fx": "spark",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Elbow Grease",
+"desc": "Stubborn about stains and enemies."
+},
+{
+"name": "Bright Side",
+"desc": "Cheerful under strain."
+}
+],
+"fxNote": "A mirror-bright blade throws a fan of golden light across a row."
+},
+{
+"id": "rokuro",
+"name": "Rokuro Ishida",
+"title": "Tombstone Carver",
+"rarity": "SR",
+"tone": "stone",
+"class": "vanguard",
+"role": "breaker",
+"fem": false,
+"body": "HairSample_Male",
+"st": "heavy",
+"hair": "#4b4641",
+"hairS": "#312e2a",
+"eye": "#d0b060",
+"weapon": {
+"t": "axe",
+"col": "#b9bec6",
+"edge": "#ece7dc",
+"trim": "#cfc3a5",
+"grip": "#24221f"
+},
+"robe": {
+"main": "#77706a",
+"inner": "#e2dbc9",
+"trim": "#cfc3a5",
+"skirt": "#56514c",
+"skFade": "#a09b97",
+"sash": "#34302c",
+"motif": "diamond",
+"mc": "#dbd2bc",
+"short": 0.04,
+"coat": "#34302c",
+"coatFade": "#8b8580",
+"coatL": 0.6,
+"pad": "#716e6b",
+"padN": 1
+},
+"head": "band",
+"hairdo": "topknot",
+"extras": [
+"orbit_stones"
+],
+"bio": "Carves names deep enough that the Hush breaks its teeth on them. Spells very carefully.",
+"lines": [
+"Hold that pose.",
+"Carved and done."
+],
+"skills": [
+{
+"id": "rokuro_1",
+"name": "Chisel Chop",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "rokuro_2",
+"name": "Engrave",
+"desc": "Deals 150% physical damage to the strongest enemy. Applies Mark on the strongest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "mark",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": true,
+"cd": 2
+},
+{
+"id": "rokuro_3",
+"name": "Granite Skin",
+"desc": "Applies DEF Up on self for 3 turn(s). Applies Counter on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "def_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "counter",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "rokuro_u",
+"name": "Epitaph",
+"desc": "Deals 270% physical damage to the strongest enemy. 60% chance to inflict Stun on the strongest enemy for 1 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 2.7,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Deep Cuts",
+"desc": "His marks do not fade."
+},
+{
+"name": "Patient Work",
+"desc": "Never rushes a letter."
+}
+],
+"fxNote": "Glowing characters chisel themselves in the air and drop as a stone slab."
+},
+{
+"id": "ayaka",
+"name": "Ayaka Tennoji",
+"title": "Firework Heiress",
+"rarity": "SR",
+"tone": "ember",
+"class": "assault",
+"role": "artillery",
+"fem": true,
+"body": "HairSample_Female",
+"st": "sword",
+"hair": "#a8322d",
+"hairS": "#6d201d",
+"eye": "#ffb347",
+"weapon": {
+"t": "bow",
+"col": "#b9bec6",
+"edge": "#ffd8b2",
+"trim": "#ffe2a8",
+"grip": "#1e1229"
+},
+"robe": {
+"main": "#c7362f",
+"inner": "#ffeecb",
+"trim": "#ffe2a8",
+"skirt": "#8f2722",
+"skFade": "#d8726d",
+"sash": "#2b1a3a",
+"motif": "flame",
+"mc": "#ffe9be",
+"short": 0.04,
+"coat": "#2b1a3a",
+"coatFade": "#cf544e",
+"coatL": 0.6
+},
+"head": "flower",
+"hairdo": "twin",
+"extras": [
+"orbit_orbs"
+],
+"bio": "Heir to a firework house that was told to be quieter. She took it personally.",
+"lines": [
+"Look up!",
+"Louder? Gladly."
+],
+"skills": [
+{
+"id": "ayaka_1",
+"name": "Spark Arrow",
+"desc": "Deals 95% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "spirit"
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": false
+},
+{
+"id": "ayaka_2",
+"name": "Willow Shell",
+"desc": "Deals 110% spirit damage to a row of enemies. 60% chance to inflict Burn on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": false,
+"cd": 2
+},
+{
+"id": "ayaka_3",
+"name": "Short Fuse",
+"desc": "Applies ATK Up on self for 3 turn(s). Applies Crit Up on self for 3 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "atk_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "crit_up",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "ayaka_u",
+"name": "Summer Finale",
+"desc": "Deals 170% spirit damage to all enemies. 60% chance to inflict Burn on all enemies for 2 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "fire_pillar",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Showwoman",
+"desc": "Performs best with an audience."
+},
+{
+"name": "Dry Powder",
+"desc": "Always prepared."
+}
+],
+"fxNote": "Her arrow splits into layered fireworks that bloom over every enemy."
+},
+{
+"id": "sora",
+"name": "Sora Nishikawa",
+"title": "Windmill Girl",
+"rarity": "SR",
+"tone": "gale",
+"class": "support",
+"role": "enabler",
+"fem": true,
+"body": "Sendagaya_Shino",
+"st": "sword",
+"hair": "#2f5d50",
+"hairS": "#1f3c34",
+"eye": "#aef2d0",
+"weapon": {
+"t": "fan",
+"col": "#b9bec6",
+"edge": "#e4fff2",
+"trim": "#ffffff",
+"grip": "#1f4a4a",
+"dual": true
+},
+"robe": {
+"main": "#8fcfb4",
+"inner": "#ffffff",
+"trim": "#ffffff",
+"skirt": "#679582",
+"skFade": "#b1ddca",
+"sash": "#2d6a6a",
+"motif": "wave",
+"mc": "#ffffff",
+"short": 0.04,
+"coat": "#2d6a6a",
+"coatFade": "#a0d6bf",
+"coatL": 0.6
+},
+"head": "none",
+"hairdo": "twin",
+"extras": [
+"ribbon"
+],
+"bio": "Keeps the hill windmills turning so the bells can ring by themselves. Gets dizzy on purpose.",
+"lines": [
+"Round and round!",
+"Catch the wind!"
+],
+"skills": [
+{
+"id": "sora_1",
+"name": "Breeze Flick",
+"desc": "Deals 90% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "spirit"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "sora_2",
+"name": "Tailwind",
+"desc": "Applies Haste on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "sora_3",
+"name": "Spin Cycle",
+"desc": "Deals 100% spirit damage to a random enemy. 80% chance to inflict Slow on a random enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "random"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 3
+},
+{
+"id": "sora_u",
+"name": "Great Gust",
+"desc": "Deals 130% spirit damage to all enemies. Grants 15 energy to all allies.",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.3,
+"type": "spirit"
+},
+{
+"do": "energy",
+"amount": 15,
+"to": "allies"
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Light Step",
+"desc": "Hard to pin down."
+},
+{
+"name": "Cheerful Spin",
+"desc": "Lifts everyone's mood."
+}
+],
+"fxNote": "Two fans whirl into a pinwheel tornado."
+},
+{
+"id": "jinpei",
+"name": "Jinpei Sakaki",
+"title": "Masked Performer",
+"rarity": "SR",
+"tone": "dusk",
+"class": "assault",
+"role": "phantom",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "sword",
+"hair": "#141018",
+"hairS": "#0d0a10",
+"eye": "#ff5d8f",
+"weapon": {
+"t": "fan",
+"col": "#b9bec6",
+"edge": "#ecdcff",
+"trim": "#e8c46a",
+"grip": "#120b19",
+"dual": true
+},
+"robe": {
+"main": "#3a2048",
+"inner": "#f1dca6",
+"trim": "#e8c46a",
+"skirt": "#2a1734",
+"skFade": "#75637f",
+"sash": "#1a1024",
+"motif": "moon",
+"mc": "#eed38f",
+"short": 0.04,
+"coat": "#1a1024",
+"coatFade": "#584163",
+"coatL": 0.6
+},
+"head": "oni",
+"hairdo": "mane",
+"extras": [
+"cape"
+],
+"bio": "Dances the old festival plays and has forgotten which face is his. The audience prefers the red one.",
+"lines": [
+"Places, everyone.",
+"Take your bow."
+],
+"skills": [
+{
+"id": "jinpei_1",
+"name": "Stage Cut",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "jinpei_2",
+"name": "Curtain Drop",
+"desc": "Deals 150% physical damage to an enemy support. 80% chance to inflict Silence on an enemy support for 1 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "support",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "silence",
+"turns": 1,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": true,
+"cd": 2
+},
+{
+"id": "jinpei_3",
+"name": "Changing Masks",
+"desc": "Applies Crit Up on self for 3 turn(s). Applies Haste on self for 3 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "crit_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "haste",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "jinpei_u",
+"name": "Final Act",
+"desc": "Deals 310% physical damage to the enemy with the lowest HP %.",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 3.1,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Stage Presence",
+"desc": "Draws every eye."
+},
+{
+"name": "Quick Change",
+"desc": "Never in one mood long."
+}
+],
+"fxNote": "Masks circle the target, then he strikes through them in violet and rose."
+},
+{
+"id": "chiyo",
+"name": "Chiyo Hasegawa",
+"title": "Bridge Nun",
+"rarity": "SR",
+"tone": "dawn",
+"class": "support",
+"role": "cleric",
+"fem": true,
+"body": "Victoria_Rubin",
+"st": "scythe",
+"hair": "#e6d8c0",
+"hairS": "#968c7d",
+"eye": "#e89a5a",
+"weapon": {
+"t": "halberd",
+"col": "#b9bec6",
+"edge": "#fff8d8",
+"trim": "#c65b3a",
+"grip": "#3f3429"
+},
+"robe": {
+"main": "#f1e6d2",
+"inner": "#dd9d89",
+"trim": "#c65b3a",
+"skirt": "#aea697",
+"skFade": "#f5eee0",
+"sash": "#5a4a3a",
+"motif": "petal",
+"mc": "#d4846b",
+"short": 0.04,
+"coat": "#5a4a3a",
+"coatFade": "#f3ead9",
+"coatL": 0.6
+},
+"head": "veil",
+"hairdo": "none",
+"extras": [
+"halo_ring"
+],
+"bio": "Guards the red bridge and blesses anyone crossing, invited or not. Her blessings are very loud.",
+"lines": [
+"Cross safely.",
+"Blessings, like it or not!"
+],
+"skills": [
+{
+"id": "chiyo_1",
+"name": "Temple Tap",
+"desc": "Deals 85% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.85,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "chiyo_2",
+"name": "Mercy Verse",
+"desc": "Heals the ally with the lowest HP % (150% power). Cleanses 1 debuff(s) from the ally with the lowest HP %.",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.5
+},
+{
+"do": "cleanse",
+"count": 1
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 2
+},
+{
+"id": "chiyo_3",
+"name": "Stand Behind Me",
+"desc": "Shields all allies for 8% HP.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.08
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "chiyo_u",
+"name": "Sunrise Sutra",
+"desc": "Heals all allies (180% power). Applies DEF Up on all allies for 2 turn(s).",
+"kind": "ult",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.8
+},
+{
+"do": "status",
+"id": "def_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Steadfast",
+"desc": "Does not give ground."
+},
+{
+"name": "Early Prayers",
+"desc": "Awake and serene before dawn."
+}
+],
+"fxNote": "A ring of light opens above the bridge and pours warm gold on allies."
+},
+{
+"id": "isamu",
+"name": "Isamu Tokita",
+"title": "Dock Wrestler",
+"rarity": "SR",
+"tone": "tide",
+"class": "vanguard",
+"role": "brawler",
+"fem": false,
+"body": "HairSample_Male",
+"st": "scythe",
+"hair": "#20303a",
+"hairS": "#151f26",
+"eye": "#8ee0e0",
+"weapon": {
+"t": "oar",
+"col": "#b9bec6",
+"edge": "#dff4ff",
+"trim": "#e7d3a1",
+"grip": "#142127"
+},
+"robe": {
+"main": "#31606c",
+"inner": "#f1e5c7",
+"trim": "#e7d3a1",
+"skirt": "#23454e",
+"skFade": "#6f9098",
+"sash": "#1c2f38",
+"motif": "wave",
+"mc": "#eddeb8",
+"short": 0.04,
+"coat": "#1c2f38",
+"coatFade": "#507882",
+"coatL": 0.6,
+"pad": "#606d74",
+"padN": 1
+},
+"head": "none",
+"hairdo": "bun",
+"extras": [
+"faulds"
+],
+"bio": "Unloads ships all day and wrestles for fun all evening. Cries at weddings and boat launches.",
+"lines": [
+"Come on, give me a push!",
+"Heave ho!"
+],
+"skills": [
+{
+"id": "isamu_1",
+"name": "Oar Slap",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "isamu_2",
+"name": "Undertow",
+"desc": "Deals 120% physical damage to a rear enemy. 60% chance to inflict Root on a rear enemy for 1 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "rear",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "root",
+"turns": 1,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "ice",
+"move": true,
+"cd": 2
+},
+{
+"id": "isamu_3",
+"name": "Belly Laugh",
+"desc": "Applies Taunt on self for 2 turn(s). Applies Regen on self for 3 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "regen",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "isamu_u",
+"name": "Tidal Toss",
+"desc": "Deals 160% physical damage to a row of enemies. 50% chance to inflict Stun on a row of enemies for 1 turn(s).",
+"kind": "ult",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "ice_storm",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Barrel Chest",
+"desc": "Takes a hit and grins."
+},
+{
+"name": "Soft Heart",
+"desc": "Looks after strays."
+}
+],
+"fxNote": "He sweeps the oar and a breaking wave lifts a whole row off its feet."
+},
+{
+"id": "michiru",
+"name": "Michiru Onda",
+"title": "Moth Collector",
+"rarity": "SR",
+"tone": "dusk",
+"class": "support",
+"role": "afflictor",
+"fem": true,
+"body": "Vita",
+"st": "staff",
+"hair": "#3b2f4a",
+"hairS": "#261f30",
+"eye": "#d7f06a",
+"weapon": {
+"t": "lantern",
+"col": "#b9bec6",
+"edge": "#ecdcff",
+"trim": "#e5e2b8",
+"grip": "#1f192d"
+},
+"robe": {
+"main": "#6a5a86",
+"inner": "#efeed4",
+"trim": "#e5e2b8",
+"skirt": "#4c4160",
+"skFade": "#978caa",
+"sash": "#2c2440",
+"motif": "moon",
+"mc": "#ece9ca",
+"short": 0.04,
+"coat": "#2c2440",
+"coatFade": "#807398",
+"coatL": 0.6
+},
+"head": "goggles",
+"hairdo": "mane",
+"extras": [
+"wings_moth"
+],
+"bio": "Studies the pale moths that feed on lost memories. She has named every one of them.",
+"lines": [
+"Shh, they're resting.",
+"Aren't they lovely?"
+],
+"skills": [
+{
+"id": "michiru_1",
+"name": "Dust Flick",
+"desc": "Deals 90% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false
+},
+{
+"id": "michiru_2",
+"name": "Sleeping Dust",
+"desc": "Deals 100% spirit damage to the strongest enemy. 60% chance to inflict Stun on the strongest enemy for 1 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.6
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false,
+"cd": 2
+},
+{
+"id": "michiru_3",
+"name": "Powder Cloud",
+"desc": "Deals 90% spirit damage to a row of enemies. 80% chance to inflict Poison on a row of enemies for 3 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.9,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "poison",
+"turns": 3,
+"chance": 0.8
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false,
+"cd": 3
+},
+{
+"id": "michiru_u",
+"name": "Midnight Swarm",
+"desc": "Deals 140% spirit damage to all enemies. 80% chance to inflict Poison on all enemies for 3 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.4,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "poison",
+"turns": 3,
+"chance": 0.8
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Night Owl",
+"desc": "Sharpest after dark."
+},
+{
+"name": "Field Notes",
+"desc": "Records every weakness."
+}
+],
+"fxNote": "Her lantern opens and a cloud of glowing moths engulfs the enemy."
+},
+{
+"id": "kosuke",
+"name": "Kosuke Amano",
+"title": "Lightning-Scarred Roofer",
+"rarity": "SR",
+"tone": "gale",
+"class": "assault",
+"role": "skirmisher",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "scythe",
+"hair": "#d8d2c4",
+"hairS": "#8c887f",
+"eye": "#9fd8ff",
+"weapon": {
+"t": "spear",
+"col": "#b9bec6",
+"edge": "#e4fff2",
+"trim": "#e9e3a0",
+"grip": "#181d26"
+},
+"robe": {
+"main": "#44566a",
+"inner": "#f2eec6",
+"trim": "#e9e3a0",
+"skirt": "#313e4c",
+"skFade": "#7c8997",
+"sash": "#222a36",
+"motif": "diamond",
+"mc": "#eeeab8",
+"short": 0.04,
+"coat": "#222a36",
+"coatFade": "#606f80",
+"coatL": 0.6
+},
+"head": "goggles",
+"hairdo": "mane",
+"extras": [
+"ribbon"
+],
+"bio": "Fell off every roof in town and bounced each time. Now he jumps on purpose.",
+"lines": [
+"Look out below!",
+"Nailed it."
+],
+"skills": [
+{
+"id": "kosuke_1",
+"name": "Roof Nail",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "kosuke_2",
+"name": "Leap From Eaves",
+"desc": "Deals 170% physical damage to a rear enemy.",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "rear",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true,
+"cd": 2
+},
+{
+"id": "kosuke_3",
+"name": "Loose Tiles",
+"desc": "Deals 100% physical damage to a row of enemies. 60% chance to inflict Bleed on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 3
+},
+{
+"id": "kosuke_u",
+"name": "Ridgeline Dive",
+"desc": "Deals 290% physical damage to the fastest enemy. 50% chance to inflict Stun on the fastest enemy for 1 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "fastest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 2.9,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Cat Landing",
+"desc": "Recovers balance fast."
+},
+{
+"name": "High Ground",
+"desc": "Likes to see trouble coming."
+}
+],
+"fxNote": "He vanishes upward and crashes down as a pale streak of wind."
+},
+{
+"id": "hisame",
+"name": "Hisame Kurogane",
+"title": "Frost Calligrapher",
+"rarity": "SSR",
+"tone": "tide",
+"class": "support",
+"role": "control mage",
+"fem": true,
+"body": "Vivi",
+"st": "staff",
+"hair": "#dfeaf5",
+"hairS": "#91989f",
+"eye": "#5aa9ff",
+"weapon": {
+"t": "staff",
+"col": "#bfe9ff",
+"edge": "#dff4ff",
+"trim": "#e8f4ff",
+"grip": "#6481a2"
+},
+"robe": {
+"main": "#2b3d6b",
+"inner": "#f1f8ff",
+"trim": "#e8f4ff",
+"skirt": "#1f2c4d",
+"skFade": "#6b7797",
+"sash": "#8fb8e8",
+"motif": "wave",
+"mc": "#eef7ff",
+"short": 0.06,
+"coat": "#8fb8e8",
+"coatFade": "#4b5a81",
+"coatL": 0.75,
+"trim2": "#f2f9ff",
+"pad": "#e8f4ff",
+"padN": 2
+},
+"head": "crown",
+"hairdo": "mane",
+"extras": [
+"orbit_orbs",
+"cape"
+],
+"bio": "Writes characters that freeze whatever they name. Her own name she keeps unfinished, just in case.",
+"lines": [
+"Hold that stroke.",
+"Read it and shiver."
+],
+"skills": [
+{
+"id": "hisame_1",
+"name": "Cold Stroke",
+"desc": "Deals 95% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "ice",
+"move": false
+},
+{
+"id": "hisame_2",
+"name": "Character: Still",
+"desc": "Deals 150% spirit damage to the strongest enemy. 70% chance to inflict Freeze on the strongest enemy for 1 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "freeze",
+"turns": 1,
+"chance": 0.7
+}
+],
+"anim": "cast",
+"fx": "ice",
+"move": false,
+"cd": 2
+},
+{
+"id": "hisame_3",
+"name": "Flowing Script",
+"desc": "Deals 110% spirit damage to a row of enemies. 90% chance to inflict Slow on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.9
+}
+],
+"anim": "cast",
+"fx": "ice",
+"move": false,
+"cd": 3
+},
+{
+"id": "hisame_u",
+"name": "The Last Brushline",
+"desc": "Deals 170% spirit damage to all enemies. 45% chance to inflict Freeze on all enemies for 1 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "freeze",
+"turns": 1,
+"chance": 0.45
+}
+],
+"anim": "cast",
+"fx": "ice_storm",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Steady Wrist",
+"desc": "Her script never wavers."
+},
+{
+"name": "Cold Ink",
+"desc": "Unhurried even in chaos."
+}
+],
+"fxNote": "A colossal brushstroke of ice crosses the sky and shatters into snow."
+},
+{
+"id": "raizo",
+"name": "Raizo Magami",
+"title": "Ash Ronin",
+"rarity": "SSR",
+"tone": "ember",
+"class": "assault",
+"role": "berserker",
+"fem": false,
+"body": "HairSample_Male",
+"st": "heavy",
+"hair": "#c9c2bc",
+"hairS": "#837e7a",
+"eye": "#ff4a22",
+"weapon": {
+"t": "great",
+"col": "#ffb066",
+"edge": "#ffd8b2",
+"trim": "#e05a2a",
+"grip": "#0d0909"
+},
+"robe": {
+"main": "#2a1d1d",
+"inner": "#ec9c7f",
+"trim": "#e05a2a",
+"skirt": "#1e1515",
+"skFade": "#6a6161",
+"sash": "#120d0d",
+"motif": "flame",
+"mc": "#e8835f",
+"short": 0.06,
+"coat": "#120d0d",
+"coatFade": "#4a3f3f",
+"coatL": 0.75,
+"trim2": "#eea48a",
+"pad": "#e05a2a",
+"padN": 2,
+"plate": "#b34822"
+},
+"head": "none",
+"hairdo": "mane",
+"extras": [
+"cape",
+"faulds"
+],
+"bio": "Owes money in every district and pays it off one monster at a time. The sums are not going down.",
+"lines": [
+"Put it on my tab.",
+"Debt collected."
+],
+"skills": [
+{
+"id": "raizo_1",
+"name": "Cinder Cleave",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "raizo_2",
+"name": "Burn the Debt",
+"desc": "Applies ATK Up on self for 3 turn(s). Applies Crit Up on self for 3 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "atk_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "crit_up",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "raizo_3",
+"name": "Ash Fang",
+"desc": "Deals 180% physical damage to the nearest enemy. 80% chance to inflict Burn on the nearest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": true,
+"cd": 3
+},
+{
+"id": "raizo_u",
+"name": "Nothing Left Unpaid",
+"desc": "Deals 320% physical damage to the strongest enemy. Applies Burn on the strongest enemy for 3 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 3.2,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "fire_pillar",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Stubborn Ember",
+"desc": "Fights harder when cornered."
+},
+{
+"name": "Empty Purse",
+"desc": "Travels very light."
+}
+],
+"fxNote": "His blade sheds a tower of grey ash that ignites from the inside."
+},
+{
+"id": "suiren",
+"name": "Suiren Kagami",
+"title": "Mirror Dancer",
+"rarity": "SSR",
+"tone": "dawn",
+"class": "support",
+"role": "tempo",
+"fem": true,
+"body": "Sendagaya_Shibu",
+"st": "sword",
+"hair": "#f3d9a0",
+"hairS": "#9e8d68",
+"eye": "#ff8fb0",
+"weapon": {
+"t": "fan",
+"col": "#fff0b0",
+"edge": "#fff8d8",
+"trim": "#e0a93f",
+"grip": "#984a61",
+"dual": true
+},
+"robe": {
+"main": "#fbe9d0",
+"inner": "#eccb8c",
+"trim": "#e0a93f",
+"skirt": "#b5a896",
+"skFade": "#fcf0de",
+"sash": "#d96a8a",
+"motif": "petal",
+"mc": "#e8be6f",
+"short": 0.06,
+"coat": "#d96a8a",
+"coatFade": "#fcecd7",
+"coatL": 0.75,
+"trim2": "#eed095",
+"pad": "#e0a93f",
+"padN": 2
+},
+"head": "crown",
+"hairdo": "bun",
+"extras": [
+"ribbon",
+"orbit_petals"
+],
+"bio": "Dances before the shrine mirrors, and her reflections keep time a beat ahead. She lets them lead.",
+"lines": [
+"Follow my step.",
+"Once more, with light."
+],
+"skills": [
+{
+"id": "suiren_1",
+"name": "Glint",
+"desc": "Deals 95% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "spirit"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "suiren_2",
+"name": "Reflected Grace",
+"desc": "Applies ATK Up on all allies for 2 turn(s). Applies Crit Up on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "atk_up",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "crit_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "suiren_3",
+"name": "Dazzle",
+"desc": "Deals 100% spirit damage to a row of enemies. 80% chance to inflict ATK Down on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "atk_down",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "spark",
+"move": false,
+"cd": 3
+},
+{
+"id": "suiren_u",
+"name": "Hall of Mirrors",
+"desc": "Heals all allies (150% power). Applies Haste on all allies for 2 turn(s). Grants 20 energy to all allies.",
+"kind": "ult",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.5
+},
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "energy",
+"amount": 20
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Perfect Timing",
+"desc": "Never misses a cue."
+},
+{
+"name": "Radiant Poise",
+"desc": "Composed under any gaze."
+}
+],
+"fxNote": "A circle of tall mirrors rises and every reflection dances at once."
+},
+{
+"id": "ganpachi",
+"name": "Ganpachi Oyama",
+"title": "Mountain Abbot",
+"rarity": "SSR",
+"tone": "stone",
+"class": "vanguard",
+"role": "fortress",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "staff",
+"hair": "#5a5048",
+"hairS": "#3a342f",
+"eye": "#ffcf5a",
+"weapon": {
+"t": "staff",
+"col": "#d9cfb8",
+"edge": "#ece7dc",
+"trim": "#d8b56a",
+"grip": "#34261b"
+},
+"robe": {
+"main": "#7d5a3c",
+"inner": "#e8d3a6",
+"trim": "#d8b56a",
+"skirt": "#5a412b",
+"skFade": "#a48c76",
+"sash": "#4a3626",
+"motif": "diamond",
+"mc": "#e2c88f",
+"short": 0.06,
+"coat": "#4a3626",
+"coatFade": "#907359",
+"coatL": 0.75,
+"trim2": "#ead6ad",
+"pad": "#d8b56a",
+"padN": 2,
+"plate": "#ad9155"
+},
+"head": "kasa",
+"hairdo": "none",
+"extras": [
+"orbit_stones",
+"halo_ring"
+],
+"bio": "Came down from the mountain to complain about the noise, then stayed to protect it. He brought the mountain's temper with him.",
+"lines": [
+"Quiet. I am listening.",
+"The mountain says no."
+],
+"skills": [
+{
+"id": "ganpachi_1",
+"name": "Walking Staff",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "cast",
+"fx": "rock",
+"move": false
+},
+{
+"id": "ganpachi_2",
+"name": "Unmoved",
+"desc": "Applies Taunt on self for 2 turn(s). Shields self for 15% HP. Applies DEF Up on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "shield",
+"hp": 0.15
+},
+{
+"do": "status",
+"id": "def_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "ganpachi_3",
+"name": "Shelter of Stone",
+"desc": "Shields all allies for 10% HP.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.1
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "ganpachi_u",
+"name": "Mountain Answers",
+"desc": "Deals 150% spirit damage to all enemies. 40% chance to inflict Stun on all enemies for 1 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.5,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.4
+}
+],
+"anim": "cast",
+"fx": "rock",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Deep Roots",
+"desc": "Very hard to move."
+},
+{
+"name": "Long Silence",
+"desc": "Patience of a boulder."
+}
+],
+"fxNote": "A stone guardian face rises behind him and pounds the earth."
+},
+{
+"id": "tsukasa",
+"name": "Tsukasa Himura",
+"title": "Storm Falconer",
+"rarity": "SSR",
+"tone": "gale",
+"class": "assault",
+"role": "hunter",
+"fem": true,
+"body": "Darkness_Shibu",
+"st": "sword",
+"hair": "#27443c",
+"hairS": "#192c27",
+"eye": "#f5d65a",
+"weapon": {
+"t": "bow",
+"col": "#c9ffe6",
+"edge": "#e4fff2",
+"trim": "#e8f7c8",
+"grip": "#132421"
+},
+"robe": {
+"main": "#2f7a68",
+"inner": "#f1fade",
+"trim": "#e8f7c8",
+"skirt": "#22584b",
+"skFade": "#6da295",
+"sash": "#1b332f",
+"motif": "diamond",
+"mc": "#eef9d6",
+"short": 0.06,
+"coat": "#1b332f",
+"coatFade": "#4e8e7f",
+"coatL": 0.75,
+"trim2": "#f2fbe1",
+"pad": "#e8f7c8",
+"padN": 2
+},
+"head": "band",
+"hairdo": "pony",
+"extras": [
+"cape",
+"wings_feather"
+],
+"bio": "Her falcon fetches stolen sounds back from the clouds. It keeps the best ones.",
+"lines": [
+"Fly.",
+"Eyes up, prey down."
+],
+"skills": [
+{
+"id": "tsukasa_1",
+"name": "Fletched Gust",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false
+},
+{
+"id": "tsukasa_2",
+"name": "Falcon Mark",
+"desc": "Deals 120% physical damage to the strongest enemy. Applies Mark on the strongest enemy for 3 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "mark",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 2
+},
+{
+"id": "tsukasa_3",
+"name": "Stooping Strike",
+"desc": "Deals 180% physical damage to the enemy with the lowest HP %. 80% chance to inflict Bleed on the enemy with the lowest HP % for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": false,
+"cd": 3
+},
+{
+"id": "tsukasa_u",
+"name": "Sky Full of Talons",
+"desc": "Deals 180% physical damage to all enemies. 60% chance to inflict Bleed on all enemies for 2 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 2,
+"chance": 0.6
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Keen Sight",
+"desc": "Picks out the weak point."
+},
+{
+"name": "Old Partner",
+"desc": "Never hunts alone."
+}
+],
+"fxNote": "A vast wind-falcon spreads its wings and a storm of feathers falls."
+},
+{
+"id": "itoha",
+"name": "Itoha Nuibe",
+"title": "Thread Seamstress",
+"rarity": "SSR",
+"tone": "dusk",
+"class": "support",
+"role": "binder",
+"fem": true,
+"body": "HairSample_Female",
+"st": "scythe",
+"hair": "#4a1f3a",
+"hairS": "#301426",
+"eye": "#ff4f6d",
+"weapon": {
+"t": "scythe",
+"col": "#d9b8ff",
+"edge": "#ecdcff",
+"trim": "#f0c9d4",
+"grip": "#190b14"
+},
+"robe": {
+"main": "#5c2342",
+"inner": "#f6dfe5",
+"trim": "#f0c9d4",
+"skirt": "#421930",
+"skFade": "#8d657b",
+"sash": "#24101c",
+"motif": "moon",
+"mc": "#f4d6df",
+"short": 0.06,
+"coat": "#24101c",
+"coatFade": "#74445e",
+"coatL": 0.75,
+"trim2": "#f7e1e7",
+"pad": "#f0c9d4",
+"padN": 2
+},
+"head": "veil",
+"hairdo": "twin",
+"extras": [
+"ribbon",
+"tail"
+],
+"bio": "Sews torn memories back into their owners. Sometimes the seams show.",
+"lines": [
+"Hold still, one stitch.",
+"Snip."
+],
+"skills": [
+{
+"id": "itoha_1",
+"name": "Snip",
+"desc": "Deals 95% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "itoha_2",
+"name": "Red Stitch",
+"desc": "Deals 140% spirit damage to the strongest enemy. 80% chance to inflict Root on the strongest enemy for 1 turn(s). Applies Mark on the strongest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.4,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "root",
+"turns": 1,
+"chance": 0.8
+},
+{
+"do": "status",
+"id": "mark",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": true,
+"cd": 2
+},
+{
+"id": "itoha_3",
+"name": "Mend the Torn",
+"desc": "Heals the ally with the lowest HP % (160% power). Applies Regen on the ally with the lowest HP % for 3 turn(s).",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.6
+},
+{
+"do": "status",
+"id": "regen",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 3
+},
+{
+"id": "itoha_u",
+"name": "Cut Every Thread",
+"desc": "Deals 160% spirit damage to all enemies. 50% chance to inflict Silence on all enemies for 1 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "silence",
+"turns": 1,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Fine Needlework",
+"desc": "Precise to a hair."
+},
+{
+"name": "Thread Sense",
+"desc": "Feels a tug from across town."
+}
+],
+"fxNote": "Crimson threads web the field, then part in one sweep of the shears."
+},
+{
+"id": "teruhiko",
+"name": "Teruhiko Shinjo",
+"title": "Star Cartographer",
+"rarity": "SSR",
+"tone": "dawn",
+"class": "support",
+"role": "strategist",
+"fem": false,
+"body": "HairSample_Male",
+"st": "scythe",
+"hair": "#2a2f66",
+"hairS": "#1b1f42",
+"eye": "#ffe58a",
+"weapon": {
+"t": "spear",
+"col": "#fff0b0",
+"edge": "#fff8d8",
+"trim": "#e9cf7a",
+"grip": "#10132b"
+},
+"robe": {
+"main": "#343c7a",
+"inner": "#f2e2af",
+"trim": "#e9cf7a",
+"skirt": "#252b58",
+"skFade": "#7176a2",
+"sash": "#171b3d",
+"motif": "diamond",
+"mc": "#eedb9b",
+"short": 0.06,
+"coat": "#171b3d",
+"coatFade": "#52598e",
+"coatL": 0.75,
+"trim2": "#f3e5b6",
+"pad": "#e9cf7a",
+"padN": 2,
+"plate": "#baa662"
+},
+"head": "goggles",
+"hairdo": "pony",
+"extras": [
+"orbit_orbs",
+"cape"
+],
+"bio": "Charts the stars so lost people can find home. He still gets lost on the way to breakfast.",
+"lines": [
+"North is that way. Probably.",
+"The stars agree."
+],
+"skills": [
+{
+"id": "teruhiko_1",
+"name": "Compass Point",
+"desc": "Deals 95% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 0.95,
+"type": "spirit"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "teruhiko_2",
+"name": "Plot the Course",
+"desc": "Applies Haste on all allies for 2 turn(s). Applies Crit Up on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "haste",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "crit_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "teruhiko_3",
+"name": "Fixed Star",
+"desc": "Deals 160% spirit damage to the strongest enemy. 90% chance to inflict DEF Down on the strongest enemy for 2 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "def_down",
+"turns": 2,
+"chance": 0.9
+}
+],
+"anim": "attack",
+"fx": "spark",
+"move": true,
+"cd": 3
+},
+{
+"id": "teruhiko_u",
+"name": "Map of All Night",
+"desc": "Deals 170% spirit damage to all enemies. Applies Mark on all enemies for 2 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "mark",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "spark",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Big Picture",
+"desc": "Sees the whole field."
+},
+{
+"name": "Ink-Stained",
+"desc": "Always mid-sketch."
+}
+],
+"fxNote": "A star chart unrolls overhead and its constellations spear downward."
+},
+{
+"id": "kagari",
+"name": "Kagari Saiga",
+"title": "Kiln Saint",
+"rarity": "UR",
+"tone": "ember",
+"class": "assault",
+"role": "forge deity",
+"fem": true,
+"body": "Sendagaya_Shino",
+"st": "heavy",
+"hair": "#ffb070",
+"hairS": "#a67249",
+"eye": "#ffe070",
+"weapon": {
+"t": "hammer",
+"col": "#ffb066",
+"edge": "#ffd8b2",
+"trim": "#ffc24d",
+"grip": "#1d0a08"
+},
+"robe": {
+"main": "#8a1f18",
+"inner": "#ffda94",
+"trim": "#ffc24d",
+"skirt": "#631611",
+"skFade": "#ad625d",
+"sash": "#2a0f0c",
+"motif": "flame",
+"mc": "#ffd17a",
+"short": 0.03,
+"coat": "#2a0f0c",
+"coatFade": "#9c413b",
+"coatL": 0.92,
+"trim2": "#ffdd9d",
+"pad": "#ffc24d",
+"padN": 3,
+"plate": "#d9a541",
+"scarf": "#e6ca65"
+},
+"head": "crown",
+"hairdo": "mane",
+"extras": [
+"halo_ring",
+"orbit_orbs",
+"cape"
+],
+"bio": "The kiln's own flame took her as apprentice and never let go. She forges bells that can scream.",
+"lines": [
+"Strike while it sings.",
+"Be reforged."
+],
+"skills": [
+{
+"id": "kagari_1",
+"name": "Forge Strike",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "kagari_2",
+"name": "White Heat",
+"desc": "Deals 120% spirit damage to a row of enemies. 90% chance to inflict Burn on a row of enemies for 3 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 3,
+"chance": 0.9
+}
+],
+"anim": "attack",
+"fx": "fire",
+"move": false,
+"cd": 2
+},
+{
+"id": "kagari_3",
+"name": "Temper the Soul",
+"desc": "Applies ATK Up on all allies for 3 turn(s). Shields all allies for 8% HP.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "atk_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "shield",
+"hp": 0.08
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "kagari_u",
+"name": "Heart of the First Kiln",
+"desc": "Deals 180% spirit damage to all enemies. Applies Burn on all enemies for 3 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "burn",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "fire_pillar",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Living Forge",
+"desc": "Heat only sharpens her."
+},
+{
+"name": "Master's Mark",
+"desc": "Her work never cracks."
+}
+],
+"fxNote": "A blazing kiln gate opens behind her and a giant molten hammer falls."
+},
+{
+"id": "shirotae",
+"name": "Shirotae Yukimura",
+"title": "Glacier Bride",
+"rarity": "UR",
+"tone": "tide",
+"class": "support",
+"role": "frost queen",
+"fem": true,
+"body": "Victoria_Rubin",
+"st": "sword",
+"hair": "#f4fbff",
+"hairS": "#9fa3a6",
+"eye": "#6fe0ff",
+"weapon": {
+"t": "parasol",
+"col": "#bfe9ff",
+"edge": "#dff4ff",
+"trim": "#7fb6e6",
+"grip": "#29426b"
+},
+"robe": {
+"main": "#dff1fb",
+"inner": "#b2d3f0",
+"trim": "#7fb6e6",
+"skirt": "#a1aeb5",
+"skFade": "#e9f5fc",
+"sash": "#3a5f99",
+"motif": "wave",
+"mc": "#9fc8ec",
+"short": 0.03,
+"coat": "#3a5f99",
+"coatFade": "#e4f3fc",
+"coatL": 0.92,
+"trim2": "#b9d7f1",
+"pad": "#7fb6e6",
+"padN": 3,
+"plate": "#6c9bc4",
+"scarf": "#64cae6"
+},
+"head": "crown",
+"hairdo": "mane",
+"extras": [
+"wings_crystal",
+"halo_moon",
+"cape"
+],
+"bio": "Waits under a frozen lake for a name she promised to keep. She is patient, and very cold about it.",
+"lines": [
+"I keep my vows.",
+"Sleep in winter."
+],
+"skills": [
+{
+"id": "shirotae_1",
+"name": "Frost Petal",
+"desc": "Deals 100% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "shirotae_2",
+"name": "Veil of Winter",
+"desc": "Shields all allies for 12% HP. Cleanses 2 debuff(s) from all allies.",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "shield",
+"hp": 0.12
+},
+{
+"do": "cleanse",
+"count": 2
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "shirotae_3",
+"name": "Thin Ice",
+"desc": "Deals 120% spirit damage to a row of enemies. 55% chance to inflict Freeze on a row of enemies for 1 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "freeze",
+"turns": 1,
+"chance": 0.55
+}
+],
+"anim": "attack",
+"fx": "ice",
+"move": false,
+"cd": 3
+},
+{
+"id": "shirotae_u",
+"name": "Vow Beneath the Ice",
+"desc": "Deals 170% spirit damage to all enemies. Applies Slow on all enemies for 3 turn(s). 40% chance to inflict Freeze on all enemies for 1 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.7,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "freeze",
+"turns": 1,
+"chance": 0.4
+}
+],
+"anim": "attack",
+"fx": "ice_storm",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Unmelting",
+"desc": "Calm beyond reason."
+},
+{
+"name": "Kept Promise",
+"desc": "Never abandons a charge."
+}
+],
+"fxNote": "The parasol blooms into a crystal cathedral that splinters over the foe."
+},
+{
+"id": "fujin",
+"name": "Fujin Tachiarai",
+"title": "Gale Sovereign of Sails",
+"rarity": "UR",
+"tone": "gale",
+"class": "assault",
+"role": "sky captain",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "scythe",
+"hair": "#e8fff4",
+"hairS": "#97a69f",
+"eye": "#3dffc0",
+"weapon": {
+"t": "halberd",
+"col": "#c9ffe6",
+"edge": "#e4fff2",
+"trim": "#f2e6a6",
+"grip": "#092422"
+},
+"robe": {
+"main": "#146b62",
+"inner": "#f7f0ca",
+"trim": "#f2e6a6",
+"skirt": "#0e4d47",
+"skFade": "#5b9791",
+"sash": "#0d3330",
+"motif": "wave",
+"mc": "#f5ecbc",
+"short": 0.03,
+"coat": "#0d3330",
+"coatFade": "#37817a",
+"coatL": 0.92,
+"trim2": "#f8f1ce",
+"pad": "#f2e6a6",
+"padN": 3,
+"plate": "#cec48d",
+"scarf": "#37e6ad"
+},
+"head": "band",
+"hairdo": "mane",
+"extras": [
+"wings_feather",
+"cape",
+"orbit_orbs"
+],
+"bio": "Captained a ship that sailed off the sea and into the clouds. He is looking for his crew's names.",
+"lines": [
+"Hoist everything!",
+"The sky is wide."
+],
+"skills": [
+{
+"id": "fujin_1",
+"name": "Keel Cleave",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "fujin_2",
+"name": "Crosswind",
+"desc": "Deals 120% physical damage to a lane of enemies, piercing. 80% chance to inflict Slow on a lane of enemies, piercing for 2 turn(s).",
+"kind": "skill",
+"category": "piercing",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "lane",
+"pierce": true
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "slow",
+"turns": 2,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true,
+"cd": 2
+},
+{
+"id": "fujin_3",
+"name": "All Hands",
+"desc": "Applies Haste on all allies for 3 turn(s). Applies ATK Up on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "haste",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "atk_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "fujin_u",
+"name": "Sail the Sky Ocean",
+"desc": "Deals 180% physical damage to all enemies. 80% chance to inflict Bleed on all enemies for 3 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 3,
+"chance": 0.8
+}
+],
+"anim": "attack",
+"fx": "slash_big",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Sea Legs",
+"desc": "Never loses footing."
+},
+{
+"name": "Captain's Word",
+"desc": "Crews follow without asking."
+}
+],
+"fxNote": "A spectral sailing ship tears through the clouds and rams the enemy line."
+},
+{
+"id": "tamaki",
+"name": "Tamaki Iwakura",
+"title": "Crystal Matriarch",
+"rarity": "UR",
+"tone": "stone",
+"class": "vanguard",
+"role": "colossus",
+"fem": true,
+"body": "Vita",
+"st": "heavy",
+"hair": "#c7a8ff",
+"hairS": "#816da6",
+"eye": "#ff9ae0",
+"weapon": {
+"t": "great",
+"col": "#d9cfb8",
+"edge": "#ece7dc",
+"trim": "#f1d6ff",
+"grip": "#1d1630"
+},
+"robe": {
+"main": "#4b3a6e",
+"inner": "#f7e6ff",
+"trim": "#f1d6ff",
+"skirt": "#362a4f",
+"skFade": "#81759a",
+"sash": "#2a2044",
+"motif": "diamond",
+"mc": "#f4e0ff",
+"short": 0.03,
+"coat": "#2a2044",
+"coatFade": "#665884",
+"coatL": 0.92,
+"trim2": "#f7e8ff",
+"pad": "#f1d6ff",
+"padN": 3,
+"plate": "#cdb6d9",
+"scarf": "#e68bca"
+},
+"head": "crown",
+"hairdo": "bun",
+"extras": [
+"wings_crystal",
+"orbit_stones",
+"faulds"
+],
+"bio": "Grew a garden of crystal over a thousand quiet years. Intruders become part of the rockery.",
+"lines": [
+"Mind my garden.",
+"Endure."
+],
+"skills": [
+{
+"id": "tamaki_1",
+"name": "Facet Cut",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "tamaki_2",
+"name": "Prism Bulwark",
+"desc": "Applies Taunt on self for 2 turn(s). Shields self for 15% HP. Applies Counter on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "shield",
+"hp": 0.15
+},
+{
+"do": "status",
+"id": "counter",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "tamaki_3",
+"name": "Geode Burst",
+"desc": "Deals 120% physical damage to a row of enemies. 90% chance to inflict DEF Down on a row of enemies for 3 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.2,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "def_down",
+"turns": 3,
+"chance": 0.9
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": false,
+"cd": 3
+},
+{
+"id": "tamaki_u",
+"name": "Thousand-Year Bloom",
+"desc": "Deals 160% physical damage to all enemies. 45% chance to inflict Stun on all enemies for 1 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.45
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Ageless",
+"desc": "Unhurried and unshaken."
+},
+{
+"name": "Hard Facets",
+"desc": "Blows glance off."
+}
+],
+"fxNote": "Enormous violet crystals burst from the ground like opening flowers."
+},
+{
+"id": "kagero",
+"name": "Kagero Tsukumo",
+"title": "Hundred-Lantern Regent",
+"rarity": "UR",
+"tone": "dusk",
+"class": "support",
+"role": "yokai lord",
+"fem": false,
+"body": "HairSample_Male",
+"st": "staff",
+"hair": "#1b1030",
+"hairS": "#120a1f",
+"eye": "#b4ff5a",
+"weapon": {
+"t": "lantern",
+"col": "#d9b8ff",
+"edge": "#ecdcff",
+"trim": "#d9b4ff",
+"grip": "#0a0616"
+},
+"robe": {
+"main": "#2b1650",
+"inner": "#e8d2ff",
+"trim": "#d9b4ff",
+"skirt": "#1f103a",
+"skFade": "#6b5c84",
+"sash": "#0f0820",
+"motif": "moon",
+"mc": "#e2c7ff",
+"short": 0.03,
+"coat": "#0f0820",
+"coatFade": "#4b396a",
+"coatL": 0.92,
+"trim2": "#ead6ff",
+"pad": "#d9b4ff",
+"padN": 3,
+"plate": "#b899d9",
+"scarf": "#a2e651"
+},
+"head": "oni",
+"hairdo": "mane",
+"extras": [
+"orbit_orbs",
+"tail",
+"cape"
+],
+"bio": "Leads the night parade of forgotten household things. He is very strict about queueing.",
+"lines": [
+"Fall in line.",
+"The parade begins."
+],
+"skills": [
+{
+"id": "kagero_1",
+"name": "Wisp Lash",
+"desc": "Deals 100% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false
+},
+{
+"id": "kagero_2",
+"name": "Parade Orders",
+"desc": "Applies ATK Up on all allies for 3 turn(s). Grants 20 energy to all allies.",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "status",
+"id": "atk_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "energy",
+"amount": 20
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 2
+},
+{
+"id": "kagero_3",
+"name": "Haunting",
+"desc": "Deals 130% spirit damage to a random enemy. 70% chance to inflict Silence on a random enemy for 1 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "random"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.3,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "silence",
+"turns": 1,
+"chance": 0.7
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false,
+"cd": 3
+},
+{
+"id": "kagero_u",
+"name": "Night Parade",
+"desc": "Deals 180% spirit damage to all enemies. Applies ATK Down on all enemies for 3 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "spirit"
+},
+{
+"do": "status",
+"id": "atk_down",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "dark",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Old Authority",
+"desc": "Spirits obey him."
+},
+{
+"name": "Lost Property",
+"desc": "Takes in the discarded."
+}
+],
+"fxNote": "A procession of lantern spirits and living umbrellas stampedes across the field."
+},
+{
+"id": "amane",
+"name": "Amane Hoshizaki",
+"title": "Dawn Choir Maiden",
+"rarity": "UR",
+"tone": "dawn",
+"class": "support",
+"role": "miracle healer",
+"fem": true,
+"body": "Vivi",
+"st": "staff",
+"hair": "#fff0c2",
+"hairS": "#a69c7e",
+"eye": "#7fd4ff",
+"weapon": {
+"t": "staff",
+"col": "#fff0b0",
+"edge": "#fff8d8",
+"trim": "#ffcf4a",
+"grip": "#a26176"
+},
+"robe": {
+"main": "#fffaf0",
+"inner": "#ffe292",
+"trim": "#ffcf4a",
+"skirt": "#b8b4ad",
+"skFade": "#fffcf4",
+"sash": "#e88aa8",
+"motif": "petal",
+"mc": "#ffdb77",
+"short": 0.03,
+"coat": "#e88aa8",
+"coatFade": "#fffbf2",
+"coatL": 0.92,
+"trim2": "#ffe59b",
+"pad": "#ffcf4a",
+"padN": 3,
+"plate": "#d9b03f",
+"scarf": "#72bfe6"
+},
+"head": "crown",
+"hairdo": "twin",
+"extras": [
+"wings_feather",
+"halo_ring",
+"orbit_petals"
+],
+"bio": "Her voice is the one thing the Hush has never managed to take. It keeps trying.",
+"lines": [
+"Sing with me.",
+"I have your name."
+],
+"skills": [
+{
+"id": "amane_1",
+"name": "Clear Note",
+"desc": "Deals 100% spirit damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "spirit"
+}
+],
+"anim": "cast",
+"fx": "spark",
+"move": false
+},
+{
+"id": "amane_2",
+"name": "Harmony",
+"desc": "Heals all allies (130% power). Applies Regen on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal",
+"coef": 1.3
+},
+{
+"do": "status",
+"id": "regen",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cd": 2
+},
+{
+"id": "amane_3",
+"name": "Resolve",
+"desc": "Cleanses 2 debuff(s) from all allies. Applies DEF Up on all allies for 2 turn(s).",
+"kind": "skill",
+"category": "buff",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "cleanse",
+"count": 2
+},
+{
+"do": "status",
+"id": "def_up",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "amane_u",
+"name": "Song That Returns Names",
+"desc": "Restores 35% HP to all allies. Cleanses 3 debuff(s) from all allies. Grants 15 energy to all allies.",
+"kind": "ult",
+"category": "heal",
+"target": {
+"side": "ally",
+"pick": "lowest_pct",
+"shape": "all"
+},
+"effects": [
+{
+"do": "heal_pct",
+"pct": 0.35
+},
+{
+"do": "cleanse",
+"count": 3
+},
+{
+"do": "energy",
+"amount": 15
+}
+],
+"anim": "cast",
+"fx": "heal",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Unstolen Voice",
+"desc": "Speaks when others cannot."
+},
+{
+"name": "Warm Chorus",
+"desc": "Lifts tired hearts."
+}
+],
+"fxNote": "Golden wings unfold as rings of song carry floating names back to allies."
+},
+{
+"id": "shinogi",
+"name": "Shinogi Arakawa",
+"title": "Red Moon Executioner",
+"rarity": "UR",
+"tone": "dusk",
+"class": "assault",
+"role": "reaper duelist",
+"fem": false,
+"body": "Sakurada_Fumiriya",
+"st": "sword",
+"hair": "#e9e4ee",
+"hairS": "#97949b",
+"eye": "#ff2b4a",
+"weapon": {
+"t": "katana",
+"col": "#d9b8ff",
+"edge": "#ecdcff",
+"trim": "#d9a9b0",
+"grip": "#0e0407",
+"dual": true
+},
+"robe": {
+"main": "#3a0d18",
+"inner": "#e8cbd0",
+"trim": "#d9a9b0",
+"skirt": "#2a0911",
+"skFade": "#75565d",
+"sash": "#14060a",
+"motif": "moon",
+"mc": "#e2bec4",
+"short": 0.03,
+"coat": "#14060a",
+"coatFade": "#58313b",
+"coatL": 0.92,
+"trim2": "#ead0d4",
+"pad": "#d9a9b0",
+"padN": 3,
+"plate": "#b89096",
+"scarf": "#e62743"
+},
+"head": "foxears",
+"hairdo": "pony",
+"extras": [
+"halo_moon",
+"cape",
+"ribbon"
+],
+"bio": "Cuts only what the court of spirits has sentenced. He reads every appeal first.",
+"lines": [
+"Your sentence is read.",
+"No appeal."
+],
+"skills": [
+{
+"id": "shinogi_1",
+"name": "Crescent Pair",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "shinogi_2",
+"name": "Blood Tithe",
+"desc": "Deals 180% physical damage to the enemy with the lowest HP %. Applies Bleed on the enemy with the lowest HP % for 3 turn(s).",
+"kind": "skill",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "lowest_pct",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.8,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": true,
+"cd": 2
+},
+{
+"id": "shinogi_3",
+"name": "Red Focus",
+"desc": "Applies Crit Up on self for 3 turn(s). Applies Counter on self for 2 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "crit_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "counter",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "shinogi_u",
+"name": "Moonfall Sentence",
+"desc": "Deals 320% physical damage to the strongest enemy. Applies Bleed on the strongest enemy for 3 turn(s). Applies Mark on the strongest enemy for 2 turn(s).",
+"kind": "ult",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "strongest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 3.2,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "bleed",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "mark",
+"turns": 2,
+"chance": 1.0
+}
+],
+"anim": "attack",
+"fx": "dark",
+"move": true,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Exacting",
+"desc": "Strikes where it was promised."
+},
+{
+"name": "Night Court",
+"desc": "Answers to old law."
+}
+],
+"fxNote": "A red crescent fills the sky and two blades cross through it."
+},
+{
+"id": "tesshin",
+"name": "Tesshin Kumagai",
+"title": "Iron Bell Titan",
+"rarity": "UR",
+"tone": "stone",
+"class": "vanguard",
+"role": "juggernaut",
+"fem": false,
+"body": "HairSample_Male",
+"st": "heavy",
+"hair": "#2b2b30",
+"hairS": "#1c1c1f",
+"eye": "#ffb02e",
+"weapon": {
+"t": "hammer",
+"col": "#d9cfb8",
+"edge": "#ece7dc",
+"trim": "#e0a640",
+"grip": "#13151b"
+},
+"robe": {
+"main": "#3d4452",
+"inner": "#ecca8c",
+"trim": "#e0a640",
+"skirt": "#2c313b",
+"skFade": "#777c86",
+"sash": "#1b1e26",
+"motif": "diamond",
+"mc": "#e8bc70",
+"short": 0.03,
+"coat": "#1b1e26",
+"coatFade": "#5a606c",
+"coatL": 0.92,
+"trim2": "#eece96",
+"pad": "#e0a640",
+"padN": 3,
+"plate": "#be8d36",
+"scarf": "#e69e29"
+},
+"head": "oni",
+"hairdo": "topknot",
+"extras": [
+"faulds",
+"orbit_bells",
+"cape"
+],
+"bio": "Wears a temple bell's worth of iron and apologises to doorframes. When he rings, the Hush flinches.",
+"lines": [
+"Excuse me. Coming through.",
+"Hear this!"
+],
+"skills": [
+{
+"id": "tesshin_1",
+"name": "Toll Blow",
+"desc": "Deals 100% physical damage to the nearest enemy.",
+"kind": "basic",
+"category": "single",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "one"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.0,
+"type": "phys"
+}
+],
+"anim": "attack",
+"fx": "slash",
+"move": true
+},
+{
+"id": "tesshin_2",
+"name": "Ring the Iron",
+"desc": "Deals 110% physical damage to a row of enemies. 90% chance to inflict ATK Down on a row of enemies for 2 turn(s).",
+"kind": "skill",
+"category": "row",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "row"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.1,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "atk_down",
+"turns": 2,
+"chance": 0.9
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": false,
+"cd": 2
+},
+{
+"id": "tesshin_3",
+"name": "Bronze Body",
+"desc": "Applies Taunt on self for 2 turn(s). Applies DEF Up on self for 3 turn(s). Applies Regen on self for 3 turn(s).",
+"kind": "skill",
+"category": "defence",
+"target": {
+"side": "ally",
+"pick": "self",
+"shape": "one"
+},
+"effects": [
+{
+"do": "status",
+"id": "taunt",
+"turns": 2,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "def_up",
+"turns": 3,
+"chance": 1.0
+},
+{
+"do": "status",
+"id": "regen",
+"turns": 3,
+"chance": 1.0
+}
+],
+"anim": "cast",
+"fx": "buff",
+"move": false,
+"cd": 3
+},
+{
+"id": "tesshin_u",
+"name": "Peal of Ending Night",
+"desc": "Deals 160% physical damage to all enemies. 50% chance to inflict Stun on all enemies for 1 turn(s).",
+"kind": "ult",
+"category": "multi",
+"target": {
+"side": "enemy",
+"pick": "nearest",
+"shape": "all"
+},
+"effects": [
+{
+"do": "damage",
+"coef": 1.6,
+"type": "phys"
+},
+{
+"do": "status",
+"id": "stun",
+"turns": 1,
+"chance": 0.5
+}
+],
+"anim": "attack",
+"fx": "rock",
+"move": false,
+"cost": 100
+}
+],
+"passives": [
+{
+"name": "Iron Frame",
+"desc": "Built like a gatehouse."
+},
+{
+"name": "Gentle Giant",
+"desc": "Careful with small things."
+}
+],
+"fxNote": "A colossal iron bell drops over the field and rings out in golden shockwaves."
+}
+]

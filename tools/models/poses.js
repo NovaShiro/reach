@@ -20,6 +20,19 @@ staff:{idle:mk({sp:[.02,-.12,0],he:[.03,.15,0],...LG.stand,ra:[-.85,-.8,-.05],rf
  vic:mk({...LG.stand,he:[.04,.15,.12],ra:[-.85,-.8,-.05],rf:[-.55,-.05,.75],w:[-.1,1,.0],la:[.4,-.7,.4],lf:[-.35,.85,.45],exp:joy})},
 };
 ST.scythe={...ST.heavy,idle:mk({hy:-.03,sp:[.04,-.18,0],he:[0,.18,0],...LG.wide,ra:[-.45,-1,.2],rf:[.3,-.25,1],w:[-.3,.93,-.2],two:-.3,wface:[0,0,1]}),vic:mk({...LG.stand,he:[.03,.2,.08],ra:[-.45,-1,.1],rf:[-.1,-.1,1],w:[-.1,1,-.1],la:[.5,-1,0],lf:[.0,-1,.3],exp:joy})};
+LG.hover={L:[[.08,-1,.2],[.03,-1,-.28]],R:[[-.1,-1,.02],[-.05,-1,-.5]]};LG.throne={L:[[.12,-1,.3],[.03,-1,-.55]],R:[[-.1,-1,.1],[-.05,-1,-.55]]};
+const vary=(b,o)=>{const q={...b};for(const k in o)q[k]={...b[k],...o[k],rot:{...b[k].rot,...(o[k].rot||{})},v:{...b[k].v,...(o[k].v||{})}};return q};
+ST.fan=vary(ST.sword,{idle:{v:{ra:[-.62,-.72,.2],rf:[-.55,-.35,.75],w:[-.75,-.1,.5],la:[.6,-.9,.1],lf:[-.1,.1,1]},two:0,wface:[0,1,0]}});
+ST.parasol=vary(ST.sword,{idle:{v:{ra:[-.5,-.95,.15],rf:[.05,.45,1],w:[-.35,.8,-.62],la:[.5,-1,.1],lf:[-.1,-.35,.9]},two:0}});
+ST.lantern=vary(ST.staff,{idle:{v:{ra:[-.9,-.7,.05],rf:[-.6,.1,.75],w:[-.2,1,.06]},wface:[-1,0,.35]}});
+ST.bow=vary(ST.sword,{idle:{v:{ra:[-.85,-.55,.35],rf:[-.35,-.1,1],w:[-.12,1,.12]},two:0,wface:[-.3,0,1]}});
+ST.pole=vary(ST.scythe,{idle:{v:{ra:[-.95,-.65,.1],rf:[-.65,.0,.8],w:[-.16,1,.08],la:[.55,-.95,.05],lf:[.05,-.3,.95]},two:0,wface:[-1,0,.5]}});
+// The highest rank never stands on the ground.
+const hov={...LG.hover};
+ST.god={...ST.sword,idle:mk({hy:0,sp:[-.06,-.1,0],ch:[-.05,-.05,0],ne:[.03,.1,0],he:[.04,.12,0],...hov,ra:[-.85,-.62,.1],rf:[-.6,-.55,.6],w:[-.55,-.72,.42],la:[.85,-.35,.25],lf:[.35,.55,.75],sway:.26,wind:.75}),wind:{...ST.sword.wind},cast:mk({hy:.03,sp:[-.14,0,0],ch:[-.08,0,0],he:[-.14,.05,0],...LG.hover,ra:[-.85,.45,.3],rf:[-.35,1,.25],w:[-.12,1,.2],la:[.95,.2,.2],lf:[.7,.75,.35],exp:shout,sway:.42,wind:1.2}),vic:mk({...LG.throne,sp:[-.05,-.08,0],he:[0,.18,.06],ra:[-.8,-.6,.2],rf:[-.4,.25,.9],w:[-.35,.9,.2],la:[.6,-.6,.5],lf:[-.25,.7,.7],exp:joy,sway:.2,wind:.6})};
+ST.godheavy={...ST.heavy,idle:mk({hy:0,sp:[-.04,-.16,0],ch:[-.04,-.06,0],he:[.05,.18,0],...LG.hover,ra:[-.75,-.7,-.05],rf:[-.3,.35,.95],w:[-.42,.85,-.35],la:[.8,-.75,.05],lf:[.35,-.35,.9],sway:.26,wind:.75}),cast:ST.god.cast,vic:ST.god.vic};
+ST.godcast={...ST.staff,idle:mk({hy:0,sp:[-.05,-.05,0],he:[.05,.08,.03],...LG.throne,ra:[-.85,-.5,.15],rf:[-.4,.15,.9],w:[-.18,1,.08],la:[.75,-.55,.3],lf:[-.1,.6,.85],sway:.24,wind:.7,wface:[-1,0,.3]}),cast:ST.god.cast,vic:ST.god.vic};
+ST.godpole={...ST.scythe,idle:mk({hy:0,sp:[-.05,-.15,0],he:[.04,.16,0],...LG.hover,ra:[-.85,-.5,.0],rf:[-.45,.2,.85],w:[-.28,1,-.12],la:[.85,-.4,.2],lf:[.45,.45,.75],sway:.26,wind:.75,wface:[-1,0,.6]}),cast:ST.god.cast,vic:ST.god.vic};
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
@@ -54,7 +67,7 @@ function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.win
 const AT={attack:[0,.07,.14,.22,.33,.375,.41,.44,.467,.493,.52,.57,.66,.8,.9,1],attack2:[0,.1,.17,.2,.23,.26,.29,.33,.38,.46,.62,.8,1],cast:[0,.1,.2,.26,.32,.37,.42,.47,.55,.68,.8,.9,1]};
 const HIT={attack:10,attack2:7,cast:6},MHIT={attack:7,attack2:7,cast:4};
 function heroFrame(st,an,i){const S=ST[st];let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
- return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp}}
+ const g=st.startsWith('god'),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
 const MM={attack:[[0,{}],[.3,{lunge:-.5,open:.6},'out'],[.4,{lunge:-.55,open:.75}],[.55,{lunge:1,open:1},'in'],[.68,{lunge:.95,open:.35},'out'],[1,{}]],cast:[[0,{}],[.4,{open:1,lunge:-.15},'out'],[.7,{open:1.12,lunge:.1}],[1,{}]],hurt:[[0,{hurt:.7}],[.25,{hurt:1.1},'out'],[1,{}]],defeat:[[0,{hurt:.9}],[.8,{hurt:.1,down:1},'in'],[1,{down:.96}]]};
 function monFrame(an,i){const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);
