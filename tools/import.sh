@@ -23,4 +23,4 @@ print(len(todo),'pictures to import')
 P
 [ -n "$(ls "$T")" ] || { rm -rf "$T"; exit 0; }
 for w in "$T"/*/; do (cd "$w" || exit 1; grep -vE "^(GameTheme|theme/|run/main)" "$R/project.godot" | sed '/^\[autoload\]/,/^\[/{/^[A-Za-z]*="\*/d}' > project.godot; godot --headless --import >log.txt 2>&1; grep -iE "error" log.txt | head -5
- mkdir -p "$R/.godot/imported"; cp -p .godot/imported/* "$R/.godot/imported/"; (cd assets; find . -name "*.import" -exec cp --parents -p {} "$R/assets/" \;)) & done; wait; rm -rf "$T"
+ mkdir -p "$R/.godot/imported"; cp -p .godot/imported/* "$R/.godot/imported/"; (cd assets; find . -name "*.import" -exec cp --parents -p {} "$R/assets/" \;)) & done; wait; rm -rf "$T"; cd "$R"; python3 tools/import_note.py

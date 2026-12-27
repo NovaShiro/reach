@@ -375,7 +375,7 @@ func climb() -> void:
 		Game.s.tokens = 10
 		await press("Shop")
 		await shot("51_shop")
-		await press("Back")
+		await press("close")
 		Game.s.shards = {"pim": 10}
 		await press("Recruit")
 		Nav.screen.id = "pim"
@@ -390,13 +390,14 @@ func climb() -> void:
 		await shot("52_recruit")
 		await press("LR")
 		await shot("53_recruit_lr")
-		await press("Back")
+		await press("close")
 		await press("Events")
 		await press("Claim")
 		check("claimed", int(Game.s.gold) == 5100)
-		for t in [["Daily Login", "a"], ["Growth Funds", "b"], ["Boss of the Day", "c"], ["Daily Forge", "d"], ["Featured Week", "e"], ["Money Tree", "f"]]:
-			await press(t[0])
-			await shot("60_" + t[1])
+	elif part == "m":
+		Game.s.gold = 9000
+		await Nav.go("ui/events")
+		await w(0.5)
 		for i in 60:
 			if Events.hot()[0] in Events.offers().map(func(o): return o.get("god", "")): break
 			Events.market().extra = int(Events.market().extra) + 1
@@ -422,10 +423,12 @@ func climb() -> void:
 		await tap(Nav.screen.stage.get_global_transform() * Vector2(986, 86))
 		await w(0.6)
 		check("back from the market", Nav.name_now == "ui/events")
+	elif part == "e":
 		await Nav.go("ui/trials")
 		await w(0.4)
 		await shot("54_trials")
 		Game.s.tower = 23
+		await press("Trial Tower")
 		await press("Open Tower")
 		await shot("55_tower")
 		await press("Prepare")
@@ -443,7 +446,8 @@ func climb() -> void:
 		await w(1.0)
 		await Nav.go("ui/events", {"tab": "boss"})
 		await w(0.6)
-		await press("Prepare")
+		await tap(Nav.screen.find_children("*", "Button", true, false).filter(func(q): return str(q.get_meta("word", "")).begins_with("Prepare"))[0].get_global_rect().get_center())
+		await w(0.6)
 		await shot("61_prepare")
 		await press("Fight")
 		await w(3.0)
