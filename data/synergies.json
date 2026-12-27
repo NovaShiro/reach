@@ -346,5 +346,39 @@
    "patk": 0.05,
    "satk": 0.05
   }
+ },
+ {
+  "id": "harbour",
+  "name": "River to the Sea",
+  "needs": [
+   "reiha",
+   "ryusen"
+  ],
+  "desc": "Reiha +12% physical attack. Ryusen takes 10% less damage.",
+  "each": {
+   "reiha": {
+    "patk": 0.12
+   },
+   "ryusen": {
+    "taken": -0.1
+   }
+  }
+ },
+ {
+  "id": "ferry",
+  "name": "The Ferryman's Toll",
+  "needs": [
+   "reiha",
+   "minato"
+  ],
+  "desc": "Both gain 12% physical attack.",
+  "each": {
+   "reiha": {
+    "patk": 0.12
+   },
+   "minato": {
+    "patk": 0.12
+   }
+  }
  }
 ]

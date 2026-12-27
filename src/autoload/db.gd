@@ -9,6 +9,7 @@ var skills: Dictionary
 var enemies: Dictionary
 var chapters: Array
 var sheets: Dictionary
+var props: Dictionary # points in the pictures of things that leave a fighter's hands
 var looks: Dictionary # where the face is in the portraits of reincarnated fighters
 var stages: Array = []
 var statuses: Dictionary
@@ -61,6 +62,7 @@ func _init() -> void:
 			passives["set_%s_%d" % [k, i * 2 + 2]] = p
 	combat = {"skills": skills, "statuses": statuses, "passives": passives, "formation": formation, "synergies": synergies, "enemies": enemies}
 	sheets = _load("sheets")
+	props = _load("props")
 	looks = _load("looks")
 	chapters = _load("stages").chapters
 	for c in chapters:

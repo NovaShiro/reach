@@ -677,7 +677,7 @@ func _marks() -> void:
 	Game.s.gold = 0
 	ok(Game.buy_item(Db.events.shop.gold[0], "gold").has("error"), "no gold, no sale")
 	ok(not items.any(func(i): return i.has("god") or i.has("shards")), "Bellmarks never buy fighters")
-	ok(Game.for_sale().size() + 6 == 61, "everyone else is for sale, %d" % Game.for_sale().size())
+	ok(Game.for_sale().size() + 6 == 62, "everyone else is for sale, %d" % Game.for_sale().size())
 	for i in 40:
 		var w: Dictionary = Game.fight(Game.survival_run(), i)
 		ok(w.foes.size() >= 2 and w.foes.size() <= 5, "survival fight %d" % i)
@@ -698,7 +698,7 @@ func _vanguard() -> void:
 	ok(Game.put("akane", 0, 2) == "" and Game.at(0, 1) == "akane" and Game.s.team.size() == 5, "a second one swaps with the first")
 	for h in Db.heroes: Game.add_hero(h)
 	Game.recommend()
-	ok(Game.s.team.size() == 6 and Game.in_team("toma") and Game.s.team.filter(func(t): return int(t.col) == 0).size() == 1, "recommended has Toma, five partners and one Vanguard")
+	ok(Game.s.team.size() == 6 and Game.in_team("toma") and Game.s.team.filter(func(t): return int(t.col) == 0).size() == 1, "recommended has Toma, five partners and one Vanguard: %s" % str(Game.s.team))
 	ok(Game.remove("toma") != "" and Game.in_team("toma"), "Toma cannot be taken out")
 	var out: String = Db.heroes.keys().filter(func(h): return not Game.in_team(h))[0]
 	var his: Dictionary = Game.s.team.filter(func(t): return t.id == "toma")[0]

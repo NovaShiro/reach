@@ -1978,5 +1978,64 @@
     ]
    }
   ]
+ },
+ "reiha_p": {
+  "name": "Dead Reckoning",
+  "desc": "+20% physical attack, +10 critical chance. When hit, 50% chance of Slow on the attacker for 2 turns. Immune to Rooted and Slow. Allies: +10% damage against enemies with Slow. Gains 8 Resonance when the team causes Slow.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.2,
+     "crit": 10
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 50,
+    "effects": [
+     {
+      "do": "status",
+      "id": "slow",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "root",
+     "slow"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "slow"
+     ]
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "slow"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 8,
+      "to": "self"
+     }
+    ]
+   }
+  ]
  }
 }

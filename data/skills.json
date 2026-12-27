@@ -4535,5 +4535,76 @@
   "move": false,
   "cost": 100,
   "sig": "fire_wheel"
+ },
+ "reiha_1": {
+  "name": "Hook and Haul",
+  "desc": "Deals 100% physical damage to the rearmost enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "rear",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "move": false,
+  "sfx": "ice",
+  "sig": "haul"
+ },
+ "reiha_u": {
+  "name": "The Last Voyage",
+  "desc": "Deals 230% physical damage to all enemies. 70% chance of Rooted for 2 turns. Inflicts Slow for 2 turns. Gives Keen to all allies for 2 turns. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "crit_up",
+    "turns": 2,
+    "chance": 100,
+    "to": "allies"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "move": false,
+  "cost": 100,
+  "sfx": "ice",
+  "sig": "voyage"
  }
 }

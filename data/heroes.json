@@ -2382,5 +2382,47 @@
    0.622,
    0.166
   ]
+ },
+ "reiha": {
+  "name": "Reiha",
+  "title": "Admiral of the Sunken Fleet",
+  "tone": "tide",
+  "role": "Drowned Admiral",
+  "rarity": 5,
+  "stats": {
+   "hp": 1176,
+   "patk": 206,
+   "satk": 108,
+   "pdef": 110,
+   "sdef": 101,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "reiha_1",
+   "reiha_u"
+  ],
+  "bio": "Her fleet went down with every bell still ringing. She walked home along the sea floor, and brought the anchor.",
+  "lines": [
+   "All hands. Even the drowned ones.",
+   "Nobody leaves this harbour."
+  ],
+  "class": "assault",
+  "passives": [
+   "reiha_p"
+  ],
+  "ai": [
+   {
+    "use": "reiha_u"
+   }
+  ],
+  "face": [
+   0.5,
+   0.4
+  ]
  }
 }

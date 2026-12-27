@@ -23,6 +23,7 @@ var flare := 0.0 # extra aura while powering up, fades by itself
 var _power := 0.0
 var ghosting := false
 var base_y := 0.0
+var pulled := false # dragged out of their place; they come back by themselves
 var _mv: Tween
 var _ghost_t := 0.0
 var _icons_key := ""
@@ -107,7 +108,7 @@ func _process(d: float) -> void:
 		r.material.set_shader_parameter("power", 0.0 if dead else (0.85 + flare * 0.5) * _calm)
 	aura.position = Vector2(-aura.size.x / 2, sprite.position.y - base_y - aura.size.y + 16)
 
-func chest() -> Vector2: return home + Vector2(0, -tall * 0.52)
+func chest() -> Vector2: return (position if pulled else home) + Vector2(0, -tall * 0.52)
 
 func area() -> Rect2: return Rect2(home + Vector2(-52 * maxf(1, u.scale), -tall - 30), Vector2(104 * maxf(1, u.scale), tall + 50))
 
@@ -141,6 +142,8 @@ func _stop() -> void:
 
 func settle() -> void:
 	_stop()
+	pulled = false
+	z_index = 0
 	sprite.trailing = false
 	position = home
 
@@ -177,6 +180,9 @@ func hurt(dir: float, force := 1.0) -> void:
 	flash()
 	if dead: return
 	sprite.play("hurt", 13.0, false)
+	if pulled:
+		get_up(0.16)
+		return
 	_stop()
 	var stop := 0.045 * force
 	sprite.frozen = stop
@@ -188,6 +194,20 @@ func hurt(dir: float, force := 1.0) -> void:
 	_mv.tween_property(self, "position", back, 0.13).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if force >= 2 and solid == 1.0: _mv.parallel().tween_method(func(k: float): sprite.position.y = base_y - sin(k * PI) * 52, 0.0, 1.0, 0.3)
 	_mv.tween_property(self, "position", home, 0.26).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_mv.tween_callback(idle)
+
+## Lies there for a moment after being dragged, then leaps back into line.
+func get_up(lie := 0.05) -> void:
+	_stop()
+	_mv = create_tween()
+	_mv.tween_property(self, "position", position + Vector2(7, 0), 0.03)
+	_mv.tween_property(self, "position", position, 0.03)
+	_mv.tween_interval(lie)
+	_mv.tween_callback(func(): pulled = false; z_index = 0)
+	var from := position
+	_mv.tween_method(func(k: float):
+		position = from.lerp(home, k)
+		sprite.position.y = base_y - sin(k * PI) * 64, 0.0, 1.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_mv.tween_callback(idle)
 
 func die() -> void:

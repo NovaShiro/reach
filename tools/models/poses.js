@@ -82,7 +82,7 @@ function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.win
   dash:[[0,r1],[.5,r2,'io'],[1,r1,'io']],leap:[[0,lp0],[1,V2(lp0,{hy:-.15,sway:-.05}),'io']],
   cast:[[0,I],[.24,gather,'out'],[.42,rel,'in'],[.55,S.cast,'out'],[.75,V2(S.cast,{sway:.34,wind:1}),'lin'],[1,I,'io']],
   hurt:[[0,mixP(I,h,.7)],[.25,h2,'out'],[.5,h,'io'],[1,I,'io']],defeat:[[0,h],[.3,h2,'out'],[.75,V2(kneel,{hy:-.53}),'in'],[1,kneel,'io']]};
- if(st==='goddual')floating(all,S);if(st==='forge')boxing(all,S);if(st==='wings')winged(all,S);return MOVES[st]=all}
+ if(st==='goddual')floating(all,S);if(st==='forge')boxing(all,S);if(st==='wings')winged(all,S);if(st==='admiral')hauling(all,S);return MOVES[st]=all}
 // He fights with his body: slip under and right cross; a rising kick; and both fists together from above. After each, the guard comes home to the cheeks.
 function boxing(m,S){const I=S.idle,G=o=>V2(I,o),leg=(L,R)=>({lu:L[0],ll:L[1],ru:R[0],rl:R[1]}),
  lunge=leg([[.24,-.78,1.0],[.05,-1,-.25]],[[-.34,-1,-.72],[-.16,-.72,-1]]),deep=leg([[.52,-.62,1.0],[.12,-1,-.50]],[[-.60,-.80,.05],[-.24,-.85,-1]]),
@@ -104,6 +104,36 @@ coil=G({hy:-.34,spine:[.34,-.50,0],chest:[.10,-.16,0],neck:[-.18,.26,0],head:[-.
  m.cast=[[0,I],[.12,coil,'out'],[.24,over,'io'],[.33,top,'out'],[.42,down,'in'],[.50,held,'out'],[.78,held,'lin'],[1,I,'io']];
  const low={ra:I.v.ra,rf:I.v.rf,la:I.v.la,lf:I.v.lf};for(const k of['dash','leap'])m[k]=m[k].map(([t,p,e])=>[t,V2(p,{...low,hy:p.hy-.10}),e]);
  m.hurt=[[0,G({hy:-.14,spine:[-.22,-.62,0],head:[-.22,.10,0],exp:pain,sway:-.1,wind:-.3})],[.25,G({hy:-.18,spine:[-.32,-.72,0],head:[-.30,.10,0],exp:pain,sway:-.2,wind:-.4}),'out'],[.5,G({hy:-.26,spine:[.12,-.5,0],exp:ang}),'io'],[1,I,'io']]}
+// The anchor is slung round behind her, over her head and let go; it flies on its chain. Then both hands take the chain and she
+// throws her whole weight back. From BARE frames on she holds only the chain, until the anchor comes home into her hand.
+const BARE={attack:i=>i>9,attack2:i=>i<10};
+function hauling(m,S){const I=S.idle,G=o=>V2(I,o),wide={lu:[.40,-.82,.62],ll:[.10,-1,-.28],ru:[-.46,-.90,-.42],rl:[-.20,-.92,-.60]},lunge={lu:[.26,-.72,.92],ll:[.06,-1,-.22],ru:[-.36,-.95,-.72],rl:[-.16,-.70,-.95]},UP=[0,.5,1],
+ low=G({hy:-.20,spine:[.12,-.62,0],chest:[.04,-.26,0],neck:[-.05,.36,0],head:[-.04,.36,0],...wide,ra:[-.72,-.50,-.55],rf:[-.42,-.10,-.90],w:[-.30,.16,-.94],la:[.55,-.45,.75],lf:[.10,-.05,1],exp:ang,sway:-.1,wind:.2}),
+ over=G({hy:-.06,spine:[-.20,-.30,0],chest:[-.12,-.10,0],neck:[.02,.18,0],head:[.02,.18,0],...wide,ra:[-.42,.95,-.10],rf:[-.05,1,-.12],w:[.06,.72,-.70],la:[.55,-.10,.85],lf:[.20,.10,1],exp:shout,sway:.1,wind:.6}),
+ rel=G({hy:-.20,spine:[.30,.20,0],chest:[.12,.16,0],neck:[-.18,-.16,0],head:[-.12,-.16,0],...lunge,ra:[-.14,.18,1],rf:[.02,.06,1],w:[.02,.04,1],la:[.80,-.62,-.20],lf:[.40,-.50,.72],exp:shout,sway:.45,wind:1.1}),
+ out=V2(rel,{hy:-.26,spine:[.40,.42,0],chest:[.14,.26,0],neck:[-.24,-.30,0],head:[-.16,-.28,0],ra:[.0,.06,1],rf:[.10,.10,1],sway:.55,wind:1.3}),
+ taut=G({hy:-.24,spine:[-.04,-.10,0],chest:[-.02,-.05,0],neck:[-.02,.08,0],head:[-.04,.08,0],...wide,ra:[-.22,-.18,1],rf:[.10,.04,1],w:[0,0,1],la:[.20,-.42,.95],lf:[-.22,-.02,1],exp:ang,sway:.2,wind:.6}),
+ heave=G({hy:-.30,spine:[-.26,-.78,-.06],chest:[-.14,-.34,0],neck:[.02,.50,0],head:[.02,.46,0],lu:[.48,-.66,.85],ll:[.10,-1,.10],ru:[-.50,-.82,.10],rl:[-.22,-.85,-.85],ra:[-.92,.10,-.30],rf:[.10,.45,.85],w:[0,0,1],la:[-.20,-.06,.98],lf:[-.72,.30,.60],exp:shout,sway:-.25,wind:-.3}),
+ past=V2(heave,{hy:-.26,spine:[-.32,-.95,-.08],ra:[-.95,.28,-.42],rf:[-.10,.66,.72],la:[-.38,.10,.92],lf:[-.85,.38,.40],sway:-.35,wind:-.5}),
+ reach=G({hy:-.10,spine:[-.06,-.30,0],chest:[-.04,-.10,0],head:[-.08,.20,0],ra:[-.40,.55,.75],rf:[-.02,.85,.55],w:[0,.8,.5],wface:UP,exp:calm,sway:.05,wind:.4}),
+ caught=G({hy:-.20,spine:[.02,-.46,0],chest:[0,-.16,0],...wide,ra:[-.62,.30,-.05],rf:[-.02,.92,-.10],w:[-.14,.72,-.68],exp:ang,sway:-.2,wind:-.4});
+ m.attack=[[0,I],[.16,low,'out'],[.28,low,'lin'],[.40,over,'io'],[.50,rel,'in'],[.62,out,'out'],[1,V2(out,{sway:.25,wind:.7}),'lin']];
+ m.attack2=[[0,out],[.10,taut,'out'],[.20,V2(taut,{hy:-.27}),'lin'],[.33,heave,'in'],[.46,past,'out'],[.52,past,'lin'],[.60,reach,'io'],[.68,caught,'out'],[.82,caught,'lin'],[1,I,'io']]}
+// Her great skill, picture by picture: 0 raised, 1 driven down, 2 planted, 3 she calls the ship up, a hand on the anchor, 4 swings it to
+// her shoulder, 5-7 on the prow, one hand forward, 8 crouched to spring, 9 in the air, 10 falling, 11 the blow, 12 rest.
+let VOY=null;function voyage(i){if(!VOY){const I=ST.admiral.idle,G=o=>V2(I,o),wide={lu:[.40,-.82,.62],ll:[.10,-1,-.28],ru:[-.46,-.90,-.42],rl:[-.20,-.92,-.60]},UP=[0,.5,1],FR=[.6,0,.8],
+ up=G({hy:.02,spine:[-.26,-.14,0],chest:[-.14,-.06,0],neck:[.02,.10,0],head:[-.02,.10,0],lu:[.18,-1,.22],ll:[.05,-1,-.10],ru:[-.22,-1,-.12],rl:[-.10,-1,-.30],ra:[-.38,.92,.20],rf:[.12,1,.18],w:[.05,1,-.22],two:.20,exp:shout,sway:-.1,wind:.8}),
+ down=G({hy:-.30,spine:[.46,.02,0],chest:[.16,.02,0],neck:[-.24,0,0],head:[-.16,0,0],...wide,ra:[-.20,-.30,1],rf:[.16,-.34,.92],w:[.02,-.94,.42],two:-.16,wface:FR,exp:shout,sway:.4,wind:1.2}),
+ set=V2(down,{hy:-.34,spine:[.52,.02,0],w:[.02,-1,.30],sway:.1,wind:.6,exp:ang}),
+ call=G({hy:-.12,spine:[-.04,-.12,0],chest:[-.08,-.06,0],neck:[-.02,.10,0],head:[-.16,.10,0],lu:[.30,-1,.40],ll:[.06,-1,-.14],ru:[-.36,-1,-.20],rl:[-.16,-1,-.36],ra:[-.24,-.62,.86],rf:[.14,-.30,.95],w:[.02,-1,.26],wface:FR,la:[.62,.78,.34],lf:[.10,1,.22],exp:shout,sway:.25,wind:1.3}),
+ ride=G({hy:-.12,spine:[.06,-.22,0],chest:[-.02,-.10,0],neck:[-.02,.14,0],head:[-.06,.14,0],lu:[.30,-.70,.90],ll:[.05,-1,-.30],ru:[-.34,-1,-.34],rl:[-.16,-1,-.52],la:[.22,.10,1],lf:[.02,.12,1],exp:ang,sway:.50,wind:1.3}),
+ bend=G({hy:-.36,spine:[.42,-.20,0],chest:[.12,-.08,0],neck:[-.22,.10,0],head:[-.16,.10,0],lu:[.44,-.50,.95],ll:[.08,-1,-.55],ru:[-.48,-.80,.30],rl:[-.20,-.75,-.95],ra:[-.62,-.60,-.40],rf:[-.10,-.20,-.95],w:[-.16,.42,-.90],la:[.60,-.55,-.50],lf:[.40,-.30,-.70],exp:ang,sway:.3,wind:1.1}),
+ air={lu:[.30,-.40,1],ll:[.10,-.85,-.70],ru:[-.30,-1,-.10],rl:[-.12,-.55,-1]},
+ fly=G({hy:0,spine:[-.34,-.16,0],chest:[-.20,-.06,0],neck:[.02,.08,0],head:[.06,.08,0],...air,ra:[-.30,1,-.30],rf:[.14,.80,-.55],w:[.05,.10,-1],two:.20,exp:ang,sway:.3,wind:1.0}),
+ fall=V2(fly,{spine:[.10,.04,0],chest:[.04,.02,0],head:[.12,.02,0],ra:[-.28,.90,.50],rf:[.14,.85,.55],w:[.05,.92,.20],exp:shout,sway:.7,wind:1.5}),
+ blow=G({hy:-.44,spine:[.60,.04,0],chest:[.18,.02,0],neck:[-.28,0,0],head:[-.22,0,0],lu:[.50,-.46,.95],ll:[.10,-1,-.42],ru:[-.55,-.72,.10],rl:[-.22,-.62,-1],ra:[-.18,-.22,1],rf:[.16,-.30,.95],w:[.02,-.30,.95],two:-.16,wface:UP,exp:shout,sway:.6,wind:1.4}),
+ rest=V2(blow,{hy:-.40,spine:[.50,.02,0],sway:.15,wind:.6,exp:ang});
+ VOY=[up,down,set,call,V2(ride,{hy:-.22,spine:[.20,-.40,0],ra:[-.80,-.62,-.10],rf:[-.42,-.40,.40],w:[-.52,-.20,-.85],la:[.40,-.20,.95],lf:[.10,.0,1],sway:.45,wind:1.3}),ride,V2(ride,{sway:.58,wind:1.45,hy:-.13}),V2(ride,{sway:.44,wind:1.2,hy:-.11}),bend,fly,fall,blow,rest]}const p=VOY[i];return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/8}}
 // Two swords: the low one rips upwards, the blow carries him round, and the one on the shoulder strikes out of the turn. For the great skill he lies in the air, head towards us, and spins like a wheel.
 function winged(m,S){const I=S.idle,G=o=>V2(I,o),deep={lu:[.34,-.80,.80],ll:[.08,-1,-.35],ru:[-.44,-.95,-.45],rl:[-.18,-.85,-.85]},UP=[0,.5,1],
  load=G({hy:-.24,spine:[.26,.36,0],chest:[.10,.18,0],neck:[-.10,-.22,0],head:[-.10,-.20,0],...deep,la:[.66,-.80,-.42],lf:[.34,-.92,-.18],wl:[.34,-.66,-.62],exp:ang,sway:-.1,wind:.2}),
@@ -135,8 +165,8 @@ function floating(m,S){const I=S.idle,W=S.wind,H=S.hit,F=(p,fR,w,fL,wl,o={})=>V2
 // When each frame is taken. Frames crowd into the strike, where the eye needs them; HIT is the frame that lands.
 const AT={attack:[0,.07,.14,.22,.33,.375,.41,.44,.467,.493,.52,.57,.66,.8,.9,1],attack2:[0,.1,.17,.2,.23,.26,.29,.33,.38,.46,.62,.8,1],cast:[0,.1,.2,.26,.32,.37,.42,.47,.55,.68,.8,.9,1]};
 const HIT={attack:10,attack2:7,cast:6},MHIT={attack:7,attack2:7,cast:4};
-function heroFrame(st,an,i){const S=ST[st];if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
- const g=/^(god|forge)/.test(st),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,...(turn?{turn}:{}),...(st==='forge'&&(an==='leap'||an==='dash'||an==='cast'&&i>1&&i<6)?{air:1}:{}),t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'&&st!=='forge'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
+function heroFrame(st,an,i){const S=ST[st];if(st==='admiral'&&an==='cast')return voyage(i);if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
+ const g=/^(god|forge)/.test(st),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,...(turn?{turn}:{}),...(st==='admiral'&&BARE[an]?.(i)?{bare:1}:{}),...(st==='forge'&&(an==='leap'||an==='dash'||an==='cast'&&i>1&&i<6)?{air:1}:{}),t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'&&st!=='forge'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
 const MM={attack:[[0,{}],[.3,{lunge:-.5,open:.6},'out'],[.4,{lunge:-.55,open:.75}],[.55,{lunge:1,open:1},'in'],[.68,{lunge:.95,open:.35},'out'],[1,{}]],cast:[[0,{}],[.4,{open:1,lunge:-.15},'out'],[.7,{open:1.12,lunge:.1}],[1,{}]],hurt:[[0,{hurt:.7}],[.25,{hurt:1.1},'out'],[1,{}]],defeat:[[0,{hurt:.9}],[.8,{hurt:.1,down:1},'in'],[1,{down:.96}]]};
 function monFrame(an,i){const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);

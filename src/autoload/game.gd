@@ -141,7 +141,9 @@ func recommend() -> void:
 	var ids: Array = s.heroes.keys()
 	ids.sort_custom(func(a, b): return power(a) > power(b))
 	s.team = []
-	var near: Array = ids.filter(func(id): return id != HERO).slice(0, 16)
+	var near := [] # the strongest of every class, so there is always a whole team among them
+	for c in FormationManager.CLASS_ROW:
+		near += ids.filter(func(id): return id != HERO and Db.heroes[id]["class"] == c).slice(0, 4 if c == "vanguard" else 6)
 	for id in best_team(near) + [HERO]: _place(id)
 	save()
 	changed.emit()

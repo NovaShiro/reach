@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "choir_big", "toma_ux"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "choir_big", "toma_ux"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -20,6 +20,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"shijima_u": await _stopped(b, v, at, f, wide)
 		"kanenari_u": await _constellation(b, v, at, f, wide)
 		"gouen_u": await _kingfall(b, v, at, f, wide)
+		"reiha_u": await _voyage(b, v, at, f, wide)
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
@@ -1720,6 +1721,487 @@ static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 		lift(x, randf_range(70, 120), 0.13, 0.05, 0.22)
 	b.fx.burst("rock", f, Color(0.5, 0.36, 0.34), 16, 720, 0.9, 0.7, 1300, false, 120)
 	b.fx.burst("spark", f, Color(1, 0.8, 0.5), 40, 1200, 0.9, 0.6, 900, true, 140)
+
+# ---- Reiha ----
+## Her colours change with her form, and so do her ship, her anchor and her chain.
+static func _reiha(v: UnitView) -> Dictionary:
+	var form := str(v.u.look).trim_prefix("reiha")
+	return {"form": form, "c": Color({"": "2fb4b8", "_2": "4cc4ac", "_3": "7a66f0"}.get(form, "2fb4b8"))}
+
+## Where the picture of a fighter has its hand at this moment, on the battlefield. Her sheets keep it where others keep the blade.
+static func _hand(v: UnitView) -> Vector2:
+	var q: Array = v.sprite.sheet.tip[v.sprite.frame]
+	return v.transform * (v.sprite.transform * Vector2(q[0] * (-1.0 if v.sprite.flip else 1.0), q[1]))
+
+## A length of chain. Lay it with _lay().
+static func _chain(host: Node, form: String, thick := 17.0) -> Line2D:
+	var l := Line2D.new()
+	l.width = thick
+	l.texture = Db.tex("grand/reiha_chain" + form)
+	l.texture_mode = Line2D.LINE_TEXTURE_TILE
+	l.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	host.add_child(l)
+	return l
+
+## slack: how far it hangs; snake: how far it still whips from side to side.
+static func _lay(l: Line2D, a: Vector2, b: Vector2, slack: float, snake := 0.0, turn := 0.0) -> void:
+	var pts := PackedVector2Array()
+	var n := (b - a).normalized().orthogonal()
+	for i in 33:
+		var u := i / 32.0
+		pts.append(a.lerp(b, u) + Vector2(0, slack * 4.0 * u * (1.0 - u)) + n * sin(u * 15.0 - turn) * snake * sin(u * PI))
+	l.points = pts
+
+static func _tideline(host: Node, c: Color, thick: float) -> Line2D:
+	var l := Line2D.new()
+	l.width = thick
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	l.texture = PlaceholderTexture2D.new()
+	l.material = Vfx.shade("tideribbon", {"col": c, "seed": randf()})
+	host.add_child(l)
+	return l
+
+## Lets a line of water fall apart where it is.
+static func _spill(l: Line2D, dur := 0.35) -> void:
+	if not is_instance_valid(l): return
+	var m: ShaderMaterial = l.material
+	var t := l.create_tween()
+	t.tween_method(func(k: float): m.set_shader_parameter("gone", k), 0.0, 1.0, dur)
+	t.parallel().tween_property(l, "modulate:a", 0.0, dur).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(l, "position:y", l.position.y + 26, dur).set_ease(Tween.EASE_IN)
+	t.tween_callback(l.queue_free)
+
+## The sea breaks through under p: strands of it twist round each other, climb, curl over and fall apart.
+static func geyser(b: Control, p: Vector2, wide: float, high: float, c: Color, dur := 0.8, host: Node = null, n := 3) -> void:
+	var from := randf() * TAU
+	for i in n:
+		var thick: float = wide * [0.27, 0.17, 0.23, 0.19, 0.17][i]
+		var l := _tideline(host if host else (b.fx if i == 1 else b.back), c if i == 1 else c.darkened(0.2), thick)
+		var m: ShaderMaterial = l.material
+		m.set_shader_parameter("pale", 0.6 if i == 1 else 0.42)
+		var out := -1.0 if i % 2 else 1.0
+		var tall: float = high * [1.0, 0.62, 0.80, 0.92, 0.55][i]
+		var turn := from + TAU * i / n
+		var at := func(u: float, q: float) -> Vector2:
+			var bend := smoothstep(0.55, 1.0, u)
+			return p + Vector2(wide * (0.15 * (1.0 - bend * 0.6) * sin(turn + u * 6.0 - q * 5.0) + out * bend * bend * (0.20 + 0.05 * i)), -tall * sin(minf(u * 1.12, 1.0) * PI * 0.5) + tall * 0.22 * bend * bend)
+		var t := l.create_tween()
+		t.tween_method(func(q: float):
+			var head := 1.0 - pow(1.0 - minf(q / 0.34, 1.0), 2.4)
+			var tail := 0.62 * smoothstep(0.42, 1.0, q)
+			var pts := PackedVector2Array()
+			for k in 26: pts.append(at.call(lerpf(head, minf(tail, head * 0.9), k / 25.0), q) + Vector2(0, tall * 0.30 * smoothstep(0.55, 1.0, q)))
+			l.points = pts
+			m.set_shader_parameter("len", maxf(1.0, tall * (head - tail) / thick * 1.3))
+			m.set_shader_parameter("gone", smoothstep(0.50, 1.0, q))
+			m.set_shader_parameter("t", q * dur), 0.0, 1.0, dur)
+		t.tween_callback(l.queue_free)
+
+## Hook and Haul. She slings the anchor round her head and lets it go. It passes the enemy who hides at the back, bites from behind,
+## and she throws her weight into the chain: they are torn off their feet and land in front of her line.
+static func haul(b: Control, v: UnitView, x: UnitView) -> void:
+	var r := _reiha(v)
+	var c: Color = r.c
+	var d := 1.0 if x.home.x >= v.home.x else -1.0
+	var heavy: bool = str(x.u.rank) == "boss" or x.tall > 290.0
+	var hit: float = v.swing("attack", 25.0)
+	v.sprite.trailing = false
+	Sound.sfx("swing")
+	# water climbs after the iron while it goes round
+	var whirl := _tideline(b.back, c, 74.0)
+	var arc_ := []
+	var wind := whirl.create_tween()
+	wind.tween_method(func(q: float):
+		if v.sprite.frame >= int(v.sprite.sheet.an.attack[0]) + 3:
+			var i: int = v.sprite.frame
+			var tip: Array = v.sprite.sheet.tip[i]
+			if tip[0] != tip[2]:
+				var o := Vector2((tip[0] * 0.35 + tip[2] * 0.65) * (-1.0 if v.sprite.flip else 1.0), tip[1] * 0.35 + tip[3] * 0.65)
+				var w: Vector2 = v.transform * (v.sprite.transform * o)
+				if arc_.is_empty() or w.distance_to(arc_[0]) > 14.0: arc_.push_front(w)
+		if arc_.size() > 2:
+			var cv := Curve2D.new()
+			for i in arc_.size():
+				var tan: Vector2 = (arc_[maxi(i - 1, 0)] - arc_[mini(i + 1, arc_.size() - 1)]) / 5.0
+				cv.add_point(arc_[i], tan, -tan)
+			whirl.points = cv.tessellate_even_length(4, 14.0)
+			whirl.material.set_shader_parameter("len", maxf(1.0, cv.get_baked_length() / 74.0))
+		whirl.material.set_shader_parameter("t", q * hit), 0.0, 1.0, hit)
+	soon(b, hit * 0.55, func(): Sound.sfx("wind", 0.0, -5.0))
+	await b.wait(hit)
+	_spill(whirl, 0.3)
+	if b.skipping: return
+	# let go
+	Sound.sfx("slash")
+	Sound.sfx("water", 0.0, -3.0)
+	b.shake(6)
+	b.fx.dust(v.home, d)
+	var iron := Node2D.new()
+	b.fx.add_child(iron)
+	var pic := put(iron, "reiha_anchor" + r.form, Vector2.ZERO, Vector2.ONE * 0.78)
+	pic.offset = Vector2(0, 150) # it turns about its heavy end
+	var ring := Vector2(0, 318 * 0.78)
+	var chain := _chain(b.fx, r.form)
+	b.fx.move_child(chain, iron.get_index())
+	var wake_ := _tideline(b.back, c, 120.0)
+	var from := _hand(v)
+	var to := x.chest() + Vector2(78 * d, 6)
+	var time := clampf(from.distance_to(to) / 1900.0, 0.2, 0.36)
+	var side := Vector2(0, -92)
+	var path := func(q: float) -> Vector2: return from.lerp(to, q) + side * 4.0 * q * (1.0 - q)
+	var fly := iron.create_tween()
+	fly.tween_method(func(q: float):
+		var p: Vector2 = path.call(q)
+		iron.position = p
+		iron.rotation = (PI / 2 + TAU * (q - 1.0)) * d # one full turn, and the flukes come round behind the enemy
+		_lay(chain, _hand(v), p + ring.rotated(iron.rotation), 34.0 * q, 30.0 * (1.0 - q * 0.5), q * 9.0)
+		var pts := PackedVector2Array()
+		for i in 25: pts.append(path.call(maxf(q - i / 24.0 * 0.75, 0.0)) + Vector2(0, sin(i * 0.5 - q * 9.0) * i * 0.9))
+		wake_.points = pts
+		wake_.material.set_shader_parameter("len", 1.0 + 4.0 * q)
+		wake_.material.set_shader_parameter("t", q * time), 0.0, 1.0, time)
+	await b.wait(time)
+	if b.skipping: return
+	# it bites, and the chain snaps straight
+	_spill(wake_, 0.3)
+	Sound.sfx("heavy")
+	Sound.sfx("crit", 0.0, -6.0)
+	b.shake(9)
+	x.sprite.play("hurt", 5.0, false)
+	x.flash()
+	b.fx.burst("spark", to, Color("d8fff8"), 14, 560, 0.6, 0.35, 600, true, 24)
+	light(b.fx, "crescent", x.chest() + Vector2(24 * d, 0), Vector2(300, 300), c, 0.35, {"fat": 0.22}).scale.x = -d
+	v.sprite.play("attack2", 20.0, false)
+	var hook := iron.rotation
+	var tight := func(slack: float, quiver: float, q: float) -> void:
+		_lay(chain, _hand(v), iron.position + ring.rotated(iron.rotation), slack, quiver, q)
+	var snap := iron.create_tween()
+	snap.tween_method(func(q: float):
+		iron.position = to - Vector2(30 * d * smoothstep(0.0, 0.3, q), 0)
+		x.sprite.position.x = -10.0 * d * smoothstep(0.0, 0.3, q)
+		tight.call(34.0 * pow(1.0 - q, 4.0), 9.0 * (1.0 - q) * sin(q * 60.0), 0.0), 0.0, 1.0, 0.28)
+	for i in 9: # water shaken off the links
+		var p: Vector2 = from.lerp(to, (i + 0.5) / 9.0)
+		soon(b, 0.05 + i * 0.008, func(): b.fx.burst("spark", p, Color(c.lightened(0.55), 0.9), 3, 170, 0.45, 0.25, 700, false, 10))
+	await b.wait(0.28)
+	if b.skipping: return
+	# the haul
+	Sound.sfx("swing")
+	Sound.sfx("wind", 0.0, -4.0)
+	b.shake(8)
+	var start := x.position
+	var gap := absf(x.home.x - v.home.x)
+	var land := Vector2(x.home.x - d * (56.0 if heavy else clampf(gap - 250.0, 90.0, 420.0)), lerpf(x.home.y, v.home.y, 0.0 if heavy else 0.55))
+	var high := 26.0 if heavy else 170.0
+	var trail := _tideline(b.back, c, 110.0)
+	var tow := 0.27
+	x.pulled = true
+	x.z_index = 1
+	var pull := x.create_tween()
+	pull.tween_method(func(q: float):
+		x.position = start.lerp(land, q)
+		x.sprite.position = Vector2(0, x.base_y - high * 4.0 * q * (1.0 - q))
+		x.sprite.rotation = -d * (0.12 if heavy else 0.95) * sin(q * PI)
+		var body: Vector2 = x.position + x.sprite.position + Vector2(0, -x.tall * 0.52)
+		iron.position = body + Vector2(46 * d, 0)
+		iron.rotation = hook - d * 0.25 * sin(q * PI)
+		tight.call(0.0, 0.0, 0.0)
+		var pts := PackedVector2Array()
+		for i in 21:
+			var u := maxf(q - i / 20.0 * 0.8, 0.0)
+			pts.append(start.lerp(land, u) + Vector2(20 * d, x.base_y - high * 4.0 * u * (1.0 - u) - x.tall * 0.5))
+		trail.points = pts
+		trail.material.set_shader_parameter("len", 1.0 + 2.5 * q)
+		trail.material.set_shader_parameter("t", q * tow), 0.0, 1.0, tow).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(tow)
+	_spill(trail, 0.3)
+	if b.skipping: return
+	# down
+	x.sprite.position = Vector2(0, x.base_y)
+	x.sprite.rotation = 0.0
+	Sound.sfx("land_rock")
+	Sound.sfx("water")
+	b.shake(15)
+	light(b.back, "pool", land + Vector2(0, 8), Vector2(420, 142), c, 1.1)
+	geyser(b, land + Vector2(0, 10), 330, 330, c, 0.75)
+	_crown(b, land + Vector2(0, 8), 0.9, c, 9)
+	SpiritStrike.shock(b, land, 400, c, 0.45)
+	b.fx.burst("rock", land, Color(0.34, 0.38, 0.42), 8, 460, 0.7, 0.4, 1200, false, 40)
+	b.fx.burst("spark", land + Vector2(0, -30), Color("d8fff8"), 22, 640, 0.7, 0.4, 1100, true, 50)
+	# the anchor lets go and comes home into her hand
+	v.sprite.frozen = 0.16
+	var off := iron.position
+	var turn := iron.rotation
+	var home_ := iron.create_tween()
+	home_.tween_interval(0.05)
+	home_.tween_method(func(q: float):
+		var hand := v.home + Vector2(-34 * d, -v.tall * 1.45)
+		iron.position = off.lerp(hand, q) + Vector2(0, -120 * 4.0 * q * (1.0 - q))
+		iron.rotation = lerpf(turn, -(TAU + 0.6) * d + PI / 2 * d, q)
+		tight.call(60.0 * sin(q * PI), 10.0 * sin(q * PI), q * 12.0)
+		chain.modulate.a = 1.0 - smoothstep(0.75, 1.0, q), 0.0, 1.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	home_.tween_callback(func():
+		Sound.sfx("tick")
+		b.fx.burst("spark", iron.position, Color("d8fff8"), 8, 300, 0.4, 0.3, 500, false, 20)
+		chain.queue_free()
+		iron.queue_free())
+
+## The Last Voyage. She drops anchor, and the field is sea. Her drowned ship breaks out of it under her feet, runs the whole line down with
+## its ram, and dives; she leaps from the bow as it goes and brings the anchor down in front of them.
+static func _voyage(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var r := _reiha(v)
+	var c: Color = r.c
+	var d: float = b._dir
+	veil(b, Color(c.darkened(0.93), 1.0), 0.5)
+	var front: float = foes.map(func(x: UnitView): return x.home.x * d).min() * d
+	var stand := Vector2(front - 205 * d, f.y + 22)
+	b.cam(v.home.lerp(f, 0.42) + Vector2(0, -215), 0.92)
+	v._stop()
+	v.sprite.frozen = 99.0 # the frames are turned by hand from here
+	v.hud.modulate.a = 0.0
+	var own: Vector2 = v.sprite.scale
+	var show := func(i: int) -> void:
+		var k: int = int(v.sprite.sheet.an.cast[0]) + i
+		if v.sprite.anim != "cast": v.sprite.play("cast", 24.0, false)
+		if v.sprite.frame != k:
+			v.sprite.frame = k
+			v.sprite.queue_redraw()
+	# the anchor goes up, and down
+	show.call(0)
+	Sound.sfx("swing")
+	light(b.back, "energy", v.home + Vector2(0, -150), Vector2(300, 380), c, 0.5, {"strength": 0.7})
+	await b.wait(0.26)
+	if b.skipping: return
+	show.call(1)
+	Sound.sfx("land_rock")
+	Sound.sfx("heavy")
+	Sound.sfx("water")
+	b.shake(18)
+	var foot := v.home + Vector2(74 * d, 10)
+	SpiritStrike.shock(b, foot, 620, c, 0.6)
+	splash(b, foot, 0.5, 0.34)
+	_crown(b, foot, 1.0, c, 10)
+	b.fx.burst("rock", foot, Color(0.34, 0.38, 0.42), 10, 520, 0.8, 0.5, 1200, false, 40)
+	# the sea runs out from there over the whole field
+	var field := Rect2(-1150, f.y - 215, 2300, 470)
+	SpiritStrike.light(b.back, "flood", field, c, 4.4, {"source": Vector2((foot.x - field.position.x) / field.size.x, 0.5), "moon": -4.0, "opening": 0.12})
+	await b.wait(0.12)
+	if b.skipping: return
+	show.call(2)
+	# something very large comes up from below: its lights show first
+	var deep := light(b.back, "pool", v.home + Vector2(-150 * d, 16), Vector2(900, 260), c.lightened(0.2), 1.0)
+	deep.scale = Vector2(0.3, 0.3)
+	deep.create_tween().tween_property(deep, "scale", Vector2.ONE, 0.5).set_ease(Tween.EASE_OUT)
+	await b.wait(0.2)
+	if b.skipping: return
+	show.call(3)
+	Sound.sfx("roar", 0.0, -3.0)
+	Sound.sfx("dark", 0.0, -4.0)
+	for i in 4: soon(b, i * 0.05, func(): b.shake(6 + i * 2))
+	await b.wait(0.16)
+	if b.skipping: return
+	# ---- the ship. Its place is the place on the bow where she stands.
+	var k := 1.28
+	var info: Dictionary = Db.props["reiha_ship" + r.form]
+	var pix := Vector2(info.w, info.h) / Painted.SHARP
+	var bow := Vector2(info.bow[0], info.bow[1])
+	var ram: Vector2 = (Vector2(info.ram[0], info.ram[1]) - bow) * pix * k
+	var ship := Node2D.new()
+	b.back.add_child(ship)
+	var pic := put(ship, "reiha_ship" + r.form, Vector2.ZERO, Vector2(k * d, k))
+	pic.offset = (Vector2(0.5, 0.5) - bow) * pix
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var skin := Vfx.shade("seahull", {"col": c, "wet": 1.0})
+	pic.material = skin
+	var line := v.home.y + 30.0 # the waterline
+	var deck := 14.0 # her feet stand a little into the picture
+	# the wave she pushes in front of her, one half behind the fighters and foam before them
+	var waves := []
+	for i in 2:
+		var m := Vfx.shade("bowwave", {"col": c if i == 0 else c.lightened(0.10), "seed": i * 0.41, "solid": 1.0 if i == 0 else 0.9})
+		var q := Vfx.quad(m, Vector2(820, 300) if i == 0 else Vector2(700, 125))
+		q.pivot_offset = q.size / 2
+		if d < 0: q.scale.x = -1.0
+		(b.back if i == 0 else b.fx).add_child(q)
+		waves.append(q)
+	var rise := 0.62
+	var run := 0.62
+	var top := ram.y - 6.0 # with the bow this high the ram skims the water
+	var target := Vector2(front - (ram.x - 26.0) * d, stand.y - top)
+	var p0 := v.home + Vector2(-26 * d, 520)
+	var p1 := v.home + Vector2(36 * d, -top - 74)
+	var clock := [0.0, 0.0]
+	var steer := func(p: Vector2, turn: float, wet: float, high: float, time: float) -> void:
+		if not is_instance_valid(ship): return
+		ship.position = p
+		ship.rotation = turn * d
+		var g: Transform2D = ship.get_global_transform()
+		skin.set_shader_parameter("water", (b.back.get_global_transform() * Vector2(0, line)).y)
+		skin.set_shader_parameter("unit", g.get_scale().y)
+		skin.set_shader_parameter("wet", wet)
+		skin.set_shader_parameter("t", time)
+		var nose: Vector2 = p + Vector2(ram.x * d, ram.y).rotated(turn * d)
+		for i in 2:
+			var w: ColorRect = waves[i]
+			var m: ShaderMaterial = w.material
+			m.set_shader_parameter("high", high * (1.0 if i == 0 else 0.8))
+			m.set_shader_parameter("t", time)
+			w.position = Vector2(nose.x - w.size.x / 2 + (-w.size.x * 0.34 + 48) * d, line + (4 if i == 0 else 34) - w.size.y)
+	var aboard := [false]
+	steer.call(p0, -0.52, 1.0, 0.0, 0.0)
+	Sound.sfx("water")
+	Sound.sfx("land_ice")
+	b.cam(v.home.lerp(f, 0.35) + Vector2(0, -330), 0.80)
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float):
+		var e := 1.0 - pow(1.0 - q, 2.6)
+		var p: Vector2 = Vector2(lerpf(p0.x, p1.x, q), lerpf(p0.y, p1.y, e))
+		var turn := lerpf(-0.52, -0.13, q * q)
+		steer.call(p, turn, 1.0 - 0.35 * q, 0.55 * smoothstep(0.35, 1.0, q), q * rise)
+		if p.y + deck <= v.home.y: # the deck has reached her feet and lifts her
+			if not aboard[0]:
+				aboard[0] = true
+				v._stop()
+				v.aura.visible = false
+				v.hud.modulate.a = 0.0
+				b._moved = true
+				b.shake(16)
+			v.position = Vector2(p.x, v.home.y)
+			v.sprite.position = Vector2(0, p.y + deck - v.home.y + v.base_y)
+			v.sprite.rotation = turn * d * 0.55
+			show.call(3 if q < 0.62 else 4), 0.0, 1.0, rise)
+	# where she breaks through
+	for i in 3:
+		soon(b, 0.10 + i * 0.10, func():
+			var p: Vector2 = v.home + Vector2((150 - i * 190) * d, 24)
+			_crown(b, p, 1.7 - i * 0.2, c, 11)
+			geyser(b, p + Vector2(0, 14), 340, 300 - i * 40, c, 0.6, b.back, 2)
+			b.fx.burst("spark", p, Color("d8fff8"), 24, 900, 1.0, 0.45, 1100, true, 110)
+			b.shake(17))
+	soon(b, 0.3, func(): Sound.sfx("rock"))
+	await b.wait(rise)
+	if b.skipping: return
+	# ---- full ahead
+	Sound.sfx("wind")
+	Sound.sfx("roar")
+	Sound.sfx("bell", 0.0, -4.0)
+	v._mv.kill()
+	var ghost := [0.0]
+	b.cam(v.home.lerp(f, 0.62) + Vector2(0, -290), 0.84)
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float):
+		var e := pow(q, 1.7)
+		var p := Vector2(lerpf(p1.x, target.x, e), lerpf(p1.y, target.y, smoothstep(0.0, 0.8, q)) - 10.0 * sin(q * 11.0) * (1.0 - q))
+		var turn := lerpf(-0.13, 0.02, smoothstep(0.0, 0.7, q)) + 0.012 * sin(q * 13.0)
+		steer.call(p, turn, 0.65 * (1.0 - q * 0.75), 0.55 + 0.45 * q, rise + q * run)
+		v.position = Vector2(p.x, lerpf(v.home.y, stand.y, q))
+		v.sprite.position = Vector2(0, p.y + deck - v.position.y + v.base_y)
+		v.sprite.rotation = turn * d * 0.55
+		show.call(5 + int(q * run * 14.0) % 3)
+		if q - ghost[0] > 0.10: # foam torn off along her side
+			ghost[0] = q
+			_crown(b, Vector2(p.x + ram.x * 0.55 * d, line + 14), 0.95, c, 6)
+			b.fx.burst("spark", Vector2(p.x + ram.x * d, line - 40), Color("d8fff8"), 10, 700, 0.7, 0.4, 900, true, 40), 0.0, 1.0, run)
+	for x: UnitView in foes: soon(b, run * 0.45, func(): if not x.dead: x.sprite.play("hurt", 4.0, false))
+	await b.wait(run)
+	if b.skipping: return
+	# ---- the ram goes home: the front of the wave throws them up, and she leaves the bow
+	Sound.sfx("land_rock")
+	Sound.sfx("break")
+	Sound.sfx("heavy")
+	b.shake(26)
+	blink(b, c.lightened(0.6), 0.35, 0.18)
+	var air := 0.60
+	for x: UnitView in foes:
+		x.flash()
+		lift(x, randf_range(150, 215), 0.22, 0.10, 0.27)
+		soon(b, absf(x.home.x - front) / 2600.0, func(): _crown(b, x.home + Vector2(0, 8), 1.15, c, 8); b.fx.burst("spark", x.home, Color("d8fff8"), 14, 760, 0.8, 0.4, 1000, true, 40))
+	b.fx.burst("rock", Vector2(front, f.y), Color(0.32, 0.30, 0.30), 16, 760, 0.9, 0.6, 1200, false, 90)
+	# the ship goes on down, bow first, and the water closes over her
+	var end := ship.position
+	var dive := ship.create_tween()
+	dive.tween_method(func(q: float):
+		var e := q * q
+		steer.call(end + Vector2(150 * d * (1.0 - pow(1.0 - q, 2.0)), 660 * e), 0.02 + 0.40 * smoothstep(0.0, 0.9, q), 0.2, 1.0 - smoothstep(0.25, 0.8, q), rise + run + q), 0.0, 1.0, 0.95)
+	dive.tween_callback(func():
+		ship.queue_free()
+		for w in waves: if is_instance_valid(w): w.queue_free())
+	# up from the bow, over, and down
+	show.call(8)
+	v._mv.kill()
+	var off := Vector2(v.position.x, v.position.y + v.sprite.position.y)
+	var arc_ := func(q: float) -> Vector2: return off.lerp(stand, q) + Vector2(0, -1180.0 * q * (1.0 - q))
+	var hold := 0.07
+	await b.wait(hold)
+	if b.skipping: return
+	Sound.sfx("swing")
+	b.cam(stand + Vector2(70 * d, -265), 0.90)
+	var tail := _tideline(b.fx, c, 130.0)
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float):
+		var p: Vector2 = arc_.call(q)
+		v.position = Vector2(p.x, stand.y)
+		v.sprite.position = Vector2(0, p.y - stand.y + v.base_y)
+		v.sprite.rotation = d * lerpf(-0.24, 0.20, smoothstep(0.1, 0.9, q))
+		show.call(9 if q < 0.74 else 10)
+		var pts := PackedVector2Array()
+		for i in 25:
+			var u: float = q - i / 24.0 * 0.62
+			var w: Vector2 = arc_.call(maxf(u, 0.0))
+			pts.append(w + Vector2((-150 + 210 * smoothstep(0.55, 1.0, u)) * d, -205 - 60 * smoothstep(0.5, 0.85, u)))
+		tail.points = pts
+		tail.material.set_shader_parameter("len", 1.0 + 3.4 * minf(q * 1.6, 1.0))
+		tail.material.set_shader_parameter("t", q * air), 0.0, 1.0, air).set_trans(Tween.TRANS_LINEAR)
+	soon(b, air * 0.62, func(): Sound.hush(0.22))
+	await b.wait(air)
+	_spill(tail, 0.4)
+	if b.skipping: return
+	# ---- the blow
+	v._stop()
+	v.sprite.scale = own
+	v.hud.modulate.a = 0.0
+	v.position = stand
+	show.call(11)
+	soon(b, 0.16, func(): show.call(12))
+	soon(b, 1.0, func(): v.sprite.frozen = 0.0)
+	var p := Vector2(front - 6 * d, f.y + 26)
+	b.cam(f + Vector2(-50 * d, -170), 1.04)
+	Sound.sfx("land_rock")
+	Sound.sfx("land_ice")
+	Sound.sfx("water")
+	Sound.sfx("bell")
+	b.shake(30)
+	blink(b, c.lightened(0.7), 0.5, 0.2)
+	SpiritStrike.shock(b, p, 620, c, 0.5)
+	Vfx.make(b.back, "fissure", p, c, 2.3, d, 1.2)
+	_crown(b, p, 1.9, c, 13)
+	geyser(b, p + Vector2(0, 16), 460, 560, c, 0.85, null, 4)
+	b.fx.burst("rock", p, Color(0.34, 0.38, 0.42), 20, 860, 0.9, 0.7, 1300, false, 110)
+	b.fx.burst("spark", p, Color("d8fff8"), 44, 1150, 1.0, 0.5, 1000, true, 130)
+	# from there the sea bursts up under one after another, and chains hold whoever comes down
+	for x: UnitView in foes:
+		var late := 0.04 + absf(x.home.x - front) / 1500.0
+		soon(b, late, func():
+			geyser(b, x.home + Vector2(0, 14), 290 * clampf(x.tall / 210.0, 0.8, 1.6), 390 * clampf(x.tall / 210.0, 0.8, 1.6), c, 0.75)
+			_crown(b, x.home + Vector2(0, 8), 1.1, c, 8)
+			b.shake(12)
+			lift(x, randf_range(90, 130), 0.13, 0.06, 0.2))
+		soon(b, late + 0.30, func():
+			for i in 2:
+				var s := -1.0 if i else 1.0
+				var l := _chain(b.back if i else b.fx, r.form, 15.0)
+				var root := x.home + Vector2(118 * s, 26 - 40 * i)
+				var end_ := x.home + Vector2(-74 * s, -x.tall * 0.86)
+				var t := l.create_tween()
+				t.tween_method(func(q: float): _lay(l, root, root.lerp(end_, q), 0.0, 26.0 * (1.0 - q), q * 8.0), 0.02, 1.0, 0.11)
+				t.tween_interval(0.42)
+				t.tween_property(l, "modulate:a", 0.0, 0.22)
+				t.tween_callback(l.queue_free)
+			Sound.sfx("tick"))
+	await b.wait(0.2)
 
 # ---- their ordinary blows ----
 ## One small thing each, laid over the plain effect of the element.

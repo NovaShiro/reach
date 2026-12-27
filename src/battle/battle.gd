@@ -548,6 +548,9 @@ func _begin_action(h: Dictionary) -> void:
 	if s.get("sig", "") == "black_fang" and not foes.is_empty():
 		await Legends.fang(self, v, views[foes[0]], 0)
 		return
+	if s.get("sig", "") == "haul" and not foes.is_empty():
+		await Legends.haul(self, v, views[foes[0]])
+		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
 	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir"] and (s.get("move", false) or (_big and _multi)):
@@ -875,7 +878,7 @@ func _end_action(pause := true) -> void:
 	fx.gain = 1.0
 	Vfx.gain = 1.0
 	if _actor == null: return
-	if _skill.get("sig", "") == "fire_wheel" and _moved: await wait(0.4) # he stands in the blow for a moment
+	if _skill.get("sig", "") in ["fire_wheel", "voyage"] and _moved: await wait(0.4) # he stands in the blow for a moment
 	var v := _actor
 	if v == null: return
 	_actor = null
@@ -961,6 +964,7 @@ func _play(ev: Array) -> void:
 			"miss":
 				if fang: hit[e.dst] = 1
 				_pop(v, "Dodge", Color("d8f0ff"), 28)
+				if v.pulled: v.get_up() # torn from their place, but they land on their feet
 			"heal": if e.amt > 0: _pop(v, "+%d" % e.amt, Color("8aff9a"), 34)
 			"shield": _pop(v, "Shield %d" % e.amt, Color("bfe0ff"), 24)
 			"status": if e.on: _pop(v, Db.statuses[e.id].name, Color("ffb09a") if Db.statuses[e.id].kind in ["debuff", "control"] else Color("bff0c0"), 22, 26 + 24 * _stack(words, e.dst))

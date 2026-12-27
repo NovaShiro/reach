@@ -306,7 +306,8 @@ func film() -> void:
 	grow(13)
 	Game.s.settings.speed = 1
 	var hero := OS.get_environment("STAGE")
-	if OS.get_environment("FORM") != "": Game.s.heroes.toma.reborn = int(OS.get_environment("FORM"))
+	if Db.heroes.has(hero): Game.add_hero(hero)
+	if OS.get_environment("FORM") != "": (Game.s.heroes[hero] if Game.s.heroes.has(hero) else Game.s.heroes.toma).reborn = int(OS.get_environment("FORM"))
 	if Db.heroes.has(hero) and not Game.in_team(hero): # a god takes the place of whoever stands in that row
 		Game.add_hero(hero)
 		var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
@@ -327,6 +328,7 @@ func film() -> void:
 	for id in OS.get_environment("MOVES").split(","):
 		var s: Dictionary = Db.skills[id]
 		var tg: Array = [foes[0]] if s.target.shape in ["one", "random"] else foes.slice(0, 5)
+		if s.target.pick == "rear": tg = [foes.reduce(func(m, i): return i if int(b.views[i].u.row) > int(b.views[m].u.row) else m, foes[0])]
 		if OS.get_environment("CHAOS") != "": tg = [b.views.filter(func(v): return v.u.side == src.u.side and v != src)[0].u.idx]
 		if s.target.side == "ally": tg = b.views.filter(func(v): return v.u.side == src.u.side).map(func(v): return v.u.idx).slice(0, 1 if s.target.shape == "one" else 5)
 		var ev := []
@@ -338,9 +340,12 @@ func film() -> void:
 		_run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
 		var f := 0
 		while f < int(OS.get_environment("FRAMES")):
-			await RenderingServer.frame_post_draw
+			var blind := f < int(OS.get_environment("FROM")) # these are played, not drawn
+			RenderingServer.render_loop_enabled = not blind
+			if blind: await get_tree().process_frame
+			else: await RenderingServer.frame_post_draw
 			if f == 0 and OS.get_environment("REC") != "": print("REC %s %d" % [id, Engine.get_process_frames()])
-			if OS.get_environment("REC") == "": get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
+			if OS.get_environment("REC") == "" and not blind: get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
 			f += 1
 	get_tree().quit()
 ## Five gods in one team, from an old save, in a real battle and on the formation screen.
@@ -1111,7 +1116,7 @@ func skips() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else Legends.ALL.slice(9, 11):
+	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else Legends.ALL.slice(9, 11):
 		var id: String = x.trim_suffix("_ux").trim_suffix("_u")
 		var run := Game.story_run("1-7")
 		var side := 0 if id == "toma" else 1 # his last form is the player's own
