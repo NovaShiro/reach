@@ -1072,7 +1072,7 @@ func skips() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for x in Legends.ALL:
+	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7):
 		var id: String = x.trim_suffix("_u")
 		var run := Game.story_run("1-7")
 		run.fights = [{"foes": [[id, 1, 1, "", 13], ["daigo", 0, 0, "", 13], ["rin", 0, 2, "", 13]], "lv": 13}]
@@ -1081,7 +1081,7 @@ func skips() -> void:
 		await w(0.5)
 		var src: UnitView = b.views.filter(func(v): return v.u.id == id and v.u.side == 1)[0]
 		var tg: Array = b.views.filter(func(v): return v.u.side == 0).map(func(v): return v.u.idx)
-		for part in [0.35, 0.9, 1.7]:
+		for part in [0.35, 0.9, 1.7, 2.7]:
 			b.skipping = false
 			b.set_meta("done", false)
 			_cast(b, src, id + "_u", tg)

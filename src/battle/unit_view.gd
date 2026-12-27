@@ -89,6 +89,7 @@ func _process(d: float) -> void:
 			sprite.ghost(sprite.trail_color)
 	var p := position + Vector2(0, -tall - 34)
 	hud.position = Vector2(p.x, maxf(p.y, 92.0))
+	hud.visible = dead or modulate.a > 0.05
 
 	flare = move_toward(flare, 0.0, d * 0.9)
 	# Every fighter smoulders. It grows with Resonance, and elites and bosses always burn.

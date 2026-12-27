@@ -1,36 +1,46 @@
 class_name Legends
-## The great skills of the LR fighters. Each is staged on its own: its own props, its own way of moving, its own ending.
-## Every function ends at the moment the numbers should appear. (Hagane's lives in Grand.)
+## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
+## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "yumekaze_u", "shijima_u", "kanenari_u"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 	var f: Vector2 = b._middle(at)
 	var wide := SpiritStrike.span(at)
 	match id:
-		"asahiko_u": await _daybreak(b, v, at, f, wide)
-		"yorunagi_u": await _tide(b, v, at, f, wide)
-		"ryusen_u": await _dragon(b, v, at, f, wide)
-		"homurei_u": await _wings(b, v, at, f, wide)
-		"ikazu_u": await _encore(b, v, at, f, wide)
-		"senrei_u": await _hands(b, v, at, f, wide)
-		"yumekaze_u": await _nightmares(b, v, at, f, wide)
-		"shijima_u": await _quiet(b, v, at, f, wide)
-		"kanenari_u": await _names(b, v, at, f, wide)
+		"asahiko_u": await _supernova(b, v, at, f, wide)
+		"yorunagi_u": await _maelstrom(b, v, at, f, wide)
+		"ryusen_u": await _ride(b, v, at, f, wide)
+		"homurei_u": await _starfall(b, v, at, f, wide)
+		"ikazu_u": await _tempest(b, v, at, f, wide)
+		"senrei_u": await _cradle(b, v, at, f, wide)
+		"hagane_u": await _sphere(b, v, at, f, wide)
+		"yumekaze_u": await _masquerade(b, v, at, f, wide)
+		"shijima_u": await _stopped(b, v, at, f, wide)
+		"kanenari_u": await _constellation(b, v, at, f, wide)
+	for x in b.get_tree().get_nodes_in_group("veil"):
+		x.remove_from_group("veil")
+		var t: Tween = x.create_tween()
+		t.tween_property(x, "color:a", 0.0, 0.55).set_delay(0.12)
+		t.tween_callback(x.queue_free)
 	if b.skipping: # nothing half-finished may stay behind
 		Nav.unmute()
 		for host in [b.back, b.fx]: for x in host.get_children(): x.queue_free()
+		for x in b.ground.get_children(): if not x is UnitView: x.queue_free()
 		for x in b.views:
 			x.sprite.frozen = 0.0
-			if not x.dead: x.modulate.a = 1.0
+			x.scale = Vector2.ONE
+			if not x.dead:
+				x.settle()
+				x.modulate.a = 1.0
 			x.sprite.modulate = x._tint()
 
 # ---- building blocks ----
 static func put(host: Node, n: String, p: Vector2, s := Vector2.ONE, glow := false) -> Painted: return SpiritStrike.piece(host, "/" + n, p, s, glow)
 
-## The whole scene takes on a colour behind the fighters, then lets it go.
-static func veil(b: Control, c: Color, a: float, dur: float) -> void:
+## The whole scene takes on a colour behind the fighters. play() lets it go at the end.
+static func veil(b: Control, c: Color, a: float) -> void:
 	var r := ColorRect.new()
 	r.color = Color(c, 0.0)
 	r.size = Vector2(4000, 2000)
@@ -38,11 +48,8 @@ static func veil(b: Control, c: Color, a: float, dur: float) -> void:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.back.add_child(r)
 	b.back.move_child(r, 0)
-	var t := r.create_tween()
-	t.tween_property(r, "color:a", a, 0.25)
-	t.tween_interval(maxf(dur - 0.25, 0.01))
-	t.tween_property(r, "color:a", 0.0, 0.35)
-	t.tween_callback(r.queue_free)
+	r.add_to_group("veil")
+	r.create_tween().tween_property(r, "color:a", a, 0.25)
 
 ## A blink of light over everything.
 static func blink(b: Control, c: Color, a := 0.7, dur := 0.25) -> void:
@@ -67,748 +74,1105 @@ static func leave(x: Node2D, t: Tween, dur := 0.35) -> void:
 	t.tween_property(x, "modulate:a", 0.0, dur)
 	t.tween_callback(x.queue_free)
 
+## Water thrown up from the ground: it rises, and falls back.
+static func splash(b: Control, p: Vector2, wide: float, high: float, up := 0.13, down := 0.3, host: Node = null) -> void:
+	var s := put(host if host else b.back, "tide", p, Vector2(wide, 0.0))
+	s.offset = Vector2(0, -300)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/battle/shaders/soft.gdshader")
+	s.material = m
+	var t := s.create_tween()
+	t.tween_property(s, "scale:y", high, up).set_ease(Tween.EASE_OUT)
+	t.tween_property(s, "scale:y", 0.0, down).set_ease(Tween.EASE_IN)
+	t.tween_callback(s.queue_free)
+
+## Something that happens a little later, unless the player has skipped ahead by then.
+static func soon(b: Control, t: float, what: Callable) -> void:
+	b._later(t, func(): if not b.skipping: what.call())
+
+## A living picture, centred on p. It ends by itself after dur.
+static func light(host: Node, file: String, p: Vector2, s: Vector2, c: Color, dur: float, o := {}) -> ColorRect:
+	var q := SpiritStrike.light(host, file, Rect2(p - s / 2, s), c, dur, o)
+	q.pivot_offset = s / 2
+	return q
+
+## Stretches a stream so that it runs from one point to another.
+static func aim(q: ColorRect, from: Vector2, to: Vector2, thick: float) -> void:
+	q.size = Vector2(from.distance_to(to), thick)
+	q.pivot_offset = Vector2(0, thick / 2)
+	q.position = from - Vector2(0, thick / 2)
+	q.rotation = (to - from).angle()
+
+## Lightning that jumps from one point to another.
+static func arc(b: Control, from: Vector2, to: Vector2, c: Color, thick := 190.0, dur := 0.3) -> void:
+	var l := from.distance_to(to) + 10.0
+	var q := SpiritStrike.light(b.fx, "bolt", Rect2(from - Vector2(thick / 2, 0), Vector2(thick, l)), c, dur, {"fat": 2.6})
+	q.pivot_offset = Vector2(thick / 2, 0)
+	q.rotation = (to - from).angle() - PI / 2
+
+static func boom(b: Control, p: Vector2, k: float, c: Color, dur := 0.9, host: Node = null) -> void: light(host if host else b.fx, "blast", p, Vector2(k, k), c, dur)
+
+## A burning rock comes down on p. k: the size of its head.
+static func meteor(b: Control, from: Vector2, p: Vector2, k: float, c: Color, dur: float, host: Node) -> void:
+	var s := Vector2(k * 4.0, k)
+	var q := SpiritStrike.light(host, "comet", Rect2(from, s), c, dur + 0.02)
+	q.pivot_offset = Vector2(s.x * 0.875, s.y / 2)
+	q.rotation = (p - from).angle()
+	q.position = from - q.pivot_offset
+	q.create_tween().tween_property(q, "position", p - q.pivot_offset, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+## A copy of the fighter that stands among the others and can be moved about.
+static func double(b: Control, v: UnitView, p: Vector2, c: Color) -> UnitSprite:
+	var e := UnitSprite.new(v.u.look)
+	e.scale = v.sprite.scale
+	e.flip = v.sprite.flip
+	e.position = p
+	e.modulate = c
+	e.trail_color = v.sprite.trail_color
+	b.ground.add_child(e)
+	return e
+
 # ---- Asahiko: Daybreak Verdict ----
-## The sun rises behind the enemy and marks each of them. One level cut draws the horizon, and the day breaks out of it.
-static func _daybreak(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var gold := Color("ffb438")
+## A supernova. He leaps, and every light on the field runs to the tip of his blade until it is a sun.
+## He throws it: it shrinks as it flies, hangs over the enemy as a single point, pulls them in, and dies.
+static func _supernova(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var gold := Color("ff9a2c")
 	var d: float = b._dir
-	veil(b, Color("ff7a1c"), 0.3, 2.2)
-	Sound.sfx("light")
-	if not b._swings: v.sprite.play("cast", 18.0, false)
-	var sun := put(b.back, "sunwheel", f + Vector2(0, 160), Vector2.ONE * 0.45)
-	sun.modulate = Color(1, 0.8, 0.7, 0)
-	var t := sun.create_tween()
-	t.tween_property(sun, "position:y", f.y - 250, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(sun, "scale", Vector2.ONE * 0.86, 0.85).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(sun, "modulate", Color(0.8, 0.74, 0.72), 0.3)
-	sun.create_tween().tween_property(sun, "rotation", 0.9 * d, 2.6)
-	b.fx.spr("rays", f + Vector2(0, -250), Color(1, 0.75, 0.3, 0.7), b.fx.one(0.6), b.fx.one(3.0), 2.0, 0, 0.5).reparent(b.back)
-	b.cam(f + Vector2(-140 * d, -190), 1.02)
-	await b.wait(0.62)
-	for i in foes.size(): # the verdict: a thin ray finds each one
-		if b.skipping: return
-		var x: UnitView = foes[i]
-		b.fx.spr("pillar", x.home + Vector2(0, -230), Color(1, 0.86, 0.5, 1), Vector2(0.03, 1.25), Vector2(0.16, 1.25), 0.95)
-		var m := put(b.fx, "sunwheel", x.home + Vector2(0, -x.tall - 60), Vector2.ZERO)
-		var u := m.create_tween()
-		u.tween_property(m, "scale", Vector2.ONE * 0.12, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		u.parallel().tween_property(m, "rotation", 1.6, 0.9)
-		u.tween_interval(0.35)
-		leave(m, u, 0.2)
-		Sound.sfx("coin", 0.1, -4.0)
-		await b.wait(0.09)
-	await b.wait(0.16)
-	if b.skipping: return
-	# one cut, level with the ground, right across the field
+	veil(b, Color("05020c"), 0.72)
+	b.cam(v.home + Vector2(150 * d, -260), 0.99)
 	Sound.sfx("swing")
-	await b.wait(v.swing("attack", 32.0))
+	b.fx.dust(v.home, d)
+	v._stop()
+	v.sprite.play("cast", 11.0, false)
+	v._mv = v.create_tween()
+	v._mv.tween_property(v.sprite, "position:y", v.base_y - 100, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	v._mv.tween_property(v.sprite, "position:y", v.base_y - 118, 1.1)
+	await b.wait(0.2)
 	if b.skipping: return
-	Sound.sfx("slash")
-	var line := f.y - 74
-	SpiritStrike.slash(b, Vector2(f.x - 120 * d, line), Vector2(wide + 900, 210), 0.0, gold, 0.7, 0.05)
-	var rim := ColorRect.new() # the horizon itself: a thread of white light
-	rim.color = Color(1, 0.86, 0.5)
-	rim.material = CanvasItemMaterial.new()
-	rim.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	rim.size = Vector2(3000, 5)
-	rim.position = Vector2(-1500, line)
-	rim.pivot_offset = Vector2(1500 + v.home.x, 2)
-	rim.scale = Vector2(0, 1)
-	b.fx.add_child(rim)
-	t = rim.create_tween()
-	t.tween_property(rim, "scale:x", 1.0, 0.1)
-	t.tween_interval(0.34)
-	t.tween_property(rim, "scale:y", 26.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(rim, "modulate:a", 0.0, 0.2)
-	t.tween_callback(rim.queue_free)
+	Sound.sfx("light")
+	var seat := v.home + Vector2(80 * d, -400)
+	for i in 44: # the light of the whole field
+		var from := Vector2(randf_range(-900, 900), randf_range(200, 640))
+		soon(b, i * 0.013, func():
+			var way := seat - from
+			var s: Sprite2D = b.fx.spr("beam", from, Color(1, 0.8, 0.45, 0.95), Vector2(1.6, 0.16), Vector2(3.4, 0.05), 0.42, way.angle())
+			s.create_tween().tween_property(s, "position", seat, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
+	var sun := light(b.fx, "star", seat, Vector2(560, 560), gold, 6.0)
+	sun.scale = Vector2.ZERO
+	var t := sun.create_tween()
+	t.tween_property(sun, "scale", Vector2.ONE * 0.92, 0.8).from(Vector2.ONE * 0.02).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await b.wait(0.86)
+	if b.skipping: return
+	# thrown: large and slow at first, then a falling point
+	Sound.sfx("fall")
+	v.sprite.play("attack", 30.0, false)
+	var core := f + Vector2(0, -185)
+	b.cam(core + Vector2(-60 * d, -10), 1.06)
+	var from2: Vector2 = sun.position
+	t = sun.create_tween()
+	t.tween_method(func(q: float):
+		sun.position = from2.lerp(core - sun.size / 2, q) + Vector2(0, -90.0 * sin(q * PI))
+		sun.scale = Vector2.ONE * lerpf(0.92, 0.07, q), 0.0, 1.0, 0.46).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for i in 9: soon(b, 0.05 + i * 0.045, func(): b.fx.burst("spark", sun.position + sun.size / 2, Color(1, 0.75, 0.35), 8, 240, 0.8, 0.45, 60, false, 40))
+	await b.wait(0.48)
+	if b.skipping: return
+	# the fall inward: everything leans towards that point, and the sound goes
+	Sound.hush(0.4)
+	for x: UnitView in foes:
+		x._stop()
+		x._mv = x.create_tween()
+		x._mv.tween_property(x, "position", x.home.lerp(f, 0.42), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.parallel().tween_property(x.sprite, "position:y", x.base_y - 46, 0.4)
+		x._mv.parallel().tween_property(x.sprite, "rotation", signf(f.x - x.home.x) * 0.3, 0.4)
+	for i in 6: b.fx.spr("ring", core, Color(1, 0.8, 0.5, 0.9), b.fx.one(5.4 - i * 0.6), b.fx.one(0.03), 0.42, 0, 0, i * 0.03)
+	for i in 30:
+		var a := randf() * TAU
+		var p := core + Vector2(cos(a), sin(a) * 0.7) * randf_range(260, 560)
+		var s: Sprite2D = b.fx.spr("beam", p, Color(1, 0.86, 0.6), Vector2(2.2, 0.12), Vector2(0.6, 0.05), 0.36, (core - p).angle(), 0, randf() * 0.1)
+		s.create_tween().tween_property(s, "position", core, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	t = sun.create_tween()
+	t.tween_property(sun, "scale", Vector2.ONE * 0.012, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(sun.queue_free)
 	await b.wait(0.46)
 	if b.skipping: return
 	Sound.sfx("land_fire")
-	b.shake(26)
-	t = sun.create_tween()
-	t.tween_property(sun, "scale", Vector2.ONE * 1.5, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(sun, "modulate", Color(1.8, 1.5, 1.0, 0), 0.5)
-	t.tween_callback(sun.queue_free)
-	for i in 9: # a wall of dawn, all along the line
-		var p := f + Vector2((i / 8.0 - 0.5) * wide * 1.25, -10 + (i % 3) * 14)
-		Vfx.energy(b.back if i % 2 else b.fx, p, Vector2(250, 520 - absf(i - 4) * 50), Color("ff7a18") if i % 2 else gold, 1.0, 0.25 if i % 2 else -0.25, 1.5 if i % 2 else 0.7)
-		b.fx.burst("flame", p, Color(1, 0.6, 0.2, 0.85), 7, 560, 1.0, 0.6, -300, true, 60)
-	b.fx.burst("spark", f + Vector2(0, -70), Color(1, 0.85, 0.5), 60, 900, 1.3, 0.55, -120, true, wide * 0.5)
-	for x in foes: x.flash()
-	await b.wait(0.1)
+	Sound.sfx("break")
+	b.cam(core + Vector2(-90 * d, 30), 0.98)
+	b.shake(34)
+	blink(b, Color(1, 0.96, 0.86), 0.92, 0.3)
+	light(b.back, "nova", core, Vector2(1900, 1500), gold, 1.7)
+	soon(b, 0.1, func(): light(b.fx, "nova", core, Vector2(1250, 980), Color("ffc070"), 1.0, {"strength": 0.5}))
+	soon(b, 0.22, func():
+		SpiritStrike.shock(b, f + Vector2(0, 10), 1700, gold, 0.9)
+		b.shake(16))
+	for x: UnitView in foes:
+		x.flash()
+		b.fx.burst("flame", x.home, Color(1, 0.6, 0.25, 0.85), 8, 460, 1.0, 0.6, -200, true, 50)
+	v._stop()
+	v._mv = v.create_tween()
+	v._mv.tween_property(v.sprite, "position:y", v.base_y, 0.3).from(v.base_y - 118).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.12)
 
 # ---- Yorunagi: Black Tide ----
-## Black water spreads under the enemy and the drowned moon climbs out of it, pulling them up. She lets go of it, and the sea falls back.
-static func _tide(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var c := Color("7a98ff")
+## A whirlpool. She sinks and runs through the ground as a ripple; the field turns to a maelstrom that carries the enemy round and round,
+## then throws them at the moon, and there she is, going from one to the next in the air.
+static func _maelstrom(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("6f8cff")
 	var d: float = b._dir
-	veil(b, Color("060a30"), 0.6, 2.5)
+	veil(b, Color("050826"), 0.62)
 	Sound.sfx("water")
-	var pool := Vector2(wide * 1.3, wide * 0.44)
-	SpiritStrike.light(b.back, "pool", Rect2(f + Vector2(0, 14) - pool / 2, pool), c, 3.2)
-	SpiritStrike.light(b.back, "pool", Rect2(v.home - Vector2(130, 42), Vector2(260, 84)), c, 1.1)
-	b.cam(f + Vector2(-120 * d, -200), 1.0)
+	light(b.back, "pool", v.home + Vector2(0, 4), Vector2(280, 88), c, 0.8)
+	b.cam(v.home.lerp(f, 0.5) + Vector2(0, -130), 1.06)
 	v._stop()
-	var t := v.create_tween() # she steps down into it
-	t.tween_property(v, "modulate:a", 0.0, 0.35)
-	t.parallel().tween_property(v.sprite, "position:y", v.base_y + 90, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	var moon := put(b.back, "seamoon", f + Vector2(10 * d, 230), Vector2.ONE * 0.5)
-	moon.modulate.a = 0.0
-	t = moon.create_tween()
-	t.tween_interval(0.3)
-	t.tween_property(moon, "position:y", f.y - 300, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(moon, "modulate:a", 1.0, 0.3)
-	t.parallel().tween_property(moon, "scale", Vector2.ONE * 0.74, 0.8)
-	await b.wait(0.75)
-	if b.skipping:
-		v.modulate.a = 1.0
-		return
+	v._mv = v.create_tween()
+	v._mv.tween_property(v.sprite, "position:y", v.base_y + 110, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	v._mv.parallel().tween_property(v, "modulate:a", 0.0, 0.26)
+	await b.wait(0.2)
+	for i in 9: # the ripple
+		if b.skipping: return
+		var p := v.home.lerp(f, (i + 1) / 9.0) + Vector2(0, sin(i * 1.4) * 34)
+		splash(b, p, 0.13, 0.16 + i * 0.014, 0.08, 0.2)
+		SpiritStrike.shock(b, p, 210, c, 0.4)
+		b.fx.burst("spark", p, Color(0.7, 0.8, 1), 5, 260, 0.6, 0.4, 700, true, 24)
+		await b.wait(0.028)
 	Sound.sfx("dark")
-	for i in foes.size(): # the pull
-		var x: UnitView = foes[i]
-		b._later(i * 0.05, func():
-			lift(x, 130 + (i % 3) * 34, 0.5, 0.32, 0.13)
-			b.fx.spr("pillar", x.home + Vector2(0, -190), Color(0.5, 0.65, 1, 0.8), Vector2(0.5, 1.1), Vector2(0.12, 1.3), 0.95)
-			b.fx.burst("spark", x.home, Color(0.7, 0.8, 1), 14, 420, 1.0, 0.4, -380, true, 60))
-	await b.wait(0.5)
-	if b.skipping:
-		v.modulate.a = 1.0
-		return
-	# she stands in front of the moon, and cuts the thread
-	v._stop()
-	v.position = f + Vector2(-20 * d, -190)
-	b._moved = true
-	v.ghosting = true
-	v.modulate.a = 1.0
-	Sound.sfx("swing")
-	await b.wait(minf(v.swing("attack", 34.0, 1), 0.3))
+	b.cam(f + Vector2(-50 * d, -120), 1.04)
+	light(b.back, "whirl", f + Vector2(0, 10), Vector2(wide * 1.32, wide * 0.5), c, 2.5)
+	var turns := 1.25
+	for x: UnitView in foes: # round and round, faster and closer
+		x._stop()
+		x.sprite.play("hurt", 5.0, false)
+		var off := x.home - f
+		var a0 := atan2(off.y / 0.38, off.x)
+		var r0 := Vector2(off.x, off.y / 0.38).length()
+		x._mv = x.create_tween()
+		x._mv.tween_method(func(q: float):
+			var a := a0 + q * q * TAU * turns
+			var r := lerpf(r0, 90.0 + r0 * 0.15, q)
+			x.position = f + Vector2(cos(a) * r, sin(a) * r * 0.38)
+			x.sprite.position.y = x.base_y + 26.0 * minf(q * 4.0, 1.0)
+			x.sprite.rotation = 0.22 * sin(a), 0.0, 1.0, 1.05)
+	for i in 14: soon(b, i * 0.07, func():
+		var a := i * 1.3
+		b.fx.burst("spark", f + Vector2(cos(a) * wide * 0.5, sin(a) * wide * 0.19), Color(0.75, 0.85, 1), 7, 320, 0.7, 0.4, 600, true, 40))
+	soon(b, 0.55, func(): Sound.sfx("water"))
+	await b.wait(1.05)
 	if b.skipping: return
-	Sound.sfx("slash")
-	SpiritStrike.slash(b, f + Vector2(0, -250), Vector2(780, 520), 1.35 * d, Color("c4d4ff"), 0.5, 0.75)
-	t = moon.create_tween()
-	t.tween_property(moon, "modulate", Color(0.12, 0.14, 0.4, 1), 0.1)
-	t.tween_property(moon, "position:y", f.y + 60, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	leave(moon, t, 0.12)
-	await b.wait(0.26)
-	if b.skipping: return
-	v.ghosting = false
+	# the spout
 	Sound.sfx("land_dark")
-	Sound.sfx("water")
-	b.shake(24)
-	for i in 3: # the sea stands up around them and falls
-		var s := put(b.fx if i == 2 else b.back, "tide", f + Vector2((i - 1) * wide * 0.2, 26 if i == 2 else 4), Vector2(wide / 1300.0 * [0.95, 0.95, 1.1][i], 0.0))
-		s.offset = Vector2(0, -360)
-		if i == 2: s.modulate = Color(1, 1, 1, 0.82)
-		var h: float = [0.95, 0.85, 0.42][i]
-		t = s.create_tween()
-		t.tween_property(s, "scale:y", h, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_interval(0.1)
-		t.tween_property(s, "scale:y", 0.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		t.tween_callback(s.queue_free)
-	b.fx.burst("spark", f + Vector2(0, -60), Color(0.65, 0.78, 1), 60, 820, 1.2, 0.5, 900, true, wide * 0.4)
-	for x in foes: x.flash()
-	await b.wait(0.1)
-
-# ---- Ryusen: Dragon Flood ----
-## The river dragon leaves the water, swims once around all of them, climbs, and dives into the ground beneath their feet.
-static func _dragon(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var c := Color("40d8f0")
-	var d: float = b._dir
-	veil(b, Color("043048"), 0.5, 2.6)
-	Sound.sfx("water")
-	SpiritStrike.light(b.back, "pool", Rect2(v.home + Vector2(-60 * d, 10) - Vector2(190, 56), Vector2(380, 112)), c, 1.8)
-	if not b._swings: v.sprite.play("cast", 18.0, false)
-	b.cam(f + Vector2(-190 * d, -200), 0.98)
-	# its way, and how deep each point lies: behind the enemy it is drawn behind them
-	var way := Curve.new() # depth along the way, 0 far and 1 near
-	var path := Curve2D.new()
-	path.bake_interval = 12.0
-	var pts: Array[Vector2] = [v.home + Vector2(-60 * d, 60), v.home + Vector2(-40 * d, -300), v.home + Vector2(170 * d, -400), f + Vector2(-(wide * 0.5 + 40) * d, -150)]
-	var near: Array[float] = [1, 1, 1, 1]
-	var rx := wide * 0.46
-	for i in 11: # once around and a little more, climbing
-		var a := PI - (i + 1) * TAU / 9.0
-		pts.append(f + Vector2(cos(a) * rx * d, -sin(a) * rx * 0.24 - 60 - i * 13))
-		near.append(1.0 if sin(a) < 0.05 else 0.0)
-	pts.append(f + Vector2(130 * d, -470)); near.append(0.0)
-	pts.append(f + Vector2(0, -640)); near.append(1.0)
-	pts.append(f + Vector2(-26 * d, -420)); near.append(1.0)
-	pts.append(f + Vector2(0, 40)); near.append(1.0)
-	pts.append(f + Vector2(0, 1900)); near.append(1.0)
-	var marks: Array[float] = []
-	for i in pts.size():
-		var from := pts[maxi(i - 1, 0)]
-		var to := pts[mini(i + 1, pts.size() - 1)]
-		var h := (to - from) / 6.0
-		if i >= pts.size() - 2: h = Vector2(0, 40)
-		path.add_point(pts[i], -h, h)
-		marks.append(path.get_baked_length())
-	var stop := marks[marks.size() - 2] # the ground under them
-	var n := 25
-	var lag := [0.0] # how far each piece trails the head
-	for i in range(1, n): lag.append(lag[-1] + (84.0 if i == 1 else 60.0 * lerpf(1.0, 0.5, pow(float(i) / n, 1.6))))
-	var body: Array = []
+	b.shake(18)
+	b.cam(f + Vector2(-20 * d, -300), 1.02)
+	var moon := put(b.back, "seamoon", f + Vector2(0, -330), Vector2.ONE * 0.62)
+	b.back.move_child(moon, 1)
+	moon.modulate = Color(0.8, 0.85, 1, 0)
+	var u := moon.create_tween()
+	u.tween_property(moon, "modulate:a", 0.8, 0.25)
+	u.tween_interval(0.85)
+	leave(moon, u, 0.5)
+	var spout := light(b.back, "stream", f, Vector2(10, 10), c, 1.15, {"solid": 0.9, "spread": 0.7})
+	aim(spout, f + Vector2(0, 30), f + Vector2(0, -760), 420)
+	b.fx.burst("spark", f, Color(0.75, 0.85, 1), 60, 1200, 1.2, 0.5, 900, true, 130)
+	var n := foes.size()
+	var spots: Array = []
 	for i in n:
-		var pair := []
-		for host in [b.back, b.fx]:
-			var clip := Node2D.new()
-			host.add_child(clip)
-			var k := 0.5 if i == 0 else 0.4 * lerpf(1.0, 0.5, pow(float(i) / n, 1.6))
-			var s := put(clip, "d_head" if i == 0 else ("d_tail" if i == n - 1 else "d_seg"), Vector2.ZERO, Vector2(k * (0.62 if i > 0 and i < n - 1 else 1.0), k))
-			s.offset = Vector2(110, -40) if i == 0 else (Vector2(-160, 0) if i == n - 1 else Vector2(0, -15))
-			s.visible = false
-			clip.show_behind_parent = false
-			pair.append(s)
-		body.append(pair)
-	for side in 2: # the head lies over the neck
-		for i in range(n - 1, -1, -1): body[i][side].get_parent().move_to_front()
-	var swim := func(at: float):
-		for i in n:
-			var o: float = at - lag[i]
-			var show := o > 4.0 and o < stop + (40.0 if i == 0 else 0.0)
-			var pair: Array = body[i]
-			if not is_instance_valid(pair[0]) or not is_instance_valid(pair[1]): return
-			var j := 0
-			while j < marks.size() - 1 and marks[j + 1] < o: j += 1
-			var front: bool = near[j] > 0.5
-			pair[0].visible = show and not front
-			pair[1].visible = show and front
-			if not show: continue
-			var p := path.sample_baked(o, true)
-			var dir := path.sample_baked(o + 9.0, true) - path.sample_baked(o - 9.0, true)
-			for s: Painted in pair:
-				s.position = p
-				s.rotation = dir.angle()
-				s.scale.y = absf(s.scale.y) * (1.0 if dir.x >= 0 or absf(dir.x) < 2.0 and d > 0 else -1.0)
-				s.modulate = Color.WHITE if front else Color(0.72, 0.8, 0.92)
-	var t: Tween = b.fx.create_tween()
-	t.tween_method(swim, 0.0, stop * 0.86, 1.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_method(swim, stop * 0.86, stop, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_method(swim, stop, stop + lag[-1] + 60, 0.6)
-	t.tween_callback(func():
-		for pair in body: for s in pair: if is_instance_valid(s): s.get_parent().queue_free())
-	b._later(0.22, func(): Sound.sfx("roar"))
-	for i in 5:
-		b._later(0.55 + i * 0.16, func(): # the wash of its passing
-			if b.skipping: return
-			var x: UnitView = foes[i % foes.size()]
-			x.flash()
-			Sound.sfx("wind", 0.1, -6.0)
-			b.shake(6)
-			b.fx.burst("spark", x.home + Vector2(0, -30), Color(0.7, 0.95, 1), 12, 420, 0.8, 0.45, 500, true, 60))
-	await b.wait(1.67)
+		var x: UnitView = foes[i]
+		x._stop()
+		var high := Vector2((i - (n - 1) / 2.0) * minf(170.0, 640.0 / n), -210.0 - (i % 2) * 130.0)
+		spots.append(f + high)
+		x._mv = x.create_tween()
+		x._mv.tween_property(x, "position", f + Vector2(high.x, 0), 0.32).set_ease(Tween.EASE_OUT)
+		x._mv.parallel().tween_property(x.sprite, "position:y", x.base_y + high.y, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		x._mv.parallel().tween_property(x.sprite, "rotation", 0.5 * (1 if i % 2 else -1), 0.6)
+		x._mv.tween_property(x.sprite, "position:y", x.base_y + high.y - 26, 0.75)
+	await b.wait(0.34)
+	if b.skipping: return
+	b._moved = true
+	v.modulate.a = 1.0
+	v._stop()
+	v.position = f + Vector2(-560 * d, -160)
+	for i in n + 1:
+		if b.skipping: return
+		var p: Vector2 = spots[i] if i < n else f + Vector2(70 * d, -270)
+		var way := p - v.position
+		b._blink(v, p + Vector2(-46 * d, 60))
+		v.sprite.play("attack" if i % 2 else "attack2", 52.0, false, 4)
+		v.sprite.trailing = true
+		Sound.sfx("slash")
+		SpiritStrike.slash(b, p + Vector2(0, -70), Vector2(430, 250), way.angle() if absf(way.angle()) < 1.6 else way.angle() - PI, Color("c4d4ff"), 0.5, 0.75 if i % 2 else -0.75)
+		b.shake(9)
+		if i < n: foes[i].flash()
+		await b.wait(0.1 if i < n else 0.16)
+	if b.skipping: return
+	for x: UnitView in foes: # and the sea lets go
+		x._stop()
+		x._mv = x.create_tween()
+		x._mv.tween_property(x.sprite, "position:y", x.base_y, 0.2).from(x.base_y - 260.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.parallel().tween_property(x, "position", x.home, 0.2)
+	await b.wait(0.2)
 	if b.skipping: return
 	Sound.sfx("water")
 	Sound.sfx("land_rock")
-	b.shake(30)
-	Grand.crater(b, f + Vector2(0, 10), wide * 0.6, c)
-	for s in [-1, 1]: # the water it broke open runs out to both sides
-		var w := Grand.put(b.back, "wave", f + Vector2(s * 70, 34), Vector2(0.12 * s, 0.0))
-		w.offset = Vector2(0, -430)
-		var u := w.create_tween()
-		u.tween_property(w, "scale", Vector2(0.42 * s, 0.46), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		u.parallel().tween_property(w, "position:x", f.x + s * wide * 0.5, 0.6).set_ease(Tween.EASE_OUT)
-		u.parallel().tween_property(w, "modulate:a", 0.0, 0.3).set_delay(0.34)
-		u.tween_callback(w.queue_free)
-	Vfx.energy(b.back, f, Vector2(420, 640), c, 1.1, 1.8, 1.5)
-	Vfx.energy(b.fx, f, Vector2(240, 560), Color("d0faff"), 0.8, 2.4, 0.7)
-	for x in foes:
-		x.flash()
-		lift(x, 90, 0.16, 0.05, 0.2)
-	b.fx.burst("spark", f + Vector2(0, -300), Color(0.7, 0.95, 1), 70, 620, 1.6, 0.4, 900, false, wide * 0.4) # and comes down as rain
-	await b.wait(0.12)
+	b.shake(24)
+	SpiritStrike.shock(b, f + Vector2(0, 10), wide * 1.5, c, 0.7)
+	for x: UnitView in foes:
+		splash(b, x.home + Vector2(0, 12), 0.3, 0.4)
+	b.fx.burst("spark", f + Vector2(0, -420), Color(0.7, 0.82, 1), 70, 300, 1.6, 0.35, 900, false, wide * 0.5) # it comes down as rain
+	await b.wait(0.06)
+
+# ---- Ryusen: Dragon Flood ----
+## He rides. The river dragon bursts out of the ground under his feet, carries him across the sky, stops above the enemy,
+## and its breath, a whole river, walks along their line from one end to the other.
+static func _ride(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("38c8f0")
+	var d: float = b._dir
+	veil(b, Color("03263c"), 0.5)
+	Sound.sfx("water")
+	light(b.back, "whirl", v.home + Vector2(0, 8), Vector2(420, 150), c, 1.3)
+	b.cam(v.home.lerp(f, 0.35) + Vector2(0, -230), 0.99)
+	v.sprite.play("cast", 16.0, false)
+	await b.wait(0.18)
+	if b.skipping: return
+	var path := Curve2D.new()
+	path.bake_interval = 12.0
+	var mouth := f + Vector2(-(wide * 0.5 + 110) * d, -330)
+	var pts: Array[Vector2] = [v.home + Vector2(-40 * d, 260), v.home + Vector2(-10 * d, -60), v.home + Vector2(-150 * d, -330), v.home + Vector2(30 * d, -520), f + Vector2(-60 * d, -500), f + Vector2(250 * d, -400), f + Vector2(120 * d, -270), f + Vector2(-170 * d, -330), mouth + Vector2(-190 * d, -40), mouth + Vector2(-150 * d, 80), mouth]
+	for i in pts.size():
+		var h := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]) / 6.0
+		if i == pts.size() - 1: h = Vector2(40 * d, 6)
+		path.add_point(pts[i], -h, h)
+	var stop := path.get_baked_length()
+	var under := path.get_closest_offset(v.home + Vector2(0, 20))
+	var n := 30
+	var lag: Array[float] = [0.0]
+	for i in range(1, n): lag.append(lag[-1] + (84.0 if i == 1 else 60.0 * lerpf(1.0, 0.5, pow(float(i) / n, 1.6))))
+	var body: Array[Painted] = []
+	for i in range(n - 1, -1, -1):
+		var k := 0.52 if i == 0 else 0.4 * lerpf(1.0, 0.5, pow(float(i) / n, 1.6))
+		var s := put(b.fx if i == 0 else b.back, "d_head" if i == 0 else ("d_tail" if i == n - 1 else "d_seg"), Vector2.ZERO, Vector2(k * (0.62 if i > 0 and i < n - 1 else 1.0), k))
+		s.offset = Vector2(110, -40) if i == 0 else (Vector2(-160, 0) if i == n - 1 else Vector2(0, -15))
+		s.visible = false
+		body.push_front(s)
+	var at := [0.0, 0.0] # how far the head has come, and the time
+	var seat := 3 # the piece he stands on
+	v._stop()
+	var swim := func(q: float):
+		at[1] = q
+		for i in n:
+			var o: float = at[0] - lag[i]
+			var s: Painted = body[i]
+			if not is_instance_valid(s): return
+			s.visible = o > under * 0.6
+			if not s.visible: continue
+			var p := path.sample_baked(o, true)
+			var dir := path.sample_baked(o + 9.0, true) - path.sample_baked(o - 9.0, true)
+			p += dir.orthogonal().normalized() * sin(q * 5.0 - i * 0.42) * (5.0 + i * 0.7) # it never stops moving
+			s.position = p
+			s.rotation = dir.angle()
+			s.scale.y = absf(s.scale.y) * (1.0 if dir.x >= 0 else -1.0)
+			if i == 0 and o > stop - 4.0: # it looks at them
+				s.rotation = 0.42 * d if d > 0 else PI - 0.42
+			if i == seat and not b.skipping:
+				v.position = p + Vector2(0, 0)
+				v.sprite.position.y = v.base_y - 30.0
+	b._moved = true
+	var beat: Tween = b.fx.create_tween()
+	beat.tween_method(swim, 0.0, 4.2, 4.2)
+	var go: Tween = b.fx.create_tween()
+	go.tween_method(func(q: float): at[0] = q, 0.0, stop, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	soon(b, 0.18, func():
+		Sound.sfx("roar")
+		b.shake(14)
+		v.sprite.play("idle", 13.0)
+		b.fx.burst("spark", v.home, Color(0.7, 0.95, 1), 40, 900, 1.1, 0.5, 900, true, 90))
+	soon(b, 0.75, func(): b.cam(f + Vector2(-190 * d, -230), 1.0))
+	await b.wait(1.2)
+	if b.skipping: return
+	# it draws breath
+	var maw := func() -> Vector2: return body[0].position + Vector2(205, 30 * d).rotated(body[0].rotation) if is_instance_valid(body[0]) else mouth
+	var lips: Vector2 = maw.call()
+	b.fx.gather(lips, lips, c, 0.3)
+	light(b.fx, "star", lips, Vector2(170, 170), c, 0.36)
+	v.sprite.play("cast", 20.0, false)
+	await b.wait(0.32)
+	if b.skipping: return
+	Sound.sfx("water")
+	Sound.sfx("wind")
+	var pour := 1.05
+	var jet := light(b.fx, "stream", lips, Vector2(10, 10), c, pour, {"solid": 0.8, "spread": 0.3})
+	var row := foes.duplicate()
+	row.sort_custom(func(x, y): return x.home.x * d < y.home.x * d)
+	var x0: float = row[0].home.x - 90 * d
+	var x1: float = row[-1].home.x + 110 * d
+	var struck := {}
+	var last := [0.0]
+	jet.create_tween().tween_method(func(q: float):
+		if b.skipping: return
+		var w := smoothstep(0.08, 0.86, q)
+		var to := Vector2(lerpf(x0, x1, w), f.y + 6)
+		if is_instance_valid(body[0]): body[0].rotation = (0.78 - 0.42 * w) if d > 0 else PI - (0.78 - 0.42 * w)
+		aim(jet, maw.call(), to, 230)
+		if q - last[0] > 0.055:
+			last[0] = q
+			b.shake(8)
+			boom(b, to + Vector2(0, -40), 250, Color("9ae8ff"), 0.5, b.back)
+			b.fx.burst("spark", to, Color(0.75, 0.96, 1), 14, 820, 0.8, 0.5, 900, true, 50)
+			splash(b, to + Vector2(randf_range(-40, 40), 8), 0.22, 0.34 + 0.2 * w, 0.12, 0.34)
+			SpiritStrike.shock(b, to, 330, c, 0.45)
+		for x: UnitView in row:
+			if struck.has(x) or (to.x - x.home.x) * d < -50: continue
+			struck[x] = true
+			x.flash()
+			Sound.sfx("heavy", 0.1, -4.0)
+			lift(x, 120, 0.2, 0.05, 0.22), 0.0, 1.0, pour)
+	await b.wait(pour * 0.92)
+	if b.skipping: return
+	Sound.sfx("land_ice")
+	b.shake(22)
+	for s in body: # the river goes back to being water
+		if not is_instance_valid(s): continue
+		soon(b, body.find(s) * 0.012, func():
+			if not is_instance_valid(s): return
+			b.fx.burst("spark", s.position, Color(0.6, 0.92, 1), 7, 260, 1.0, 0.45, 800, false, 30)
+			SpiritStrike.fade(s, 0.16))
+	soon(b, 0.03, func(): beat.kill())
+	await b.wait(0.08)
 
 # ---- Homurei: Thousand Wings ----
-## She rises on wings of fire and empties them, feather by feather. When nothing is left of her, two great wings close over the enemy, and she is back.
-static func wing(host: Node, p: Vector2, k: float, side: float, a := 1.0) -> Painted:
-	var s := put(host, "wing", p, Vector2(k * side, k))
-	s.offset = Vector2(380, -380) # it grows from its root
-	s.modulate.a = a
-	return s
-
-static func _wings(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+## A rain of burning stars. She burns up and is gone into the sky; the sky catches fire and falls down piece by piece.
+## The last and largest piece is she herself.
+static func _starfall(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
 	var c := Color("ff7a1c")
 	var d: float = b._dir
-	veil(b, Color("501008"), 0.5, 2.7)
+	veil(b, Color("2a0606"), 0.62)
 	Sound.sfx("fire")
-	b.cam(v.home.lerp(f, 0.4) + Vector2(0, -230), 1.05)
+	b.cam(v.home + Vector2(120 * d, -260), 1.08)
 	v._stop()
-	if not b._swings: v.sprite.play("cast", 14.0, false)
-	v.sprite.create_tween().tween_property(v.sprite, "position:y", v.base_y - 120, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	var own := Node2D.new()
-	own.position = v.home + Vector2(0, -110)
-	b.back.add_child(own)
-	own.create_tween().tween_property(own, "position:y", v.home.y - 240, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	for side in [-1.0, 1.0]:
-		var s := wing(own, Vector2(side * 10, 0), 0.05, side)
+	v.sprite.play("cast", 18.0, false)
+	Vfx.energy(b.back, v.home, Vector2(300, 420), c, 0.7, 1.6, 1.3)
+	for side in [-1.0, 1.0]: # wings, one beat
+		var s := put(b.back, "wing", v.home + Vector2(side * 8, -110), Vector2(0.04 * side, 0.04))
+		s.offset = Vector2(380, -380)
 		s.rotation = side * 0.9
 		var t := s.create_tween()
-		t.tween_property(s, "scale", Vector2(0.4 * side, 0.4), 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(s, "rotation", side * -0.12, 0.34)
-		for i in 3: # three beats, each throws a fan of feathers
-			t.tween_property(s, "rotation", side * -0.3, 0.1)
-			t.tween_property(s, "rotation", side * 0.42, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	SpiritStrike.fade(own, 0.25, 1.05)
-	await b.wait(0.45)
-	for i in 3:
-		if b.skipping: return
-		await b.wait(0.13)
-		Sound.sfx("wind")
-		for j in 12:
-			var x: UnitView = foes[(i * 5 + j) % foes.size()]
-			var from: Vector2 = own.position + Vector2(randf_range(-150, 150), randf_range(-150, 40))
-			var to: Vector2 = x.chest() + Vector2(randf_range(-55, 55), randf_range(-70, 60))
-			var mid: Vector2 = from.lerp(to, 0.45) + Vector2(0, -260 + j * 34 - i * 20)
-			var s := put(b.fx, "feather", from, Vector2.ONE * randf_range(0.17, 0.25))
-			var t := s.create_tween()
-			t.tween_method(func(q: float):
-				s.position = from.lerp(mid, q).lerp(mid.lerp(to, q), q)
-				s.rotation = (from.lerp(mid, q)).angle_to_point(mid.lerp(to, q)), 0.0, 1.0, 0.36 + j * 0.012).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			t.tween_callback(func():
-				if j % 4 == 0:
-					Sound.sfx("fire", 0.12, -5.0)
-					x.flash()
-					b.shake(6)
-				b.fx.burst("flame", to, Color(1, 0.55, 0.2, 0.8), 3, 220, 0.5, 0.5, -200))
-			leave(s, t, 0.25)
-		await b.wait(0.1)
-	await b.wait(0.12)
+		t.tween_property(s, "scale", Vector2(0.42 * side, 0.42), 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(s, "rotation", side * -0.25, 0.26)
+		t.tween_property(s, "rotation", side * 0.7, 0.1)
+		leave(s, t, 0.08)
+	await b.wait(0.38)
 	if b.skipping: return
-	# she burns out
-	var gone := v.sprite.create_tween()
-	gone.tween_property(v.sprite, "modulate", Color(3.0, 1.2, 0.3, 1), 0.12)
-	gone.tween_property(v.sprite, "modulate", Color(1.2, 0.3, 0.1, 0), 0.2)
-	b.fx.burst("flame", v.home + Vector2(0, -210), Color(1, 0.6, 0.25, 0.9), 26, 380, 0.9, 0.6, -240, true, 50)
-	b.cam(f + Vector2(-60 * d, -200), 1.02)
-	Sound.sfx("fall")
-	for side in [-1.0, 1.0]:
-		var s := wing(b.back if side < 0 else b.fx, f + Vector2(-side * wide * 0.5, 60), 0.1, side, 0.0)
-		s.rotation = -side * 0.5
-		var t := s.create_tween()
-		t.tween_property(s, "scale", Vector2(0.72 * side, 0.72), 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(s, "modulate:a", 1.0 if side < 0 else 0.86, 0.15)
-		t.tween_interval(0.12)
-		t.tween_property(s, "rotation", side * 0.62, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN) # they clap shut
-		t.tween_property(s, "modulate", Color(2.2, 1.6, 0.9, 0), 0.22)
-		t.tween_callback(s.queue_free)
-	await b.wait(0.57)
-	if b.skipping:
-		v.sprite.modulate = Color.WHITE
-		return
+	Sound.sfx("swing")
+	b.shake(12)
+	var chest := v.chest()
+	meteor(b, chest, chest + Vector2(260 * d, -900), 150, c, 0.36, b.fx) # up and away
+	boom(b, v.home + Vector2(0, -60), 380, c, 0.7, b.back)
+	Grand.dust(b, v.home, 320, 4, 0.24, Color(0.7, 0.55, 0.5), 0.8)
+	v.modulate.a = 0.0
+	b.cam(f + Vector2(-150 * d, -260), 0.98)
+	var sky := light(b.back, "clouds", Vector2(0, 90), Vector2(2100, 460), Color("ff6a20"), 5.2, {"dark": Color("2a0a0c")})
+	b.back.move_child(sky, 1)
+	var glow := func(a: float): if is_instance_valid(sky): sky.create_tween().tween_method(func(q: float): sky.material.set_shader_parameter("flash", q), a, 0.0, 0.25)
+	await b.wait(0.4)
+	if b.skipping: return
+	var n := 11
+	for i in n:
+		if b.skipping: return
+		var x: UnitView = foes[(i * 2 + 1) % foes.size()]
+		var near := i % 3 != 1
+		var k := randf_range(90, 130) if near else randf_range(60, 85)
+		var p: Vector2 = x.home + Vector2(randf_range(-120, 120), randf_range(4, 26) if near else randf_range(-70, -30))
+		var from := p + Vector2((-430 - randf() * 260) * d, -900)
+		var fly := randf_range(0.3, 0.4)
+		meteor(b, from, p, k, c, fly, b.fx if near else b.back)
+		b.fx.spr("ground", p, Color(1, 0.35, 0.1, 0.9), b.fx.one(1.1), b.fx.one(0.3), fly).reparent(b.back)
+		soon(b, fly, func():
+			Sound.sfx("rock" if i % 2 else "fire", 0.1, -2.0)
+			b.shake(11)
+			boom(b, p + Vector2(0, -k * 0.7), k * 3.1, c, 0.85, b.fx if near and i % 2 else b.back)
+			SpiritStrike.shock(b, p, k * 4.2, c, 0.4)
+			Grand.rocks(b, p, 90, 4, 190)
+			glow.call(0.6)
+			if absf(p.x - x.home.x) < 90:
+				x.flash()
+				lift(x, 44, 0.1, 0.0, 0.14))
+		await b.wait(0.13 - i * 0.005)
+	await b.wait(0.42)
+	if b.skipping: return
+	# a breath of stillness, and the shadow of something large
+	Sound.sfx("roar")
+	b.cam(f + Vector2(-60 * d, -230), 1.0)
+	b.fx.spr("ground", f, Color(1, 0.3, 0.1, 1), b.fx.one(0.4), Vector2(wide / 130.0, wide / 230.0), 0.75).reparent(b.back)
+	glow.call(1.2)
+	await b.wait(0.16)
+	meteor(b, f + Vector2(-640 * d, -800), f + Vector2(0, -40), 330, Color("ff8a28"), 0.42, b.fx)
+	await b.wait(0.42)
+	if b.skipping: return
 	Sound.sfx("land_fire")
-	b.shake(26)
-	blink(b, Color(1, 0.6, 0.25), 0.18, 0.2)
-	for i in 34: # everything that was a wing is feathers again
-		var a := randf() * TAU
-		var s := put(b.fx, "feather", f + Vector2(randf_range(-0.25, 0.25) * wide, -110), Vector2.ONE * randf_range(0.12, 0.24))
-		s.rotation = a
-		var far := s.position + Vector2(cos(a), sin(a) * 0.7) * randf_range(260, 620)
-		var t := s.create_tween()
-		t.tween_property(s, "position", far, 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		t.tween_property(s, "position", far + Vector2(randf_range(-30, 30), 90), 0.7)
-		t.parallel().tween_property(s, "rotation", a + randf_range(-1.2, 1.2), 0.7)
-		t.parallel().tween_property(s, "modulate:a", 0.0, 0.3).set_delay(0.4)
-		t.tween_callback(s.queue_free)
-	for x in foes:
-		x.flash()
-		Vfx.energy(b.back, x.home, Vector2(280, 420), c, 1.0, 1.0, 1.2)
-		b.fx.burst("flame", x.home, Color(1, 0.55, 0.2, 0.85), 12, 480, 0.9, 0.6, -260, true, 50)
-	b._later(0.15, func(): # reborn
-		v._stop()
-		v.sprite.modulate = Color(3.0, 1.8, 0.9, 1)
-		v.sprite.create_tween().tween_property(v.sprite, "modulate", Color.WHITE, 0.5)
-		b.fx.burst("flame", v.home, Color(1, 0.7, 0.3, 0.9), 20, 420, 0.9, 0.6, -240, true, 40)
-		Sound.sfx("heal"))
-	await b.wait(0.1)
+	Sound.sfx("land_rock")
+	blink(b, Color(1, 0.75, 0.4), 0.65, 0.25)
+	b.shake(36)
+	SpiritStrike.great_blow(b, f + Vector2(0, -80), c, 34)
+	Grand.crater(b, f + Vector2(0, 10), wide * 1.05, c)
+	boom(b, f + Vector2(0, -170), 1050, c, 1.35, b.back)
+	for i in 5: soon(b, 0.06 + i * 0.05, func(): boom(b, f + Vector2((i - 2) * wide * 0.2, -40 - (i % 2) * 30), 330, c, 0.9, b.fx if i % 2 else b.back))
+	Grand.rocks(b, f, wide * 0.8, 20, 430)
+	SpiritStrike.shock(b, f + Vector2(0, 10), wide * 2.0, c, 0.8)
+	for x: UnitView in foes: x.flash()
+	b._moved = true # she stands up in the middle of it
+	v.position = f + Vector2(-150 * d, 16)
+	v.modulate.a = 1.0
+	v.sprite.modulate = Color(3.0, 1.8, 0.9, 1)
+	v.sprite.create_tween().tween_property(v.sprite, "modulate", Color.WHITE, 0.5)
+	v.sprite.play("cast", 20.0, false, 4)
+	await b.wait(0.12)
 
 # ---- Ikazu: Sky Encore ----
-## The ground under the enemy is the skin of a drum. He plays it, they dance, and the last beat calls the storm.
-const SKIN := Color(0.72, 0.67, 0.78)
-static func _encore(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+## A thunderstorm. The clouds close, the lightning strikes him, and he becomes it: he jumps from enemy to enemy as a bolt,
+## strikes walk over the field, and he comes down out of the cloud with both sticks and all of it at once.
+static func _tempest(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
 	var gold := Color("ffe860")
-	var c := Color("a48cff")
+	var c := Color("9a86ff")
 	var d: float = b._dir
-	veil(b, Color("1a1040"), 0.5, 2.8)
-	Sound.sfx("rock")
-	b.cam(f + Vector2(-90 * d, -170), 1.04)
-	var k := wide / 1440.0 * 1.16
-	var drum := put(b.back, "drumhead", f + Vector2(0, 240), Vector2(k, k))
-	drum.offset = Vector2(0, 70)
-	drum.modulate = Color(SKIN, 0.0)
-	var t := drum.create_tween()
-	t.tween_property(drum, "position:y", f.y + 8, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(drum, "modulate:a", 1.0, 0.12)
-	Grand.dust(b, f, wide * 1.2, 5, 0.34, Color(0.8, 0.76, 0.9), 0.9)
-	for x in foes: lift(x, 34, 0.16, 0.0, 0.16)
-	var sticks: Array = []
-	for side in [-1.0, 1.0]:
-		var s := put(b.fx, "stick", f + Vector2(side * (wide * 0.5 + 130), -300), Vector2(0.66 * -side, 0.66))
-		s.offset = Vector2(430, 0) # held by its end
-		s.rotation = side * 0.75
-		s.modulate.a = 0.0
-		var u := s.create_tween()
-		u.tween_interval(0.2)
-		u.tween_property(s, "modulate:a", 1.0, 0.15)
-		sticks.append(s)
-	await b.wait(0.46)
-	var hit := func(which: int, force: float):
-		for i in 2:
-			if which != i and which != 2 or not is_instance_valid(sticks[i]): continue
-			var s: Painted = sticks[i]
-			var side := -1.0 if i == 0 else 1.0
-			var u := s.create_tween()
-			u.tween_property(s, "rotation", -side * 0.62, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			u.tween_property(s, "rotation", side * (0.5 + 0.3 * force), 0.14).set_ease(Tween.EASE_OUT)
-		b._later(0.07, func():
-			if b.skipping or not is_instance_valid(drum): return
-			Sound.sfx("heavy", 0.04)
-			b.shake(8 + 10 * force)
-			drum.scale = Vector2(k * (1 + 0.03 * force), k * (1 - 0.12 * force))
-			drum.modulate = SKIN * (1.0 + 0.3 * force)
-			var u := drum.create_tween()
-			u.tween_property(drum, "scale", Vector2(k, k), 0.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-			u.parallel().tween_property(drum, "modulate", SKIN, 0.22)
-			for j in 2: SpiritStrike.light(b.back, "shock", Rect2(f.x - wide * 0.56, f.y - wide * 0.17, wide * 1.12, wide * 0.36), c if j else gold, 0.35 + j * 0.15)
-			for x in foes: lift(x, (46 + randf() * 24) * (0.7 + force), 0.11, 0.0, 0.13))
-	for beat in [[0, 0.3, 0.34], [1, 0.3, 0.34], [0, 0.5, 0.18], [1, 0.5, 0.18], [0, 0.7, 0.34]]:
-		if b.skipping: break
-		hit.call(beat[0], beat[1])
-		if beat[1] > 0.4:
-			var x: UnitView = foes[randi() % foes.size()]
-			b._later(0.07, func():
-				SpiritStrike.bolt(b, x.home + Vector2(0, 6), gold, 380, 0.3)
-				Sound.sfx("thunder", 0.06, -4.0))
-		await b.wait(beat[2])
-	if b.skipping:
-		for s in sticks + [drum]: s.queue_free()
-		return
-	for s in sticks: # both sticks go up, and he waits
-		var side := -1.0 if s == sticks[0] else 1.0
-		s.create_tween().tween_property(s, "rotation", side * 1.15, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	v.flare = 1.0
-	if not b._swings: v.sprite.play("cast", 20.0, false)
-	await b.wait(0.36)
-	hit.call(2, 1.0)
-	await b.wait(0.08)
-	if b.skipping:
-		for s in sticks + [drum]: s.queue_free()
-		return
+	veil(b, Color("0a0820"), 0.66)
+	Sound.sfx("wind")
+	b.cam(Vector2(0, 330), 0.98)
+	var sky := light(b.back, "clouds", Vector2(0, 100), Vector2(2100, 500), c, 5.2)
+	b.back.move_child(sky, 1)
+	var glow := func(a: float): if is_instance_valid(sky): sky.create_tween().tween_method(func(q: float): sky.material.set_shader_parameter("flash", q), a, 0.0, 0.28)
+	v.sprite.play("cast", 13.0, false)
+	await b.wait(0.42)
+	for i in 3: # it answers him: once, twice, and the third time it hits
+		if b.skipping: return
+		glow.call(0.7 + 0.3 * i)
+		Sound.sfx("thunder", 0.08, -6.0 + 3.0 * i)
+		if i < 2: arc(b, Vector2(-500 + i * 700, 60), Vector2(-180 + i * 760, 170), c, 220, 0.25)
+		await b.wait(0.15)
+	if b.skipping: return
 	Sound.sfx("land_thunder")
-	b.shake(30)
-	for x in foes:
+	b.shake(20)
+	blink(b, Color(0.85, 0.85, 1), 0.4, 0.14)
+	b.cam(v.home + Vector2(130 * d, -180), 1.1)
+	for i in 3: SpiritStrike.bolt(b, v.home + Vector2(i * 14 - 14, 4), gold if i else c, 420 + i * 90, 0.4 + i * 0.08)
+	SpiritStrike.shock(b, v.home, 620, gold, 0.5)
+	v.sprite.modulate = Color(3.4, 3.2, 2.0)
+	Vfx.energy(b.back, v.home, Vector2(320, 420), gold, 0.6, 2.6, 1.2)
+	await b.wait(0.3)
+	if b.skipping: return
+	# he is the lightning now
+	v.modulate.a = 0.0
+	b.cam(f + Vector2(-60 * d, -170), 1.06)
+	var from := v.chest()
+	var n := maxi(6, foes.size() * 2)
+	for i in n:
+		if b.skipping: return
+		var x: UnitView = foes[(i * 2 + i / foes.size()) % foes.size()]
+		var to := x.chest() + Vector2(0, randf_range(-20, 20))
+		for j in 2: arc(b, from, to, gold if j == 0 else c, 130 + 90 * j, 0.3 + j * 0.06)
+		b._echo(v, x.home + Vector2(-70 * d * (1 if i % 2 == 0 else -1), 2), gold, 1.0 if i % 2 == 0 else -1.0, 1.0, 0.24, "attack" if i % 2 else "attack2")
 		x.flash()
-		for j in 2: SpiritStrike.bolt(b, x.home + Vector2(j * 40 - 20, 8), gold if j == 0 else c, 560, 0.6 + j * 0.15)
-		lift(x, 190, 0.2, 0.1, 0.24)
-	b.fx.burst("spark", f + Vector2(0, -40), Color(1, 0.95, 0.6), 60, 900, 1.1, 0.5, 300, false, wide * 0.4)
-	for s in sticks + [drum]: SpiritStrike.fade(s, 0.3, 0.55)
+		lift(x, 40, 0.07, 0.0, 0.12)
+		b.fx.burst("spark", to, Color(1, 0.95, 0.6), 12, 640, 0.5, 0.45, 200)
+		Sound.sfx("thunder" if i % 3 == 0 else "slash", 0.12, -5.0)
+		b.shake(8)
+		from = to
+		await b.wait(0.085)
+	# and is gone again, up into the cloud
+	arc(b, from, Vector2(f.x, 90), gold, 260, 0.35)
+	b.cam(f + Vector2(-30 * d, -230), 0.99)
+	for i in 9:
+		if b.skipping: return
+		var p := Vector2(lerpf(f.x - wide * 0.62 * d, f.x + wide * 0.55 * d, i / 8.0), f.y + randf_range(-70, 40))
+		SpiritStrike.bolt(b, p, c if i % 3 else gold, randf_range(240, 380), 0.34)
+		SpiritStrike.shock(b, p, 260, c, 0.35)
+		b.fx.burst("spark", p, Color(0.85, 0.85, 1), 7, 520, 0.5, 0.4, 500, true, 20)
+		glow.call(0.8)
+		if i % 2 == 0: Sound.sfx("thunder", 0.15, -4.0)
+		b.shake(7)
+		await b.wait(0.062)
+	await b.wait(0.12)
+	if b.skipping: return
+	b._moved = true
+	v.modulate.a = 1.0
+	v.sprite.modulate = Color(2.4, 2.3, 1.6)
+	v.position = f + Vector2(-70 * d, 6)
+	v._stop()
+	v._mv = v.create_tween()
+	v._mv.tween_property(v.sprite, "position:y", v.base_y, 0.2).from(v.base_y - 620.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	v.sprite.play("attack", 40.0, false)
+	v.sprite.trailing = true
+	await b.wait(0.2)
+	if b.skipping: return
+	Sound.sfx("land_thunder")
+	Sound.sfx("heavy")
+	b.shake(34)
+	glow.call(1.6)
+	blink(b, Color(0.95, 0.93, 1), 0.7, 0.2)
+	v.sprite.create_tween().tween_property(v.sprite, "modulate", Color.WHITE, 0.5)
+	for i in 4: SpiritStrike.bolt(b, f + Vector2((i - 1.5) * 26, 14), [gold, c, Color.WHITE, gold][i], [620.0, 900.0, 420.0, 760.0][i], 0.7 + 0.1 * i)
+	arc(b, f + Vector2(0, -760), f + Vector2(0, 10), gold, 520, 0.6)
+	for x: UnitView in foes: # it runs out over the ground to every one of them
+		for j in 2: soon(b, j * 0.14, func(): arc(b, f + Vector2(0, -10), x.home + Vector2(0, -20), gold if j else c, 210, 0.35))
+		x.flash()
+		soon(b, 0.06, func(): SpiritStrike.bolt(b, x.home + Vector2(0, 6), c, 300, 0.4))
+	for i in 2: SpiritStrike.shock(b, f + Vector2(0, 8), wide * (1.2 + 0.6 * i), gold if i else c, 0.6 + 0.2 * i, i == 0)
+	b.fx.burst("spark", f + Vector2(0, -30), Color(1, 0.95, 0.65), 70, 1100, 1.1, 0.5, 600, false, 120)
 	await b.wait(0.1)
 
 # ---- Senrei: Lotus Unfolding ----
-## A thousand hands open like a flower behind her own. Every petal is a palm, and the last one is held out to the enemy: enough.
-static func _hands(b: Control, v: UnitView, allies: Array, f: Vector2, wide: float) -> void:
+## Two great hands close around every ally, hold them for a moment like something precious, and open.
+## What was in them flies out: a river of petals that winds across the whole field and through the enemy.
+static func _cradle(b: Control, v: UnitView, allies: Array, _f: Vector2, wide: float) -> void:
 	var pink := Color("ff90c8")
 	var gold := Color("ffd890")
 	var d: float = b._dir
-	veil(b, Color("582040"), 0.42, 2.6)
+	var f: Vector2 = b._middle(allies)
+	veil(b, Color("3a1630"), 0.46)
 	Sound.sfx("heal")
-	if not b._swings: v.sprite.play("cast", 16.0, false)
-	b.cam(f + Vector2(40 * d, -220), 1.0)
-	b.fx.spr("rays", f + Vector2(0, -170), Color(1, 0.8, 0.6, 0.7), b.fx.one(0.4), b.fx.one(3.0), 2.4, 0, 0.6).reparent(b.back)
-	var all: Array = []
-	var heart := f + Vector2(0, -110)
-	for ring in 2: # the outer ones first, so the inner ones lie on top
-		var n: int = [13, 8][ring]
-		for i in n:
-			var a: float = (float(i) / (n - 1) - 0.5) * [3.5, 2.75][ring]
-			var s := put(b.back, "hand", heart, Vector2.ZERO)
-			var k: float = [0.44, 0.38][ring] * minf(1.15, wide / 900.0)
-			s.offset = Vector2(0, -330 - [430, 110][ring])
-			s.rotation = 0.0
-			s.modulate = Color(1, 1, 1, 0).darkened(0.34 - 0.16 * ring)
-			var t := s.create_tween()
-			t.tween_interval(0.001 + (1 - ring) * 0.2 + absf(a) * 0.05)
-			t.tween_property(s, "rotation", a, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			t.parallel().tween_property(s, "scale", Vector2(k * (1.0 if a >= 0 else -1.0), k), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			t.parallel().tween_property(s, "modulate:a", 1.0, 0.18)
-			t.tween_property(s, "rotation", a * 1.05, 0.7).set_trans(Tween.TRANS_SINE)
-			leave(s, t, 0.4)
-			all.append(s)
-	for x in allies: Vfx.make(b.back, "lotus", x.home + Vector2(0, 6), pink, 1.0, 1, 2.0)
-	await b.wait(0.95)
+	v._stop()
+	v.sprite.play("cast", 12.0, false)
+	v._mv = v.create_tween() # she floats up, seated on nothing
+	v._mv.tween_property(v.sprite, "position:y", v.base_y - 56, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	v._mv.tween_interval(1.5)
+	v._mv.tween_property(v.sprite, "position:y", v.base_y, 0.3).set_trans(Tween.TRANS_SINE)
+	b.cam(f + Vector2(30 * d, -150), 1.06)
+	var row := allies.duplicate()
+	row.sort_custom(func(x, y): return x.home.distance_squared_to(v.home) < y.home.distance_squared_to(v.home))
+	var reach := SpiritStrike.span(allies) - 420.0
+	for j in 4: # two behind them, and the heels of two before
+		var side := -1.0 if j % 2 == 0 else 1.0
+		var front := j > 1
+		var s := put(b.fx if front else b.back, "hand", f + Vector2(side * (reach * 0.5 + (70 if front else 30)), 150 if front else 90), Vector2.ZERO)
+		var k := 0.5 if front else 1.02
+		s.offset = Vector2(0, -330)
+		s.modulate = Color(1, 0.94, 0.94, 0) if front else Color(0.74, 0.64, 0.74, 0)
+		s.rotation = side * 1.5
+		var t := s.create_tween()
+		t.tween_property(s, "scale", Vector2(k * side, k), 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(s, "modulate:a", 0.8 if front else 1.0, 0.15)
+		t.parallel().tween_property(s, "rotation", side * 0.7, 0.34)
+		t.tween_property(s, "rotation", side * (-0.55 if front else -0.16), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT) # they close
+		t.tween_interval(0.46)
+		t.tween_property(s, "rotation", side * 1.3, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) # and open
+		t.parallel().tween_property(s, "modulate:a", 0.0, 0.42)
+		t.tween_callback(s.queue_free)
+	for i in row.size():
+		var x: UnitView = row[i]
+		soon(b, i * 0.1, func():
+			Sound.sfx("light", 0.1, -8.0)
+			Vfx.make(b.back, "lotus", x.home + Vector2(0, 6), pink, 0.85, 1, 1.7)
+			var warm := light(b.fx, "star", x.chest(), Vector2(200, 200), gold, 1.35)
+			warm.scale = Vector2.ZERO
+			var u := warm.create_tween()
+			u.tween_property(warm, "scale", Vector2.ONE * 0.4, 0.75).from(Vector2.ZERO).set_trans(Tween.TRANS_SINE)
+			u.tween_property(warm, "scale", Vector2.ONE * 0.62, 0.4 - i * 0.06)
+			u.tween_property(warm, "scale", Vector2.ZERO, 0.12))
+	await b.wait(1.36)
 	if b.skipping: return
 	Sound.sfx("bell")
-	for s in all: # a breath of light runs through all of them
-		if is_instance_valid(s): s.create_tween().tween_property(s, "modulate", s.modulate, 0.6).from(Color(1.35, 1.2, 1.1, 1))
-	for x in allies:
-		b.fx.spr("pillar", x.home + Vector2(0, -200), Color(1, 0.86, 0.7, 0.8), Vector2(0.9, 1.2), Vector2(0.3, 1.3), 1.1)
-		b.fx.burst("petal", x.home + Vector2(0, -260), Color(1, 0.75, 0.9), 14, 140, 1.8, 0.6, 130, false, 80, false)
-		b.fx.burst("spark", x.home, gold, 10, 260, 1.2, 0.4, -110, true, 50)
+	b.shake(8)
+	for x: UnitView in allies:
+		for j in 2: b.fx.spr("ring", x.chest(), Color(1, 0.8, 0.75, 0.9), b.fx.one(0.2), b.fx.one(1.8 + j), 0.6, 0, 0, j * 0.08)
+		b.fx.spr("pillar", x.home + Vector2(0, -200), Color(1, 0.86, 0.7, 0.8), Vector2(0.9, 1.2), Vector2(0.3, 1.3), 1.0)
+		b.fx.burst("petal", x.chest(), Color(1, 0.75, 0.9), 16, 420, 1.5, 0.6, 90, false, 30, false)
 	var foes: Array = b.views.filter(func(x): return x.u.side != v.u.side and not x.dead)
 	if not foes.is_empty():
-		var to: Vector2 = b._middle(foes) + Vector2(0, -150)
-		var s := put(b.fx, "hand", v.home + Vector2(60 * d, -150), Vector2.ONE * 0.12)
-		s.modulate = Color(1.25, 1.1, 1.0, 0)
-		var t := s.create_tween()
-		t.tween_property(s, "modulate:a", 0.8, 0.12)
-		t.parallel().tween_property(s, "position", to, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		t.parallel().tween_property(s, "scale", Vector2.ONE * 0.72, 0.42)
-		t.tween_callback(func():
-			b.shake(9)
-			Sound.sfx("wind")
-			for x in foes: b.fx.burst("petal", x.chest(), Color(1, 0.7, 0.86), 10, 420, 1.1, 0.55, 90, false, 40, false))
-		t.tween_property(s, "scale", Vector2.ONE * 0.95, 0.3)
-		t.parallel().tween_property(s, "modulate:a", 0.0, 0.3)
-		t.tween_callback(s.queue_free)
-	await b.wait(0.46)
+		var g: Vector2 = b._middle(foes)
+		var far := SpiritStrike.span(foes)
+		b.cam(f.lerp(g, 0.55) + Vector2(0, -170), 0.99)
+		Sound.sfx("wind")
+		for i in 130: # the river
+			var o := randf_range(-1, 1)
+			var from: Vector2 = allies[i % allies.size()].chest()
+			var s := Sprite2D.new()
+			s.texture = Db.tex("fx/petal")
+			s.modulate = Color(randf_range(0.8, 1.0), randf_range(0.42, 0.78), randf_range(0.6, 0.85), 0)
+			s.position = from
+			var size := randf_range(0.26, 0.6)
+			(b.fx if i % 3 else b.back).add_child(s)
+			var spin := randf_range(5, 12)
+			var t := s.create_tween()
+			t.tween_interval(0.001 + i * 0.0035)
+			t.tween_method(func(q: float):
+				var p: Vector2
+				if q < 0.62: # over the gap in one long wave
+					var e := q / 0.62
+					p = from.lerp(g + Vector2(-far * 0.42 * d, -90), e) + Vector2(0, -170 * sin(e * PI) + 60 * sin(e * TAU * 1.2) + o * 46 * (0.4 + e))
+				else: # then around them
+					var e := (q - 0.62) / 0.38
+					var a := PI + e * TAU * 0.95
+					p = g + Vector2(cos(a) * far * 0.42 * d, sin(a) * 62 - 90 - e * 90 + o * 46)
+				s.position = p
+				s.rotation = q * spin
+				s.scale = Vector2(size * (0.4 + 0.6 * absf(cos(q * spin * 1.4))), size)
+				s.modulate.a = minf(q * 12.0, 1.0) * smoothstep(1.0, 0.88, q), 0.0, 1.0, 1.15)
+			t.tween_callback(s.queue_free)
+		soon(b, 0.62, func():
+			for x in foes: b.fx.spr("ring", x.chest(), Color(1, 0.6, 0.8, 0.7), b.fx.one(1.4), b.fx.one(0.2), 0.5))
+		await b.wait(0.75)
+
+# ---- Hagane: Every Blade ----
+## A cage. He throws every sword he owns into the sky. For a moment nothing. Then they are all around the enemy, a turning ball of points,
+## and close layer by layer. He is already behind them, putting his own away; the cuts only show when it clicks.
+static func _sphere(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var red := Color("ff3048")
+	var d: float = b._dir
+	veil(b, Color("16040a"), 0.6)
+	b.cam(v.home + Vector2(90 * d, -240), 1.08)
+	v._stop()
+	v.sprite.play("cast", 16.0, false)
+	Sound.sfx("blades")
+	for i in 34: # a fountain of steel
+		soon(b, 0.12 + i * 0.012, func():
+			var a := -PI / 2 + randf_range(-0.5, 0.5)
+			var way := Vector2(cos(a), sin(a))
+			var from := v.home + Vector2(randf_range(-40, 40), -120)
+			var s := put(b.fx if i % 2 else b.back, "blade", from, Vector2(0.05, 0.24))
+			s.rotation = a
+			var t := s.create_tween()
+			t.tween_property(s, "position", from + way * 1000, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.parallel().tween_property(s, "scale", Vector2(0.4, 0.28), 0.14)
+			t.tween_callback(s.queue_free))
+	await b.wait(0.66)
+	if b.skipping: return
+	for i in 7: b.fx.spr("spark", Vector2(f.x + randf_range(-500, 300), randf_range(-20, 110)), Color(1, 0.85, 0.85), b.fx.one(0.1), b.fx.one(0.9), 0.3, 0, 1.0, i * 0.03) # they turn, far up
+	await b.wait(0.22)
+	if b.skipping: return
+	Sound.sfx("blades")
+	var heart := f + Vector2(0, -110)
+	b.cam(heart + Vector2(-50 * d, 0), 1.05)
+	var rx := wide * 0.56
+	var ry := 300.0
+	var n := 54
+	var balls: Array = [] # [sprite, where on the ball, layer]
+	for i in n: # evenly spread over a ball
+		var y := 1.0 - 2.0 * (i + 0.5) / n
+		var r := sqrt(1.0 - y * y)
+		var a := i * 2.39996
+		var s := put(b.fx if sin(a) > 0 else b.back, "blade", heart, Vector2.ZERO)
+		s.offset = Vector2(180, 0) # its point is the origin
+		balls.append([s, Vector3(cos(a) * r, y, sin(a) * r), i % 3])
+	var shut := [0.0, 0.0, 0.0]
+	var turn := func(q: float):
+		for e in balls:
+			if not is_instance_valid(e[0]): continue
+			var s: Painted = e[0]
+			var p: Vector3 = (e[1] as Vector3).rotated(Vector3.UP, q * 2.6 + q * q * 1.6)
+			var z := p.z
+			var home := z > 0
+			if home != (s.get_parent() == b.fx): s.reparent(b.fx if home else b.back)
+			var in_: float = shut[e[2]]
+			var come := minf(q * 3.2, 1.0)
+			var out := lerpf(1.7, 1.0, 1.0 - pow(1.0 - come, 3.0)) * (1.0 - in_)
+			var dirv := Vector2(p.x * rx, p.y * ry * 0.8 + z * 46)
+			s.position = heart + dirv * out
+			s.rotation = (-dirv).angle()
+			var long := clampf(dirv.length() / rx, 0.35, 1.0)
+			s.scale = Vector2(0.44 * long, 0.4) * lerpf(0.72, 1.12, (z + 1) / 2) * come
+			s.offset = Vector2(-300, 0)
+			s.modulate = Color.WHITE.darkened(0.5 * (1.0 - z) / 2) * Color(1, 1, 1, come)
+	var spin: Tween = b.fx.create_tween()
+	spin.tween_method(turn, 0.0, 1.15, 1.5)
+	await b.wait(0.82)
+	for layer in 3:
+		if b.skipping: return
+		Sound.sfx("slash")
+		Sound.sfx("heavy", 0.08, -6.0)
+		b.fx.create_tween().tween_method(func(q: float): shut[layer] = q, 0.0, 1.35, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		soon(b, 0.12, func():
+			b.shake(13)
+			for x: UnitView in foes:
+				x.flash()
+				b.fx.burst("spark", x.chest(), Color(1, 0.75, 0.7), 10, 700, 0.5, 0.5, 200)
+			b.fx.spr("ring", heart, Color(red, 0.9), b.fx.one(0.5), b.fx.one(4.0 + layer), 0.4)
+			for e in balls: if e[2] == layer and is_instance_valid(e[0]): SpiritStrike.fade(e[0], 0.12))
+		await b.wait(0.2)
+	if b.skipping: return
+	# he has already walked through
+	b._blink(v, f + Vector2((wide * 0.5 - 40) * d, 10))
+	b._moved = true
+	v.sprite.scale.x = -absf(v.sprite.scale.x)
+	v.sprite.scale.x *= -1.0
+	v.sprite.play("attack", 30.0, false, 8)
+	Sound.sfx("swing")
+	b.cam(f + Vector2(30 * d, -120), 1.12)
+	for x: UnitView in foes: x.sprite.frozen = 0.5
+	await b.wait(0.36)
+	if b.skipping: return
+	Sound.sfx("tick", 0.0) # click
+	await b.wait(0.1)
+	blink(b, Color(0.03, 0, 0.02), 0.9, 0.45)
+	for i in 22: # and now the cuts are there, all of them
+		var p := heart + Vector2(randf_range(-0.42, 0.42) * wide, randf_range(-90, 90))
+		var a := randf_range(-1.2, 1.2)
+		b.fx.spr("beam", p, Color(1, 0.9, 0.9), Vector2(3.0, 0.3), Vector2(13.0, 0.03), 0.42, a, 0, i * 0.008)
+		b.fx.spr("beam", p, Color(red, 1), Vector2(3.0, 0.9), Vector2(12.0, 0.1), 0.5, a, 0, i * 0.008)
+	Sound.sfx("land_cut")
+	b.shake(28)
+	for x: UnitView in foes:
+		x.sprite.frozen = 0.0
+		x.flash()
+		for j in 2: SpiritStrike.slash(b, x.chest(), Vector2(420, 130), randf_range(-1.1, 1.1), red, 0.5, 0.25)
+		b.fx.burst("spark", x.chest(), Color(1, 0.35, 0.35), 26, 820, 0.9, 0.55, 700, false, 30)
+	await b.wait(0.08)
 
 # ---- Yumekaze: Nine Nightmares ----
-## The light goes. Nine tails come out of the dark, one after another, and then the dreamer behind them opens her eyes, and bites.
-static func _nightmares(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var c := Color("f060e0")
+## There are nine of her. They run a ring around the enemy, then through them from every side, and nobody can say which one was real.
+## Where they meet, something else opens its eyes.
+static func _masquerade(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("d050f0")
 	var d: float = b._dir
-	veil(b, Color("0c0218"), 0.86, 3.0)
+	veil(b, Color("0c0218"), 0.82)
 	Sound.sfx("dark")
-	b.cam(f + Vector2(-60 * d, -210), 1.0)
-	if not b._swings: v.sprite.play("cast", 16.0, false)
-	for i in 9: # they open behind her like a fan
-		var a := (i - 4) * 0.3
-		var s := put(b.back, "tail", v.home + Vector2(0, -30), Vector2.ZERO)
-		s.offset = Vector2(0, -540)
-		s.rotation = a * 0.3
-		var k := 0.36 - absf(i - 4) * 0.018
-		var t := s.create_tween()
-		t.tween_interval(0.001 + absf(i - 4) * 0.035)
-		t.tween_property(s, "scale", Vector2(k * (1 if i >= 4 else -1), k), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(s, "rotation", a, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		t.tween_interval(0.06 + i * 0.055)
-		t.tween_property(s, "scale:y", 0.0, 0.12).set_ease(Tween.EASE_IN) # and dives into the ground
-		t.tween_callback(s.queue_free)
-	await b.wait(0.62)
-	for i in 9:
-		if b.skipping: return
-		var x: UnitView = foes[(i * 2) % foes.size()]
-		var lean := randf_range(-0.5, 0.5)
-		var s := put(b.back if i % 3 == 0 else b.fx, "tail", x.home + Vector2(randf_range(-70, 70), 26), Vector2(0.24, 0.0))
-		s.offset = Vector2(0, -540)
-		s.rotation = lean
-		var t := s.create_tween()
-		t.tween_property(s, "scale:y", 0.42, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		t.tween_property(s, "rotation", -lean * 1.3, 0.16).set_trans(Tween.TRANS_SINE)
-		t.tween_property(s, "scale:y", 0.0, 0.14)
-		t.tween_callback(s.queue_free)
-		x.flash()
-		lift(x, 40, 0.09, 0.0, 0.14)
-		Sound.sfx("swing" if i % 3 == 0 else "slash", 0.12, -3.0)
-		b.shake(7)
-		b.fx.burst("flame", x.home, Color(0.85, 0.35, 1, 0.8), 5, 380, 0.7, 0.5, -200, true, 40)
-		await b.wait(0.085)
-	await b.wait(0.12)
+	b.cam(v.home.lerp(f, 0.35) + Vector2(0, -170), 1.05)
+	v._stop()
+	v.sprite.play("cast", 20.0, false)
+	await b.wait(0.2)
 	if b.skipping: return
-	var top := put(b.back, "fox_top", f + Vector2(0, -300), Vector2.ONE * 0.74)
+	b.fx.burst("flame", v.home + Vector2(0, -60), Color(0.8, 0.35, 1, 0.9), 26, 420, 0.8, 0.6, -240, true, 50)
+	v.modulate.a = 0.0
+	var all: Array[UnitSprite] = []
+	var ax := wide * 0.52
+	var ay := 96.0
+	for i in 9:
+		var e := double(b, v, v.home, Color(1.0, 0.82, 1.12))
+		e.play("dash", 18.0)
+		e._t = i * 0.7
+		all.append(e)
+	var ring := func(q: float):
+		for i in 9:
+			var e := all[i]
+			if not is_instance_valid(e) or e.has_meta("gone"): continue
+			var a := PI + i * TAU / 9.0 * minf(q * 1.6, 1.0) + q * TAU * 1.15
+			var out := smoothstep(0.0, 0.3, q - i * 0.012)
+			var seat := f + Vector2(cos(a) * ax * d, sin(a) * ay)
+			var was := e.position
+			e.position = v.home.lerp(seat, out) + Vector2(0, -90 * sin(out * PI))
+			if absf(e.position.x - was.x) > 0.4: e.scale.x = absf(e.scale.x) * signf(e.position.x - was.x) * (-1.0 if e.flip else 1.0)
+			if int(q * 60) % 3 == i % 3 and q < 0.99: e.ghost(Color(0.75, 0.3, 1), 0.16, b.ground)
+	Sound.sfx("wind")
+	b.fx.create_tween().tween_method(ring, 0.0, 1.0, 1.05)
+	soon(b, 0.25, func(): b.cam(f + Vector2(-20 * d, -130), 1.07))
+	for i in 9: soon(b, 0.4 + i * 0.06, func(): b.fx.burst("flame", all[i].position, Color(0.8, 0.35, 1, 0.7), 5, 220, 0.6, 0.45, -160, true, 20))
+	await b.wait(1.07)
+	for i in 9: # one after another, straight across to the other side
+		if b.skipping: return
+		var e := all[(i * 4) % 9]
+		e.set_meta("gone", true)
+		var x: UnitView = foes[i % foes.size()]
+		var from := e.position
+		var way := (x.home - from).normalized()
+		var to := x.home + way * 300
+		e.scale.x = absf(e.scale.x) * (1.0 if way.x >= 0 else -1.0) * (-1.0 if e.flip else 1.0)
+		e.play("attack2" if i % 2 else "attack", 50.0, false, 4)
+		e.trailing = true
+		var t := e.create_tween()
+		t.tween_method(func(q: float):
+			e.position = from.lerp(to, q)
+			e.ghost(Color(0.8, 0.35, 1), 0.2, b.ground), 0.0, 1.0, 0.16)
+		t.tween_property(e, "modulate:a", 0.0, 0.12)
+		t.tween_callback(e.queue_free)
+		soon(b, 0.07, func():
+			x.flash()
+			lift(x, 26, 0.06, 0.0, 0.1)
+			b.shake(8)
+			Sound.sfx("slash", 0.12, -2.0)
+			SpiritStrike.slash(b, x.chest(), Vector2(360, 170), (way * Vector2(1, 0.7)).angle() if way.x > 0 else (-way * Vector2(1, 0.7)).angle(), c, 0.4, 0.5 if i % 2 else -0.5)
+			b.fx.burst("petal", x.chest(), Color(1, 0.6, 0.95), 6, 420, 1.0, 0.5, 100, false, 20, false))
+		await b.wait(0.085)
+	await b.wait(0.16)
+	if b.skipping: return
+	var top := put(b.back, "fox_top", f + Vector2(0, -270), Vector2.ONE * 0.6)
 	top.modulate = Color(0.84, 0.78, 0.86, 0)
 	var jaw := put(b.fx, "fox_jaw", f + Vector2(0, 250), Vector2.ONE * 0.8)
 	jaw.modulate.a = 0.0
 	var t := top.create_tween()
-	t.tween_property(top, "modulate:a", 1.0, 0.3)
-	t.parallel().tween_property(top, "position:y", f.y - 350, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(top, "scale", Vector2.ONE * 0.84, 0.42)
-	t.tween_property(top, "position:y", f.y - 215, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_interval(0.22)
-	t.tween_property(top, "modulate", Color(1.6, 0.8, 1.8, 0), 0.4)
-	t.tween_callback(top.queue_free)
+	t.tween_property(top, "modulate:a", 1.0, 0.22)
+	t.parallel().tween_property(top, "position:y", f.y - 350, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(top, "scale", Vector2.ONE * 0.86, 0.36)
+	t.tween_property(top, "position:y", f.y - 215, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.2)
+	leave(top, t, 0.4)
 	var u := jaw.create_tween()
-	u.tween_property(jaw, "position:y", f.y + 190, 0.42)
-	u.parallel().tween_property(jaw, "modulate:a", 0.94, 0.3)
-	u.tween_property(jaw, "position:y", f.y + 40, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	u.tween_property(jaw, "position:y", f.y + 190, 0.36)
+	u.parallel().tween_property(jaw, "modulate:a", 0.94, 0.25)
+	u.tween_property(jaw, "position:y", f.y + 40, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	u.tween_interval(0.08)
-	u.tween_property(jaw, "modulate:a", 0.0, 0.22)
-	u.tween_callback(jaw.queue_free)
+	leave(jaw, u, 0.22)
 	Sound.sfx("roar")
-	b.shake(6)
-	await b.wait(0.5)
+	b.cam(f + Vector2(-10 * d, -210), 1.0)
+	await b.wait(0.43)
 	if b.skipping: return
 	Sound.sfx("land_dark")
 	b.shake(28)
-	blink(b, Color(0.05, 0, 0.1), 0.85, 0.3) # for a blink there is nothing
-	for x in foes:
+	blink(b, Color(0.05, 0, 0.1), 0.85, 0.3)
+	for x: UnitView in foes:
 		x.flash()
 		b.fx.burst("flame", x.home + Vector2(0, -30), Color(0.9, 0.35, 1, 0.85), 16, 520, 1.0, 0.6, -240, false, 50)
-		b.fx.burst("petal", x.chest(), Color(1, 0.6, 0.95), 10, 380, 1.4, 0.55, 100, false, 40, false)
-	for i in 6: # the dream comes apart in moths
-		var s := Grand.put(b.fx, "moth", f + Vector2(randf_range(-0.3, 0.3) * wide, -120), Vector2.ONE * 0.2)
+	for i in 14: # the dream comes apart in moths
+		var s := put(b.fx, "moth", f + Vector2(randf_range(-0.35, 0.35) * wide, randf_range(-260, -20)), Vector2.ONE * 0.2)
 		var w := s.create_tween().set_parallel()
-		w.tween_property(s, "position", s.position + Vector2(randf_range(-260, 260), -randf_range(240, 420)), 1.2).set_ease(Tween.EASE_OUT)
+		w.tween_property(s, "position", s.position + Vector2(randf_range(-300, 300), -randf_range(200, 460)), 1.2).set_ease(Tween.EASE_OUT)
 		w.tween_method(func(q: float): s.scale.x = 0.2 * absf(cos(q * 26.0)) + 0.03, 0.0, 1.0, 1.2)
 		w.tween_property(s, "modulate:a", 0.0, 0.5).set_delay(0.7)
 		w.chain().tween_callback(s.queue_free)
+	soon(b, 0.1, func(): # the real one never left
+		v.create_tween().tween_property(v, "modulate:a", 1.0, 0.25)
+		b.fx.burst("flame", v.home, Color(0.8, 0.35, 1, 0.8), 14, 320, 0.8, 0.5, -220, true, 40))
 	await b.wait(0.1)
 
 # ---- Shijima: Quiet Hour ----
-## Colour, music and movement stop. Only one hand of the clock goes on. When it reaches the top, everything that did not happen happens at once.
-static func _quiet(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+## Time stops, for everyone but him. He walks, not hurrying, through the middle of them and leaves a mark on each.
+## Behind them he closes his hand, and the hour itself falls into a hole.
+static func _stopped(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
 	var c := Color("b0a8ff")
 	var d: float = b._dir
-	if not b._swings: v.sprite.play("cast", 16.0, false)
-	b.cam(f + Vector2(-70 * d, -190), 1.03)
+	veil(b, Color("3a3850"), 0.72)
+	v._stop()
+	v.sprite.play("cast", 22.0, false)
 	Sound.sfx("fall")
-	Nav.mute(2.6)
-	Sound.hush(1.6)
-	var dial := put(b.back, "dial", f + Vector2(0, -215), Vector2.ONE * 1.1)
+	Nav.mute(3.6)
+	Sound.hush(2.3)
+	# the clock lies on the ground beneath everything
+	var face := Node2D.new()
+	face.position = f + Vector2(-160 * d, 0)
+	face.scale = Vector2(1.5, 0.45)
+	b.back.add_child(face)
+	var dial := put(face, "dial", Vector2.ZERO, Vector2.ONE * 0.4)
 	dial.modulate.a = 0.0
-	var t := dial.create_tween()
-	t.tween_property(dial, "modulate:a", 0.72, 0.3)
-	t.parallel().tween_property(dial, "scale", Vector2.ONE * 0.8, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(dial, "rotation", -0.5, 0.45).from(0.4)
-	t.tween_property(dial, "rotation", 0.0, 0.001)
-	var hand := put(b.back, "dialhand", dial.position, Vector2.ONE * 0.8)
+	var hand := put(face, "dialhand", Vector2.ZERO, Vector2.ONE)
 	hand.offset = Vector2(0, -250)
-	hand.modulate.a = 0.0
-	hand.rotation = -PI
-	hand.create_tween().tween_property(hand, "modulate:a", 1.0, 0.3)
+	hand.rotation = -PI / 2
+	hand.scale = Vector2(0.55, 1.0)
+	var t := dial.create_tween()
+	t.tween_property(dial, "scale", Vector2.ONE * 1.05, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(dial, "modulate:a", 0.8, 0.2)
+	b.fx.spr("ring", v.chest(), Color(0.9, 0.9, 1), b.fx.one(0.2), b.fx.one(14), 0.7)
+	b.cam(v.home.lerp(f, 0.4) + Vector2(0, -130), 1.08)
+	await b.wait(0.28)
+	if b.skipping: return
+	for x: UnitView in b.views: if x != v and not x.dead: x.sprite.frozen = 3.4
+	var still: Array = [] # dust and splinters hang where they were
+	for i in 46:
+		var s: Sprite2D = Sprite2D.new()
+		s.texture = Db.tex("fx/" + ("shard" if i % 3 else "spark"))
+		s.position = f + Vector2(randf_range(-0.95, 0.6) * wide * d, randf_range(-380, 10))
+		s.rotation = randf() * TAU
+		s.scale = Vector2.ONE * randf_range(0.08, 0.24)
+		s.modulate = Color(0.85, 0.84, 1, 0)
+		(b.fx if i % 2 else b.back).add_child(s)
+		s.create_tween().tween_property(s, "modulate:a", randf_range(0.4, 0.9), 0.15)
+		still.append(s)
+	# the walk
+	var row := foes.duplicate()
+	row.sort_custom(func(x, y): return x.home.x * d < y.home.x * d)
+	b._moved = true
+	var end := Vector2(row[-1].home.x + 150 * d, f.y + 12)
+	v.sprite.play("idle", 13.0)
+	var go := 1.35
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", end, go)
+	b.cam(f + Vector2(-30 * d, -130), 1.1)
+	var marks: Array = []
+	var steps := 9
+	for i in steps:
+		if b.skipping: return
+		Sound.sfx("tick", 0.0)
+		v.sprite.ghost(Color(0.75, 0.72, 1), 0.7)
+		var w := hand.create_tween()
+		w.tween_property(hand, "rotation", -PI / 2 - (i + 1) * PI / steps, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for x: UnitView in row:
+			if x.has_meta("mark") or (v.position.x - x.home.x) * d < -30: continue
+			x.set_meta("mark", true)
+			for j in 3:
+				var l := ColorRect.new()
+				l.color = Color(1, 1, 1, 0.95)
+				l.size = Vector2(250, 2.6)
+				l.pivot_offset = l.size / 2
+				l.position = x.chest() - l.size / 2 + Vector2(randf_range(-20, 20), (j - 1) * 34)
+				l.rotation = randf_range(-1.0, 1.0)
+				l.scale.x = 0.0
+				b.fx.add_child(l)
+				l.create_tween().tween_property(l, "scale:x", 1.0, 0.1)
+				marks.append(l)
+		await b.wait(go / steps)
+	for x in row: x.remove_meta("mark")
+	if b.skipping: return
+	# he closes his hand
+	v._stop()
+	v.sprite.play("cast", 20.0, false)
+	var heart := f + Vector2(0, -230)
+	b.cam(heart + Vector2(0, 60), 1.02)
+	var hole := light(b.back, "hole", heart, Vector2(760, 760), c, 4.0)
+	hole.create_tween().tween_method(func(q: float): hole.material.set_shader_parameter("open", q), 0.02, 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sound.sfx("dark")
 	await b.wait(0.3)
 	if b.skipping: return
-	for x in b.views: if x != v and not x.dead: x.sprite.frozen = 2.6 # nobody moves
-	var lines: Array = []
-	await b.wait(0.2)
-	for i in 6:
-		if b.skipping: return
-		var w := hand.create_tween()
-		w.tween_property(hand, "rotation", -PI + (i + 1) * PI / 6.0, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Sound.sfx("tick", 0.0)
-		var x: UnitView = foes[i % foes.size()] # a thin line appears on someone. It does not hurt. Not yet.
-		for j in 2:
-			var a := randf_range(-1.2, 1.2)
-			var l := ColorRect.new()
-			l.color = Color(1, 1, 1, 0.95)
-			l.size = Vector2(230, 2.6)
-			l.pivot_offset = l.size / 2
-			l.position = x.chest() - l.size / 2 + Vector2(randf_range(-20, 20), randf_range(-40, 40))
-			l.rotation = a
-			l.scale.x = 0.0
-			b.fx.add_child(l)
-			l.create_tween().tween_property(l, "scale:x", 1.0, 0.08)
-			lines.append(l)
-		await b.wait(0.2)
+	for s in still + marks: # what hung in the air begins to fall, sideways
+		var from: Vector2 = s.position + (s.size / 2 if s is ColorRect else Vector2.ZERO)
+		var off := from - heart
+		var u: Tween = s.create_tween()
+		u.tween_method(func(q: float):
+			var p := heart + off.rotated(q * q * 4.0) * (1.0 - q)
+			s.position = p - (s.size / 2 if s is ColorRect else Vector2.ZERO)
+			s.rotation += 0.08
+			s.scale = s.scale * 0.985, 0.0, 1.0, randf_range(0.45, 0.62)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		u.tween_callback(s.queue_free)
+	for x: UnitView in foes:
+		x._stop()
+		x._mv = x.create_tween()
+		x._mv.tween_interval(0.08)
+		x._mv.tween_property(x, "position", x.home.lerp(Vector2(f.x, x.home.y), 0.5), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.parallel().tween_property(x.sprite, "position:y", x.base_y - 150, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.parallel().tween_property(x, "scale", Vector2(0.72, 1.12), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.parallel().tween_property(x.sprite, "rotation", signf(f.x - x.home.x) * 0.5, 0.5)
+	b.shake(6)
+	await b.wait(0.6)
+	if b.skipping: return
+	hole.create_tween().tween_method(func(q: float): if is_instance_valid(hole): hole.material.set_shader_parameter("open", q), 1.0, 0.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	soon(b, 0.2, func(): hole.queue_free())
 	await b.wait(0.24) # the longest moment
 	Nav.unmute()
-	for x in b.views: x.sprite.frozen = 0.0
-	for l in lines:
-		var q: Tween = l.create_tween()
-		q.tween_property(l, "scale", Vector2(1.5, 9.0), 0.1)
-		q.parallel().tween_property(l, "modulate:a", 0.0, 0.14)
-		q.tween_callback(l.queue_free)
+	for x: UnitView in b.views: x.sprite.frozen = 0.0
 	if b.skipping: return
-	for s in [dial, hand]:
-		var w: Tween = s.create_tween()
-		w.tween_property(s, "modulate", Color(2.2, 2.1, 2.6, 0), 0.25)
-		w.parallel().tween_property(s, "scale", s.scale * 1.25, 0.25)
-		w.tween_callback(s.queue_free)
+	SpiritStrike.fade(face, 0.3)
 	Sound.sfx("break")
 	Sound.sfx("land_ice")
-	b.shake(26)
-	var glass := put(b.fx, "crack", f + Vector2(0, -130), Vector2.ONE * 0.5)
+	b.shake(28)
+	blink(b, Color(0.9, 0.9, 1), 0.5, 0.18)
+	var glass := put(b.fx, "crack", heart + Vector2(0, 40), Vector2.ONE * 0.4)
 	t = glass.create_tween()
-	t.tween_property(glass, "scale", Vector2.ONE * 1.15, 0.07).set_ease(Tween.EASE_OUT)
-	t.tween_interval(0.16)
+	t.tween_property(glass, "scale", Vector2.ONE * 1.25, 0.07).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.14)
 	leave(glass, t, 0.3)
-	for x in foes:
+	b.fx.burst("shard", heart, Color(0.95, 0.93, 1), 70, 1300, 1.3, 0.9, 800, false, 60, false)
+	for i in 3: b.fx.spr("ring", heart, Color(c.lightened(0.3 * i), 0.9), b.fx.one(0.1), b.fx.one(6.0 + i * 2), 0.5, 0, 0, i * 0.05)
+	for x: UnitView in foes:
+		x._stop()
+		x.position = x.home
+		x._mv = x.create_tween()
+		x._mv.tween_property(x.sprite, "position:y", x.base_y, 0.1).from(x.base_y - 150.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x.create_tween().tween_property(x, "scale", Vector2.ONE, 0.1)
 		x.flash()
 		for j in 3: SpiritStrike.slash(b, x.chest() + Vector2(0, j * 22 - 22), Vector2(320, 110), randf_range(-1.3, 1.3), c, 0.4, 0.15)
-		b.fx.burst("shard", x.chest(), Color(0.86, 0.83, 1), 18, 820, 1.0, 0.7, 760, false, 50, false)
-	b.fx.burst("shard", f + Vector2(0, -160), Color(0.95, 0.93, 1), 40, 1100, 1.2, 0.9, 700, false, wide * 0.35, false)
-	await b.wait(0.08)
+	await b.wait(0.11)
 
 # ---- Kanenari: Every Name Rings ----
-## The gate of the great bell stands up behind his own team. Three strokes. Each one crosses the field and carries names with it.
-static func _names(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var c := Color("ffc848")
+## Seven bells hang in the sky. He strikes once; the sound leaps from bell to bell and leaves a line behind it, and the lines are a star.
+## When the star is whole, it opens, and what it lets through stands on the enemy like a tower.
+static func _constellation(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("ffc040")
 	var d: float = b._dir
+	veil(b, Color("140a24"), 0.66)
 	var own: Array = b.views.filter(func(x): return x.u.side == v.u.side and not x.dead)
-	var h: Vector2 = b._middle(own) + Vector2(-10 * d, 0)
-	veil(b, Color("402408"), 0.45, 2.9)
-	b.cam(Vector2(-30 * d, f.y - 190), 0.97)
-	if not b._swings: v.sprite.play("cast", 16.0, false)
-	Sound.sfx("fall")
-	var k := 0.47
-	var gate := put(b.back, "gate", h + Vector2(0, -900), Vector2.ONE * k)
-	gate.offset = Vector2(0, -600)
-	var t := gate.create_tween()
-	t.tween_property(gate, "position:y", h.y - 4, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_property(gate, "scale", Vector2(k * 1.03, k * 0.95), 0.05)
-	t.tween_property(gate, "scale", Vector2.ONE * k, 0.12)
-	await b.wait(0.3)
+	var heart := f + Vector2(0, -400)
+	var rx := maxf(330.0, wide * 0.44)
+	var ry := 118.0
+	var at: Array[Vector2] = []
+	for i in 7:
+		var a := -PI / 2 + i * TAU / 7.0
+		at.append(heart + Vector2(cos(a) * rx, sin(a) * ry))
+	b.cam(v.home.lerp(f, 0.55) + Vector2(0, -260), 0.98)
+	v._stop()
+	v.sprite.play("cast", 14.0, false)
+	var bells: Array[Painted] = []
+	for i in 7:
+		var s := put(b.back, "bell", at[i], Vector2.ZERO)
+		s.offset = Vector2(0, 340) # it hangs from its loop
+		var far := (sin(-PI / 2 + i * TAU / 7.0) + 1.0) / 2.0
+		s.modulate = Color(0.62, 0.55, 0.7).lerp(Color.WHITE, far)
+		var t := s.create_tween()
+		t.tween_interval(0.001 + i * 0.045)
+		t.tween_property(s, "scale", Vector2.ONE * lerpf(0.13, 0.19, far), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		soon(b, i * 0.045, func(): b.fx.spr("spark", at[i], Color(1, 0.9, 0.6), b.fx.one(0.2), b.fx.one(1.4), 0.4, 0, 1.0))
+		bells.append(s)
+	Sound.sfx("light")
+	await b.wait(0.52)
 	if b.skipping: return
-	Sound.sfx("heavy")
-	b.shake(16)
-	Grand.dust(b, h, 900, 5, 0.32, Color(0.46, 0.4, 0.36), 0.9)
-	var bell := h + Vector2(0, -205)
-	var rest := bell + Vector2(-380 * d, -60)
-	var beam := put(b.back, "log", rest + Vector2(-200 * d, 0), Vector2(0.4 * d, 0.4))
-	beam.offset = Vector2(-400, -110) # its front end
-	beam.modulate.a = 0.0
-	beam.create_tween().tween_property(beam, "modulate:a", 1.0, 0.15)
-	var stuck: Array = []
-	for i in 3:
+	Sound.sfx("swing")
+	await b.wait(minf(v.swing("attack", 32.0), 0.35))
+	if b.skipping: return
+	b.shake(10)
+	for j in 2: b.fx.spr("ring", v.chest(), Color(c, 1), b.fx.one(0.1), b.fx.one(3.0 + j), 0.5, 0, 0, j * 0.06)
+	for x in own: b.fx.spr("ground", x.home, Color(c, 1), b.fx.one(0.2), b.fx.one(0.9), 0.8)
+	var mid := Vector2(0, 32)
+	var web: Array[Line2D] = []
+	var run := func(from: Vector2, to: Vector2, dur: float, keep: bool):
+		for w in 2:
+			var l := Line2D.new()
+			l.width = 16.0 if w == 0 else 4.0
+			l.default_color = Color(c, 0.4) if w == 0 else Color(1, 0.95, 0.8)
+			l.material = CanvasItemMaterial.new()
+			l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			l.points = [from, from]
+			b.back.add_child(l)
+			var t := l.create_tween()
+			t.tween_method(func(q: float): l.set_point_position(1, from.lerp(to, q)), 0.0, 1.0, dur)
+			if keep: web.append(l)
+			else: SpiritStrike.fade(l, 0.4, dur)
+		var s: Sprite2D = b.fx.spr("spark", from, Color(1, 0.95, 0.75), b.fx.one(1.5), b.fx.one(1.5), dur + 0.1)
+		s.create_tween().tween_property(s, "position", to, dur)
+	run.call(v.chest(), at[0] + mid, 0.13, false)
+	await b.wait(0.13)
+	b.cam(f + Vector2(-50 * d, -290), 1.0)
+	for i in 8: # every third bell: seven strokes make the star
 		if b.skipping: return
-		var last := i == 2
-		t = beam.create_tween()
-		t.tween_property(beam, "position", rest + Vector2(-60 * d, -26), 0.13).set_ease(Tween.EASE_OUT)
-		t.tween_property(beam, "position", bell + Vector2(-66 * d, 10), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		t.tween_property(beam, "position", rest, 0.28).set_ease(Tween.EASE_OUT)
-		await b.wait(0.26)
-		if b.skipping: return
-		Sound.sfx("bell", 0.0)
-		b.shake(10 + 5 * i)
-		gate.modulate = Color(1.7, 1.5, 1.2)
-		t = gate.create_tween()
-		t.tween_property(gate, "modulate", Color.WHITE, 0.35)
-		t.parallel().tween_property(gate, "rotation", 0.0, 0.35).from(0.016 * d).set_trans(Tween.TRANS_ELASTIC)
-		for j in 3: # the sound is a wall that you can see coming
-			var r: Sprite2D = b.fx.spr("ring", bell, Color(c.lightened(0.2 * j), 1), b.fx.one(0.3), b.fx.one(13.0 + i), 0.95, 0, 0, j * 0.07)
-			r.z_index = 1
-		for x in own: b.fx.burst("spark", x.home, Color(1, 0.88, 0.5), 7, 260, 1.0, 0.4, -120, true, 40)
-		for j in 7: # names
-			var x: UnitView = foes[(i * 7 + j) % foes.size()]
-			var from := bell + Vector2(randf_range(-60, 60), randf_range(-70, 70))
-			var to: Vector2 = x.chest() + Vector2(randf_range(-60, 60), randf_range(-70, 40))
-			var mid := from.lerp(to, 0.5) + Vector2(0, randf_range(-330, -60))
-			var s := put(b.fx, "slip", from, Vector2.ZERO)
-			s.z_index = 2
-			var turn := randf_range(-0.5, 0.5)
-			t = s.create_tween()
-			t.tween_method(func(q: float):
-				s.position = from.lerp(mid, q).lerp(mid.lerp(to, q), q)
-				s.scale = Vector2(0.2 * cos(q * 9.0 + j), 0.2) * minf(1.0, q * 5.0) if q < 1.0 else Vector2.ONE * 0.2
-				s.rotation = turn + sin(q * 7.0) * 0.4, 0.0, 1.0, 0.46 + j * 0.02)
-			t.tween_callback(func(): if j % 3 == 0: x.flash())
-			stuck.append(s)
-		await b.wait(0.36 if not last else 0.6)
-	if b.skipping:
-		for s in stuck: s.queue_free()
-		return
-	# every name that found its place answers
+		var k := i * 3 % 7
+		var s := bells[k]
+		Sound.sfx("bell" if i % 2 == 0 else "light", 0.0, -5.0)
+		b.fx.spr("ring", at[k] + mid, Color(1, 0.9, 0.6), b.fx.one(0.1), b.fx.one(1.1), 0.4)
+		var glow := s.modulate
+		var t := s.create_tween()
+		t.tween_property(s, "modulate", glow, 0.35).from(Color(2.2, 1.9, 1.3))
+		var sw := s.create_tween()
+		for j in 4: sw.tween_property(s, "rotation", 0.32 * (1 if j % 2 else -1) / (j + 1), 0.12).set_trans(Tween.TRANS_SINE)
+		if i == 7: break
+		run.call(at[k] + mid, at[(i + 1) * 3 % 7] + mid, 0.1, true)
+		await b.wait(0.1)
+	if b.skipping: return
+	# the star is whole
+	var gate := Node2D.new()
+	gate.position = heart + mid
+	gate.scale = Vector2(rx / 450.0, ry / 450.0) * 1.16
+	b.back.add_child(gate)
+	var disc := put(gate, "circle", Vector2.ZERO, Vector2.ONE, true)
+	disc.modulate = Color(c, 0)
+	disc.create_tween().tween_property(disc, "modulate:a", 0.9, 0.15)
+	disc.create_tween().tween_property(disc, "rotation", 2.4, 1.6)
+	for l in web: l.create_tween().tween_property(l, "width", l.width * 1.7, 0.2)
+	Grand.circle(b, f + Vector2(0, 8), c, wide / 1000.0, 1.3)
+	Sound.sfx("fall")
+	for x: UnitView in foes: b.fx.spr("pillar", x.home + Vector2(0, -230), Color(1, 0.86, 0.5, 0.9), Vector2(0.05, 1.3), Vector2(0.2, 1.3), 0.5)
+	await b.wait(0.38)
+	if b.skipping: return
 	Sound.sfx("land_light")
 	b.shake(26)
-	for s in stuck:
-		if not is_instance_valid(s): continue
-		t = s.create_tween()
-		t.tween_property(s, "modulate", Color(3.0, 2.4, 1.2, 1), 0.06)
-		t.tween_property(s, "scale", Vector2(0.03, 0.9), 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(s, "modulate:a", 0.0, 0.26)
-		t.tween_callback(s.queue_free)
-	for x in foes:
-		x.flash()
-		b.fx.spr("rays", x.chest(), Color(1, 0.8, 0.4, 0.9), b.fx.one(0.2), b.fx.one(1.3), 0.6, randf() * 6)
-		b.fx.burst("spark", x.chest(), Color(1, 0.86, 0.5), 22, 720, 0.9, 0.5, 200)
-	for x in own: b.fx.spr("pillar", x.home + Vector2(0, -190), Color(1, 0.86, 0.5, 0.75), Vector2(0.2, 1.2), Vector2(0.7, 1.2), 0.9)
-	SpiritStrike.fade(gate, 0.45, 0.5)
-	SpiritStrike.fade(beam, 0.3, 0.2)
-	await b.wait(0.1)
+	blink(b, Color(1, 0.94, 0.78), 0.55, 0.25)
+	var tower := light(b.back, "stream", f, Vector2(10, 10), Color("e0941c"), 1.0, {"solid": 0.7, "spread": 0.9, "white": 0.35})
+	aim(tower, heart + mid, f + Vector2(0, 46), wide * 0.98)
+	for i in 3: soon(b, i * 0.16, func():
+		SpiritStrike.shock(b, f + Vector2(0, 10), wide * 1.5, c, 0.6)
+		b.shake(14)
+		Sound.sfx("bell", 0.0, -2.0)
+		for x: UnitView in foes:
+			x.flash()
+			b.fx.burst("spark", x.home, Color(1, 0.9, 0.6), 10, 620, 0.9, 0.45, -200, true, 50))
+	for i in 22: # names, carried up in the light
+		soon(b, i * 0.028, func():
+			var s := put(b.fx if i % 2 else b.back, "slip", f + Vector2(randf_range(-0.36, 0.36) * wide, 10), Vector2(0.14, 0.14))
+			s.modulate = Color(1.5, 1.35, 1.0)
+			var spin := randf_range(6, 11)
+			var t := s.create_tween()
+			t.tween_property(s, "position:y", heart.y + 60, randf_range(0.5, 0.8)).set_ease(Tween.EASE_IN)
+			t.parallel().tween_method(func(q: float): s.scale.x = 0.14 * cos(q * spin), 0.0, 1.0, 0.7)
+			t.parallel().tween_property(s, "modulate:a", 0.0, 0.2).set_delay(0.45)
+			t.tween_callback(s.queue_free))
+	for x in own: b.fx.burst("spark", x.home, Color(1, 0.88, 0.5), 10, 260, 1.1, 0.4, -140, true, 40)
+	soon(b, 0.8, func(): for x in bells + web + [gate]: if is_instance_valid(x): SpiritStrike.fade(x, 0.4))
+	await b.wait(0.42)
 
 # ---- their ordinary blows ----
 ## One small thing each, laid over the plain effect of the element.
 static func touch(b: Control, v: UnitView, at: Array) -> void:
-	if not (v.u.id + "_u" in ALL or v.u.id == "hagane"): return
+	if not v.u.id + "_u" in ALL: return
 	var d: float = b._dir
 	for x: UnitView in at:
 		var p := x.chest()

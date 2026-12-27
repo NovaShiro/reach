@@ -137,7 +137,7 @@ func _draw() -> void:
 	draw_texture_rect_region(page(), r[1], r[0])
 
 ## A fading copy of the current frame, left behind while moving fast.
-func ghost(col: Color, life := 0.26) -> void:
+func ghost(col: Color, life := 0.26, host: Node = null) -> void:
 	var g := Sprite2D.new()
 	var r := region()
 	g.texture = page()
@@ -147,7 +147,7 @@ func ghost(col: Color, life := 0.26) -> void:
 	g.offset = (r[1] as Rect2).position
 	g.texture_filter = texture_filter
 	g.modulate = Color(col, 0.5)
-	var host := get_parent().get_parent()
+	if host == null: host = get_parent().get_parent()
 	host.add_child(g)
 	host.move_child(g, 0)
 	g.global_transform = global_transform * (Transform2D.FLIP_X if flip else Transform2D.IDENTITY)

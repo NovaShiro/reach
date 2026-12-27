@@ -526,9 +526,10 @@ func _begin_action(h: Dictionary) -> void:
 		# The background dims a little so the light of the skill stands out. The fighters stay fully lit.
 		dark.create_tween().tween_property(dark, "color:a", 0.5, 0.15)
 		Sound.sfx("ult")
-		Vfx.make(fx, "orbit", v.home, _tone.lightened(0.15), 1.15, _dir, 0.6)
-		fx.gather(v.chest(), v.home, _tone, 0.3)
-		await wait(0.3)
+		if not Legends.has(h.id): # these each begin in their own way
+			Vfx.make(fx, "orbit", v.home, _tone.lightened(0.15), 1.15, _dir, 0.6)
+			fx.gather(v.chest(), v.home, _tone, 0.3)
+			await wait(0.3)
 	if skipping: return
 	var foes: Array = h.targets.filter(func(i): return views[i].u.side != v.u.side)
 	if foes.is_empty() and s.target.side == "enemy": # Bewildered: turns on a friend
