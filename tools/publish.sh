@@ -10,7 +10,7 @@ W=$PWD/build/upload; rm -rf "$W"; mkdir -p "$W/.github/workflows"; cp tools/rele
 N=$(git config user.name || true); M=$(git config user.email || true)
 cd "$W"; git init -q -b "$B"; git config user.name "$N"; git config user.email "$M"; git config core.compression 0; git remote add origin "$URL"
 cp "$NOTES" notes.md; echo "$TAG" > tag; echo "$TITLE" > title; echo "$MAIN" > commit; basename "$A" > name; sha256sum < "$A" | cut -d' ' -f1 > sum
-send() { git add -A; git commit -q -m "$1"; for t in 1 2 3 4; do timeout 280 git push -q origin "$B" && return; sleep $((t * 4)); done; exit 1; }
+send() { git add -A; git commit -q -m "$1"; for t in 1 2 3 4; do timeout 280 git push -q -f origin "$B" && return; sleep $((t * 4)); done; exit 1; }
 send "Upload $TAG"
 [ -n "$TRY" ] && exit 0
 split -b 95M -d "$A" piece.; mkdir hold; mv piece.* hold/; echo hold > .git/info/exclude
