@@ -1004,7 +1004,7 @@ func trailer() -> void:
 			root_.add_child(sh)
 			sh.create_tween().tween_property(sh, "color:a", 0.55, 1.4)
 			words.call("BELLWARDEN", 150, 200, 0.6, 5.0)
-			words.call("60 fighters.  One player.  No internet needed.", 40, 460, 1.6, 4.0)
+			words.call("61 fighters.  One player.  No internet needed.", 40, 460, 1.6, 4.0)
 			await w(0.7)
 			Sound.sfx("bell", 0)
 			await w(4.4)

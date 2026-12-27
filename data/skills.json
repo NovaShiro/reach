@@ -4378,5 +4378,77 @@
     "charge"
    ]
   }
+ },
+ "gouen_1": {
+  "name": "King's Cross",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "move": true,
+  "sfx": "heavy"
+ },
+ "gouen_u": {
+  "name": "Kingfall",
+  "desc": "Deals 210% physical damage to all enemies. Inflicts Burn for 3 turns. Inflicts Defence Down (25%) for 2 turns. Gives Attack Up (20%) to all allies for 2 turns. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.25
+   },
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.2,
+    "to": "allies"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire",
+  "sig": "forge_king"
  }
 }

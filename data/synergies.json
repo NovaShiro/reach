@@ -292,6 +292,40 @@
   }
  },
  {
+  "id": "king",
+  "name": "The King's Own Steel",
+  "needs": [
+   "gouen",
+   "hagane"
+  ],
+  "desc": "Gouen takes 10% less damage. Hagane +12% physical attack.",
+  "each": {
+   "gouen": {
+    "taken": -0.1
+   },
+   "hagane": {
+    "patk": 0.12
+   }
+  }
+ },
+ {
+  "id": "apprentice",
+  "name": "First Smith, Last Smith",
+  "needs": [
+   "gouen",
+   "akane"
+  ],
+  "desc": "Both gain 12% physical attack.",
+  "each": {
+   "gouen": {
+    "patk": 0.12
+   },
+   "akane": {
+    "patk": 0.12
+   }
+  }
+ },
+ {
   "id": "choir",
   "name": "One Voice",
   "same_tone": 3,

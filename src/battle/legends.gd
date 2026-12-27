@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "choir_big"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "choir_big"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -19,6 +19,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"yumekaze_u": await _masquerade(b, v, at, f, wide)
 		"shijima_u": await _stopped(b, v, at, f, wide)
 		"kanenari_u": await _constellation(b, v, at, f, wide)
+		"gouen_u": await _kingfall(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
 		x.remove_from_group("veil")
@@ -609,6 +610,137 @@ static func _tempest(b: Control, v: UnitView, foes: Array, f: Vector2, wide: flo
 	for i in 2: SpiritStrike.shock(b, f + Vector2(0, 8), wide * (1.2 + 0.6 * i), gold if i else c, 0.6 + 0.2 * i, i == 0)
 	b.fx.burst("spark", f + Vector2(0, -30), Color(1, 0.95, 0.65), 70, 1100, 1.1, 0.5, 600, false, 120)
 	await b.wait(0.1)
+
+# ---- Gouen: Kingfall ----
+## No weapon, only his body: he runs at them head down, one kick throws them all into the air, he jumps after them,
+## and both fists together drive the whole row back into the ground.
+static func _kingfall(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("ff7a24")
+	var hot := Color("ffd080")
+	var d: float = b._dir
+	veil(b, Color("140805"), 0.62)
+	b.cam(v.home + Vector2(90 * d, -170), 1.16)
+	v._stop()
+	v.sprite.play("attack2", 12.0, false) # down into the starting crouch
+	v.sprite.frozen = 0.45
+	Sound.sfx("fire")
+	Vfx.energy(b.back, v.home, Vector2(320, 380), c, 0.7, 1.6, 0.9)
+	b.fx.gather(v.home + Vector2(0, -60), v.home, c, 0.35)
+	light(b.back, "pool", v.home + Vector2(0, 8), Vector2(420, 110), c, 1.0)
+	await b.wait(0.42)
+	if b.skipping: return
+	# the charge: the ground bursts where each foot has been
+	b._moved = true
+	var from := v.home
+	var gate := Vector2(f.x - (wide * 0.5 + 40) * d, f.y + 12)
+	var run := 0.36
+	v.sprite.frozen = 0.0
+	v.sprite.play("dash", 22.0, true)
+	v.sprite.trail_color = c
+	v.sprite.trailing = true
+	Sound.sfx("roar")
+	SpiritStrike.shock(b, from, 520, c, 0.45)
+	Grand.rocks(b, from, 160, 7, 150)
+	b.shake(12)
+	b.cam(gate + Vector2(-20 * d, -150), 1.12)
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", gate, run).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for i in 5:
+		var q := (i + 1) / 5.0
+		soon(b, run * sqrt(q), func():
+			var p := from.lerp(gate, q)
+			Sound.sfx("heavy", 0.1, -8.0)
+			b.fx.dust(p, d)
+			b.fx.burst("flame", p, Color(1, 0.55, 0.2), 6, 320, 0.6, 0.5, -60, true, 24)
+			light(b.back, "pool", p + Vector2(0, 8), Vector2(190, 52), c, 1.1))
+	await b.wait(run)
+	if b.skipping: return
+	# in under them, and the kick
+	v.sprite.play("attack2", 34.0, false, 2)
+	var under := f + Vector2(-70 * d, 12)
+	v._stop()
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", under, 0.12).set_ease(Tween.EASE_OUT)
+	b.fx.dust(gate, d)
+	Sound.sfx("swing")
+	await b.wait(0.12)
+	if b.skipping: return
+	Sound.sfx("heavy")
+	Sound.sfx("land_fire")
+	b.shake(26)
+	blink(b, Color(1, 0.86, 0.6), 0.4, 0.14)
+	SpiritStrike.slash(b, under + Vector2(80 * d, -150), Vector2(620 * d, 300), -1.05 * d, hot, 0.42, 0.9)
+	SpiritStrike.slash(b, under + Vector2(60 * d, -130), Vector2(480 * d, 230), -1.05 * d, c, 0.52, 0.9)
+	SpiritStrike.shock(b, f + Vector2(0, 8), wide * 1.2, c, 0.55)
+	Grand.rocks(b, f, wide, 12, 330)
+	b.cam(f + Vector2(-10 * d, -330), 0.98)
+	var up := 0.24
+	var hang := 0.62
+	var fall := 0.1
+	for x: UnitView in foes:
+		x.flash()
+		lift(x, 330 + 20 * (foes.find(x) % 3), up, hang, fall)
+		light(b.fx, "blast", x.chest(), Vector2(280, 280), c, 0.4)
+		Vfx.energy(b.back, x.home, Vector2(200, 560), c, 0.6, 0.7, 1.0)
+		b.fx.burst("spark", x.chest(), Color(1, 0.72, 0.3), 16, 860, 0.7, 0.5, 700, true)
+		var t := x.sprite.create_tween() # knocked back in the air, still turning
+		t.tween_property(x.sprite, "rotation", 0.5 * d, up + hang * 0.6).set_ease(Tween.EASE_OUT)
+		t.tween_property(x.sprite, "rotation", 0.0, hang * 0.4 + fall)
+	await b.wait(0.2)
+	if b.skipping: return
+	# he goes after them, and over them
+	var high := 560.0
+	v._stop()
+	v._mv = v.create_tween()
+	v._mv.tween_property(v.sprite, "position:y", v.base_y - high, 0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	v._mv.parallel().tween_property(v, "position:x", f.x - 40 * d, 0.27)
+	v.sprite.play("cast", 12.0, false, 1)
+	Sound.sfx("wind")
+	SpiritStrike.shock(b, under, 420, hot, 0.4)
+	b.fx.dust(under, d)
+	b.cam(f + Vector2(-10 * d, -430), 1.02)
+	await b.wait(0.24)
+	if b.skipping: return
+	# one breath at the top, both fists over his head, and they catch fire
+	v.sprite.frozen = 0.24
+	var crown := Vector2(f.x - 40 * d, f.y - high - 235)
+	light(b.fx, "star", crown, Vector2(330, 330), c, 0.42)
+	for i in 2: b.fx.spr("ring", crown, Color(hot, 0.9), b.fx.one(3.0 - i), b.fx.one(0.1), 0.22, 0, 0, i * 0.07)
+	Sound.sfx("fire")
+	await b.wait(0.2)
+	if b.skipping: return
+	v.sprite.frozen = 0.0
+	v.sprite.play("cast", 40.0, false, 4)
+	await b.wait(0.05)
+	if b.skipping: return
+	# down: through them, and with them
+	Sound.sfx("heavy")
+	b.shake(18)
+	var mid := f + Vector2(0, -430)
+	b.fx.spr("ring", mid, Color(hot, 1), Vector2(0.4, 0.12), Vector2(wide / 90.0, wide / 300.0), 0.3)
+	light(b.fx, "blast", mid, Vector2(420, 420), c, 0.35)
+	for i in 5: b.fx.spr("beam", Vector2(f.x + (i - 2) * wide * 0.16, f.y - 230), Color(hot if i % 2 else c, 0.9), Vector2(3.0, 0.7), Vector2(8.0, 0.08), 0.3, PI / 2)
+	b.cam(f + Vector2(-20 * d, -150), 1.08)
+	v._stop()
+	v._mv = v.create_tween()
+	v._mv.tween_property(v.sprite, "position:y", v.base_y, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.1)
+	if b.skipping: return
+	Sound.sfx("land_fire")
+	Sound.sfx("land_rock")
+	b.shake(38)
+	blink(b, Color(1, 0.9, 0.7), 0.6, 0.2)
+	v.sprite.trailing = false
+	Grand.crater(b, f, wide * 1.1, c)
+	Grand.rocks(b, f, wide * 1.15, 20, 400)
+	Grand.dust(b, f, wide, 9, 1.0, Color(0.62, 0.5, 0.46))
+	boom(b, f + Vector2(0, -50), clampf(wide * 0.8, 460, 760), c, 0.7, b.back)
+	for i in 3: SpiritStrike.shock(b, f + Vector2(0, 8), wide * (1.0 + 0.5 * i), hot if i == 1 else c, 0.5 + 0.16 * i, i == 0)
+	for x: UnitView in foes:
+		x.flash()
+		Vfx.energy(b.back, x.home, Vector2(190, 420), c, 0.6, 0.6, 1.2) # fire answers from below, one crack under each
+	b.fx.burst("spark", f + Vector2(0, -30), Color(1, 0.75, 0.35), 70, 1150, 1.1, 0.55, 800, false, 120)
+	await b.wait(0.08)
 
 # ---- Senrei: Lotus Unfolding ----
 ## Two great hands close around every ally, hold them for a moment like something precious, and open.
@@ -1331,3 +1463,8 @@ static func touch(b: Control, v: UnitView, at: Array) -> void:
 				t.parallel().tween_property(s, "modulate", Color(3, 2.4, 1.2, 0), 0.18)
 				t.tween_callback(s.queue_free)
 				Sound.sfx("light", 0.08, -4.0)
+			"gouen": # the blow leaves a hot dent in the air
+				light(b.fx, "blast", p, Vector2(250, 250), Color("ff7a24"), 0.35)
+				b.fx.spr("ring", p, Color(1, 0.75, 0.4), b.fx.one(0.1), b.fx.one(1.7), 0.26)
+				b.fx.burst("spark", p, Color(1, 0.7, 0.3), 14, 700, 0.6, 0.5, 700)
+				Sound.sfx("heavy", 0.08, -5.0)

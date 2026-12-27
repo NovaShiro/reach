@@ -6,23 +6,25 @@ from multiprocessing import Pool
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 K, OUT = 0.66, 'build/phone/'
+KF = 0.75 # the walkers in town are never drawn larger than 0.62 of full size; cells are multiples of 4, so the grid stays whole
 SEA = tuple(k + '_sheet' for k in ('eel', 'shell', 'lure', 'choir', 'hushling', 'emberling', 'chanter', 'cairn', 'gong')) # creatures, drawn as large as the fighters
 KEEP = ('icons', 'ui', 'menu', 'fx') # small crisp things stay exactly as they are
 S = json.load(open('data/sheets.json'))
 def sized(f):
     m = re.match(r'assets/units/(.+_sheet)\d*\.webp$', f)
     return bool(m) and ('tip' in S.get(m[1], {}) or m[1] in SEA)
+def scale(f): return K if sized(f) else KF if f.endswith('_field.webp') else 1
 def newer(a, b): return not os.path.exists(b) or os.path.getmtime(a) > os.path.getmtime(b)
 def stale(f, o): # done again when the picture is newer, or was made at another size
     if newer(f, o): return True
-    return sized(f) and Image.open(o).width != round(Image.open(f).width * K)
+    return scale(f) != 1 and Image.open(o).width != round(Image.open(f).width * scale(f))
 def one(f):
     o = OUT + f
     if stale(f, o):
         os.makedirs(os.path.dirname(o), exist_ok=True)
-        if sized(f):
+        if scale(f) != 1:
             im = Image.open(f).convert('RGBa')
-            im = im.resize((round(im.width * K), round(im.height * K)), Image.LANCZOS).convert('RGBA')
+            im = im.resize((round(im.width * scale(f)), round(im.height * scale(f))), Image.LANCZOS).convert('RGBA')
             # Transparency in steps of 8 of 255: cannot be seen, and it takes a quarter off the file.
             im.putalpha(im.getchannel('A').point(lambda v: v if v == 255 else min(255, round(v / 8) * 8)))
             im.save(o, lossless=True, method=1)
@@ -52,6 +54,9 @@ if __name__ == '__main__':
         if f[len(OUT):] not in F: os.remove(f); os.path.exists(f + '.import') and os.remove(f + '.import')
     with Pool(4) as p: p.map(one, F, 4)
     for k, v in S.items():
+        if k.endswith('_field'):
+            for a in ('w', 'h', 'px', 'py', 'ppm'): v[a] *= KF
+            v['w'], v['h'] = round(v['w']), round(v['h'])
         if not (k.endswith('_sheet') and ('tip' in v or k in SEA)): continue
         if k in SEA: v['ppm0'] = v['ppm'] # what the game's sizes for creatures were made for
         for a in ('py', 'ppm'): v[a] *= K

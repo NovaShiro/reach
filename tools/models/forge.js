@@ -93,11 +93,10 @@ export function forge(o,G,J,wq,H){const{T,V,L,mem,cv2,ctex,put,glow,loft,ring,tu
    const kp=V(u*.0735*k,.074*k,H0+HL*.98);P(F,new T.CylinderGeometry(.027*k,.034*k,.016,4).rotateY(PI/4).rotateX(.55).translate(kp.x,kp.y,kp.z),gold,.0016);P(F,new T.ConeGeometry(.024*k,.052*k,4).rotateY(PI/4).rotateX(.55).translate(kp.x,kp.y+.026*k,kp.z+.017*k),steel,.0022)}
   {const g=-q,M=F.clone().multiply(new T.Matrix4().makeTranslation(-g*-.128*k,-.030*k,H0+HL*.30)).multiply(new T.Matrix4().makeRotationY(-g*-(.75-curl*.35))).multiply(new T.Matrix4().makeRotationX(.35+curl*.55));finger(M,[.095*k,.082*k,.060*k],.037*k,.038*k,[0,curl*.75,curl*.6],curl<.8)}
   {const p=V(0,-.13*k,.72*fl).applyMatrix4(F);chain(p,p.clone().add(V(q*.02+.02*wv(1),-.24,0)),0,.018)}}
- // ---- head: heavy crown, great horns, beard
+ // ---- head: heavy crown, beard
  const HM=to(EX,EY,EZ,J.head),R0=.114,bp=(a,y,m=1)=>V(S(a)*R0*m,y+.010*C(a),C(a)*R0*1.17*m-.004);
  P(HM,loft([.128,.150,.176,.186].map((y,j)=>[...Array(40)].map((_,i)=>bp(i/40*2*PI,y,[1.02,1.07,1.08,1.03][j]))),true,2),steel,.0028);for(const y of[.128,.184])P(HM,loft([...Array(49)].map((_,i)=>{const a=i/48*2*PI;return ring(bp(a,y,1.07),V(S(a),0,C(a)),V(0,1,0),.0062,.0062,7)})),gold,.0012);
  for(let i=-5;i<=5;i++){const a=i*.30,p=bp(a,.182,1.05),d=V(S(a)*.22,1,C(a)*.18).normalize();P(HM,leaf(p,d,i?(i%2?.055:.085):.135,i?.0135:.018,V(S(a),0,C(a)),{keel:.6}),i%2?dark:gold,.0018);if(i%2)Gl(HM,diamond(bp(a,.157,1.10),.0085,1.4),fire)}Gl(HM,diamond(bp(0,.160,1.13),.016,1.5),hot);P(HM,new T.TorusGeometry(.021,.005,8,24).scale(1,1.4,1).translate(...bp(0,.160,1.11).toArray()),gold,.0014);
- for(const g of[-1,1]){P(HM,taper([V(g*.10,.150,.012),V(g*.185,.165,.02),V(g*.262,.215,.045),V(g*.285,.315,.07),V(g*.235,.415,.075),V(g*.17,.47,.06)],t=>.041*(K.hornW||1)*Math.pow(1-t,.6),18,5),K.horn,.0035);for(const[x,y,r]of[[.128,.153,.044],[.2,.171,.038]])P(HM,new T.TorusGeometry(r,.0088,9,26).rotateY(PI/2).rotateZ(g*(x>.15?.42:.12)).translate(g*x,y,x>.15?.024:.014),gold,.0016)}
  const hr3=hairM(shade(o.hair,.28)),hr=hairM(o.hair),hr2=hairM(o.hairS2||shade(o.hair,-.22)),lock=(pts,r,c,w=.0024,fl2=.6)=>P(HM,taper(pts.map(p=>V(...p)),t=>r*(t<.15?.6+t*2.7:Math.pow(1-(t-.15)/.85,.6)),12,4,fl2),c,w),b0=K.jaw||[0,0,0];
  // beard, three layers deep, each lock with its own bend
  for(const[n4,z,l,r,c]of[[11,-.022,.30,.031,hr2],[8,.004,.29,.028,hr],[5,.022,.25,.023,hr3]])for(let i=0;i<n4;i++){const u=(i/(n4-1)-.5)*2,x=u*.074,l2=l*(1-.42*u*u)*(1+.09*S(i*4.3+n4)),zz=.098-.062*u*u+z,sw=.016*wv(i*.8);lock([[x*.96,.012+.036*u*u,zz-.012],[x*1.22+.008*S(i*3),-.05,zz+.026],[x*1.18+sw*.5,-.05-l2*.45,zz+.075+.012*S(i*2.2)],[x*.80+sw+.02*S(i*5.1),-.05-l2*.8,zz+.120],[x*.45+sw*1.5+.028*S(i*3.3),-.05-l2,zz+.158]],r,c)}
@@ -108,24 +107,40 @@ export function forge(o,G,J,wq,H){const{T,V,L,mem,cv2,ctex,put,glow,loft,ring,tu
  P(HM,new T.TorusGeometry(.020,.0082,8,20).rotateX(PI/2).translate(.0,-.24,.225),gold,.0016);
  // mane down the back
  for(let i=0;i<13;i++){const u=(i-6)/6,p0=V(u*.10,.115-.03*Math.abs(u),-.075+.06*Math.abs(u)).applyMatrix4(HM),bk=Z.clone().multiplyScalar(-1),l=.46+.05*S(i*2.6);const pts=[p0,p0.clone().addScaledVector(bk,.075).addScaledVector(X,u*.05).add(V(0,-.06,0)),p0.clone().addScaledVector(bk,.13+.02*wv(i)).addScaledVector(X,u*.10).add(V(0,-l*.5,0)),p0.clone().addScaledVector(bk,.17+.04*wv(i+1)).addScaledVector(X,u*.12).add(V(0,-l,0))];put(G,taper(pts,t=>.036*(t<.12?.55+t*3.7:Math.pow(1-(t-.12)/.88,.62)),12,4,.62),i%2?hr:hr2,.003)}
- // ---- the broken ring: the hammers of the first forge hang behind him, still hot from the last blow
- const pw=o.pow||0,th=(o.t||0)*2*PI,rq=wq('chest').clone().slerp(new T.Quaternion().setFromAxisAngle(V(0,1,0),-.62),.84),[QX,QY,QZ]=ax(rq),BM=to(QX,QY,QZ,at(.80).addScaledVector(QZ,-.42)),Rr=.80*(1+.16*pw),nH=9;
- for(let i=0;i<nH;i++){const a=(i-(nH-1)/2)*.43+.012*wv(i*1.7),dd=V(S(a),C(a),0),hot2=i%2===0,M=BM.clone().multiply(new T.Matrix4().makeTranslation(dd.x*(Rr+.02*wv(i*2.1)),dd.y*(Rr+.02*wv(i*2.1)),-.02*(i%2))).multiply(new T.Matrix4().makeRotationZ(-a)),q8=i===4?1.28:hot2?1.06:.88;
-  M.multiply(new T.Matrix4().makeScale(q8,q8,q8));
-  // haft, bound in gold, pointing at his back
-  P(M,taper([V(0,.02,0),V(0,-.16,0),V(0,-.34,0)],t=>.017*(1-.25*t),10),K.leather,.0024);for(const y of[-.06,-.2,-.31])P(M,new T.TorusGeometry(.0185,.0062,7,18).rotateX(PI/2).translate(0,y,0),gold,.0012);P(M,new T.ConeGeometry(.021,.055,4).rotateX(PI).translate(0,-.365,0),gold,.0016);
-  // head: a square block with one flat and one wedge face, molten on the striking side
-  const block=(x0,x1,h0,h1,c,w=.003)=>P(M,loft([[x0,h0*.86],[x0+(x1-x0)*.08,h0],[x0+(x1-x0)*.92,h1],[x1,h1*.86]].map(([x,h])=>[V(x,.09-h,-h*.8),V(x,.09-h,h*.8),V(x,.09+h,h*.8),V(x,.09+h,-h*.8)]),true),c,w);
-  block(-.055,.055,.058,.058,dark);block(-.145,-.05,.074,.066,steel);block(.05,.125,.064,.036,flat);P(M,loft([.118,.178].map((x,e)=>[V(x,.09-(e?.05:.034),-(e?.003:.03)),V(x,.09-(e?.05:.034),e?.003:.03),V(x,.09+(e?.05:.034),e?.003:.03),V(x,.09+(e?.05:.034),-(e?.003:.03))]),true),flat,.0026);
-  for(const x of[-.052,.050])P(M,loft([-.006,.006].map(e=>[V(x+e,.09-.069,-.056),V(x+e,.09-.069,.056),V(x+e,.09+.069,.056),V(x+e,.09+.069,-.056)]),true),gold,.0014);
-  Gl(M,new T.BoxGeometry(.012,.125,.10).translate(-.149,.09,0),fire);Gl(M,new T.BoxGeometry(.006,.07,.055).translate(-.1565,.09,0),hot);Gl(M,diamond(V(0,.09,.05),.021,1.5),hot2?fire:K.ember);
-  Gl(M,taper([V(-.13,.125,.06),V(-.105,.10,.0615),V(-.112,.075,.061),V(-.075,.055,.056)],t=>.0046*(1-t*.6),5),fire)}
- if(K.ring>1)for(let i=0;i<nH+1;i++){const a=(i-nH/2)*.43-.012*wv(i*1.3),r7=Rr+.33+.02*wv(i*1.9),M=BM.clone().multiply(new T.Matrix4().makeTranslation(S(a)*r7,C(a)*r7,-.10)).multiply(new T.Matrix4().makeRotationZ(-a));P(M,leaf(V(0,-.14,0),V(0,1,0),.44,.040,V(0,0,1),{keel:.4,prof:t=>t<.16?.4+t*3.7:Math.pow(1-(t-.16)/.84,.8)}),dark,.003);Gl(M,taper([V(0,-.06,.018),V(.004,.06,.02),V(-.004,.17,.014)],t=>.0062*(1-t*.6),5),fire);P(M,new T.TorusGeometry(.024,.0075,8,20).translate(0,-.12,.006),gold,.0013)}
- if(K.mantle)for(let i=0;i<22;i++){const u=(i/21-.5)*2,b7=at(1.0).addScaledVector(X,u*sh*1.28).addScaledVector(Z,-.10-.05*(1-u*u)).add(V(0,.06-.05*Math.abs(u),0)),l=(.30+.12*S(i*2.7+wv(i)*.5)+.10*(1-Math.abs(u)))*(1+.5*pw),dr=V(u*.18,1,-.35);for(const[m,c,w]of[[1,K.ember,.040],[.74,fire,.028],[.45,hot,.016]]){const q7=[0,.35,.7,1].map((t,j)=>b7.clone().addScaledVector(dr,t*l*m).addScaledVector(X,.035*wv(i*1.7-j*1.5)*t).addScaledVector(Z,.075*(1-m)));glow(G,taper(q7,t=>w*S(PI*Math.min(1,.22+t*.78)),8,3,.6),c)}}
- // pieces of the hoop that once held them, glowing where it broke
- for(let i=0;i<nH-1;i++){const a0=(i-(nH-1)/2)*.43+.10,a1=a0+.23,r9=Rr-.15,seg=[0,.33,.66,1].map(t=>{const a=L(a0,a1,t);return V(S(a)*r9,C(a)*r9,.0)});if(i===2||i===6)continue;P(BM,taper(seg,()=>.0165,8,3),dark,.0026);P(BM,taper(seg.map(v=>v.clone().multiplyScalar(1.022)),()=>.0056,6,3),gold,.001);for(const e of[seg[0],seg[3]])Gl(BM,new T.SphereGeometry(.0175,10,8).translate(e.x,e.y,0),fire)}
+ // ---- an aura of forge heat streams from his shoulders and trails behind him where a king would wear a cape.
+ // No cloth and no weight: see-through tongues that tear apart into wisps. The noise repeats, so the loop has no seam.
+ const pw=o.pow||0,th=(o.t||0)*2*PI,gy=Math.min(J.leftFoot.y,J.rightFoot.y)-.088;
+ {const raw=c=>{const q=new T.Color(c).convertLinearToSRGB();return new T.Vector3(q.r,q.g,q.b)},fl=K.flow||1,sway=o.sway||0,bk=Z.clone().negate().setY(Z.y*-.2).normalize(),up=V(0,1,0);
+  const FS=`varying vec2 q;uniform float t,seed,gain;uniform vec3 c0,c1,c2,c3;
+   float h(vec2 p,vec2 r){p=mod(p,r);return fract(sin(dot(p+seed,vec2(127.1,311.7)))*43758.5453);}
+   float n(vec2 p,vec2 r){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i,r),h(i+vec2(1,0),r),f.x),mix(h(i+vec2(0,1),r),h(i+vec2(1,1),r),f.x),f.y);}
+   void main(){float u=q.x,v=q.y,e=abs(u*2.-1.);
+    float w=n(vec2(u*5.,v*2.-t*2.),vec2(99.,2.))-.5;                        // the whole stream bends
+    float x=u+w*.16*v;
+    float a=n(vec2(x*11.,v*2.6-t*4.),vec2(99.,4.)),b=n(vec2(x*25.+3.,v*5.-t*8.),vec2(99.,8.)),d=n(vec2(x*52.,v*4.-t*8.),vec2(99.,8.));
+    float f=a*.56+b*.29+d*.15;
+    float body=1.-pow(v,1.5)*.68-pow(e,4.)*.42;                            // thick at the shoulders, torn at the end
+    float m=f*.78+body*.62-.50;
+    float k=smoothstep(.0,.13,m);
+    if(k<.01)discard;
+    float s=smoothstep(.10,.13,m)*.5+smoothstep(.22,.25,m)*.5;               // drawn in clear steps, like the rest of him
+    float hot=smoothstep(.41,.44,m+.10*(1.-v)-.06);
+    vec3 c=mix(c0,c1,smoothstep(.05,.09,m));c=mix(c,c2,s*(1.-v*.55));c=mix(c,c3,hot*(1.-v)*.9);
+    float al=k*mix(.86,.30,v)*(.55+.45*s)*gain*smoothstep(0.,.05,v);
+    gl_FragColor=vec4(c,al);}`;
+  const veil=(at2,seed,gain,NC=56,NR=36)=>{const ps=[],uv=[],ix=[];for(let j=0;j<=NR;j++)for(let i=0;i<=NC;i++){const q=at2(i/NC*2-1,j/NR);ps.push(q.x,q.y,q.z);uv.push(i/NC,j/NR);if(i<NC&&j<NR){const e=j*(NC+1)+i;ix.push(e,e+1,e+NC+1,e+1,e+NC+2,e+NC+1)}}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
+   const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{t:{value:(o.t||0)%1},seed:{value:seed},gain:{value:gain},c0:{value:raw(shade(K.ember,-.62))},c1:{value:raw(K.ember)},c2:{value:raw(shade(K.fire,-.10))},c3:{value:raw(K.hot)}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FS}));m.layers.enable(1);G.add(m)};
+  // trailing: off both shoulders, back and down, and lifting again at the end as if there were always wind
+  const trail=(r0,w1,len,far,ph)=>(u,t)=>{const a=u*(1.42-.25*t),w=L(sh*1.12+r0*.4,w1*fl,Math.pow(t,.75)),q=at(1.0).addScaledVector(X,S(a)*w).addScaledVector(bk,C(a)*L(.17+r0,.30,t)+far*fl*(.35*t+.65*t*t)*(1+.6*sway)+.07*wv(u*3-t*6+ph)*t);return q.addScaledVector(up,.10*C(a)*(1-t)+.03-len*fl*(t-.24*t*t*t)+.055*wv(t*5+u*2+ph)*t)};
+  veil(trail(.05,.86,1.20,1.05,0),3.1,.72);veil(trail(.0,.68,1.42,.72,2.2),8.7,.92);
+  // and a little of it rises from the shoulders themselves; in his later forms it stands up like a second crown
+  const rise=(h,w)=>(u,t)=>at(.98).addScaledVector(X,u*sh*(1.05+w*t)).addScaledVector(bk,.10+.05*(1-u*u)+.22*t).addScaledVector(up,.05-.10*u*u+t*h*(1-.35*u*u)*(1+.4*pw)+.02*wv(u*4+t*4));
+  if(K.mantle)veil(rise([.58,.92][K.mantle-1],[.25,.45][K.mantle-1]),5.3,.85);
+  for(let i=0;i<14;i++){const u=((i*.618)%1+(o.t||0))%1,q=trail(.03,.6,1.25,.55,1)(S(i*2.7)*.9,.12+.88*u);Gl(new T.Matrix4(),diamond(q.add(V(.03*S(u*9+i),.05,0)),(.0085+.004*S(i))*S(PI*u)+.0004,1.8),i%3?fire:hot)}
+ }
  // ---- the ground under him never cooled: cracks full of fire, slabs pushed up at the edge
- {const gy=Math.min(J.leftFoot.y,J.rightFoot.y)-.088,c0=V((J.leftFoot.x+J.rightFoot.x)/2,gy,(J.leftFoot.z+J.rightFoot.z)/2),gp=(a,r)=>c0.clone().add(V(S(a)*r,.004,C(a)*r)),gr=1+.22*pw;
+ if(!o.air){const c0=V((J.leftFoot.x+J.rightFoot.x)/2,gy,(J.leftFoot.z+J.rightFoot.z)/2),gp=(a,r)=>c0.clone().add(V(S(a)*r,.004,C(a)*r)),gr=1+.22*pw;
   for(let i=0;i<13;i++){const a=i/13*2*PI+.2,l=(.52+.24*S(i*4.7))*gr,pts=[0,.25,.5,.75,1].map((u,j)=>gp(a+.16*S(i*3.1+j*2.4)*(j>0?1:0),.07+u*l)),flat2=(pts,w,c)=>Gl(new T.Matrix4(),taper(pts,t=>w*(1-t*.9),6,3,.25),c);flat2(pts,.0135+.003*S(th+i),fire);flat2(pts.slice(0,4).map(v=>v.clone().add(V(0,.004,0))),.0055,hot);
    const f0=pts[2],b5=gp(a+(i%2?.24:-.22),.07+l*.82);flat2([f0,f0.clone().lerp(b5,.5).add(V(.01,0,.008)),b5],.008,fire)}
   for(let i=0;i<15;i++){const a=i/15*2*PI+.45,rr=(.50+.17*S(i*2.9))*gr,p=gp(a,rr),h=.045+.035*Math.abs(S(i*5.3)),w=.05+.022*S(i*1.7),up3=V(S(a)*.5,1,C(a)*.5).normalize(),sd3=V(C(a),0,-S(a)),n3=up3.clone().cross(sd3).normalize(),k5=(u,m,y)=>p.clone().addScaledVector(sd3,u*w*m).addScaledVector(up3,y);put(G,loft([[k5(-1,1.1,-.02).addScaledVector(n3,-.03),k5(1,1.0,-.02).addScaledVector(n3,-.03),k5(1.1,1,-.02).addScaledVector(n3,.035),k5(-1,1,-.02).addScaledVector(n3,.03)],[k5(-.8,1,h).addScaledVector(n3,-.022),k5(.7,1,h*1.25).addScaledVector(n3,-.02),k5(.8,1,h*1.05).addScaledVector(n3,.024),k5(-.9,1,h*.85).addScaledVector(n3,.02)],[k5(0,.2,h*1.12),k5(.1,.2,h*1.14),k5(.1,.3,h*1.12),k5(0,.3,h*1.1)]],true),K.rock||'#2c262c',.0026)}

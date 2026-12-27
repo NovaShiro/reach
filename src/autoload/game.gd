@@ -38,11 +38,11 @@ func load_game(slot_id: int) -> bool:
 	Sound.apply()
 	return true
 
-## Saves from before 0.4.0 receive all ten gods once, so they can be tried straight away. New games earn them.
+## Saves from before 0.4.0 receive the first ten gods once, so they can be tried straight away. New games earn them.
 func _gift() -> void:
 	s.gods_gift = true
 	var team: Array = s.team.duplicate(true)
-	for id in Db.heroes: if int(Db.heroes[id].rarity) == 5: add_hero(id)
+	for id in ["asahiko", "yorunagi", "ryusen", "homurei", "ikazu", "senrei", "hagane", "yumekaze", "shijima", "kanenari"]: add_hero(id)
 	s.team = team
 	save()
 

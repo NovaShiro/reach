@@ -2336,5 +2336,47 @@
     "use": "tamae_u"
    }
   ]
+ },
+ "gouen": {
+  "name": "Gouen",
+  "title": "King of the First Forge",
+  "tone": "ember",
+  "role": "Forge King",
+  "rarity": 5,
+  "stats": {
+   "hp": 1632,
+   "patk": 146,
+   "satk": 84,
+   "pdef": 180,
+   "sdef": 151,
+   "spd": 84,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 25
+  },
+  "skills": [
+   "gouen_1",
+   "gouen_u"
+  ],
+  "bio": "The first bells were cast in his fire. When the last mould broke he put the hammers down, closed his fists and carried on.",
+  "lines": [
+   "Hands up. Chin down.",
+   "Iron only learns when it is hit."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "gouen_p"
+  ],
+  "ai": [
+   {
+    "use": "gouen_u"
+   }
+  ],
+  "face": [
+   0.5,
+   0.4
+  ]
  }
 }

@@ -1917,5 +1917,66 @@
     ]
    }
   ]
+ },
+ "gouen_p": {
+  "name": "Never Cooled",
+  "desc": "+12% defence, +25% health, +15% physical attack. When hit, 60% chance of Burn on the attacker for 2 turns. Immune to Burn and Defence Down. Allies: +10% damage against enemies with Burn. Gains 8 Resonance when the team causes Burn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.25,
+     "patk": 0.15,
+     "pdef": 0.12,
+     "sdef": 0.12
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 60,
+    "effects": [
+     {
+      "do": "status",
+      "id": "burn",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "burn",
+     "def_down"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "burn"
+     ]
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "burn"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 8,
+      "to": "self"
+     }
+    ]
+   }
+  ]
  }
 }

@@ -267,7 +267,8 @@ function trim(v,o){v.scene.traverse(m=>{if(!m.isSkinnedMesh)return;const ms=[].c
   const src=g.userData.ix,out=[],groups=[];const gr=g.userData.gr.length?g.userData.gr:[{start:0,count:src.count,materialIndex:0}];
   for(const G of gr){const st=out.length,body=/Body_\d+_SKIN/.test(ms[G.materialIndex]?.name||'');for(let i=G.start;i<G.start+G.count;i+=3){const t=[src.getX(i),src.getX(i+1),src.getX(i+2)];if(!body||t.every(ok))out.push(...t)}groups.push([st,out.length-st,G.materialIndex])}
   g.setIndex(out);g.clearGroups();groups.forEach(a=>g.addGroup(...a))})}
-window.RC=render;window.READY=1;
+// Every frame builds its clothes anew. Without this the graphics memory of all earlier frames stays taken.
+window.RC=async o=>{const seen=new Set(),add=T.Object3D.prototype.add;T.Object3D.prototype.add=function(...a){for(const x of a)if(x&&x.traverse)x.traverse(m=>{if(m.geometry)seen.add(m.geometry)});return add.apply(this,a)};try{return await render(o)}finally{T.Object3D.prototype.add=add;for(const g of seen)g.dispose()}};window.READY=1;
 
 /* ---------------- monsters ---------------- */
 export function monster(o){const W=o.w,H=o.h;R||=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setSize(W,H,false);R.setClearColor(0,0);R.outputColorSpace=T.SRGBColorSpace;const S=new T.Scene(),G=new T.Group(),a=o.a||{},t=(o.t||0)*Math.PI*2,C=o.col;const lunge=a.lunge||0,open=a.open||0,down=a.down||0,hurt=a.hurt||0;const glowM=c=>new T.MeshBasicMaterial({color:c,side:2});
