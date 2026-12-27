@@ -1,0 +1,25 @@
+{
+ "moves": 15,
+ "extra": 50,
+ "w": 9,
+ "h": 5,
+ "unlock": "1-4",
+ "gold": 100,
+ "count": {
+  "chest": 7,
+  "fruit": 3,
+  "fight": 8,
+  "trap": 5,
+  "spring": 3
+ },
+ "chest": {
+  "dust": 6,
+  "coins": 900
+ },
+ "fight": {
+  "dust": 5,
+  "shards": 2
+ },
+ "trap": 2,
+ "spring": 3
+}

@@ -18,6 +18,9 @@ var synergies: Array
 var modes: Dictionary
 var tower: Dictionary
 var events: Dictionary
+var arena: Dictionary
+var maze: Dictionary
+var festivals: Dictionary
 var items: Dictionary
 var tune: Dictionary
 var gear: Dictionary
@@ -39,6 +42,9 @@ func _init() -> void:
 	modes = _load("modes")
 	tower = _load("tower")
 	events = _load("events")
+	arena = _load("arena")
+	maze = _load("maze")
+	festivals = _load("festivals")
 	items = _load("items")
 	gear = _load("gear")
 	blades = _load("blades")

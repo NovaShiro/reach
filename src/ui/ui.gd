@@ -222,7 +222,7 @@ static func header(title: String, on_back: Callable, coins: Variant = true) -> H
 	return h
 
 const MONEY := {"gold": "Gold", "marks": "Bellmarks", "dust": "Star Dust", "tokens": "Boss tokens", "coins": "Coins", "shards": "Shards"}
-const MONEY_ICON := {"gold": "gold", "marks": "mark", "dust": "dust", "tokens": "token", "coins": "bag", "shards": "shard"}
+const MONEY_ICON := {"gold": "gold", "marks": "mark", "dust": "dust", "tokens": "token", "coins": "bag", "shards": "shard", "fest_coins": "fest"}
 
 static func money(kind: String, n: int, size := 24) -> HBoxContainer:
 	var h := hbox(5)

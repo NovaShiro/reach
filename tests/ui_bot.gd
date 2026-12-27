@@ -690,3 +690,126 @@ func places() -> void:
 	await w(0.4)
 	check("town", Nav.name_now == "ui/town")
 	get_tree().quit()
+
+func _contest() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(40)
+	for x in Db.stages: Game.s.cleared[x.id] = 3
+	Game.s.gold = 900
+	Game.set_setting("speed", 3)
+
+func arena() -> void:
+	await _contest()
+	await Nav.go("ui/trials")
+	await w(0.4)
+	await shot("a0_trials")
+	for x in ["Trial Tower", "Survival", "Training Yard", "The Ledger Vault", "The Listening Grove"]:
+		await press(x)
+		await w(0.2)
+	await shot("a1_grove")
+	await press("Arena")
+	await shot("a2_arena_info")
+	await press("Open Arena")
+	await w(0.4)
+	await shot("a3_arena")
+	await press("Challenge")
+	await w(0.5)
+	await shot("a4_team")
+	await press("Fight")
+	await w(1.0)
+	await press("Skip")
+	await until_result()
+	await shot("a5_result")
+	check("climbed", Contests.rank() < 201 and Contests.tries() == 4)
+	await press("Continue")
+	await w(0.5)
+	print("BOT DONE")
+
+func arena2() -> void:
+	await _contest()
+	await Nav.go("ui/arena")
+	await w(0.4)
+	Game.s.arena.merge({"rank": 36, "best": 40, "used": 5}, true)
+	Nav.screen.fill()
+	await shot("a6_arena36")
+	await press("Collect pay: 30 Gold")
+	check("paid", Contests.can_wage() == false)
+	await press("One more: 30 Gold")
+	check("extra match", Contests.tries() == 1)
+	Game.s.arena.merge({"rank": 3, "best": 3}, true)
+	Nav.screen.fill()
+	await shot("a7_arena3")
+	Game.s.arena.rank = 1
+	Nav.screen.fill()
+	await shot("a8_arena1")
+	Game.s.tower = 8
+	await Nav.go("ui/tower")
+	await w(0.4)
+	await shot("a9_tower")
+	await press("▲")
+	await press("floor12")
+	await shot("b0_tower")
+	print("BOT DONE")
+
+func maze() -> void:
+	await _contest()
+	await Nav.go("ui/events", {"tab": "login"})
+	await press("Hush Maze")
+	await w(0.5)
+	await shot("b1_maze")
+	# walk to the gate, fighting what is in the way
+	var fought := false
+	for n_ in 24:
+		var m := Contests.maze()
+		if m.out: break
+		if int(m.moves) < 2: m.moves = 9
+		var a := int(m.at)
+		var to := a - 9 if a / 9 > 1 else a + 1
+		await press("sq%d" % to)
+		if int(Contests.maze().at) != to and Nav.screen is not Place:
+			await w(0.4)
+		if Nav.screen.get_script().resource_path.ends_with("team.gd"):
+			if not fought: await shot("b2_maze_team")
+			fought = true
+			Game.s.heroes.toma.lv = 60
+			await press("Fight")
+			await w(1.0)
+			await press("Skip")
+			await until_result()
+			if Nav.overlays.back().find_children("*", "Button", true, false).any(func(b): return b.text == "Continue"): await press("Continue")
+			else:
+				Game.s.maze.done.append(to)
+				await Nav.go("ui/maze")
+			await w(0.4)
+		await w(0.2)
+	await shot("b3_maze_end")
+	check("maze solved", Contests.maze().out)
+	print("BOT DONE")
+
+func fest() -> void:
+	await _contest()
+	var part := OS.get_environment("STAGE")
+	for d in [["snow", "2026-12-20"], ["bells", "2027-01-02"], ["bloom", "2027-03-22"], ["tide", "2027-07-05"], ["moon", "2027-09-25"], ["hollow", "2027-10-30"], ["none", "2027-11-20"]]:
+		if (d[0] in ["snow", "bells", "bloom"]) != (part == "a"): continue
+		Events.shift = 0
+		Game.s.clock = 0.0
+		Events.shift = int(Time.get_unix_time_from_datetime_string(d[1] + "T12:00:00") - Time.get_unix_time_from_system())
+		Game.s.fest_coins = 0
+		var f := Contests.festival()
+		check("festival " + d[0], f.get("id", "none") == d[0])
+		if not f.is_empty():
+			Game.s.fest_coins = 90
+			Contests._fest_day().n = {"win": 5, "hard": 1, "arena": 0, "event": 0}
+			Game.s.fest.paid = ["hard"]
+		await Nav.go("ui/events", {"tab": "fest"})
+		await w(0.3)
+		await shot("c_" + d[0])
+		if d[0] == "snow":
+			await press("Collect")
+			check("wish paid", int(Game.s.fest_coins) == 110)
+			await press("fest0")
+			check("stall", int(Game.s.fest_coins) == 80 and int(Game.s.dust) > 0)
+	await press("close")
+	print("BOT DONE")

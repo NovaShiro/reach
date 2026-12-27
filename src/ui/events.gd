@@ -1,67 +1,55 @@
-extends Control
+extends Place
 ## Everything that changes with the day. Each event is its own painted place with its own arrangement;
 ## the round medallions down the left side lead from one to the next.
-const ALL := ["login", "fund", "tree", "forge", "boss", "featured", "market"]
-const NAME := {"login": "Daily Login", "fund": "Growth Funds", "tree": "Money Tree", "forge": "Daily Forge", "boss": "Boss of the Day", "featured": "Featured Week", "market": "Black Market"}
+const ALL := ["login", "fund", "tree", "forge", "boss", "featured", "maze", "fest", "market"]
+const NAME := {"login": "Daily Login", "fund": "Growth Funds", "tree": "Money Tree", "forge": "Daily Forge", "boss": "Boss of the Day", "featured": "Featured Week", "maze": "Hush Maze", "fest": "Festival", "market": "Black Market"}
 const FRUIT := [Vector2(-196, -300), Vector2(-120, -366), Vector2(-40, -322), Vector2(42, -386), Vector2(120, -330), Vector2(196, -366), Vector2(-160, -430), Vector2(-66, -452), Vector2(30, -470), Vector2(116, -440), Vector2(-246, -372), Vector2(250, -300), Vector2(-90, -250), Vector2(86, -262), Vector2(0, -412)]
 static var tab := "login"
 var args := {}
-var page: Control
-var scene: TextureRect
-var drift: Array[Control] = [] # things that sway or float
 var clock: Label
-var t := 0.0
 
 func _ready() -> void:
 	Sound.music("town")
 	if args.has("tab"): tab = args.tab
-	if tab == "market": tab = "login"
-	page = Kit.scene(self, "events/login")
-	scene = page.get_meta("pic")
+	if tab in ["market", "maze"]: tab = "login"
+	open("events/login")
 	fill()
 
 func _process(dt: float) -> void:
-	t += dt
-	for i in drift.size():
-		var d := drift[i]
-		if is_instance_valid(d): d.rotation = sin(t * 1.3 + i * 0.9) * float(d.get_meta("sway"))
+	super(dt)
 	if clock and is_instance_valid(clock): clock.text = str(clock.get_meta("say")) % Events.until_tomorrow()
 
 func fill() -> void:
-	drift.clear()
+	clear()
 	clock = null
-	for c in page.get_children():
-		page.remove_child(c)
-		c.queue_free()
-	scene.texture = Db.tex("events/" + tab)
+	var fest := Contests.festival()
+	if fest.is_empty() and tab == "fest": fest = Contests.next_festival()[0]
+	scene.texture = Db.tex("places/fest_" + fest.id if tab == "fest" else "events/" + tab)
 	call("_" + tab)
 	_rail()
-	var close := Kit.round_button("close", Vector2(1530, 12), on_back, 56)
-	page.add_child(close)
-	var purse := UI.wallet({"login": ["gold"], "fund": ["gold"], "tree": ["gold"], "forge": ["dust"], "boss": ["gold", "tokens"], "featured": ["gold", "dust"]}[tab])
-	page.add_child(purse)
-	purse.position = Vector2(1520 - purse.get_combined_minimum_size().x, 14)
+	corner({"login": ["gold"], "fund": ["gold"], "tree": ["gold"], "forge": ["dust"], "boss": ["gold", "tokens"], "featured": ["gold", "dust"], "fest": ["fest_coins"]}[tab], on_back)
 
 func _rail() -> void:
 	var tr := Events.tree()
-	var ready := {"login": Events.can_claim(), "forge": int(Game.s.forge_day) < Events.today(), "boss": Events.boss_tries() > 0, "featured": Events.featured_done() < 10, "tree": int(tr.n) > int(tr.taken), "market": Events.market_open()}
+	var ready := {"login": Events.can_claim(), "forge": int(Game.s.forge_day) < Events.today(), "boss": Events.boss_tries() > 0, "featured": Events.featured_done() < 10, "tree": int(tr.n) > int(tr.taken), "market": Events.market_open(), "maze": int(Contests.maze().moves) > 0 and Game.mode_unlocked(Db.maze.unlock),
+		"fest": not Contests.festival().is_empty() and Db.festivals.quests.any(func(q): return not Contests.quest_paid(q))}
 	for i in ALL.size():
 		var id: String = ALL[i]
 		var on: bool = id == tab
-		var s := 82.0 if on else 66.0
-		var b := Kit.press(Vector2(104, 98), Vector2(4, 14 + i * 99), _open.bind(id))
+		var s := 66.0 if on else 54.0
+		var b := Kit.press(Vector2(104, 78), Vector2(4, 8 + i * 78), _open.bind(id))
 		b.set_meta("word", NAME[id])
-		var m := Kit.img("close", Vector2((104 - s) / 2, 37 - s / 2), Vector2(s, s))
+		var m := Kit.img("close", Vector2((104 - s) / 2, 31 - s / 2), Vector2(s, s))
 		m.texture = Db.tex("events/go_" + id)
 		if not on: m.modulate = Color(0.74, 0.7, 0.78)
 		b.add_child(m)
-		b.add_child(Kit.text(NAME[id], Vector2(-10, 72), Vector2(124, 22), 14, UI.GOLD if on else Color("cfc4bc"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false, 6))
+		b.add_child(Kit.text(NAME[id], Vector2(-10, 57), Vector2(124, 20), 13, UI.GOLD if on else Color("cfc4bc"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false, 6))
 		if ready.get(id, false): b.add_child(Kit.text("!", Vector2(72, 0), Vector2(24, 30), 27, Color("ff6a4a"), HORIZONTAL_ALIGNMENT_CENTER))
 		page.add_child(b)
 
 func _open(id: String) -> void:
-	if id == "market":
-		Nav.go("ui/market")
+	if id in ["market", "maze"]:
+		Nav.go("ui/" + id)
 		return
 	Sound.sfx("tap")
 	tab = id
@@ -75,37 +63,9 @@ func _say(err: String, good: String, snd := "coin") -> void:
 	fill()
 
 # ---- small pieces ----
-func _t(s: String, x: float, y: float, w: float, px := 18, col := Color.WHITE, align := HORIZONTAL_ALIGNMENT_LEFT, fancy := false) -> Label:
-	var l := Kit.text(s, Vector2(x, y), Vector2(w, px * 1.5), px, col, align, Color("14060c"), fancy, 7)
-	page.add_child(l)
-	return l
-
-func _p(name_: String, x: float, y: float, w: float, h: float, on: Control = null) -> TextureRect:
-	var r := UI.rect(Db.tex(name_), Vector2(w, h))
-	r.position = Vector2(x, y)
-	(on if on else page).add_child(r)
-	return r
-
-func _n(s: String, x: float, y: float, w: float, px := 18, col := Color("f2e8dc")) -> Label:
-	var l := Kit.note(s, Vector2(x, y), w, px, col)
-	l.add_theme_color_override("font_outline_color", Color("14060c"))
-	l.add_theme_constant_override("outline_size", 6)
-	page.add_child(l)
-	return l
-
 func _tick(say: String, x: float, y: float, w: float, px := 19, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	clock = _t(say % Events.until_tomorrow(), x, y, w, px, UI.GOOD, align)
 	clock.set_meta("say", say)
-
-func _sway(c: Control, much: float) -> void:
-	c.pivot_offset = Vector2(c.size.x / 2, 0)
-	c.set_meta("sway", much)
-	drift.append(c)
-
-## A fighter standing in the scene with their feet at the given height.
-func _stand(id: String, x: float, foot: float, h: float) -> void:
-	var a := _p("units/%s_full" % Game.look(id), x - h / 2, foot - h, h, h)
-	a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
 # ---- Daily Login: a month of plaques on a shrine board, and Suzune who stamps them ----
 func _login() -> void:
@@ -365,3 +325,58 @@ func _featured() -> void:
 	page.add_child(Kit.button("Prepare", Vector2(1254, 602), Vector2(228, 64), func(): Nav.go("ui/team", {"run": run}), "red", 25))
 
 func on_back() -> void: Nav.go("ui/town")
+
+# ---- Festival: wishes hang on wooden boards along the lane, the stall trades for festival coins ----
+func _fest() -> void:
+	var f := Contests.festival()
+	if f.is_empty():
+		var nx := Contests.next_festival()
+		_sheet(560, 180, 660, 250)
+		_t(nx[0].name, 560, 200, 660, 42, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_CENTER, true)
+		_t("opens in %d day%s" % [nx[1], "" if int(nx[1]) == 1 else "s"], 560, 268, 660, 27, UI.GOOD, HORIZONTAL_ALIGNMENT_CENTER)
+		_n(nx[0].text, 620, 326, 540, 20)
+		return
+	_t(f.name, 150, 20, 700, 42, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	_n("%s  %s" % [f.text, "Last day!" if Contests.fest_left() == 1 else "%d days left." % Contests.fest_left()], 152, 84, 660, 17)
+	var qs: Array = Db.festivals.quests
+	for i in qs.size():
+		var q: Dictionary = qs[i]
+		var paid := Contests.quest_paid(q)
+		var full := Contests.quest_n(q) >= int(q.need)
+		var b := Control.new()
+		b.size = Vector2(330, 190)
+		b.position = Vector2(132 + (i % 2) * 344, 132 + (i / 2) * 208)
+		b.mouse_filter = MOUSE_FILTER_IGNORE
+		page.add_child(b)
+		_sway(b, 0.012)
+		_p("places/ema_%d" % int(full and not paid), 0, 0, 330, 190, b)
+		b.add_child(Kit.note(q.text, Vector2(28, 74), 276, 18))
+		var g := _p("icons/ui_fest", 22, 132, 42, 42, b)
+		b.add_child(Kit.text("+%d" % int(q.pay), Vector2(66, 138), Vector2(80, 30), 21, UI.GOLD))
+		if paid:
+			b.add_child(Kit.text("Done today", Vector2(150, 138), Vector2(154, 30), 19, UI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT))
+			g.modulate = Color(0.6, 0.6, 0.6)
+		elif full: b.add_child(Kit.button("Collect", Vector2(178, 132), Vector2(130, 44), func():
+			if Contests.take_quest(q): _say("", "+%d festival coins" % int(q.pay)), "red", 19))
+		else: b.add_child(Kit.text("%d / %d" % [Contests.quest_n(q), int(q.need)], Vector2(150, 138), Vector2(154, 30), 21, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT))
+	_t("New wishes every day", 470, 548, 344, 17, Color("e8dcc8"), HORIZONTAL_ALIGNMENT_CENTER)
+	_sheet(850, 92, 716, 590, 0.86)
+	_t("Festival Stall", 850, 102, 716, 30, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_CENTER, true)
+	var shop: Array = Db.festivals.shop
+	for i in shop.size():
+		var it: Dictionary = shop[i]
+		var at := Vector2(872 + (i % 3) * 226, 156 + (i / 3) * 246)
+		var left := int(it.max) - Contests.bought(it)
+		var c := Kit.goods(it, 92)
+		c.position = at + Vector2(61, 4)
+		page.add_child(c)
+		var l := _t(it.name, at.x - 4, at.y + 98, 222, 17, Color("fff0d8"), HORIZONTAL_ALIGNMENT_CENTER)
+		Kit.fitted(l, 218)
+		_t("%d left" % left if left > 0 else "Sold out", at.x, at.y + 124, 214, 15, UI.DIM if left > 0 else UI.BAD, HORIZONTAL_ALIGNMENT_CENTER)
+		if left < 1: continue
+		var b := Kit.button("", at + Vector2(37, 152), Vector2(140, 52), func(): _say(Contests.fest_buy(it), it.name), "orange" if int(Game.s.fest_coins) >= int(it.price) else "grey", 20)
+		b.set_meta("word", "fest%d" % i)
+		_p("icons/ui_fest", 24, 7, 36, 36, b)
+		b.add_child(Kit.text(str(int(it.price)), Vector2(64, 9), Vector2(60, 32), 22, Color.WHITE))
+		page.add_child(b)
+	_t("Coins left over become %d ordinary coins each when the festival ends" % int(Db.festivals.convert), 850, 648, 716, 15, Color("d8c8b0"), HORIZONTAL_ALIGNMENT_CENTER)

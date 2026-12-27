@@ -15,6 +15,7 @@ static func ensure() -> void:
 	if int(Game.s.get("frog", {}).get("sum", 0)) > 0: give("gold", int(int(Game.s.frog.sum) * 1.3))
 	Game.s.erase("frog")
 	if int(Game.s.day0) == 0: Game.s.day0 = today()
+	Contests.ensure()
 
 static func now() -> int:
 	var t := Time.get_unix_time_from_system() + int(Time.get_time_zone_from_system().bias) * 60 + shift
@@ -151,7 +152,7 @@ static func boss_run() -> Dictionary:
 
 ## Called when a fight begins, so leaving early still uses the try.
 static func begin(run: Dictionary) -> bool:
-	if run.mode != "boss": return true
+	if run.mode != "boss": return Contests.begin(run)
 	if run.id != str(today()) or boss_tries() < 1: return false
 	Game.s.boss.used = int(Game.s.boss.used) + 1
 	Game.save()
@@ -234,6 +235,8 @@ static func receive(it: Dictionary) -> String:
 	var got := ""
 	if it.has("coins"): give("coins", int(it.coins))
 	if it.has("dust"): give("dust", int(it.dust))
+	if it.has("fruit"): give("fruit", int(it.fruit))
+	if it.has("gold"): give("gold", int(it.gold))
 	if it.has("shards"): add_shards(int(it.shards), it.get("for", ""))
 	if it.has("gear") or it.has("relic"):
 		var lv := 1

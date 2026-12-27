@@ -138,6 +138,8 @@ static func goods(it: Dictionary, size := 80.0) -> Control:
 	if it.has("shards"): return slot(3, "menu/item_shards", str(int(it.shards)), size)
 	if it.has("dust"): return slot(3 if int(it.dust) >= 25 else 2, "menu/item_dust2" if int(it.dust) >= 25 else "menu/item_dust", str(int(it.dust)), size)
 	if it.has("coins"): return slot(2 if int(it.coins) >= 10000 else 1, "menu/item_chest" if int(it.coins) >= 10000 else "menu/item_coins", UI.commas(int(it.coins)) if int(it.coins) < 10000 else "%dK" % (int(it.coins) / 1000), size)
+	if it.has("fruit"): return slot(3, "places/maze_fruit", str(int(it.fruit)), size)
+	if it.has("gold"): return slot(4, "icons/ui_gold", str(int(it.gold)), size)
 	if it.has("relic"): return slot(4, "menu/item_relic", "1", size)
 	return slot(2, "menu/item_crate", "1", size)
 
@@ -146,7 +148,7 @@ static func rarity_of(it: Dictionary) -> int:
 	if it.has("set"): return int(Db.gear.sets[it.set].rarity)
 	if it.has("god"): return 5
 	if it.has("for"): return int(Db.heroes[it["for"]].rarity)
-	if it.has("relic"): return 4
+	if it.has("relic") or it.has("gold"): return 4
 	if it.has("dust"): return 3 if int(it.dust) >= 25 else 2
 	if it.has("coins"): return 2 if int(it.coins) >= 10000 else 1
 	return 3 if it.has("shards") else 2

@@ -537,7 +537,10 @@ func battle_team() -> Array:
 
 func foes(f: Dictionary) -> Array:
 	var out: Array = f.foes.map(func(x): return CombatManager.make_enemy(Db.heroes if Db.heroes.has(x[0]) else Db.enemies, x[0], int(x[4]) if x.size() > 4 else int(f.lv), x[3] if x.size() > 3 else "", int(x[1]), int(x[2]), Db.tune))
-	for u in out: u.stats.hp = int(u.stats.hp * float(f.get("health", 1.0)))
+	var b := float(f.get("boost", 1.0))
+	for u in out:
+		u.stats.hp = int(u.stats.hp * float(f.get("health", 1.0)) * b)
+		for k in ["patk", "satk"]: u.stats[k] *= b
 	return out
 
 func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
@@ -572,7 +575,7 @@ func rewards(run: Dictionary, grade := "S", waves := 0) -> Dictionary:
 				e += 20 + 14 * (lv + i * 1.2)
 			return {"coins": int(c), "exp": int(e), "first": false, "drop": float(waves / 5), "luck": 0.02 * waves}
 		"tower": c *= 1.3; e *= 0.7
-		"boss", "forge", "featured": return {"coins": int(c), "exp": int(e), "first": false, "drop": 0.3 if run.mode == "featured" else 0.0, "luck": 0.05}
+		"boss", "forge", "featured", "maze", "arena": return {"coins": int(c), "exp": int(e), "first": false, "drop": 0.3 if run.mode == "featured" else 0.0, "luck": 0.05}
 		"elite": c *= 1.5; e *= 1.25
 		"dungeon": c *= 2.2; e *= 1.8
 	if first: c *= 2.5; e *= 1.5
@@ -614,6 +617,7 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 			s.best_wave = maxi(int(s.best_wave), waves)
 	s.marks = int(s.marks) + r.marks
 	Events.after(run, res, r)
+	Contests.after(run, res.get("outcome", "win") == "win", r)
 	Spirits.after(run, r, waves)
 	if run.mode != "training": s.wins = int(s.wins) + 1
 	save()

@@ -1,65 +1,86 @@
-extends Control
-## Dungeons, survival and training. All use the same combat engine as the story.
+extends Place
+## A map of the places where the team can test itself. Tapping one opens its board.
+const SPOTS := {"tower": [Vector2(880, 250), Vector2(190, 400), Vector2(880, 442)], "arena": [Vector2(400, 560), Vector2(360, 180), Vector2(400, 462)], "crypt": [Vector2(1040, 530), Vector2(220, 170), Vector2(1072, 384)],
+	"survival": [Vector2(230, 700), Vector2(300, 130), Vector2(230, 690)], "training": [Vector2(830, 680), Vector2(300, 130), Vector2(830, 690)], "grove": [Vector2(1120, 670), Vector2(200, 130), Vector2(1124, 690)]}
 var args := {}
+var at := ""
 var _lv := 5
 
 func _ready() -> void:
 	Sound.music("town")
-	UI.backdrop(self, "bg/belltower", 0.5)
 	_lv = int(Game.s.heroes.toma.lv)
-	var m := UI.safe(self, 18)
-	var v := UI.vbox(14)
-	m.add_child(v)
-	v.add_child(UI.header("Trials", on_back))
-	var h := UI.hbox(14)
-	h.size_flags_vertical = SIZE_EXPAND_FILL
-	v.add_child(h)
-	var tw := _col(h, "Trial Tower")
-	tw.add_child(UI.para("100 floors, with a Keeper on every tenth. Your team is fully healed between floors. Each floor pays Bellmarks the first time.", 18))
-	tw.add_child(UI.label("Cleared: %d of 100" % int(Game.s.tower), 24, UI.GOLD, true))
-	if Game.mode_unlocked(Db.tower.unlock): tw.add_child(UI.button("Open Tower", func(): Nav.go("ui/tower"), "red", 23, Vector2(200, 62)))
-	else: tw.add_child(UI.label("Opens after stage %s" % Db.tower.unlock, 19, UI.BAD))
-	var a := _col(h, "Dungeons")
-	for d in Db.modes.dungeons:
-		a.add_child(UI.label("%s   Lv %d" % [d.name, int(d.lv)], 22, UI.GOLD))
-		if Game.s.dungeon.has(d.id): a.add_child(UI.stars(int(Game.s.dungeon[d.id]), 3, 20))
-		a.add_child(UI.para(d.desc, 17))
-		_go(a, "Enter", d.unlock, func(): return Game.dungeon_run(d.id))
-	var s: Dictionary = Db.modes.survival
-	var b := _col(h, s.name)
-	b.add_child(UI.para(s.desc, 18))
-	b.add_child(UI.label("Best: %d wins" % int(Game.s.best_wave), 24, UI.GOLD, true))
-	b.add_child(UI.label("Bellmarks this week", 19, UI.GOLD))
-	for k in s.marks: b.add_child(UI.label("%s %d wins: %d" % ["★" if Game.week_waves() >= int(k[0]) else "•", int(k[0]), int(k[1])], 18, UI.GOOD if Game.week_waves() >= int(k[0]) else UI.TEXT))
-	b.add_child(UI.para("A new week starts on Monday. Coins and EXP grow with every win, and you keep everything when you stop or fall.", 17, UI.DIM))
-	_go(b, "Begin", s.unlock, func(): return Game.survival_run())
-	var t: Dictionary = Db.modes.training
-	var c := _col(h, t.name)
-	c.add_child(UI.para(t.desc, 18))
-	var row := UI.hbox(8)
-	var l := UI.label("", 20, UI.GOLD)
-	l.size_flags_horizontal = SIZE_EXPAND_FILL
-	var up := func(n: int): _lv = clampi(_lv + n, 1, 60); l.text = "Enemy Lv %d" % _lv
-	up.call(0)
-	row.add_child(l)
-	row.add_child(UI.button("-", func(): up.call(-1), "dark", 26, Vector2(64, 56)))
-	row.add_child(UI.button("+", func(): up.call(1), "dark", 26, Vector2(64, 56)))
-	c.add_child(row)
-	for i in t.sets.size(): c.add_child(UI.button(t.sets[i].name, func(): Nav.go("ui/team", {"run": Game.training_run(i, _lv)}), "dark", 20, Vector2(200, 58)))
+	open("places/trials")
+	fill()
 
-func _col(h: HBoxContainer, title: String) -> VBoxContainer:
-	var p := UI.panel("panel", 24)
-	p.size_flags_horizontal = SIZE_EXPAND_FILL
-	p.size_flags_stretch_ratio = 1.0
-	p.custom_minimum_size.x = 284
-	h.add_child(p)
-	var v := UI.vbox(10)
-	p.add_child(UI.scroll(v))
-	v.add_child(UI.label(title, 27, UI.GOLD, true))
-	return v
+func fill() -> void:
+	clear()
+	var names := {"tower": "Trial Tower", "arena": "Arena", "survival": Db.modes.survival.name, "training": Db.modes.training.name}
+	for d in Db.modes.dungeons: names[d.id] = d.name
+	for id in SPOTS:
+		var s: Array = SPOTS[id]
+		var b := Kit.press(s[1], s[0] - s[1] / 2, func():
+			Sound.sfx("tap")
+			at = id
+			fill())
+		b.set_meta("word", names[id])
+		page.add_child(b)
+	for id in SPOTS:
+		var c: Vector2 = SPOTS[id][2]
+		var w := 190.0
+		var p := _sheet(c.x - w / 2, c.y - 18, w, 36, 0.94)
+		if id == at: p.modulate = Color(1.7, 1.5, 1.1)
+		_t(names[id], c.x - w / 2, c.y - 16, w, 20, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_CENTER)
+	_t("Trials", 30, 14, 400, 44, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	corner(["marks"], on_back)
+	if at == "":
+		_t("Tap a place", 1220, 300, 360, 24, Color("d8d0e0"), HORIZONTAL_ALIGNMENT_CENTER)
+		return
+	_sheet(1226, 92, 358, 604)
+	var sc := UI.scroll(UI.vbox(12))
+	sc.position = Vector2(1246, 106)
+	sc.size = Vector2(320, 576)
+	page.add_child(sc)
+	var v: VBoxContainer = sc.get_child(0)
+	v.add_child(UI.label(names[at], 29, UI.GOLD, true))
+	match at:
+		"tower":
+			v.add_child(UI.para("100 floors, with a Keeper on every tenth. Your team is healed between floors. Each floor pays Bellmarks the first time.", 18))
+			v.add_child(UI.label("Cleared: %d of 100" % int(Game.s.tower), 23, UI.GOOD))
+			_go(v, "Open Tower", Db.tower.unlock, func(): Nav.go("ui/tower"))
+		"arena":
+			v.add_child(UI.para("200 teams, each with its own plan. Beat one of the five above you to take its place. Higher places pay more Gold every day.", 18))
+			v.add_child(UI.label("Your place: %s" % (str(Contests.rank()) if Contests.rank() < 201 else "not ranked"), 23, UI.GOOD))
+			_go(v, "Open Arena", Db.arena.unlock, func(): Nav.go("ui/arena"))
+		"survival":
+			var s: Dictionary = Db.modes.survival
+			v.add_child(UI.para(s.desc, 17))
+			v.add_child(UI.label("Best: %d wins" % int(Game.s.best_wave), 23, UI.GOOD))
+			_go(v, "Begin", s.unlock, func(): Nav.go("ui/team", {"run": Game.survival_run()}))
+			v.add_child(UI.label("Bellmarks this week", 18, UI.GOLD))
+			for k in s.marks: v.add_child(UI.label("%s %d wins: %d" % ["★" if Game.week_waves() >= int(k[0]) else "•", int(k[0]), int(k[1])], 17, UI.GOOD if Game.week_waves() >= int(k[0]) else UI.TEXT))
+			v.add_child(UI.para("A new week starts on Monday. You keep everything when you stop or fall.", 16, UI.DIM))
+		"training":
+			var tr: Dictionary = Db.modes.training
+			v.add_child(UI.para(tr.desc, 18))
+			var row := UI.hbox(8)
+			var l := UI.label("", 21, UI.GOLD)
+			l.size_flags_horizontal = SIZE_EXPAND_FILL
+			var up := func(n: int): _lv = clampi(_lv + n, 1, 60); l.text = "Enemy Lv %d" % _lv
+			up.call(0)
+			row.add_child(l)
+			row.add_child(UI.button("-", func(): up.call(-1), "dark", 26, Vector2(64, 56)))
+			row.add_child(UI.button("+", func(): up.call(1), "dark", 26, Vector2(64, 56)))
+			v.add_child(row)
+			for i in tr.sets.size(): v.add_child(UI.button(tr.sets[i].name, func(): Nav.go("ui/team", {"run": Game.training_run(i, _lv)}), "dark", 20, Vector2(200, 58)))
+		_:
+			var d: Dictionary = Db.modes.dungeons.filter(func(x): return x.id == at)[0]
+			v.add_child(UI.label("Enemies from Lv %d" % int(d.lv), 20, UI.GOOD))
+			if Game.s.dungeon.has(d.id): v.add_child(UI.stars(int(Game.s.dungeon[d.id]), 3, 28))
+			v.add_child(UI.para(d.desc, 18))
+			_go(v, "Enter", d.unlock, func(): Nav.go("ui/team", {"run": Game.dungeon_run(d.id)}))
 
-func _go(v: VBoxContainer, text: String, need: String, make: Callable) -> void:
-	if Game.mode_unlocked(need): v.add_child(UI.button(text, func(): Nav.go("ui/team", {"run": make.call()}), "red", 23, Vector2(200, 62)))
+func _go(v: VBoxContainer, text: String, need: String, cb: Callable) -> void:
+	if Game.mode_unlocked(need): v.add_child(UI.button(text, cb, "red", 24, Vector2(200, 66)))
 	else: v.add_child(UI.label("Opens after stage %s" % need, 19, UI.BAD))
 
 func on_back() -> void: Nav.go("ui/town")

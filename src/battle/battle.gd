@@ -64,7 +64,7 @@ func _ready() -> void:
 	fight = Game.fight(run, index)
 	if index == 0 and not args.has("demo") and not Events.begin(run):
 		Nav.toast.call_deferred("No tries left", true)
-		Nav.go.call_deferred("ui/events", {"tab": "boss"})
+		_leave.call_deferred()
 		set_process(false)
 		return
 	st = Db.stage(run.id) if run.mode == "story" else {}
@@ -235,7 +235,7 @@ func on_back() -> void:
 	v.add_child(UI.center(UI.label("Paused", 34, UI.GOLD, true)))
 	v.add_child(UI.button("Resume", func(): Nav.close(o)))
 	v.add_child(UI.button("Settings", func(): Nav.open(load("res://src/ui/settings.gd").new()), "dark"))
-	if run.mode != "boss" and (run.mode != "survival" or index == 0): v.add_child(UI.button("Restart", func(): Nav.go("battle/battle", {"run": run}), "dark"))
+	if not run.mode in ["boss", "arena"] and (run.mode != "survival" or index == 0): v.add_child(UI.button("Restart", func(): Nav.go("battle/battle", {"run": run}), "dark"))
 	v.add_child(UI.button("Retreat", _leave, "dark"))
 	o.set_meta("closed", func(): get_tree().paused = false)
 	Nav.open(o)
@@ -244,6 +244,7 @@ func _leave() -> void:
 	if run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
 	elif run.mode == "tower": Nav.go("ui/tower")
 	elif run.mode in ["boss", "forge", "featured"]: Nav.go("ui/events", {"tab": run.mode})
+	elif run.mode in ["arena", "maze"]: Nav.go("ui/" + run.mode)
 	else: Nav.go("ui/trials")
 
 func _notification(w: int) -> void:
@@ -1240,7 +1241,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 		top.add_child(UI.stars(r.stars, 3, 40))
 		top.add_child(UI.label("Rank %s" % r.grade, 40, Color("fff4cc"), true, 10))
 	v.add_child(top)
-	var note := "%s in %d rounds." % [r.why, r.rounds]
+	var note := "%s in %d round%s." % [r.why, r.rounds, "" if int(r.rounds) == 1 else "s"]
 	if r.outcome == "win" and r.stars < 3: note += "  Full stars: nobody falls, within %d rounds." % r.par
 	v.add_child(UI.center(UI.label(note, 18, UI.DIM)))
 	var g := GridContainer.new()
@@ -1275,6 +1276,7 @@ func _result(r: Dictionary, pay: Dictionary) -> void:
 			w.add_child(UI.label(Game.item_name(it), 20, UI.item_color(it)))
 		for k in ["gold", "marks", "dust", "tokens", "shards"]: if int(pay.get(k, 0)) > 0: w.add_child(UI.money(k, int(pay[k]), 22))
 		if run.mode == "story": w.add_child(UI.label("Chapter 1: %d of %d" % [Game.s.cleared.size(), Db.stages.size()], 18, UI.DIM))
+		if pay.has("climb"): w.add_child(UI.label("Up from rank %d to %d" % pay.climb, 24, UI.GOOD))
 		if pay.get("record", false): w.add_child(UI.label("New best!", 22, UI.GOOD))
 		v.add_child(w)
 		if pay.has("join"): v.add_child(UI.center(UI.label("%s joined your team!" % Db.unit_name(pay.join), 24, UI.GOOD, true)))

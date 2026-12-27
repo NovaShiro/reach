@@ -1,0 +1,10 @@
+{"convert":20,
+"quests":[{"id":"win","text":"Win 5 fights of any kind","need":5,"pay":20},{"id":"hard","text":"Clear a Dungeon, an Elite stage or a Tower floor","need":1,"pay":20},{"id":"arena","text":"Win a match in the Arena","need":1,"pay":20},{"id":"event","text":"Finish the Daily Forge or face the Boss of the Day","need":1,"pay":20}],
+"list":[
+{"id":"snow","name":"First Snow","from":[12,18],"to":[12,29],"text":"The first snow has settled on the valley. Lanterns are lit against the long night."},
+{"id":"bells","name":"New Year Bells","from":[12,30],"to":[1,8],"text":"The great bell rings the old year away. Every ring is a wish."},
+{"id":"bloom","name":"Blossom Night","from":[3,20],"to":[4,4],"text":"For two weeks the old trees flower after dark, and nobody goes home early."},
+{"id":"tide","name":"Lantern Tide","from":[7,1],"to":[7,14],"text":"Paper boats carry a light to everyone who is far away."},
+{"id":"moon","name":"Harvest Moon","from":[9,20],"to":[10,4],"text":"Dumplings, silver grass, and the largest moon of the year."},
+{"id":"hollow","name":"Hollow Night","from":[10,25],"to":[11,3],"text":"The small ghosts come to town tonight. They only want sweets."}],
+"shop":[{"name":"10 Star Dust","price":30,"dust":10,"max":6},{"name":"4,000 coins","price":25,"coins":4000,"max":5},{"name":"10 shards of the fighter you seek","price":60,"shards":10,"max":3},{"name":"2 spirit fruit","price":40,"fruit":2,"max":4},{"name":"Night Reaper piece","price":150,"set":"reaper","max":2},{"name":"100 Gold","price":100,"gold":100,"max":2}]}

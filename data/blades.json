@@ -10,7 +10,7 @@
  "exp": {
   "story": 20,
   "elite": 26,
-  "tower": 26,
+  "tower": 26, "arena": 20, "maze": 12,
   "survival_wave": 5
  },
  "list": [

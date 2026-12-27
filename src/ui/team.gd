@@ -418,5 +418,5 @@ func _help() -> void:
 
 func on_back() -> void:
 	if args.has("run") and args.run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": args.run.id, "elite": args.run.mode == "elite"})
-	elif args.has("run"): Nav.go({"tower": "ui/tower", "boss": "ui/events", "forge": "ui/events", "featured": "ui/events"}.get(args.run.mode, "ui/trials"))
+	elif args.has("run"): Nav.go({"tower": "ui/tower", "boss": "ui/events", "forge": "ui/events", "featured": "ui/events", "arena": "ui/arena", "maze": "ui/maze"}.get(args.run.mode, "ui/trials"))
 	else: Nav.go("ui/town")
