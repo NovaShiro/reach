@@ -50,6 +50,8 @@ ST.bell=vary(ST.sword,{idle:{hy:-.11,rot:{spine:[.14,-.34,0],chest:[.05,-.14,0],
 // one sword rests over the near shoulder, edge up; the other is held low and level at the hip
 ST.wings=vary(ST.sword,{idle:{hy:-.05,rot:{spine:[.02,-.06,0],chest:[-.02,-.04,0],head:[-.08,-.04,0]},v:{lu:[.26,-1,.36],ll:[.04,-1,-.20],ru:[-.34,-1,-.18],rl:[-.16,-1,-.40],ra:[-0.603,-0.779,0.171],rf:[0.815,0.041,0.578],w:[-0.539,0.639,-0.549],la:[.60,-1,.02],lf:[.20,-.92,.56],wl:[.20,.02,.98]},two:0,wface:[0,1,0]}});
 ST.twin=vary(ST.sword,{idle:{hy:-.09,rot:{spine:[.12,-.30,0],head:[-.04,.26,0]},v:{lu:[.22,-1,.56],ru:[-.32,-1,-.28],rl:[-.14,-1,-.60],ra:[-.78,-.86,-.10],rf:[-.42,-.42,.72],w:[-.80,-.30,.52],la:[.42,-.82,.52],lf:[-.10,.10,1],wl:[.16,.86,.46]},two:0}});
+// Reiha: tall and still, one hand on the anchor that stands beside her, the other on her hip.
+ST.admiral=vary(ST.heavy,{idle:{hy:-.04,rot:{spine:[-.03,-.20,.02],chest:[-.05,-.08,0],neck:[.02,.14,0],head:[.02,.16,-.03]},v:{lu:[.26,-1,.46],ll:[.06,-1,-.10],ru:[-.30,-1,-.16],rl:[-.16,-1,-.34],ra:[-.42,-.86,.42],rf:[.10,.52,.80],w:[-.16,.60,-.78],la:[.62,-1,.16],lf:[.12,-.46,.90]},two:0,sway:.10,wind:.55,wface:[0,.7,.7]}});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};

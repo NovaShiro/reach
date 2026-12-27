@@ -12,7 +12,7 @@ export function smith(g,k,H,A){const{put,glow,mem,tube,taper,loft,leaf,metalM,cv
   if(kind==='vine'){for(const[col,w,o]of[['rgba(8,6,22,.75)',17,3],[mix(gold,'#fff2d4',.55),8,0]]){h.strokeStyle=h.fillStyle=col;h.lineWidth=w;h.beginPath();for(let y=0;y<=2048;y+=24)h.lineTo(128+o+46*S(y*TAU/512),y);h.stroke();for(let i=0;i<8;i++){const y=i*256+128,d=i%2?1:-1;h.beginPath();for(let j=0;j<=26;j++){const a=j/26*7.4,R=62*(1-j/31);h.lineTo(128+o-d*30+d*C(a)*R,y+S(a)*R)}h.stroke();if(/flame|sun|phoenix/.test(M)){h.beginPath();h.moveTo(128+d*60+o,y+70);h.quadraticCurveTo(128+d*118,y+10,128+d*70,y-74);h.quadraticCurveTo(128+d*80,y+10,128+d*36,y+20);h.fill()}else if(/wave/.test(M)){for(const e of[1,.6]){h.beginPath();h.arc(128+d*74+o,y+30,40*e,PI,0);h.stroke()}}else if(/petal|lotus/.test(M)){for(let j=0;j<5;j++){h.save();h.translate(128+d*76+o,y+20);h.rotate(j/5*TAU);h.beginPath();h.ellipse(0,-20,9,19,0,0,7);h.fill();h.restore()}}else{h.beginPath();h.moveTo(128+d*76+o,y-34);h.lineTo(128+d*100+o,y+10);h.lineTo(128+d*76+o,y+54);h.lineTo(128+d*52+o,y+10);h.closePath();h.stroke()}}}}
   const t=ctex(q);return t});
  const dk=mix('#3d4359',GL,.035),md=mix('#7a83a2',GL,.05),lt=mix('#d3daec',GL,.06),wh=mix('#f4f6fd',GL,.05);
- const sBody=mat('b',dk,md,lt),sEtch=mat('b',dk,md,lt,'vine'),sFold=mat('f',mix(dk,'#0a0812',.3),dk,md,'fold'),sEdge=mat('e',mix(lt,md,.4),wh,'#ffffff');
+ const sBody=mat('b',dk,md,lt),sEtch=mat('b',dk,md,lt,'vine'),sFold=mat('f',mix(dk,'#0a0812',.3),dk,md,'fold'),sEdge=k.t==='anchor'?mat('ea',mix(md,dk,.45),mix(lt,md,.55),mix(lt,'#ffffff',.2)):mat('e',mix(lt,md,.4),wh,'#ffffff');
  const lac=c=>mem('smlac'+c,()=>{const[q,h]=cv2(256,256),f=h.createLinearGradient(60,0,180,256),x=(t,e)=>mix(c,e>0?'#ffffff':'#05020a',Math.abs(e));for(const[t,e]of[[0,.22],[.2,.13],[.25,0],[.55,-.3],[.58,-.5],[1,-.6]])f.addColorStop(t,x(t,e));h.fillStyle=f;h.fillRect(0,0,256,256);h.fillStyle=mix(c,'#ffffff',.55);h.beginPath();h.ellipse(88,58,30,8,-.6,0,7);h.fill();return new T.MeshMatcapMaterial({matcap:ctex(q),side:2})}),wood=lac(mix(grip,GL,.10)),wood2=lac(mix(cloth9,'#12060e',.35));
  // ---- parts ----
  const crv=(p,n)=>new T.CatmullRomCurve3(p.map(e=>V(e[0],e[1],e[2]||0)),false,'centripetal').getPoints(n);
@@ -55,6 +55,28 @@ export function smith(g,k,H,A){const{put,glow,mem,tube,taper,loft,leaf,metalM,cv
   petals(a+.10,R*.9,6,.052,.015,.42);lathe([[R,.10],[R*1.6,.085],[R*1.35,.06],[R*1.7,.03],[R*.6,0]],a);for(const e of[1,-1])blade([[e*.004,a+.03],[e*.036,a-.04],[e*.020,a-.12],[0,a-.20]],[[0,a+.03],[0,a-.04],[0,a-.12],[0,a-.201]],.010,{n:12,etch:0,inlay:0,wr:.03,w:.0022})};
  const crown=(y,R,l=.075)=>{lathe([[R*.9,-.035],[R*1.7,-.02],[R*1.35,.0],[R*1.9,.022],[R*1.2,.04]],y);petals(y+.0,R*1.35,7,l,.0175,.34);petals(y-.004,R*1.35,7,l*.72,.015,-2.6+.0,goldD,0,.5)};
  const wingcurl=(e,x,y,s,z=0)=>{thorn([[e*x,y,z],[e*(x+s*.45),y+s*.05,z],[e*(x+s*.85),y+s*.32,z],[e*(x+s*.95),y+s*.80,z]],s*.115);thorn([[e*(x+s*.30),y+s*.02,z],[e*(x+s*.62),y-s*.14,z],[e*(x+s*.95),y-s*.10,z]],s*.075,goldD);curl(e*(x+s*.46),y+s*.30,z,s*.21,e,e>0?-1.2:PI+1.2,goldL,s*.035)};
+
+ // ================= anchor =================
+ // The hand holds the shank under the stock; the arms hang below it, so she can lean on it, and swing it by either end.
+ if(k.t==='anchor'){const y1=-1.06,iron=mat('an',mix('#1c2634',GL,.05),mix('#3c4c60',GL,.07),mix('#7c90a0',GL,.08)),Q=(r,y)=>[...Array(8)].map((_,i)=>{const a=(i+.5)/8*TAU,b=1+.12*C(4*a);return V(C(a)*r*b,y,S(a)*r*b*.8)});
+  // shank: eight-sided iron, gold bands, runes of light
+  put(g,loft([Q(.024,.15),Q(.026,.08),Q(.0225,.04),Q(.0225,-.14),Q(.032,-.20),Q(.036,-.55),Q(.050,-.92),Q(.064,y1)],true,2),iron,.0030);bind(-.135,.045,.0245);for(const[y,R]of[[-.165,.030],[-.50,.040],[-.80,.050]]){lathe([[R,.030],[R*1.28,.018],[R*1.10,0],[R*1.28,-.018],[R,-.030]],y,goldE);beads(y,R*1.18,14,.0052)}for(const z of[1,-1]){for(const[y,i]of[[-.29,0],[-.40,2],[-.62,3],[-.71,1]])sign(0,y,z*(.031+(-y-.29)*.028),.026,i)}
+  // stock: a carved bar through the head, ball ends
+  for(const e of[1,-1]){put(g,taper([V(0,.098,0),V(e*.12,.104,0),V(e*.235,.088,0)],t=>.0225*(1-t*.30),12,3,.85),wood,.0026);for(const x of[.055,.150])put(g,new T.TorusGeometry(.0235-.03*(x-.05),.0052,8,20).rotateY(PI/2).translate(e*x,.101,0),goldM,.0012);put(g,new T.SphereGeometry(.030,18,14).translate(e*.255,.085,0),goldE,.0020);thorn([[e*.27,.085,0],[e*.305,.080,0],[e*.335,.088,0]],.016);curl(e*.10,.140,0,.026,e,e>0?-1.2:PI+1.2,goldL,.0042)}
+  lathe([[.0,.05],[.030,.045],[.042,.02],[.036,-.015],[.028,-.03]],.135,goldE);put(g,new T.TorusGeometry(.058,.0125,12,34).translate(0,.235,0),goldM,.0024);put(g,new T.TorusGeometry(.058,.0040,8,34).translate(0,.235,.0115),goldL,.0006);
+  // arms: one great crescent, ground to an edge below, each fluke a broad barbed head
+  for(const e of[1,-1]){blade([[0,y1-.205],[e*.14,y1-.185],[e*.29,y1-.085],[e*.40,y1+.09],[e*.455,y1+.30]],[[0,y1-.045],[e*.115,y1-.030],[e*.225,y1+.045],[e*.315,y1+.165],[e*.395,y1+.300]],.036,{n:26,bv:.34,rd:.70,wr:.12,core:[.12,.86],cw:.0062,iw:.0030});
+   // fluke
+   blade([[e*.560,y1+.150],[e*.585,y1+.230],[e*.560,y1+.340],[e*.505,y1+.450],[e*.440,y1+.560]],[[e*.330,y1+.235],[e*.335,y1+.290],[e*.355,y1+.360],[e*.395,y1+.450],[e*.439,y1+.561]],.030,{n:18,bv:.36,rd:.62,wr:.10,end:3});
+   thorn([[e*.345,y1+.290,0],[e*.285,y1+.300,0],[e*.250,y1+.345,0]],.022,sFold);stone(e*.440,y1+.330,.034,.024);stone(e*.440,y1+.330,-.034,.024);
+   for(const z of[1,-1]){curl(e*.095,y1-.095,z*.040,.038,e,e>0?-1.2:PI+1.2,goldL,.0060);curl(e*.215,y1-.030,z*.036,.030,e,e>0?-.6:PI+.6,goldL,.0050)}
+   wingcurl(e,.052,y1+.055,.13)}
+  medal(0,y1-.045,.098,.050);thorn([[0,y1-.17,0],[0,y1-.23,0],[0,y1-.285,0]],.034,sFold);
+  // what the sea left on it: coral on one arm, barnacles on the shank
+  const cor=lac(k.coral||'#a8483c'),cor2=lac(mix(k.coral||'#a8483c','#0a0410',.4)),br=(p,d,l,q,n,sd)=>{const e=p.clone().addScaledVector(d,l),m=p.clone().lerp(e,.5).add(V(.10*l*S(sd*3),.05*l,.10*l*C(sd*2)));put(g,taper([p,m,e],t=>q*(1-t*.4),8,3),n%2?cor2:cor,.0018);if(!n){put(g,new T.SphereGeometry(q*.7,8,6).translate(e.x,e.y,e.z),cor,.0012);return}for(let i=0;i<2;i++)br(i?m.clone().lerp(e,.4):e.clone(),d.clone().multiplyScalar(.8).add(V(.6*S(sd*2+i*3),.15,.6*C(sd*2+i*3))).normalize(),l*.7,q*.64,n-1,sd+i+1)};
+  br(V(-.27,y1+.08,.02),V(.25,.90,.35).normalize(),.085,.0135,2,.6);br(V(-.20,y1+.03,.03),V(.35,.80,.5).normalize(),.055,.0105,1,2.2);br(V(-.33,y1+.16,-.02),V(.30,.85,-.4).normalize(),.060,.0105,1,3.5);
+  for(let i=0;i<16;i++){const u=(i*.379)%1,a=i*2.4,y=-.30-u*.72,R=.034+(u*.72)*.034,q=.0065+.006*((i*.61)%1),d=V(C(a),.15,S(a)).normalize();put(g,new T.CylinderGeometry(q*.55,q*1.25,q*1.5,8).applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d)).translate(C(a)*R,y,S(a)*R*.85),'#8c9088',.0011)}
+  g.rotation.z=PI;g.updateMatrix();for(const c of[...g.children])c.applyMatrix4(g.matrix);g.rotation.z=0;g.updateMatrix();return[[0,.30],[.45,1.05]]}
 
  // ================= swords =================
  if(k.t==='katana'){const Lb=k.lb||(k.len?1.22:1.10),W=.062+.0025*r,y0=.112,cv=.115,cx=t=>-cv*(t*t*.75+t*.25),w=t=>W*(1-.22*t),at=(t,e)=>{const d=-cv*(1.5*t+.25)/Lb,h=Math.hypot(1,d);return[cx(t)+e*w(t)/h,y0+t*Lb-e*w(t)*d/h]},K=.90,ts=[0,.12,.25,.4,.55,.7,.82,.9,.94,.97,.99,1];
