@@ -210,110 +210,239 @@ static func _supernova(b: Control, v: UnitView, foes: Array, f: Vector2, wide: f
 	await b.wait(0.12)
 
 # ---- Yorunagi: Black Tide ----
-## A whirlpool. She sinks and runs through the ground as a ripple; the field turns to a maelstrom that carries the enemy round and round,
-## then throws them at the moon, and there she is, going from one to the next in the air.
+## The moon drowns. The field goes under black water that carries its reflection; she spins up out of her own coil of water and dives into it.
+## The tide turns upward: bands of sea wind into the moon and take the enemy with them, until they hang inside it. Then she cuts the moon.
 static func _maelstrom(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var c := Color("6f8cff")
+	var c := Color("5f82ff")
+	var pale := Color("c4d4ff")
 	var d: float = b._dir
-	veil(b, Color("050826"), 0.62)
-	Sound.sfx("water")
-	light(b.back, "pool", v.home + Vector2(0, 4), Vector2(280, 88), c, 0.8)
-	b.cam(v.home.lerp(f, 0.5) + Vector2(0, -130), 1.06)
-	v._stop()
-	v._mv = v.create_tween()
-	v._mv.tween_property(v.sprite, "position:y", v.base_y + 110, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	v._mv.parallel().tween_property(v, "modulate:a", 0.0, 0.26)
-	await b.wait(0.2)
-	for i in 9: # the ripple
-		if b.skipping: return
-		var p := v.home.lerp(f, (i + 1) / 9.0) + Vector2(0, sin(i * 1.4) * 34)
-		splash(b, p, 0.13, 0.16 + i * 0.014, 0.08, 0.2)
-		SpiritStrike.shock(b, p, 210, c, 0.4)
-		b.fx.burst("spark", p, Color(0.7, 0.8, 1), 5, 260, 0.6, 0.4, 700, true, 24)
-		await b.wait(0.028)
-	Sound.sfx("dark")
-	b.cam(f + Vector2(-50 * d, -120), 1.04)
-	light(b.back, "whirl", f + Vector2(0, 10), Vector2(wide * 1.32, wide * 0.5), c, 2.5)
-	var turns := 1.25
-	for x: UnitView in foes: # round and round, faster and closer
-		x._stop()
-		x.sprite.play("hurt", 5.0, false)
-		var off := x.home - f
-		var a0 := atan2(off.y / 0.38, off.x)
-		var r0 := Vector2(off.x, off.y / 0.38).length()
-		x._mv = x.create_tween()
-		x._mv.tween_method(func(q: float):
-			var a := a0 + q * q * TAU * turns
-			var r := lerpf(r0, 90.0 + r0 * 0.15, q)
-			x.position = f + Vector2(cos(a) * r, sin(a) * r * 0.38)
-			x.sprite.position.y = x.base_y + 26.0 * minf(q * 4.0, 1.0)
-			x.sprite.rotation = 0.22 * sin(a), 0.0, 1.0, 1.05)
-	for i in 14: soon(b, i * 0.07, func():
-		var a := i * 1.3
-		b.fx.burst("spark", f + Vector2(cos(a) * wide * 0.5, sin(a) * wide * 0.19), Color(0.75, 0.85, 1), 7, 320, 0.7, 0.4, 600, true, 40))
-	soon(b, 0.55, func(): Sound.sfx("water"))
-	await b.wait(1.05)
-	if b.skipping: return
-	# the spout
-	Sound.sfx("land_dark")
-	b.shake(18)
-	b.cam(f + Vector2(-20 * d, -300), 1.02)
-	var moon := put(b.back, "seamoon", f + Vector2(0, -330), Vector2.ONE * 0.62)
-	b.back.move_child(moon, 1)
-	moon.modulate = Color(0.8, 0.85, 1, 0)
-	var u := moon.create_tween()
-	u.tween_property(moon, "modulate:a", 0.8, 0.25)
-	u.tween_interval(0.85)
-	leave(moon, u, 0.5)
-	var spout := light(b.back, "stream", f, Vector2(10, 10), c, 1.15, {"solid": 0.9, "spread": 0.7})
-	aim(spout, f + Vector2(0, 30), f + Vector2(0, -760), 420)
-	b.fx.burst("spark", f, Color(0.75, 0.85, 1), 60, 1200, 1.2, 0.5, 900, true, 130)
 	var n := foes.size()
-	var spots: Array = []
+	var up := f + Vector2(0, -262) # the heart of the moon
+	var big := 218.0
+	var field := Rect2(minf(v.home.x, f.x) - 560, f.y - 190, absf(f.x - v.home.x) + 1120, 400)
+	veil(b, Color("03051a"), 0.74)
+	Sound.sfx("water")
+	Sound.sfx("dark")
+	b.cam(v.home.lerp(f, 0.45) + Vector2(0, -170), 1.0)
+	var sea := SpiritStrike.light(b.back, "flood", field, c, 5.0, {"source": Vector2((v.home.x - field.position.x) / field.size.x, 0.5), "moon": (f.x - field.position.x) / field.size.x, "opening": 0.13})
+	# the moon climbs out of the water behind them
+	var moon := _moonsea(b.back, up, big, c, false)
+	var glass := _moonsea(b.fx, up, big, c, true)
+	_glide(moon, "show", 0.0, 1.0, 0.5, 0.1)
+	var climb := moon.create_tween()
+	climb.tween_property(moon, "position:y", moon.position.y, 1.0).from(moon.position.y + 300).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# her own water winds up around her
+	v.sprite.play("cast", 15.0, false)
+	for i in 3:
+		var turn := i * TAU / 3
+		_ribbon(b.fx if i == 1 else b.back, func(u: float): return v.home + Vector2(cos(turn + u * 8.6) * (118 - 62 * u), 14 - 268 * u + sin(turn + u * 8.6) * 26), 64, c, 0.95, i * 0.06)
+	b.fx.burst("spark", v.home, pale, 22, 420, 0.7, 0.8, -160, true, 90)
+	await b.wait(0.5)
+	if b.skipping: return
+	# up, once around with the scythe, and down into the reflection
+	Sound.sfx("dash")
+	v._stop()
+	var top := v.home.lerp(f, 0.42)
+	v.sprite.play("attack2", 24.0, false)
+	v.sprite.trailing = true
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position:x", top.x, 0.34).set_trans(Tween.TRANS_SINE)
+	v._mv.parallel().tween_property(v.sprite, "position:y", v.base_y - 300, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	v._mv.parallel().tween_property(v.sprite, "rotation", TAU * d, 0.4).from(0.0)
+	light(b.fx, "crescent", top + Vector2(0, -330), Vector2(520, 520), c, 0.55, {"fat": 0.2, "reach": 2.9}).rotation = -0.6 * d
+	await b.wait(0.34)
+	if b.skipping: return
+	v._stop()
+	v.sprite.rotation = 0.0
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", f + Vector2(-90 * d, 0), 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	v._mv.parallel().tween_property(v.sprite, "position:y", v.base_y + 60, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	v._mv.tween_property(v, "modulate:a", 0.0, 0.04)
+	await b.wait(0.17)
+	if b.skipping: return
+	Sound.sfx("water")
+	b.shake(12)
+	_crown(b, f + Vector2(-90 * d, 8), 1.0, c, 9)
+	SpiritStrike.shock(b, f, wide * 1.3, c, 0.6)
+	b.cam(f + Vector2(-20 * d, -214), 1.03)
+	# the tide turns: everything loose runs up into the moon
+	if is_instance_valid(sea): (sea.material as ShaderMaterial).set_shader_parameter("pull", 1.0)
+	Sound.sfx("dark")
+	_glide(moon, "fill", 0.0, 1.0, 1.0, 0.12)
+	_glide(glass, "fill", 0.0, 1.0, 1.0, 0.12)
+	_glide(glass, "show", 0.0, 1.0, 0.4, 0.45)
+	for i in 6:
+		var a := i * TAU / 6 + 0.3
+		_ribbon(b.back if i % 2 else b.fx, func(u: float):
+			var w := lerpf(wide * 0.62, 40.0, pow(u, 0.6))
+			return (f + Vector2(0, 6)).lerp(up + Vector2(0, 90), pow(u, 1.3)) + Vector2(cos(a + u * 5.4) * w, sin(a + u * 5.4) * w * 0.26), 78 if i % 2 else 58, c, 1.15, i * 0.085)
+	for i in 26: # drops that fall the wrong way
+		var from := f + Vector2(randf_range(-0.6, 0.6) * wide, randf_range(-20, 60))
+		var s: Sprite2D = b.fx.spr("spark", from, pale, b.fx.one(0.5), b.fx.one(0.12), 0.7, 0, 0, i * 0.03)
+		s.create_tween().tween_property(s, "position", up + Vector2(randf_range(-90, 90), randf_range(-90, 90)), 0.7 + i * 0.03).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	for i in n:
 		var x: UnitView = foes[i]
 		x._stop()
-		var high := Vector2((i - (n - 1) / 2.0) * minf(170.0, 640.0 / n), -210.0 - (i % 2) * 130.0)
-		spots.append(f + high)
+		x.sprite.play("hurt", 5.0, false)
+		var a1 := i * TAU / n + 0.5
+		var spot := up + Vector2(cos(a1), sin(a1) * 0.8) * (92.0 if n > 1 else 0.0) + Vector2(0, 62) # feet
+		var side := x.home.x - f.x
 		x._mv = x.create_tween()
-		x._mv.tween_property(x, "position", f + Vector2(high.x, 0), 0.32).set_ease(Tween.EASE_OUT)
-		x._mv.parallel().tween_property(x.sprite, "position:y", x.base_y + high.y, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		x._mv.parallel().tween_property(x.sprite, "rotation", 0.5 * (1 if i % 2 else -1), 0.6)
-		x._mv.tween_property(x.sprite, "position:y", x.base_y + high.y - 26, 0.75)
-	await b.wait(0.34)
+		x._mv.tween_interval(0.1 + i * 0.05)
+		x._mv.tween_method(func(q: float):
+			var e := q * q * (3.0 - 2.0 * q)
+			var w := sin(q * PI) * 150.0
+			x.position = Vector2(lerpf(x.home.x, spot.x, e) + sin(q * TAU + side) * w, lerpf(x.home.y, f.y, e))
+			x.sprite.position.y = x.base_y + (spot.y - f.y) * e
+			x.sprite.rotation = (0.5 if i % 2 else -0.5) * e + sin(q * PI) * 0.5
+			x.scale = Vector2.ONE * lerpf(1.0, 0.74 if n > 2 else 0.86, e), 0.0, 1.0, 0.95)
+		x._mv.tween_method(func(q: float): # and there they drift
+			x.sprite.position.y = x.base_y + spot.y - f.y + sin(q * 4.0 + i) * 7.0
+			x.sprite.rotation = (0.5 if i % 2 else -0.5) + sin(q * 3.0 + i) * 0.12, 0.0, 2.0, 2.0)
+	await b.wait(1.22)
+	if b.skipping: return
+	# one breath of nothing, then three cuts
+	b.cam(up + Vector2(0, 40), 1.12)
+	await b.wait(0.16)
 	if b.skipping: return
 	b._moved = true
-	v.modulate.a = 1.0
 	v._stop()
-	v.position = f + Vector2(-560 * d, -160)
-	for i in n + 1:
+	v.modulate.a = 1.0
+	var way := [-0.55, 0.62, -0.55 + PI]
+	for i in 3:
 		if b.skipping: return
-		var p: Vector2 = spots[i] if i < n else f + Vector2(70 * d, -270)
-		var way := p - v.position
-		b._blink(v, p + Vector2(-46 * d, 60))
-		v.sprite.play("attack" if i % 2 else "attack2", 52.0, false, 4)
+		var a: float = way[i] if d > 0 else PI - way[i]
+		var dir := Vector2.from_angle(a)
+		var from := up - dir * 430
+		v.position = Vector2(from.x, f.y)
+		v.sprite.position.y = v.base_y + from.y - f.y + 90
+		v.sprite.flip = dir.x < 0
+		v.sprite.play("attack" if i % 2 else "attack2", 40.0, false, 3)
 		v.sprite.trailing = true
+		v._mv = v.create_tween().set_parallel()
+		v._mv.tween_property(v, "position:x", f.x + dir.x * 430, 0.13)
+		v._mv.tween_property(v.sprite, "position:y", v.base_y + dir.y * 430 + up.y - f.y + 90, 0.13)
 		Sound.sfx("slash")
-		SpiritStrike.slash(b, p + Vector2(0, -70), Vector2(430, 250), way.angle() if absf(way.angle()) < 1.6 else way.angle() - PI, Color("c4d4ff"), 0.5, 0.75 if i % 2 else -0.75)
-		b.shake(9)
-		if i < n: foes[i].flash()
-		await b.wait(0.1 if i < n else 0.16)
+		b.shake(8 + i * 5)
+		var cut := light(b.fx, "crescent", up, Vector2(720, 720) * (0.86 + i * 0.1), pale, 0.5, {"fat": 0.16, "reach": 1.5})
+		cut.rotation = a - PI / 2 + (0.0 if i % 2 else PI)
+		_scar(b, up - dir * big * 1.35, up + dir * big * 1.35, 9.0 + i * 5.0, 0.85 - i * 0.17)
+		for x: UnitView in foes: x.flash()
+		await b.wait(0.17)
 	if b.skipping: return
-	for x: UnitView in foes: # and the sea lets go
+	# she is already standing on the water, her back to it
+	v._stop()
+	v.position = f + Vector2(-(wide * 0.5 + 90) * d, 34)
+	v.sprite.position.y = v.base_y
+	v.sprite.flip = v.u.side == 1
+	v.sprite.play("idle", 6.0)
+	SpiritStrike.shock(b, v.position, 260, c, 0.6)
+	b.cam(f + Vector2(-20 * d, -210), 1.0)
+	await b.wait(0.24)
+	if b.skipping: return
+	# the moon comes apart
+	Sound.sfx("land_dark")
+	blink(b, Color("dfe8ff"), 0.55, 0.3)
+	_glide(moon, "split", 0.0, 0.55, 0.42, 0.0, Tween.TRANS_BACK)
+	_glide(glass, "split", 0.0, 0.55, 0.42, 0.0, Tween.TRANS_BACK)
+	b.shake(16)
+	b.fx.burst("spark", up, pale, 46, 900, 1.0, 0.7, 700, true, 120)
+	await b.wait(0.3)
+	if b.skipping: return
+	# and all the sea that was in it falls
+	for q in [moon, glass]: if is_instance_valid(q):
+		var t: Tween = q.create_tween()
+		t.tween_property(q, "position:y", q.position.y + 330, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(q, "modulate:a", 0.0, 0.1).set_delay(0.26)
+		t.tween_callback(q.queue_free)
+		_glide(q, "split", 0.55, 1.5, 0.34)
+		_glide(q, "show", 1.0, 0.0, 0.12, 0.24)
+	Sound.sfx("water")
+	var fall := light(b.fx, "stream", f, Vector2(10, 10), c, 0.95, {"solid": 0.92, "spread": 0.85})
+	aim(fall, up + Vector2(0, -130), f + Vector2(0, 26), minf(wide * 0.95, 620))
+	for x: UnitView in foes:
 		x._stop()
 		x._mv = x.create_tween()
-		x._mv.tween_property(x.sprite, "position:y", x.base_y, 0.2).from(x.base_y - 260.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		x._mv.parallel().tween_property(x, "position", x.home, 0.2)
-	await b.wait(0.2)
+		x._mv.tween_interval(0.06)
+		x._mv.tween_property(x.sprite, "position:y", x.base_y, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.parallel().tween_property(x, "position", x.home, 0.22)
+		x._mv.parallel().tween_property(x, "scale", Vector2.ONE, 0.22)
+		x._mv.parallel().tween_property(x.sprite, "rotation", 0.0, 0.22)
+	await b.wait(0.28)
 	if b.skipping: return
-	Sound.sfx("water")
+	SpiritStrike.great_blow(b, f + Vector2(0, -60), pale, 30)
 	Sound.sfx("land_rock")
-	b.shake(24)
-	SpiritStrike.shock(b, f + Vector2(0, 10), wide * 1.5, c, 0.7)
-	for x: UnitView in foes:
-		splash(b, x.home + Vector2(0, 12), 0.3, 0.4)
-	b.fx.burst("spark", f + Vector2(0, -420), Color(0.7, 0.82, 1), 70, 300, 1.6, 0.35, 900, false, wide * 0.5) # it comes down as rain
-	await b.wait(0.06)
+	Sound.sfx("water")
+	SpiritStrike.shock(b, f + Vector2(0, 10), wide * 1.9, c, 0.8)
+	SpiritStrike.shock(b, f + Vector2(0, 10), wide * 1.2, pale, 0.55, true)
+	_crown(b, f + Vector2(0, 12), 1.9, c, 15)
+	for i in 9: # the wave that runs out to both sides
+		var k := absf(i - 4.0) / 4.0
+		soon(b, k * 0.16, func(): splash(b, f + Vector2((i - 4) / 4.0 * wide * 0.72, 16 - k * 26), 0.26 + 0.05 * k, 0.62 - 0.3 * k, 0.12, 0.42))
+	b.fx.burst("spark", f + Vector2(0, -420), pale, 80, 320, 1.6, 0.35, 900, false, wide * 0.6) # rain
+	b.fx.burst("spark", f, Color.WHITE, 40, 1200, 0.9, 0.6, 1000, true, 160)
+	await b.wait(0.08)
+
+static func _moonsea(host: Node, p: Vector2, r: float, c: Color, front: bool) -> ColorRect:
+	var s := Vector2.ONE * r * 3.4
+	var q := light(host, "moonsea", p, s, c, 6.0, {"front": 1.0 if front else 0.0, "show": 0.0, "seed": 0.37})
+	return q
+
+## Moves one number of a living picture.
+static func _glide(q: ColorRect, k: String, from: float, to: float, dur: float, wait := 0.0, how := Tween.TRANS_SINE) -> void:
+	if not is_instance_valid(q): return
+	var m := q.material as ShaderMaterial
+	var t := q.create_tween()
+	if wait > 0.0: t.tween_interval(wait)
+	t.tween_method(func(x: float): m.set_shader_parameter(k, x), from, to, dur).set_trans(how).set_ease(Tween.EASE_OUT if how == Tween.TRANS_BACK else Tween.EASE_IN_OUT)
+
+## A band of water that shoots along a path (0..1 -> place), flows, and runs out of its far end.
+static func _ribbon(host: Node, path: Callable, thick: float, c: Color, dur: float, wait := 0.0, dark := 1.0) -> Line2D:
+	var l := Line2D.new()
+	l.width = thick
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	l.texture = Db.tex("fx/spark")
+	var pts := PackedVector2Array()
+	for i in 41: pts.append(path.call(i / 40.0))
+	l.points = pts
+	var m := Vfx.shade("ribbon", {"col": c, "seed": randf(), "head": 0.0, "tail": -0.25, "dark": dark})
+	l.material = m
+	host.add_child(l)
+	var t := l.create_tween()
+	if wait > 0.0: t.tween_interval(wait)
+	t.tween_method(func(k: float):
+		m.set_shader_parameter("t", k * dur)
+		m.set_shader_parameter("head", minf(1.12, k * 2.1))
+		m.set_shader_parameter("tail", -0.25 + 1.4 * smoothstep(0.4, 1.0, k)), 0.0, 1.0, dur)
+	t.tween_callback(l.queue_free)
+	return l
+
+## Water struck from above: tongues of it leap out in a ring, curl over and fall.
+static func _crown(b: Control, p: Vector2, k: float, c: Color, n: int) -> void:
+	for i in n:
+		var a := (i + randf_range(-0.2, 0.2)) / n * TAU
+		var out := Vector2(cos(a), sin(a) * 0.36)
+		var h := randf_range(110, 190) * k
+		var far := randf_range(95, 150) * k
+		_ribbon(b.back if out.y < 0 else b.fx, func(u: float): return p + out * (22 * k + far * u) + Vector2(0, -h * 4 * u * (1 - u) * (1.0 - 0.25 * u)), 30 * sqrt(k), c, randf_range(0.42, 0.6), randf() * 0.04, 0.7)
+
+## A hair of light that stays in the air where a blade went through.
+static func _scar(b: Control, from: Vector2, to: Vector2, thick: float, stay: float) -> void:
+	for x in [[thick * 3.2, Color(0.45, 0.6, 1.0, 0.5)], [thick, Color(1, 1, 1, 1)]]:
+		var l := Line2D.new()
+		l.points = PackedVector2Array([from, from.lerp(to, 0.25), from.lerp(to, 0.5), from.lerp(to, 0.75), to])
+		l.width_curve = Curve.new()
+		for q in [[0.0, 0.0], [0.5, 1.0], [1.0, 0.0]]: l.width_curve.add_point(Vector2(q[0], q[1]))
+		l.width = x[0]
+		l.default_color = x[1]
+		l.material = CanvasItemMaterial.new()
+		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		b.fx.add_child(l)
+		var t := l.create_tween()
+		t.tween_property(l, "width", x[0] * 0.45, stay)
+		t.tween_property(l, "width", 0.0, 0.14)
+		t.tween_callback(l.queue_free)
 
 # ---- Ryusen: Dragon Flood ----
 ## He rides. The river dragon bursts out of the ground under his feet, carries him across the sky, stops above the enemy,
@@ -1391,14 +1520,24 @@ static func touch(b: Control, v: UnitView, at: Array) -> void:
 				t.tween_property(s, "scale", Vector2.ONE * 0.36, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				t.parallel().tween_property(s, "rotation", 1.2 * d, 0.6)
 				leave(s, t, 0.25)
-			"yorunagi": # a crescent, and the splash after it
-				SpiritStrike.slash(b, p, Vector2(360, 300), 1.1 * d, Color("c4d4ff"), 0.45, 0.8)
-				var s := put(b.back, "tide", x.home + Vector2(0, 10), Vector2(0.24, 0.0))
-				s.offset = Vector2(0, -360)
-				var t := s.create_tween()
-				t.tween_property(s, "scale:y", 0.24, 0.13).set_ease(Tween.EASE_OUT)
-				t.tween_property(s, "scale:y", 0.0, 0.25).set_ease(Tween.EASE_IN)
-				t.tween_callback(s.queue_free)
+			"yorunagi": # two crescents of black water, one each way, the tide leaping under them, and the moon in the puddle
+				var c := Color("5f82ff")
+				light(b.back, "pool", x.home + Vector2(0, 8), Vector2(330, 112), c, 1.15)
+				var one := light(b.fx, "crescent", p + Vector2(-34 * d, 0), Vector2(400, 400), c, 0.55, {"fat": 0.34})
+				one.rotation = 0.35 * d
+				one.scale.x = d
+				_scar(b, p + Vector2(-190 * d, 74), p + Vector2(200 * d, -92), 8, 0.12)
+				_crown(b, x.home + Vector2(0, 8), 0.72, c, 8)
+				SpiritStrike.shock(b, x.home, 300, c, 0.5)
+				soon(b, 0.11, func():
+					var two := light(b.fx, "crescent", p + Vector2(10 * d, -10), Vector2(330, 330), Color("8fb0ff"), 0.5, {"fat": 0.2, "reach": 1.7})
+					two.rotation = (0.35 + PI * 0.86) * d
+					two.scale.x = d
+					_scar(b, p + Vector2(170 * d, 70), p + Vector2(-180 * d, -86), 6, 0.1)
+					b.shake(7))
+				var rise := x.home + Vector2(70 * d, 10)
+				_ribbon(b.fx, func(u: float): return rise + Vector2(sin(u * 5.2) * 74 * d - 60 * d * u, -290 * u), 46, c, 0.75, 0.06)
+				b.fx.burst("spark", p, Color("c4d4ff"), 18, 620, 0.6, 0.5, 900, true, 40)
 			"ryusen": # the dragon's head snaps out along the thrust
 				var s := put(b.fx, "d_head", p + Vector2(-190 * d, -10), Vector2(0.3 * d, 0.3))
 				s.modulate = Color(1.1, 1.15, 1.2, 0)
