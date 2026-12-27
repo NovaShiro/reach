@@ -39,3 +39,7 @@ Not tried on a real phone. The APK is built from a copy of the pictures sized fo
 ## 0.9.0
 Music and sound effects played on recorded instruments. Every LR fighter has a big skill and a normal attack staged entirely their own (src/battle/legends.gd). Events, Recruit and Shop moved to the top left of the town under the currencies, and fold away; new tabs that have nothing to do with fighting go into TABS in src/ui/town.gd. All boxes and buttons are drawn (src/ui/frame.gd) instead of stretched pictures. Formation, Fighters and the battle results are painted places. Settings fits a phone screen. Painted backgrounds stay lined up with their buttons on tablets and notched phones.
 Not tried on a real phone, and the sound was measured but never heard by its maker. UR fighters and below still share a set of big-skill stagings.
+
+## 0.9.1
+All ten LR big skills rebuilt so that no two start, travel or end alike: a growing sun and supernova, a whirlpool, a dragon ride, a meteor shower, a thunderstorm, healing hands and a petal river, a cage of swords, nine copies, stopped time with a black hole, and a star drawn between bells.
+Not tried on a real phone. The other 50 fighters still share big-skill stagings.
