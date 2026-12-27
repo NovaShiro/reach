@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbjj8s0kkfty7"
+uid="uid://k3goe80hejyd"
 path="res://.godot/imported/ikazu_full.webp-9fe35ed01701baaa5b9bd206f8f3ed1b.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/ikazu_full.webp-9fe35ed01701baaa5b9bd206f8f3e
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

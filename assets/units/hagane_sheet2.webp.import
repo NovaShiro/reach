@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bs86581vosnbo"
+uid="uid://cvgcuad4mf7jt"
 path="res://.godot/imported/hagane_sheet2.webp-6b0f5c60f1fbddf4fb30baab9b1c7241.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/hagane_sheet2.webp-6b0f5c60f1fbddf4fb30baab9b
 compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

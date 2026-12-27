@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dp168i07ootwq"
+uid="uid://d1mmqmtac0f5o"
 path="res://.godot/imported/kagari_full.webp-1e99b2b9374221f76a4cf2f6c324f657.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/kagari_full.webp-1e99b2b9374221f76a4cf2f6c324
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

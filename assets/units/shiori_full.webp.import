@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cihn24ohd2a0k"
+uid="uid://dujo80abrdw7u"
 path="res://.godot/imported/shiori_full.webp-3c0e72e208fcab3d0d1da692baed181e.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/shiori_full.webp-3c0e72e208fcab3d0d1da692baed
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

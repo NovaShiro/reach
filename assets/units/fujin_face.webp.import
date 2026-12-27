@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0hgv8qmmqse8"
+uid="uid://b8rix20gonup1"
 path="res://.godot/imported/fujin_face.webp-1ae6f71a3df534813c16a48e7acdf449.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/fujin_face.webp-1ae6f71a3df534813c16a48e7acdf
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

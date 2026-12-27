@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bu1k8bklk2itw"
+uid="uid://c8stumcd55b8e"
 path="res://.godot/imported/yumekaze_face.webp-6d6610929b2ceca2a5c5313dda0faa38.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/yumekaze_face.webp-6d6610929b2ceca2a5c5313dda
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

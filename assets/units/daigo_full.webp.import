@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bav8kytv40bl0"
+uid="uid://cvh6vrp44wv3g"
 path="res://.godot/imported/daigo_full.webp-b2fd1109ada6f5bd703c766faceb4fba.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/daigo_full.webp-b2fd1109ada6f5bd703c766faceb4
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
