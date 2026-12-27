@@ -40,7 +40,7 @@ func _fill() -> void:
 	var art := UI.pic("units/%s_full" % Game.look(id), Vector2.ZERO)
 	box.add_child(art)
 	UI.full(art)
-	if Storm.on(id): Storm.wrap(box, art, 0.9)
+	if Storm.on(id): Storm.wrap(box, art, 0.9, Game.look(id))
 	var names: Array = Db.gear.slots.keys()
 	for i in 6:
 		var s := _slot(names[i])

@@ -208,7 +208,7 @@ func _place_unit(s: Slot, order: Dictionary) -> void:
 	if id == "": return
 	var u := UnitSprite.new(Game.look(id))
 	u.play("idle")
-	var bolts := [Storm.half(true, 0.8), Storm.half(false, 0.8)] if Storm.on(id) else []
+	var bolts := [Storm.half(true, 0.8, Game.look(id)), Storm.half(false, 0.8, Game.look(id))] if Storm.on(id) else []
 	if not bolts.is_empty(): s.add_child(bolts[0])
 	s.add_child(u)
 	if not bolts.is_empty(): s.add_child(bolts[1])
@@ -246,7 +246,7 @@ func _show() -> void:
 	box.add_child(art)
 	art.position = Vector2(-79, 0)
 	art.size = Vector2(440, 440)
-	if Storm.on(pick): Storm.wrap(box, art, 0.9)
+	if Storm.on(pick): Storm.wrap(box, art, 0.9, Game.look(pick))
 	_right.add_child(Kit.text("Toma + Partners %d/%d" % [Game.partners(), Game.PARTNERS], Vector2(0, 6), Vector2(294, 30), 19, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 	_right.add_child(Kit.fitted(Kit.text(d.name, Vector2(8, 482), Vector2(278, 38), 27, Color("fff0cc"), HORIZONTAL_ALIGNMENT_CENTER), 270))
 	_right.add_child(Kit.text("%s   %s   Lv %d" % [UI.RARITY_NAME[int(d.rarity)], Db.CLASS_NAME[d["class"]], int(Game.s.heroes[pick].lv)], Vector2(8, 518), Vector2(278, 26), 17, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false))

@@ -39,7 +39,7 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	sprite = UnitSprite.new(u.look)
 	sprite.flip = u.side == 1 and Db.heroes.has(u.id) # fighters are drawn facing right
 	if u.storm:
-		storm = [Storm.half(true), Storm.half(false)]
+		storm = [Storm.half(true, 1.0, u.look), Storm.half(false, 1.0, u.look)]
 		add_child(storm[0])
 	add_child(sprite)
 	if u.storm: add_child(storm[1])
