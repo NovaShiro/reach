@@ -876,6 +876,8 @@ func _end_action(pause := true) -> void:
 		if not v.dead and not skipping: v.leap_home()
 		await wait(0.16) # the next fighter starts while this one is still landing
 	elif v.sprite.anim in ["attack", "attack2", "cast"]: _settle_later(v)
+	if skipping: # dust and light that would still be fading
+		for host in [back, fx]: for x in host.get_children(): x.queue_free()
 	_moved = false
 	_effect = ""
 	cam_reset()

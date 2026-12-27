@@ -348,12 +348,13 @@ func gods() -> void:
 	Game.save()
 	Game.load_game(0)
 	check("old save has every god", Game.s.heroes.size() == 16)
+	Game.add_hero("gouen")
 	Game.s.team = []
-	for h in ["ryusen", "ikazu", "hagane", "homurei", "kanenari"] if OS.get_environment("STAGE") == "a" else ["asahiko", "yorunagi", "senrei", "yumekaze", "shijima"]: Game._place(h)
+	for h in ["gouen", "ikazu", "hagane", "homurei", "kanenari"] if OS.get_environment("STAGE") == "a" else ["asahiko", "yorunagi", "senrei", "yumekaze", "shijima"]: Game._place(h)
 	await Nav.go("ui/team")
 	await w(0.6)
 	await shot("40_team_" + OS.get_environment("STAGE"))
-	Nav.screen.info("homurei")
+	Nav.screen.info("gouen" if OS.get_environment("STAGE") == "a" else "homurei")
 	await w(0.5)
 	await shot("40b_pick_" + OS.get_environment("STAGE"))
 	await press("Close", Nav.overlays.back())
@@ -1074,7 +1075,7 @@ func skips() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7):
+	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else Legends.ALL.slice(9, 11):
 		var id: String = x.trim_suffix("_u")
 		var run := Game.story_run("1-7")
 		run.fights = [{"foes": [[id, 1, 1, "", 13], ["daigo", 0, 0, "", 13], ["rin", 0, 2, "", 13]], "lv": 13}]
@@ -1088,10 +1089,11 @@ func skips() -> void:
 			b.set_meta("done", false)
 			_cast(b, src, id + "_u", tg)
 			await w(part)
+			var late: bool = b.get_meta("done") # the move was already over: its crater may fade as usual, but must be gone after that
 			b._skip()
 			var t := 0.0
 			while not b.get_meta("done") and t < 6.0: await w(0.1); t += 0.1
-			await w(0.15)
+			await w(2.0 if late else 0.15)
 			var dim: bool = b.views.any(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05))
 			var left: int = b.back.get_child_count()
 			check("%s skipped at %.1f: ends, everyone visible, field clear (%d)" % [id, part, left], b.get_meta("done") and not dim and left == 0 and (Nav._mood.get_shader_parameter("mute") == null or Nav._mood.get_shader_parameter("mute") < 0.01))
