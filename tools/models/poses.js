@@ -41,6 +41,8 @@ ST.goddual=vary(ST.god,{idle:FL(...XA,[-.62,.02,.05],[-.16,1,.05],[.62,.02,.05],
 ST.godheavy={...ST.heavy,idle:mk({hy:0,sp:[-.04,-.16,0],ch:[-.04,-.06,0],he:[.05,.18,0],...LG.hover,ra:[-.75,-.7,-.05],rf:[-.3,.35,.95],w:[-.42,.85,-.35],la:[.8,-.75,.05],lf:[.35,-.35,.9],sway:.26,wind:.75}),cast:ST.god.cast,vic:ST.god.vic};
 ST.godcast={...ST.staff,idle:mk({hy:0,sp:[-.05,-.05,0],he:[.05,.08,.03],...LG.throne,ra:[-.85,-.5,.15],rf:[-.4,.15,.9],w:[-.18,1,.08],la:[.75,-.55,.3],lf:[-.1,.6,.85],sway:.24,wind:.7,wface:[-1,0,.3]}),cast:ST.god.cast,vic:ST.god.vic};
 ST.godpole={...ST.scythe,idle:mk({hy:0,sp:[-.05,-.15,0],he:[.04,.16,0],...LG.hover,ra:[-.85,-.5,.0],rf:[-.45,.2,.85],w:[-.28,1,-.12],la:[.85,-.4,.2],lf:[.45,.45,.75],sway:.26,wind:.75,wface:[-1,0,.6]}),cast:ST.god.cast,vic:ST.god.vic};
+// Gouen plants both feet and lets the fists do the talking.
+ST.forge={...ST.heavy,idle:mk({hy:-.15,sp:[.05,-.16,0],ch:[.03,-.08,0],ne:[-.04,.12,0],he:[.02,.16,0],L:[[.62,-1,.50],[.20,-1,-.20]],R:[[-.66,-1,-.06],[-.26,-1,-.46]],ra:[-.80,-.80,-.02],rf:[-.55,-.62,.62],w:[-.55,-.62,.62],la:[.98,-.30,.18],lf:[.50,.80,.62],two:0,sway:.2,wind:.6})};
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
