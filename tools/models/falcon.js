@@ -1,0 +1,29 @@
+// Amakaze's falcon: it comes down on her glove in her last form. O: where its feet close; f,u,r: ahead, up and to the viewer; s: size;
+// t: time 0..1; feather(b,d,l,w,normal,kind,bend): the same vanes her cloak is made of.
+export function falcon(G,H,{O,f,u,r,s,t=0,feather,col}){const{T,V,put,glow,taper,leaf,loft,mem,cv2,ctex,shade,metalM}=H,PI=Math.PI,TAU=PI*2,S=Math.sin,C=Math.cos,wv=(a,b=1)=>S(t*TAU*b+a),L=(a,b,k)=>a+(b-a)*k;
+ const at=(x,y,z)=>O.clone().addScaledVector(f,x*s).addScaledVector(u,y*s).addScaledVector(r,z*s),dv=(x,y,z)=>f.clone().multiplyScalar(x).addScaledVector(u,y).addScaledVector(r,z).normalize(),gold=metalM(col.gold),pale=metalM(shade(col.gold,.4)),horn=metalM(col.horn);
+ const br=.006*wv(0),down=mem('fcd'+col.plume,()=>{const m=H.toon(shade(col.plume,-.12));return m}),mask=H.toon(shade(col.bar,-.1));
+ // ---- body: a keel of a breast, upright, leaning a little into the wind
+ const B=[[-.075,.020,.018,.016],[-.050,.055,.050,.044],[-.012,.120,.080,.072],[.022,.190,.096+br,.084+br],[.044,.255,.090+br,.080],[.050,.305,.066,.062],[.052,.340,.054,.052]],cv=new T.CatmullRomCurve3(B.map(b=>V(b[0],b[1],0))),rad=new T.CatmullRomCurve3(B.map(b=>V(b[2],b[3],0))),ax=k=>{const p=cv.getPoint(k),d=cv.getTangent(k),n=V(d.y,-d.x,0),q=rad.getPoint(k);return{p,d,n,q}},pt=(k,a,m=0)=>{const{p,n,q}=ax(k),x=C(a)*(q.x+m),z=S(a)*(q.y+m);return at(p.x+n.x*x,p.y+n.y*x,z)},nm=(k,a)=>{const{n}=ax(k);return dv(n.x*C(a),n.y*C(a),S(a))},dn=k=>{const{d}=ax(k);return dv(-d.x,-d.y,0)};
+ put(G,loft([...Array(15)].map((_,j)=>[...Array(28)].map((_,i)=>pt(j/14,i/28*TAU)))),down,.0026);
+ // tail
+ for(let i=0;i<7;i++){const e=(i-3)/3;feather(at(-.055,.040-.004*Math.abs(e),e*.030),dv(-.52,-1+.10*Math.abs(e),e*.22),(.30-.03*Math.abs(e))*s,.030*s,dv(-1,.45,e*.2),0,-.01)}
+ // breast in small courses, each with its dark bar; the back darker
+ for(let j=0;j<7;j++){const k=.16+j*.115,n=11;for(let i=0;i<n;i++){const a=(i+(j%2)*.5)/n*TAU,bk=C(a)<-.25;feather(pt(k,a,.003),dn(k).addScaledVector(nm(k,a),.16),(.105-.006*j)*s,(.027-.0012*j)*s,nm(k,a),bk?2:4,-.004,.0018)}}
+ // ---- head: flat crown, dark mask and moustache, hooked beak, a brow that frowns
+ const hx=.066,hy=.392+br*.5,lk=.05*wv(.8,1),h=(x,y,z)=>at(hx+x*C(lk)-z*S(lk),hy+y,z*C(lk)+x*S(lk)),ov=(x,y,a,b)=>[...Array(26)].map((_,i)=>{const q=i/26*TAU;return h(x,y+C(q)*b,S(q)*a)});
+ put(G,loft([ov(-.058,-.012,.010,.012),ov(-.046,-.006,.036,.040),ov(-.018,.002,.050,.052),ov(.014,.004,.047,.047),ov(.038,-.002,.034,.034),ov(.052,-.006,.020,.022)],true,4),H.toon(col.plume),.0026);
+ for(let j=0;j<3;j++)for(let i=0;i<9;i++){const a=(i/8-.5)*3.6,x=.018-j*.028;feather(h(x,.004+C(a)*.050,S(a)*.049),dv(-1,-.24+(j-1)*-.1,S(a)*.12),.062*s,.0165*s,dv(-.1,C(a),S(a)),j===0?1:2,-.012,.0014)}
+ put(G,taper([h(.044,.004,0),h(.066,.002,0),h(.085,-.012,0),h(.088,-.034,0),h(.082,-.044,0)],k=>(.0215*(1-Math.pow(k,1.7)*.94))*s,14,5,.9),horn,.0020);put(G,taper([h(.046,-.012,0),h(.064,-.018,0),h(.074,-.024,0)],k=>.0125*(1-k*.8)*s,10),horn,.0014);put(G,taper([h(.043,-.016,.016),h(.046,.010,.014),h(.047,.018,0),h(.046,.010,-.014),h(.043,-.016,-.016)],()=>.0072*s,8,3),gold,.0012);
+ for(const z of[1,-1]){const e=h(.026,.010,z*.0400);const E=new T.Matrix4().makeBasis(dv(1,0,0),dv(0,1,0),dv(0,0,z)).setPosition(e);put(G,new T.TorusGeometry(.0122*s,.0032*s,8,22).applyMatrix4(E),gold,.0011);glow(G,new T.SphereGeometry(.0112*s,14,10).scale(1,1,.6).applyMatrix4(E),col.eye);glow(G,new T.SphereGeometry(.0040*s,8,6).translate(.0035*s,.0040*s,.0060*s).applyMatrix4(E),'#fff4ec');
+  put(G,taper([h(.050,.013,z*.026),h(.034,.026,z*.041),h(.004,.030,z*.049)],k=>.0078*(1-k*.6)*s,9),mask,.0014);put(G,leaf(h(.026,-.004,z*.041),dv(-.05,-1,z*.10),.052*s,.0115*s,dv(.2,0,z),{keel:.3}),mask,.0014)}
+ // ---- jesses and talons
+ for(const z of[1,-1]){const a=at(-.012+z*.008,.075,z*.040),b=at(.004+z*.010,.016,z*.036);put(G,taper([a,a.clone().lerp(b,.5),b],k=>.0135*(1-k*.25)*s,10),gold,.0016);put(G,new T.TorusGeometry(.0150*s,.0050*s,8,20).applyMatrix4(new T.Matrix4().makeBasis(f,r,u).setPosition(at(.0,.034,z*.037))),metalM(col.gold),.0011);for(let i=0;i<4;i++){const q=i<3?(i-1)*.55:PI,l=i<3?.058:.042;put(G,taper([b,b.clone().add(dv(C(q),.30,S(q)).multiplyScalar(l*.55*s)),b.clone().add(dv(C(q),-.20,S(q)).multiplyScalar(l*s)),b.clone().add(dv(C(q)*.8,-1,S(q)*.8).multiplyScalar(l*1.15*s))],k=>.0105*(k<.55?1:1-(k-.55)*2.05)*s,9),k0(i),.0014)}}
+ function k0(){return pale}
+ // ---- wings: half raised, the wrist high, long primaries swept up and back
+ for(const z of[1,-1]){const fl=.10*wv(.4),sho=at(.022,.268,z*.068),el=at(-.110,.300+fl*.10,z*.150),wr=at(-.045,.455+fl*.25,z*.245),tip=at(-.075,.520+fl*.32,z*.262),out=dv(.30,.10,z);
+  put(G,taper([sho,el,wr,tip],k=>(.036-.022*k)*s,12,4),down,.0024);
+  const fan=(n,P,D,Ln,w,kd,m,ol=.0026)=>{for(let i=0;i<n;i++){const k=i/(n-1);feather(P(k).addScaledVector(out,m*s),D(k),Ln(k)*s,w*s,out,typeof kd==='function'?kd(i):kd,-.05*s,ol)}},arm=k=>k<.5?sho.clone().lerp(el,k*2):el.clone().lerp(wr,k*2-1);
+  const PD=k=>dv(L(-1,-.62,k),L(.22+fl,1.0+fl,k),z*L(.24,.40,k)),SD=k=>dv(-1,L(-.52,.24,k)+fl*.8,z*L(.10,.22,k));
+  fan(8,arm,SD,k=>L(.26,.35,k),.036,0,0);fan(9,k=>wr.clone().lerp(tip,k),PD,k=>L(.40,.56,Math.sin(k*2.2)),.036,0,.004);fan(9,arm,SD,k=>L(.15,.21,k),.030,i=>i%2?2:4,.012);fan(7,k=>wr.clone().lerp(tip,k),PD,k=>L(.21,.27,k),.030,i=>i%2?2:4,.016);for(const q of[1,-1]){fan(12,k=>arm(k).add(dv(.5,.8,0).multiplyScalar(.012*s)),SD,k=>L(.110,.135,k),.024,4,.036*q,.0018);fan(12,k=>arm(k*.97+.03).add(dv(.5,.8,0).multiplyScalar(.030*s)),k=>SD(k).add(dv(0,-.35,0)),k=>.066,.0195,2,.040*q,.0016);fan(6,k=>wr.clone().lerp(tip,k).add(dv(.7,.2,0).multiplyScalar(.012*s)),PD,k=>.14,.022,4,.030*q,.0018);fan(5,k=>wr.clone().lerp(tip,k*.9).add(dv(.8,.1,0).multiplyScalar(.024*s)),PD,k=>.075,.018,2,.034*q,.0016)}}
+}

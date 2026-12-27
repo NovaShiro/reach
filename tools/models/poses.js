@@ -52,6 +52,10 @@ ST.wings=vary(ST.sword,{idle:{hy:-.05,rot:{spine:[.02,-.06,0],chest:[-.02,-.04,0
 ST.twin=vary(ST.sword,{idle:{hy:-.09,rot:{spine:[.12,-.30,0],head:[-.04,.26,0]},v:{lu:[.22,-1,.56],ru:[-.32,-1,-.28],rl:[-.14,-1,-.60],ra:[-.78,-.86,-.10],rf:[-.42,-.42,.72],w:[-.80,-.30,.52],la:[.42,-.82,.52],lf:[-.10,.10,1],wl:[.16,.86,.46]},two:0}});
 // Reiha: tall and still, one hand on the anchor that stands beside her, the other on her hip.
 ST.admiral=vary(ST.heavy,{idle:{hy:-.04,rot:{spine:[-.03,-.20,.02],chest:[-.05,-.08,0],neck:[.02,.14,0],head:[.02,.16,-.03]},v:{lu:[.26,-1,.46],ll:[.06,-1,-.10],ru:[-.30,-1,-.16],rl:[-.16,-1,-.34],ra:[-.42,-.86,.42],rf:[.10,.52,.80],w:[-.16,.60,-.78],la:[.62,-1,.16],lf:[.12,-.46,.90]},two:0,sway:.10,wind:.55,wface:[0,.7,.7]}});
+// Amakaze: the stock on her hip and the long barrel up before her, one hand at the brim of her hat.
+ST.marksman=vary(ST.heavy,{idle:{hy:-.05,rot:{spine:[-.02,-.16,.02],chest:[-.04,-.08,0],neck:[.03,.12,0],head:[.06,.12,-.02]},v:{lu:[.24,-1,.40],ll:[.05,-1,-.10],ru:[-.30,-1,-.18],rl:[-.16,-1,-.36],ra:[-.74,-.92,.16],rf:[-.14,-.10,1],w:[.06,.60,.80],la:[.86,-.02,.34],lf:[-.66,.90,.22]},two:0,sway:.14,wind:.62,wface:[0,-1,.2]}});
+// In her last form that hand is the falcon's perch.
+ST.falconer=vary(ST.marksman,{idle:{rot:{head:[.0,.10,-.02]},v:{la:[.66,-.02,.78],lf:[.14,.46,.88],w:[.06,.50,.86]}}});
 // Bankoku: broad and unhurried, the halberd held out at his side with its foot on the ground, chin up.
 ST.warlord=vary(ST.heavy,{idle:{hy:-.13,rot:{spine:[.02,-.22,0],chest:[-.04,-.10,0],neck:[.02,.14,0],head:[.06,.16,0]},v:{lu:[.44,-1,.56],ll:[.10,-1,-.26],ru:[-.56,-1,-.26],rl:[-.20,-1,-.44],ra:[-.88,-.60,.02],rf:[-.74,.28,.62],w:[-.10,1,-.04],la:[.86,-.72,-.22],lf:[-.62,-.50,.52]},two:0,sway:.16,wind:.62,exp:{angry:.28},wface:[.8,0,.6]}});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
