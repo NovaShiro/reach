@@ -169,7 +169,7 @@ func _tones(word: String, l: Array, y: float, dx := 0.0) -> void:
 func _foe(u: Dictionary) -> void:
 	var id: String = u.id
 	var hero := Db.heroes.has(id)
-	_rays(Db.TONE_COLOR[u.tone])
+	_rays(Db.tint(u))
 	if ResourceLoader.exists("res://assets/units/%s_full.webp" % id): _art("units/%s_full" % id, Rect2(20, 16, 452, 470 if units.size() > 1 else 516))
 	else: _alive(id)
 	var kind := "%s   %s" % [UI.RARITY_NAME[int(u.rarity)], u.title] if hero else ""
@@ -217,7 +217,7 @@ func _alive(id: String) -> void:
 func _hero(id: String) -> void:
 	var d: Dictionary = Db.heroes[id]
 	var mine: bool = Game.s.heroes.has(id)
-	_rays(Db.TONE_COLOR[d.tone])
+	_rays(Db.tint(d))
 	_art("units/%s_full" % Game.look(id), Rect2(14, 16, 464, 520))
 	_titles(d.name, d.title, UI.RARITY[int(d.rarity)], 556)
 	_t("%s  %s" % [UI.RARITY_NAME[int(d.rarity)], d.role], X, 20, 400, 28, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -249,7 +249,7 @@ func _hero(id: String) -> void:
 func _pet(id: String) -> void:
 	var d := Spirits.pet(id)
 	var col: Color = UI.RARITY[int(d.rarity)]
-	_rays(Db.TONE_COLOR[d.tone])
+	_rays(Db.tint(d))
 	_art(Spirits.pet_art(id), Rect2(46, 60, 400, 420))
 	_titles(Spirits.pet_name(id), "%s companion" % UI.RARITY_NAME[int(d.rarity)], col)
 	_t("Companion", X, 20, 400, 28, col, HORIZONTAL_ALIGNMENT_LEFT, true)

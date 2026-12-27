@@ -380,5 +380,27 @@
     "patk": 0.12
    }
   }
+ },
+ {
+  "id": "accord",
+  "name": "The Accord",
+  "omni": 1,
+  "elements": 2,
+  "desc": "Everyone gains 6% attack.",
+  "all": {
+   "patk": 0.06,
+   "satk": 0.06
+  }
+ },
+ {
+  "id": "accord2",
+  "name": "The Great Accord",
+  "omni": 1,
+  "elements": 4,
+  "desc": "Everyone also gains 8% health and takes 5% less damage.",
+  "all": {
+   "hp": 0.08,
+   "taken": -0.05
+  }
  }
 ]

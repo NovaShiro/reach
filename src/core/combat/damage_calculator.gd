@@ -9,6 +9,8 @@ const STRONG := {"ember": "gale", "gale": "stone", "stone": "tide", "tide": "emb
 const EXHAUST_FROM := 14 # after this round everyone deals 10% more per extra round
 
 static func tone(u: Combatant, t: Combatant) -> float:
+	if u.tone == "omni": return TONE_UP if not t.weak.is_empty() else 1.0 # finds every weak point, never at a disadvantage
+	if t.tone == "omni": return TONE_UP if u.tone in t.weak else 1.0
 	if u.tone in t.weak or STRONG[u.tone] == t.tone: return TONE_UP
 	if STRONG[t.tone] == u.tone and not u.tone in ["dawn", "dusk"]: return TONE_DOWN
 	return 1.0

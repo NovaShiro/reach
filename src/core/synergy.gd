@@ -25,7 +25,7 @@ static func _gives(id: String, foes: bool, on := "") -> Dictionary:
 	return out
 
 static func _reaches(a: Dictionary, e: Dictionary, on: String) -> bool:
-	if e.has("tones") and not Db.heroes[on].tone in e.tones: return false
+	if e.has("tones") and not Db.fits(Db.heroes[on].tone, e.tones): return false
 	var to: String = e.get("to", "")
 	if to == "": return a.target.side == "ally" and a.target.pick != "self" and a.target.shape != "one" or a.target.shape == "all" and a.target.side == "ally"
 	return to in ["allies", "others"] or to == "row%d" % home(on)
@@ -71,7 +71,7 @@ static func links(a: String, b: String) -> Array:
 				if not have.is_empty(): out.append({"from": from, "to": to, "w": 2, "text": "%s brings %s, which powers %s's %s" % [first(from), Db.statuses[have[0]].name, first(to), d.name]})
 		for d in _passives(from):
 			if d.when != "always" or d.scope == "self" or d.scope.begins_with("foe"): continue
-			if d.has("tones") and Db.heroes[to].tone in d.tones: out.append({"from": from, "to": to, "w": 2, "text": "%s's %s strengthens %s fighters like %s" % [first(from), d.name, Db.heroes[to].tone.capitalize(), first(to)]})
+			if d.has("tones") and Db.fits(Db.heroes[to].tone, d.tones): out.append({"from": from, "to": to, "w": 2, "text": "%s's %s strengthens %s fighters like %s" % [first(from), d.name, Db.heroes[to].tone.capitalize(), first(to)]})
 			elif d.scope == "row%d" % home(to): out.append({"from": from, "to": to, "w": 1, "text": "%s's %s helps the row %s stands in" % [first(from), d.name, first(to)]})
 		var aimed := _aimed(from, to)
 		if not aimed.is_empty():

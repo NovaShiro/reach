@@ -238,7 +238,7 @@ func _show() -> void:
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	_right.add_child(box)
 	var rays := UI.pic("fx/rays", Vector2.ZERO)
-	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.5)
+	rays.modulate = Color(Db.tint(d), 0.5)
 	box.add_child(rays)
 	UI.full(rays)
 	var art := UI.pic("units/%s_full" % Game.look(pick), Vector2.ZERO)
@@ -360,7 +360,7 @@ func _teamwork() -> void:
 	var on := FormationManager.bonds(Db.synergies, team)
 	for s in Db.synergies:
 		if s.get("needs", []).any(func(n): return not Game.s.heroes.has(n)): continue
-		var need: String = " + ".join(s.needs.map(func(n): return Db.unit_name(n).get_slice(" ", 0))) if s.has("needs") else ("All three columns" if s.has("rows") else "Same element")
+		var need: String = " + ".join(s.needs.map(func(n): return Db.unit_name(n).get_slice(" ", 0))) if s.has("needs") else ("All three columns" if s.has("rows") else ("An Omni fighter and %d other elements" % int(s.elements) if s.has("omni") else "Same element"))
 		v.add_child(UI.para("%s %s (%s): %s" % ["★" if s in on else "", s.name, need, s.desc], 17, UI.TEXT if s in on else Color("7c7280")))
 
 func _help() -> void:
@@ -371,6 +371,7 @@ func _help() -> void:
 			"The Vanguard stands in front. Normal attacks can only reach the front-most column that is still standing.",
 			"A ★ beside a fighter means their role matches the column, which gives an extra bonus.",
 			"The number beside a fighter is their turn in the first round. Faster fighters go first.",
+			"Omni fighters count as every element for bonuses. They never meet a stronger element, and they hit any weak point.",
 			"Recommended picks five strong partners who work well with Toma."]: v.add_child(UI.para("•  " + x, 19))
 
 func on_back() -> void:

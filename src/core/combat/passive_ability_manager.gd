@@ -20,7 +20,7 @@ static func mod(b: CombatManager, u: Combatant, key: String, target: Combatant) 
 		for x in src.auras:
 			var p: Dictionary = x
 			if not p.mods.has(key) or p.scope.begins_with("foe") == (src.side == u.side): continue
-			if p.has("tones") and not u.tone in p.tones: continue
+			if p.has("tones") and not Db.fits(u.tone, p.tones): continue
 			var hit := false
 			match p.scope:
 				"self": hit = src == u

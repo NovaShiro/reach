@@ -36,7 +36,7 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	ring.modulate.a = 0.55
 	ring.scale = Vector2(0.44, 0.44) / Fx.SHARP * maxf(1.0, u.scale * 0.95)
 	add_child(ring)
-	_aura = Vfx.shade("aura", {"col": Db.TONE_COLOR[u.tone], "seed": randf(), "power": 0.0})
+	_aura = Vfx.shade("aura", {"col": Db.tint(u), "seed": randf(), "power": 0.0})
 	aura = Vfx.quad(_aura, Vector2(10, 10))
 	add_child(aura)
 	sprite = UnitSprite.new(u.look)
@@ -46,7 +46,7 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 		add_child(storm[0])
 	add_child(sprite)
 	if u.storm: add_child(storm[1])
-	sprite.trail_color = Db.TONE_COLOR[u.tone].lightened(0.25)
+	sprite.trail_color = Db.tint(u).lightened(0.25)
 	hud = Node2D.new()
 	bars.add_child(hud)
 	var w := 96.0 if u.rank == "" else 150.0

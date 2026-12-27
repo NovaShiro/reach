@@ -30,7 +30,10 @@ static func bonds(list: Array, team: Array) -> Array:
 	for t in team:
 		rows[int(t.row)] = 1
 		tones[t.tone] = tones.get(t.tone, 0) + 1
-	return list.filter(func(s): return s.get("needs", []).all(func(n): return n in ids) and rows.size() >= int(s.get("rows", 0)) and tones.values().max() >= int(s.get("same_tone", 0)))
+	var omni: int = tones.get("omni", 0) # they count as every element
+	tones.erase("omni")
+	var same: int = omni + (tones.values().max() if not tones.is_empty() else 0)
+	return list.filter(func(s): return omni >= int(s.get("omni", 0)) and tones.size() >= int(s.get("elements", 0)) and s.get("needs", []).all(func(n): return n in ids) and rows.size() >= int(s.get("rows", 0)) and same >= int(s.get("same_tone", 0)))
 
 static func bond_mods(bond: Dictionary, id: String) -> Dictionary:
 	return bond.get("all", bond.get("each", {}).get(id, {}))

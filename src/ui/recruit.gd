@@ -27,7 +27,7 @@ func _fill() -> void:
 	var d: Dictionary = Db.heroes[id]
 	var rays := UI.rect(Db.tex("fx/rays"), Vector2(700, 700))
 	rays.position = Vector2(270, -70)
-	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.4)
+	rays.modulate = Color(Db.tint(d), 0.4)
 	page.add_child(rays)
 	var art := UI.rect(Db.tex("units/%s_full" % id), Vector2(600, 600))
 	art.position = Vector2(320, 14)

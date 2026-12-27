@@ -2344,21 +2344,21 @@
  "gouen": {
   "name": "Gouen",
   "title": "King of the First Forge",
-  "tone": "ember",
+  "tone": "omni",
   "role": "Forge King",
   "rarity": 5,
   "stats": {
-   "hp": 1632,
-   "patk": 146,
-   "satk": 84,
-   "pdef": 180,
-   "sdef": 151,
-   "spd": 84,
+   "hp": 1958,
+   "patk": 175,
+   "satk": 101,
+   "pdef": 216,
+   "sdef": 181,
+   "spd": 92,
    "crit": 5,
    "critdmg": 150,
    "acc": 5,
    "eva": 0,
-   "res": 25
+   "res": 30
   },
   "skills": [
    "gouen_1",
@@ -2381,26 +2381,27 @@
   "face": [
    0.622,
    0.166
-  ]
+  ],
+  "hue": "ember"
  },
  "reiha": {
   "name": "Reiha",
   "title": "Admiral of the Sunken Fleet",
-  "tone": "tide",
+  "tone": "omni",
   "role": "Drowned Admiral",
   "rarity": 5,
   "stats": {
-   "hp": 1176,
-   "patk": 206,
-   "satk": 108,
-   "pdef": 110,
-   "sdef": 101,
-   "spd": 104,
+   "hp": 1411,
+   "patk": 247,
+   "satk": 130,
+   "pdef": 132,
+   "sdef": 121,
+   "spd": 112,
    "crit": 15,
    "critdmg": 160,
    "acc": 5,
    "eva": 5,
-   "res": 10
+   "res": 15
   },
   "skills": [
    "reiha_1",
@@ -2423,6 +2424,7 @@
   "face": [
    0.5,
    0.4
-  ]
+  ],
+  "hue": "tide"
  }
 }

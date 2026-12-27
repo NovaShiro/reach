@@ -1,7 +1,15 @@
 extends Node
 ## Read-only game data. Everything here comes from the JSON files in res://data.
 
-const TONE_COLOR := {"ember": Color("ff6a3a"), "tide": Color("4fb4ff"), "gale": Color("4fe0a4"), "stone": Color("e6b04a"), "dawn": Color("ffe08a"), "dusk": Color("b07aff")}
+const TONE_COLOR := {"ember": Color("ff6a3a"), "tide": Color("4fb4ff"), "gale": Color("4fe0a4"), "stone": Color("e6b04a"), "dawn": Color("ffe08a"), "dusk": Color("b07aff"), "omni": Color("d6cbe4")}
+
+## The colour a fighter burns in. Omni fighters keep the colour of what they were.
+func tint(u: Dictionary) -> Color:
+	var k: String = u.get("hue", heroes.get(u.get("id", ""), {}).get("hue", u.tone))
+	return TONE_COLOR[k] if TONE_COLOR.has(k) else Color(k)
+
+## Omni counts as every element when bonuses are handed out.
+static func fits(tone: String, tones: Array) -> bool: return tone == "omni" or tone in tones
 const CLASS_NAME := {"vanguard": "Vanguard", "assault": "Assault", "support": "Support"}
 
 var heroes: Dictionary

@@ -507,7 +507,7 @@ func _begin_action(h: Dictionary) -> void:
 	var v := views[h.src]
 	_actor = v
 	_dir = 1.0 if v.u.side == 0 else -1.0
-	_tone = Db.TONE_COLOR[v.u.tone]
+	_tone = Db.tint(v.u)
 	_effect = s.fx
 	_big = s.kind == "ult" or h.id in ["gong_big", "choir_big"]
 	_hits = 0
@@ -996,11 +996,11 @@ func _play(ev: Array) -> void:
 				await wait(0.3)
 				_banner(e.text)
 				Sound.sfx("ult")
-				fx.hit("charge", v.chest(), v.home, 1, Db.TONE_COLOR[v.u.tone])
+				fx.hit("charge", v.chest(), v.home, 1, Db.tint(v.u))
 				await wait(0.7)
 			"death":
 				v.die()
-				fx.burst("spark", v.chest(), Db.TONE_COLOR[v.u.tone].lightened(0.3), 22, 200, 1.1, 0.5, -160, true, 40)
+				fx.burst("spark", v.chest(), Db.tint(v.u).lightened(0.3), 22, 200, 1.1, 0.5, -160, true, 40)
 				if not views.any(func(x): return x.u.side == v.u.side and x.state.hp > 0): await _last_blow(v)
 			"revive":
 				v.u.row = e.row
@@ -1031,7 +1031,7 @@ func _name_bar(u: Dictionary, text: String) -> void:
 	add_child(o)
 	o.position = Vector2(0, 74 + Nav.pad.y) # a slim strip under the buttons, above the fighters
 	o.size = Vector2(size.x, h)
-	var col: Color = Db.TONE_COLOR[u.tone]
+	var col: Color = Db.tint(u)
 	var back := ColorRect.new()
 	back.color = Color(0.02, 0.02, 0.04, 0.94)
 	back.size = o.size
@@ -1091,7 +1091,7 @@ func _name_bar(u: Dictionary, text: String) -> void:
 func _power_up(v: UnitView) -> void:
 	v.flare = 1.0
 	v.flash()
-	var c: Color = Db.TONE_COLOR[v.u.tone]
+	var c: Color = Db.tint(v.u)
 	fx.spr("ground", v.home, Color(c.lightened(0.3), 1), fx.one(0.2), fx.one(1.15), 0.5)
 	fx.spr("pillar", v.home + Vector2(0, -190), Color(1, 1, 1, 0.85), Vector2(0.75, 1.0), Vector2(0.1, 1.1), 0.3)
 

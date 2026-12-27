@@ -29,7 +29,7 @@ func _fill() -> void:
 	(func(): if is_instance_valid(bar): bar.scroll_vertical = _at).call_deferred()
 	# the stand
 	var halo := _p("fx/rays", 265, -10, 600, 600)
-	halo.modulate = Color(Db.TONE_COLOR[d.tone], 0.3)
+	halo.modulate = Color(Db.tint(d), 0.3)
 	halo.pivot_offset = Vector2(300, 300)
 	halo.create_tween().set_loops().tween_property(halo, "rotation", TAU, 60.0).from(0.0)
 	var box := Control.new()

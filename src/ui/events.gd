@@ -221,7 +221,7 @@ func _boss() -> void:
 	var d: Dictionary = Db.heroes[id]
 	var rays := UI.rect(Db.tex("fx/rays"), Vector2(760, 760))
 	rays.position = Vector2(90, -40)
-	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.35)
+	rays.modulate = Color(Db.tint(d), 0.35)
 	page.add_child(rays)
 	var a := _p("units/%s_full" % id, 140, 30, 660, 600)
 	a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

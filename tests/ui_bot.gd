@@ -1487,3 +1487,21 @@ func _bag() -> void:
 	await w(0.6)
 	check("leads to the market", Nav.name_now == "ui/events")
 	print("BOT DONE")
+
+## The pages of the Omni fighters.
+func omni() -> void:
+	wipe()
+	await w(0.4)
+	Game.new_game(0)
+	grow(13)
+	for id in ["gouen", "reiha"]: Game.add_hero(id)
+	Game.recommend()
+	await Nav.go("ui/fighter", {"id": "reiha"})
+	await w(0.8)
+	await shot("o1_reiha")
+	await Nav.go("ui/team")
+	await press("Teamwork")
+	await w(0.5)
+	await shot("o2_team")
+	print("BOT DONE")
+	get_tree().quit()

@@ -94,7 +94,7 @@ static func group(b: CombatManager, u: Combatant, e: Dictionary, targets: Array)
 			list = []
 			while list.size() < int(e.get("n", 1)) and not foes.is_empty(): list.append(foes.pop_at(b.rng.randi() % foes.size()))
 		_: push_error("Unknown effect group: " + to)
-	return list.filter(func(t): return t.tone in e.tones) if e.has("tones") else list
+	return list.filter(func(t): return Db.fits(t.tone, e.tones)) if e.has("tones") else list
 
 ## Teammates answer once per action to the harmful effects it landed, whoever caused them.
 static func _react_to_inflicted(b: CombatManager, u: Combatant) -> void:

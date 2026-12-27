@@ -322,6 +322,18 @@ func _combos() -> void:
 	b.units[1].energy = 0
 	for i in 4: hit(b, 0, "t_toma_2")
 	ok(b.units[1].energy > 40, "Homurei answers an ally's Burn")
+	var mix := func(l: Array) -> Array: return FormationManager.bonds(Db.synergies, l.map(func(t): return {"id": t, "row": 0, "tone": t})).map(func(x): return x.id)
+	ok(mix.call(["ember", "ember", "omni"]).has("choir"), "Omni counts as the third of one element")
+	ok(not mix.call(["ember", "omni"]).has("accord") and mix.call(["ember", "tide", "omni"]).has("accord") and not mix.call(["ember", "tide", "gale", "stone"]).has("accord"), "the Accord needs an Omni fighter and two elements")
+	ok(mix.call(["ember", "tide", "gale", "stone", "omni"]).has("accord2") and not mix.call(["ember", "tide", "gale", "omni"]).has("accord2"), "the Great Accord needs four")
+	var om := mk([dummy("a")], [dummy("x"), dummy("y", 1, 0, {"weak": ["dusk"]})])
+	om.units[0].tone = "omni"
+	ok(DamageCalculator.tone(om.units[0], om.units[1]) == 1.0 and DamageCalculator.tone(om.units[0], om.units[2]) == 1.3 and DamageCalculator.tone(om.units[1], om.units[0]) == 1.0, "Omni finds every weak point and has no stronger element")
+	ok(Db.fits("omni", ["gale"]) and Db.fits("gale", ["gale"]) and not Db.fits("tide", ["gale"]), "Omni gets every element's bonuses")
+	Game.new_game(2)
+	for h in ["gouen", "reiha", "ryusen", "hagane"]: Game.add_hero(h)
+	print("power: reiha %d hagane %d | gouen %d ryusen %d" % [Game.power("reiha"), Game.power("hagane"), Game.power("gouen"), Game.power("ryusen")])
+	ok(Game.power("reiha") > Game.power("hagane") * 1.1 and Game.power("gouen") > Game.power("ryusen") * 1.1, "Omni fighters are stronger than the other LRs")
 	ok(FormationManager.bonds(Db.synergies, [{"id": "a", "row": 0, "tone": "ember"}, {"id": "b", "row": 0, "tone": "ember"}, {"id": "c", "row": 0, "tone": "ember"}]).any(func(s): return s.id == "choir"), "three of one tone bond")
 	ok(Synergy.score("homurei", "toma") > Synergy.score("homurei", "shiori") and Synergy.score("toma", "homurei") == Synergy.score("homurei", "toma"), "adviser knows the fire pair")
 	for id in Db.heroes: if int(Db.heroes[id].rarity) > 1: ok(Synergy.partners(id, Db.heroes.keys()).size() >= 3, id + " has partners")
