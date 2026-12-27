@@ -3,6 +3,7 @@ class_name Kit
 const DARK := Color("3a160c")
 const BROWN := Color("7a4a22")
 const RED := Color("c2281c")
+const SHARP := 1.5 # the box art is painted this many times finer than its written double size
 
 static func tex(n: String) -> Texture2D: return load("res://assets/menu/%s.webp" % n)
 
@@ -15,10 +16,10 @@ static func img(n: String, at: Vector2, size: Vector2) -> TextureRect:
 static func plate(n: String, size: Vector2, edge := 28, at := Vector2.ZERO) -> NinePatchRect:
 	var b := NinePatchRect.new()
 	b.texture = tex(n)
-	for s in 4: b.set_patch_margin(s, edge)
+	for s in 4: b.set_patch_margin(s, int(edge * SHARP))
 	b.position = at
-	b.size = size * 2
-	b.scale = Vector2(0.5, 0.5)
+	b.size = size * 2 * SHARP
+	b.scale = Vector2(0.5, 0.5) / SHARP
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return b

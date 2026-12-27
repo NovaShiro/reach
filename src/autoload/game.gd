@@ -2,7 +2,13 @@ extends Node
 ## Everything about the current playthrough, and the rules for changing it.
 
 signal changed
-const MAX_LEVEL := 60
+const MAX_LEVEL := 100 # nobody and nothing goes above this
+const PARTNERS := 5 # who fight beside Toma
+const HERO := "toma"
+## Reincarnation: Toma and everyone of the two highest ranks. The level it takes, its price, and the strength of each form.
+const CAP := [60, 100, 100]
+const REBIRTH := [{"lv": 60, "coins": 50000}, {"lv": 100, "coins": 200000}]
+const REBORN_POWER := [1.0, 1.15, 1.35]
 const MAX_SKILL := 10
 const DEFAULT_SETTINGS := {"music": 0.7, "sfx": 0.8, "speed": 1, "auto": true, "shake": true, "cutins": true, "log": false}
 
@@ -26,6 +32,7 @@ func load_game(slot_id: int) -> bool:
 	Events.ensure()
 	if not s.has("gods_gift"): _gift()
 	_one_vanguard()
+	_hero_in()
 	Sound.apply()
 	return true
 
@@ -59,11 +66,11 @@ func set_setting(k: String, v: Variant) -> void:
 func add_hero(id: String) -> bool:
 	if s.heroes.has(id): return false
 	var lv := 1
-	for h in s.heroes.values(): lv = maxi(lv, int(h.lv) - 1)
+	for h in s.heroes.values(): lv = clampi(int(h.lv) - 1, lv, CAP[0])
 	var sk := {}
 	for k in Db.heroes[id].skills: sk[k] = 1
 	s.heroes[id] = {"lv": lv, "exp": 0, "skills": sk, "gear": {}}
-	if s.team.size() < 5: _place(id)
+	if s.team.size() < (PARTNERS + 1 if in_team(HERO) else PARTNERS): _place(id)
 	changed.emit()
 	return true
 
@@ -74,6 +81,12 @@ func _place(id: String) -> void:
 			if at(col, lane) == "":
 				s.team.append({"id": id, "col": col, "lane": lane})
 				return
+
+## Toma is the player and always fights. Teams from older saves get him as their sixth.
+func _hero_in() -> void:
+	if in_team(HERO) or not s.heroes.has(HERO): return
+	s.team = s.team.slice(0, PARTNERS)
+	_place(HERO)
 
 ## One fighter holds the Vanguard. Teams from older saves move their extra ones back.
 func _one_vanguard() -> void:
@@ -98,8 +111,9 @@ func put(id: String, col: int, lane: int) -> String:
 	if other == id: return ""
 	var mine: Array = s.team.filter(func(t): return t.id == id)
 	if mine.is_empty():
+		if other == HERO: return "Toma always fights. Drag him to another place first."
 		if other != "": remove(other, true)
-		elif s.team.size() >= 5: return "A team holds five fighters. Remove one first."
+		elif partners() >= PARTNERS and id != HERO: return "Toma can bring five partners. Take one out first."
 		s.team.append({"id": id, "col": col, "lane": lane})
 	else:
 		for t in s.team:
@@ -110,28 +124,34 @@ func put(id: String, col: int, lane: int) -> String:
 	return ""
 
 func remove(id: String, swapping := false) -> String:
-	if s.team.size() <= 1 and not swapping: return "At least one fighter must stay."
+	if id == HERO: return "Toma always fights. You can drag him to another place."
 	s.team = s.team.filter(func(t): return t.id != id)
 	changed.emit()
 	return ""
 
-## The five strongest fighters, each in the row that suits them.
+func partners() -> int: return s.team.filter(func(t): return t.id != HERO).size()
+
+## Toma and the five strongest partners, each in the row that suits them.
 func recommend() -> void:
 	var ids: Array = s.heroes.keys()
 	ids.sort_custom(func(a, b): return power(a) > power(b))
 	s.team = []
-	for id in best_team(ids.slice(0, 16)): _place(id)
+	var near: Array = ids.filter(func(id): return id != HERO).slice(0, 16)
+	for id in best_team(near) + [HERO]: _place(id)
 	save()
 	changed.emit()
 
 ## Weighs strength against teamwork: a match point is worth about 1.2% (measured by tests/pairs.tscn).
 ## Brings a Vanguard and a Support fighter whenever there is one, and a healer or shielder with them.
 func best_team(ids: Array) -> Array:
-	if ids.size() <= 5: return ids
+	ids = ids.filter(func(id): return id != HERO)
+	if ids.size() <= PARTNERS: return ids
 	var pw := ids.map(func(id): return float(power(id)))
 	var match_ := []
 	for a in ids: match_.append(ids.map(func(b): return Synergy.score(a, b) if a < b else 0))
 	for a in ids.size(): for b in ids.size(): match_[a][b] = maxi(match_[a][b], match_[b][a])
+	var bond := ids.map(func(id): return maxi(Synergy.score(id, HERO), Synergy.score(HERO, id)))
+	var his: int = FormationManager.CLASS_ROW[Db.heroes[HERO]["class"]]
 	var role := ids.map(func(id): return FormationManager.CLASS_ROW[Db.heroes[id]["class"]])
 	var have := [0, 0, 0]
 	for r in role: have[r] += 1
@@ -142,19 +162,56 @@ func best_team(ids: Array) -> Array:
 		var t := [a, b, c, d, e]
 		var got := [0, 0, 0]
 		for x in t: got[role[x]] += 1
+		got[his] += 1
 		if got[0] > 1 and have[1] + have[2] >= 4: continue
 		if got[0] < mini(1, have[0]) or got[2] < mini(1, have[2]) or got[0] > 3 or got[1] > 3 or got[2] > 3: continue
 		var m := 0
-		for x in 5: for y in range(x + 1, 5): m += match_[t[x]][t[y]]
+		for x in 5:
+			m += bond[t[x]]
+			for y in range(x + 1, 5): m += match_[t[x]][t[y]]
 		var v: float = (pw[a] + pw[b] + pw[c] + pw[d] + pw[e]) * (1.0 + 0.012 * m) * (1.0 if got[0] <= 2 and got[2] <= 2 else 0.85)
 		if v > top:
 			top = v
 			best = t
 	return best.map(func(x): return ids[x]) if not best.is_empty() else ids.slice(0, 5)
 
+## What level, stars and reincarnation make of a fighter's first numbers.
+func _growth(id: String) -> float:
+	var h: Dictionary = s.heroes[id]
+	return (1.0 + 0.085 * (int(h.lv) - 1)) * (1.0 + float(Db.events.star_bonus) * int(h.get("stars", 0))) * REBORN_POWER[reborn(id)]
+
+# ---- reincarnation ----
+func can_reborn(id: String) -> bool: return id == HERO or int(Db.heroes[id].rarity) >= 4
+func reborn(id: String) -> int: return int(s.heroes[id].get("reborn", 0)) if s.get("heroes", {}).has(id) else 0
+func cap(id: String) -> int: return CAP[reborn(id)]
+
+## The name of the pictures that show how this fighter looks now.
+func look(id: String, form := -1) -> String:
+	var n := reborn(id) if form < 0 else form
+	var k := "%s_%d" % [id, n + 1]
+	return k if n > 0 and Db.sheets.has(k + "_sheet") else id
+
+## What is missing before the next form, or "" when it can be done now.
+func rebirth_needs(id: String) -> String:
+	if not can_reborn(id): return "Only Toma and fighters of the UR and LR ranks can be reincarnated."
+	var n := reborn(id)
+	if n >= REBIRTH.size(): return "This is the highest form."
+	if int(s.heroes[id].lv) < int(REBIRTH[n].lv): return "Reach level %d first." % int(REBIRTH[n].lv)
+	if int(s.coins) < int(REBIRTH[n].coins): return "Not enough coins. It takes %s." % UI.commas(int(REBIRTH[n].coins))
+	return ""
+
+func rebirth(id: String) -> String:
+	var why := rebirth_needs(id)
+	if why != "": return why
+	s.coins = int(s.coins) - int(REBIRTH[reborn(id)].coins)
+	s.heroes[id].reborn = reborn(id) + 1
+	save()
+	changed.emit()
+	return ""
+
 ## Level growth plus equipment, before formation and battle effects.
 func stats(id: String) -> Dictionary:
-	var g := (1.0 + 0.085 * (int(s.heroes[id].lv) - 1)) * (1.0 + float(Db.events.star_bonus) * int(s.heroes[id].get("stars", 0)))
+	var g := _growth(id)
 	var out: Dictionary = Db.heroes[id].stats.duplicate()
 	var more := {}
 	for k in ["hp", "patk", "satk", "pdef", "sdef"]: out[k] = float(out[k]) * g
@@ -187,13 +244,13 @@ func exp_need(lv: int) -> int: return 60 + lv * 32 + lv * lv * 4
 func gain_exp(id: String, n: int) -> int:
 	var h: Dictionary = s.heroes[id]
 	var ups := 0
-	if int(h.lv) >= MAX_LEVEL: return 0
+	if int(h.lv) >= cap(id): return 0
 	h.exp = int(h.exp) + n
-	while int(h.lv) < MAX_LEVEL and int(h.exp) >= exp_need(int(h.lv)):
+	while int(h.lv) < cap(id) and int(h.exp) >= exp_need(int(h.lv)):
 		h.exp = int(h.exp) - exp_need(int(h.lv))
 		h.lv = int(h.lv) + 1
 		ups += 1
-	if int(h.lv) >= MAX_LEVEL: h.exp = 0
+	if int(h.lv) >= cap(id): h.exp = 0
 	return ups
 
 func skill_cost(id: String, sk: String) -> int:
@@ -247,7 +304,7 @@ func item_main(it: Dictionary) -> Array:
 
 ## A fighter's stat without equipment.
 func own_stat(id: String, k: String) -> float:
-	return float(Db.heroes[id].stats[k]) * (1.0 + 0.085 * (int(s.heroes[id].lv) - 1)) * (1.0 + float(Db.events.star_bonus) * int(s.heroes[id].get("stars", 0)))
+	return float(Db.heroes[id].stats[k]) * _growth(id)
 
 func item_name(it: Dictionary) -> String:
 	return Db.items.bases[it.base].name + (" +%d" % int(it.up) if int(it.up) > 0 else "")
@@ -473,7 +530,7 @@ func battle_team() -> Array:
 	var out := []
 	for t in s.team:
 		var h: Dictionary = Db.heroes[t.id].duplicate(true)
-		h.merge({"id": t.id, "name": h.name.get_slice(" ", 0), "lv": int(s.heroes[t.id].lv), "row": int(t.col), "slot": int(t.lane), "stats": stats(t.id), "skill_lv": s.heroes[t.id].skills}, true)
+		h.merge({"id": t.id, "name": h.name.get_slice(" ", 0), "lv": int(s.heroes[t.id].lv), "row": int(t.col), "slot": int(t.lane), "stats": stats(t.id), "skill_lv": s.heroes[t.id].skills, "look": look(t.id), "storm": reborn(HERO) == 2 or reborn(t.id) == 2}, true)
 		h.passives = h.passives + set_passives(t.id)
 		out.append(h)
 	return out

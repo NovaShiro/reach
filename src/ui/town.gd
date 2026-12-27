@@ -17,7 +17,7 @@ func _ready() -> void:
 	Sound.music("town")
 	world = Node2D.new()
 	add_child(world)
-	_sprite("bg/town_ground", Vector2.ZERO, world, false)
+	_sprite("bg/town_ground", Vector2.ZERO, world, false).scale = Vector2.ONE / 1.6
 	_mark = _sprite("fx/ground", Vector2.ZERO, world, true)
 	_mark.modulate = Color(1, 0.85, 0.5, 0)
 	var ys := Node2D.new()
@@ -29,7 +29,7 @@ func _ready() -> void:
 		s.texture = t
 		s.centered = false
 		s.offset = Vector2(-t.get_width() / 2.0, -t.get_height() * 0.94)
-		s.scale = Vector2(p[3], p[3])
+		s.scale = Vector2(p[3], p[3]) / 2.0 # painted at double size
 		s.position = Vector2(p[1], p[2])
 		ys.add_child(s)
 	var gate := UI.label("To the road", 22, UI.GOLD, true, 8)
@@ -45,8 +45,8 @@ func _ready() -> void:
 			n.size.x = 120
 			UI.center(n)
 			people[id].add_child(n)
-			n.scale = Vector2.ONE / 0.62
-			n.position = Vector2(-60, -218) / 0.62
+			n.scale = Vector2.ONE / people[id].scale.x
+			n.position = Vector2(-60, -218) / people[id].scale.x
 	var lf := CPUParticles2D.new()
 	lf.texture = Db.tex("fx/petal")
 	lf.amount = 46
@@ -62,8 +62,8 @@ func _ready() -> void:
 	lf.angular_velocity_min = -120
 	lf.angular_velocity_max = 160
 	lf.angle_max = 360
-	lf.scale_amount_min = 0.2
-	lf.scale_amount_max = 0.45
+	lf.scale_amount_min = 0.2 / Fx.SHARP
+	lf.scale_amount_max = 0.45 / Fx.SHARP
 	lf.color = Color("e8743a")
 	world.add_child(lf)
 	_hud()
@@ -85,9 +85,9 @@ func _sprite(path: String, pos: Vector2, parent: Node, mid: bool) -> Sprite2D:
 	return s
 
 func _person(id: String, pos: Vector2, parent: Node) -> UnitSprite:
-	var u := UnitSprite.new(id, "field")
+	var u := UnitSprite.new(Game.look(id) if id == Game.HERO else id, "field")
 	u.position = pos
-	u.scale = Vector2(0.62, 0.62)
+	u.scale = Vector2(0.62, 0.62) * u.fit()
 	u.play("idle_f", 4.0)
 	parent.add_child(u)
 	return u
@@ -173,7 +173,7 @@ func _gui_input(e: InputEvent) -> void:
 		return
 	goal = p
 	_mark.position = p
-	_mark.scale = Vector2(0.45, 0.45)
+	_mark.scale = Vector2(0.45, 0.45) / Fx.SHARP
 	var t := create_tween()
 	t.tween_property(_mark, "modulate:a", 0.9, 0.05)
 	t.tween_property(_mark, "modulate:a", 0.0, 0.5)

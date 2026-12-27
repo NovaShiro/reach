@@ -5,6 +5,8 @@ var idx := -1
 var side := 0
 var id := ""
 var name := ""
+var look := "" # which pictures show it
+var storm := false # wrapped in lightning. Only for show
 var tone := ""
 var cls := "" # combat role: vanguard / assault / support. Separate from row, which is where it stands.
 var row := 0 # 0 Vanguard, 1 Assault, 2 Support
@@ -40,6 +42,8 @@ func _init(d: Dictionary, side_: int) -> void:
 	side = side_
 	id = d.id
 	name = d.name
+	look = d.get("look", id)
+	storm = d.get("storm", false)
 	tone = d.tone
 	cls = d["class"]
 	row = int(d.row)
@@ -70,4 +74,4 @@ func snap() -> Dictionary:
 	return {"hp": hp, "energy": energy, "shield": shield(), "resolve": resolve, "status": st}
 
 func card() -> Dictionary:
-	return {"idx": idx, "side": side, "id": id, "name": name, "tone": tone, "class": cls, "row": row, "slot": slot, "lv": lv, "rank": rank, "scale": scale, "weak": weak, "max_hp": max_hp, "max_resolve": max_resolve, "s": snap()}
+	return {"idx": idx, "side": side, "id": id, "look": look, "storm": storm, "name": name, "tone": tone, "class": cls, "row": row, "slot": slot, "lv": lv, "rank": rank, "scale": scale, "weak": weak, "max_hp": max_hp, "max_resolve": max_resolve, "s": snap()}

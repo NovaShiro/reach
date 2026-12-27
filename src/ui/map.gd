@@ -42,7 +42,7 @@ func _ready() -> void:
 	for i in ch.stages.size():
 		var st: Dictionary = ch.stages[i]
 		var open := Game.unlocked(st.id)
-		var c := UI.card(st.foes[0][0], 104, "", func(): _pick(st.id))
+		var c := UI.card(st.foes[0][0], 104, "", func(): _pick(st.id), false, st.foes[0][0])
 		if not open:
 			c.modulate = Color(0.35, 0.32, 0.4)
 		path.add_child(c)

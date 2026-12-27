@@ -124,7 +124,7 @@ func menus() -> void:
 	await shot("06b_teamwork")
 	await press("Close", Nav.overlays.back())
 	await press("Recommended")
-	check("recommended fills five", Game.s.team.size() == 5)
+	check("recommended fills six", Game.s.team.size() == 6 and Game.in_team("toma"))
 	await press("X")
 	Game.s.gold = 6000
 	await press("Recruit")
@@ -514,4 +514,45 @@ func blades() -> void:
 	await w(3.0)
 	await shot("blades_result")
 	check("the blade learned", int(Game.s.blades.mizuhane.exp) != 40)
+	get_tree().quit()
+
+## Reincarnation through real taps: from level 60 to the last form, then the whole team in lightning.
+func rebirth() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(60)
+	Game.s.coins = 400000
+	await Nav.go("ui/fighter", {"id": "toma"})
+	await w(0.5)
+	await shot("60_fighter")
+	await press("Reincarnation")
+	await w(0.6)
+	await shot("61_page")
+	for k in 2:
+		await press("Reincarnate")
+		await press("Reincarnate", Nav.overlays.back())
+		for i in 5:
+			await w(0.8)
+			await shot("62_%d_%d" % [k, i])
+		await press("Continue")
+		check("form %d" % (k + 1), Game.reborn("toma") == k + 1)
+		await w(0.3)
+		await shot("63_after_%d" % k)
+		Game.s.heroes.toma.lv = 100
+		Nav.screen._fill()
+	await press("close")
+	await w(0.5)
+	await shot("64_fighter")
+	await Nav.go("ui/team")
+	await w(0.5)
+	await shot("65_team")
+	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5})
+	for i in 7:
+		await w(0.9)
+		if over(): break
+		await shot("66_fight_%d" % i)
+	await press("Skip")
+	await until_result()
+	await shot("67_end")
 	get_tree().quit()

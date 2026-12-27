@@ -1,6 +1,6 @@
 extends Control
 ## Formation: drag partners from the left into the slots, or tap one to read about them.
-## Three Support and three Assault places and one Vanguard, five fighters at most.
+## Three Support and three Assault places and one Vanguard: Toma and up to five partners.
 const PER_PAGE := 8
 const ORDER := [2, 1, 0] # columns from left to right: the Vanguard stands nearest the enemy
 var args := {} # optional: run = the battle being prepared for
@@ -31,7 +31,7 @@ class Card extends VBoxContainer:
 			t.position = Vector2(26, 8)
 			t.mouse_filter = MOUSE_FILTER_IGNORE
 			b.add_child(t)
-			var l := UI.center(UI.label("In battle", 13, Color("ffe9b8"), false, 4))
+			var l := UI.center(UI.label("Hero" if id == Game.HERO else "In battle", 13, Color("ffe9b8"), false, 4))
 			l.size = t.size
 			t.add_child(l)
 		add_child(UI.center(UI.label(Db.CLASS_NAME[Db.heroes[id]["class"]], 14, UI.DIM)))
@@ -251,9 +251,12 @@ func _blade_slot() -> Button:
 func _stand(s: Slot, order: Dictionary) -> void:
 	var id := Game.at(s.row, s.lane)
 	if id == "": return
-	var u := UnitSprite.new(id)
+	var u := UnitSprite.new(Game.look(id))
 	u.play("idle")
+	var bolts := [Storm.half(true, 0.8), Storm.half(false, 0.8)] if Storm.on(id) else []
+	if not bolts.is_empty(): s.add_child(bolts[0])
 	s.add_child(u)
+	if not bolts.is_empty(): s.add_child(bolts[1])
 	var n := UI.label(str(order.get(id, "")), 19, Color("fff4cc"), true, 7)
 	s.add_child(n)
 	var nm := UI.center(UI.label(Db.unit_name(id).get_slice(" ", 0), 14, Color.WHITE, false, 5))
@@ -264,6 +267,7 @@ func _stand(s: Slot, order: Dictionary) -> void:
 	var fit := func():
 		u.scale = Vector2.ONE * 0.27 * u.fit() * clampf(s.size.y / 128.0, 0.85, 1.15)
 		u.position = Vector2(s.size.x / 2, s.size.y - 24)
+		for r in bolts: Storm.fit(r, u.position, 1.78 * float(u.sheet.ppm) * u.scale.y)
 		n.position = Vector2(s.size.x / 2 - 66, s.size.y - 52)
 		star.position = Vector2(s.size.x / 2 + 46, s.size.y - 50)
 		nm.position = Vector2(s.size.x / 2 - 60, s.size.y - 20)
@@ -273,7 +277,7 @@ func _stand(s: Slot, order: Dictionary) -> void:
 
 func _show() -> void:
 	_clear(_right)
-	_right.add_child(UI.center(UI.label("Current in battle  %d/5" % Game.s.team.size(), 20, UI.GOLD, true)))
+	_right.add_child(UI.center(UI.label("Toma  +  Partners %d/%d" % [Game.partners(), Game.PARTNERS], 20, UI.GOLD, true)))
 	var d: Dictionary = Db.heroes[pick]
 	var box := Control.new()
 	box.size_flags_vertical = SIZE_EXPAND_FILL
@@ -284,13 +288,15 @@ func _show() -> void:
 	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.5)
 	box.add_child(rays)
 	UI.full(rays)
-	var art := UI.pic("units/%s_full" % pick, Vector2.ZERO)
+	var art := UI.pic("units/%s_full" % Game.look(pick), Vector2.ZERO)
 	box.add_child(art)
 	UI.full(art)
+	if Storm.on(pick): Storm.wrap(box, art, 0.9)
 	_right.add_child(UI.center(UI.label(d.name, 25, UI.GOLD, true, 8)))
 	_right.add_child(UI.center(UI.label("%s   %s   Lv %d" % [UI.RARITY_NAME[int(d.rarity)], Db.CLASS_NAME[d["class"]], int(Game.s.heroes[pick].lv)], 17, UI.RARITY[int(d.rarity)])))
 	var on := Game.in_team(pick)
-	var b := UI.button("Take Out" if on else "Put In", func(): if on: take_out(pick) else: put_in(pick), "dark" if on else "gold", 20, Vector2(200, 52))
+	var b := UI.button("Always in battle" if pick == Game.HERO and on else "Take Out" if on else "Put In", func(): if on: take_out(pick) else: put_in(pick), "dark" if on else "gold", 20, Vector2(200, 52))
+	b.disabled = pick == Game.HERO and on
 	_right.add_child(b)
 
 ## The card with everything about one fighter.
@@ -327,7 +333,8 @@ func info(id: String) -> void:
 	var b := UI.hbox(12)
 	b.alignment = BoxContainer.ALIGNMENT_CENTER
 	b.add_child(UI.button("Close", func(): Nav.close(o), "dark", 20, Vector2(150, 56)))
-	if Game.in_team(id): b.add_child(UI.button("Take Out", func(): Nav.close(o); take_out(id), "red", 20, Vector2(170, 56)))
+	if id == Game.HERO: b.add_child(UI.button("Fighter Page", func(): Nav.close(o); Nav.go("ui/fighter", {"id": id}), "red", 20, Vector2(190, 56)))
+	elif Game.in_team(id): b.add_child(UI.button("Take Out", func(): Nav.close(o); take_out(id), "red", 20, Vector2(170, 56)))
 	else: b.add_child(UI.button("Put In", func(): Nav.close(o); put_in(id), "red", 20, Vector2(170, 56)))
 	v.add_child(b)
 	Nav.open(o)
@@ -342,7 +349,7 @@ func place(id: String, row: int, lane: int) -> void:
 	fill.call_deferred() # after the drop has finished with the old nodes
 
 func put_in(id: String) -> void:
-	if Game.s.team.size() >= 5: Nav.toast("Five fighters are the most. Take one out, or drag onto the one to replace.", true)
+	if Game.partners() >= Game.PARTNERS: Nav.toast("Five partners are the most. Take one out, or drag onto the one to replace.", true)
 	else:
 		Game._place(id)
 		Sound.sfx("buff")
@@ -362,7 +369,7 @@ func _recommend() -> void:
 	pick = Game.s.team[0].id
 	Sound.sfx("buff")
 	fill()
-	Nav.toast("Strongest five that work well together")
+	Nav.toast("Strongest five partners who work well with Toma")
 
 func _box(title: String, wide := 700) -> VBoxContainer:
 	var o := UI.overlay(wide)
@@ -403,11 +410,11 @@ func _help() -> void:
 	var v := _box("How Formation works")
 	for x in ["Drag a portrait from the left onto a place. Drag a fighter onto another to swap them, or back to the left to take them out.",
 			"Tap any fighter to read about them.",
-			"You can bring five fighters: up to three in Support, three in Assault and one Vanguard.",
+			"Toma is you, so he is always in battle. Five partners fight beside him: up to three in Support, three in Assault and one Vanguard.",
 			"The Vanguard stands in front. Normal attacks can only reach the front-most column that is still standing.",
 			"A ★ beside a fighter means their role matches the column, which gives an extra bonus.",
 			"The number beside a fighter is their turn in the first round. Faster fighters go first.",
-			"Recommended picks a strong five that work well together."]: v.add_child(UI.para("•  " + x, 19))
+			"Recommended picks five strong partners who work well with Toma."]: v.add_child(UI.para("•  " + x, 19))
 
 func on_back() -> void:
 	if args.has("run") and args.run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": args.run.id, "elite": args.run.mode == "elite"})

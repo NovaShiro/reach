@@ -91,8 +91,8 @@ func _embers() -> void:
 	p.gravity = Vector2(0, -6)
 	p.initial_velocity_min = 50
 	p.initial_velocity_max = 110
-	p.scale_amount_min = 0.05
-	p.scale_amount_max = 0.16
+	p.scale_amount_min = 0.05 / Fx.SHARP
+	p.scale_amount_max = 0.16 / Fx.SHARP
 	p.texture = Db.tex("fx/glow")
 	p.color = Color("c890ff")
 	stage.add_child(p)

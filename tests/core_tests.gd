@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _spirits(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -697,7 +697,59 @@ func _vanguard() -> void:
 	ok(Game.put("akane", 0, 2) == "" and Game.at(0, 1) == "akane" and Game.s.team.size() == 5, "a second one swaps with the first")
 	for h in Db.heroes: Game.add_hero(h)
 	Game.recommend()
-	ok(Game.s.team.size() == 5 and Game.s.team.filter(func(t): return int(t.col) == 0).size() == 1, "recommended has one Vanguard")
+	ok(Game.s.team.size() == 6 and Game.in_team("toma") and Game.s.team.filter(func(t): return int(t.col) == 0).size() == 1, "recommended has Toma, five partners and one Vanguard")
+	ok(Game.remove("toma") != "" and Game.in_team("toma"), "Toma cannot be taken out")
+	var out: String = Db.heroes.keys().filter(func(h): return not Game.in_team(h))[0]
+	var his: Dictionary = Game.s.team.filter(func(t): return t.id == "toma")[0]
+	ok(Game.put(out, int(his.col), int(his.lane)) != "" and Game.in_team("toma"), "nobody takes his place")
+	var empty: Array = []
+	for c in [1, 2]: for l in 3: if Game.at(c, l) == "": empty = [c, l]
+	ok(empty.size() == 2 and Game.put(out, empty[0], empty[1]) != "" and Game.s.team.size() == 6, "a sixth partner is refused")
+	ok(Game.put("toma", empty[0], empty[1]) == "" and Game.at(empty[0], empty[1]) == "toma", "but he can be moved")
+	# a team of five from an older save, without him
+	Game.s.team = []
+	for h in ["daigo", "akane", "rin", "shiori", "suzune"]: Game._place(h)
+	Game.save()
+	Game.load_game(1)
+	ok(Game.s.team.size() == 6 and Game.in_team("toma") and Game.in_team("daigo") and Game.in_team("suzune"), "an older team of five gets Toma as its sixth")
+	var seen := {}
+	for t in Game.s.team: seen[Vector2i(int(t.col), int(t.lane))] = true
+	ok(seen.size() == 6, "everyone has a place of their own")
+
+func _reborn() -> void:
+	Game.new_game(1)
+	for h in ["hagane", "kagari", "pim"]: Game.add_hero(h)
+	ok(Game.can_reborn("toma") and Game.can_reborn("hagane") and Game.can_reborn("kagari") and not Game.can_reborn("pim") and not Game.can_reborn("daigo"), "Toma, LR and UR can be reincarnated")
+	Game.s.coins = 1000000
+	ok(Game.rebirth("toma") != "" and int(Game.s.coins) == 1000000, "not before level 60")
+	for i in 400: Game.gain_exp("toma", 5000)
+	ok(int(Game.s.heroes.toma.lv) == 60, "the first life ends at 60")
+	Game.s.coins = 49999
+	ok(Game.rebirth("toma") != "", "not without the coins")
+	Game.s.coins = 1000000
+	var hp: int = Game.stats("toma").hp
+	ok(Game.look("toma") == "toma" and Game.rebirth("toma") == "" and int(Game.s.coins) == 950000 and Game.look("toma") == "toma_2", "second life, new look")
+	ok(absf(float(Game.stats("toma").hp) / hp - 1.15) < 0.01, "15% stronger")
+	ok(Game.rebirth("toma") != "", "not again before level 100")
+	for i in 4000: Game.gain_exp("toma", 5000)
+	ok(int(Game.s.heroes.toma.lv) == 100, "the second life goes to 100")
+	ok(not Game.battle_team().any(func(c): return c.storm), "no lightning yet")
+	ok(Game.rebirth("toma") == "" and Game.look("toma") == "toma_3" and int(Game.s.coins) == 750000 and Game.rebirth("toma") != "", "last form")
+	ok(Game.battle_team().all(func(c): return c.storm), "and lightning around the whole team")
+	Game.save()
+	Game.load_game(1)
+	ok(Game.reborn("toma") == 2 and Game.cap("toma") == 100, "kept in the save")
+	for i in 4000: Game.gain_exp("daigo", 5000)
+	ok(int(Game.s.heroes.daigo.lv) == 60, "the others stop at 60")
+	Game.new_game(1)
+	Game.add_hero("hagane")
+	Game.s.heroes.hagane.merge({"lv": 100, "reborn": 2}, true)
+	Game._place("hagane")
+	ok(Game.battle_team().filter(func(c): return c.storm).size() == 1, "another fighter's lightning is their own")
+	for id in Db.heroes: if Game.can_reborn(id):
+		for k in [2, 3]:
+			var n := "%s_%d" % [id, k]
+			ok(Db.sheets.has(n + "_sheet") and Db.looks.has(n) and FileAccess.file_exists("res://assets/units/%s_full.webp.import" % n) and FileAccess.file_exists("res://assets/units/%s_face.webp.import" % n), n + " is painted")
 
 # Gold, login, funds, shards, stars and every event
 func _events() -> void:
@@ -844,8 +896,8 @@ func _progress() -> void:
 	ok(Game.s.heroes.daigo.gear.is_empty(), "sold gear is taken off")
 	Game.best_gear("toma")
 	Game.s.coins = 0; ok(Game.upgrade_skill("toma", "toma_1") != "", "no coins, no upgrade")
-	while Game.s.team.size() > 1: Game.remove(Game.s.team[0].id)
-	ok(Game.remove(Game.s.team[0].id) != "", "team never empty")
+	for h in Game.s.team.map(func(t): return t.id): Game.remove(h)
+	ok(Game.s.team.size() == 1 and Game.in_team("toma"), "team never empty")
 
 func series(f: Dictionary, n: int, par: int) -> Array:
 	var w := 0; var rd := 0; var al := 0; var sc := 0

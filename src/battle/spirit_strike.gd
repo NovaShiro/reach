@@ -16,9 +16,9 @@ static func play(b: Control, id: String, foes: Array, allies: Array) -> void:
 		"owari": await _bell(b, foes, f)
 
 # ---- building blocks ----
-static func piece(host: Node, n: String, p: Vector2, s: Vector2, glow := false) -> Sprite2D:
-	var x := Sprite2D.new()
-	x.texture = Db.tex("blades/strike_" + n)
+static func piece(host: Node, n: String, p: Vector2, s: Vector2, glow := false) -> Painted:
+	var x := Painted.new()
+	x.texture = Db.tex("grand" + n if n.begins_with("/") else "blades/strike_" + n)
 	x.position = p
 	x.scale = s
 	if glow:

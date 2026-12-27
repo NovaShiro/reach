@@ -1,5 +1,6 @@
 class_name Fx
 extends Node2D
+const SHARP := 2.0 # the effect pictures are painted this many times larger than the sizes written here
 ## Battle effects built from a handful of painted sprites.
 var _add := CanvasItemMaterial.new()
 
@@ -12,14 +13,14 @@ func spr(tex: String, p: Vector2, col: Color, from: Vector2, to: Vector2, dur: f
 	s.texture = Db.tex("fx/" + tex)
 	s.position = p
 	s.modulate = Color(col, 0.0)
-	s.scale = from
+	s.scale = from / SHARP
 	s.rotation = rot
 	if glow: s.material = _add
 	add_child(s)
 	var t := s.create_tween()
 	if delay > 0: t.tween_interval(delay)
 	t.tween_property(s, "modulate:a", col.a, dur * 0.12)
-	t.parallel().tween_property(s, "scale", to, dur).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	t.parallel().tween_property(s, "scale", to / SHARP, dur).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	t.parallel().tween_property(s, "rotation", rot + spin, dur)
 	t.parallel().tween_property(s, "modulate:a", 0.0, dur * 0.55).set_delay(dur * 0.45)
 	t.tween_callback(s.queue_free)
@@ -43,8 +44,8 @@ func burst(tex: String, p: Vector2, col: Color, n: int, speed: float, life: floa
 	c.initial_velocity_max = speed
 	c.damping_min = speed * 0.4
 	c.damping_max = speed * 0.8
-	c.scale_amount_min = sc * 0.4
-	c.scale_amount_max = sc
+	c.scale_amount_min = sc * 0.4 / SHARP
+	c.scale_amount_max = sc / SHARP
 	c.angle_max = 360.0 if not up else 0.0
 	var g := Gradient.new()
 	g.colors = PackedColorArray([col, Color(col, 0)])
@@ -139,6 +140,7 @@ func shoot(kind: String, from: Vector2, to: Vector2, tone: Color, size := 1.0) -
 		if tex == "moon": s.rotation = randf() * 6.0
 		var k := size * (0.62 - i * 0.08)
 		s.scale = one(0.9 * size) if i == 5 else (Vector2(k * d, k) if tex == "slash" else one(k))
+		s.scale /= SHARP
 		s.modulate = Color(tone if i > 0 else tone.lightened(0.6), 0.95 - i * 0.14)
 		add_child(s)
 		var t := s.create_tween()

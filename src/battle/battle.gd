@@ -52,6 +52,11 @@ var _zoom := 1.0
 var _cam_to := Vector2(0, 360)
 var _cam_zoom := 1.0
 var _base := 1.0
+# How much of the painting the resting camera shows: a little more than the field itself, so big effects have room.
+const HALF_W := 997.0
+const TOP := -67.0
+const LOW := 770.0
+const PAINT := 0.95 / 1.8 # the backgrounds are painted 1.8 times larger than their written size
 
 func _ready() -> void:
 	run = args.run
@@ -69,8 +74,8 @@ func _ready() -> void:
 	add_child(world)
 	var bg := Sprite2D.new()
 	bg.texture = Db.tex("bg/" + run.bg)
-	bg.scale = Vector2(0.8, 0.8)
-	bg.position = Vector2(0, 360)
+	bg.scale = Vector2(PAINT, PAINT)
+	bg.position = Vector2(0, 357)
 	world.add_child(bg)
 	dark = ColorRect.new()
 	dark.color = Color(0.03, 0, 0.06, 0)
@@ -96,11 +101,11 @@ func _ready() -> void:
 	if not args.has("demo"): _run()
 
 func _layout() -> void:
-	var z := maxf(size.x / 1680.0, size.y / 720.0)
+	var z := maxf(size.x / (HALF_W * 2), size.y / (LOW - TOP))
 	_base = z
 	world.scale = Vector2(z, z)
 	_spread = clampf(size.x / z / 2.0 / 500.0, 0.95, 1.4)
-	world.position = Vector2(size.x / 2, size.y - 720 * z)
+	world.position = Vector2(size.x / 2, size.y - LOW * z)
 
 func spot(u: Dictionary) -> Vector2:
 	var x: float = 138 + int(u.row) * 128 + (int(u.slot) - 1) * 42
@@ -249,7 +254,7 @@ func _timeline() -> void:
 	for i in range(maxi(turn_i, 0), mini(order.size(), maxi(turn_i, 0) + 9)):
 		var v := views[order[i]]
 		if v.dead: continue
-		var c := UI.card(v.u.id, 60 if i == turn_i else 46)
+		var c := UI.card(v.u.id, 60 if i == turn_i else 46, "", Callable(), false, v.u.look)
 		c.size_flags_vertical = SIZE_SHRINK_CENTER
 		c.self_modulate = Color(0.5, 0.85, 1.4) if v.u.side == 0 else Color(1.5, 0.5, 0.45)
 		line.add_child(c)
@@ -269,7 +274,7 @@ func _inspect(w: UnitView) -> void:
 	var o := UI.overlay(620)
 	var v: VBoxContainer = o.get_meta("body")
 	var h := UI.hbox(16)
-	h.add_child(UI.card(u.id, 110))
+	h.add_child(UI.card(u.id, 110, "", Callable(), false, u.look))
 	var t := UI.vbox(2)
 	t.add_child(UI.label("%s  Lv %d" % [u.name, u.lv], 26, UI.GOLD, true))
 	t.add_child(UI.label("Health %d of %d" % [w.state.hp, u.max_hp], 20))
@@ -532,6 +537,9 @@ func _begin_action(h: Dictionary) -> void:
 			_dir = way
 			v.sprite.scale.x = -absf(v.sprite.scale.x) # leap_home turns it back
 		_pop(v, "Bewildered!", Color("ff9ae0"), 24, -26)
+	if _big and Grand.has(h.id) and not foes.is_empty():
+		await Grand.play(self, h.id, v, foes.map(func(i): return views[i]))
+		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
 	if _swings and not foes.is_empty() and v.u.id != "gong" and (s.get("move", false) or (_big and _multi)):
@@ -749,7 +757,7 @@ func _shadows(v: UnitView, n: int) -> void:
 ## A see-through copy of a fighter that performs a swing of its own, then fades.
 func _echo(v: UnitView, p: Vector2, c: Color, side: float, k: float, life: float, move: String, host: Node2D = null) -> void:
 	if v == null or skipping: return
-	var e := UnitSprite.new(v.u.id)
+	var e := UnitSprite.new(v.u.look)
 	e.trail_color = c
 	e.scale = Vector2(absf(v.sprite.scale.x) * side, v.sprite.scale.y) * k
 	e.position = p
@@ -882,7 +890,7 @@ func cam(focus: Vector2, zoom: float) -> void:
 	_cam_zoom = zoom
 
 func cam_reset() -> void:
-	_cam_to = Vector2(0, 360)
+	_cam_to = Vector2(0, (TOP + LOW) / 2)
 	_cam_zoom = 1.0
 
 func _stack(d: Dictionary, k: int) -> int:
@@ -1021,9 +1029,9 @@ func _name_bar(u: Dictionary, text: String) -> void:
 		l.position.y = y
 		l.size = Vector2(size.x, 3)
 		o.add_child(l)
-	var full := ResourceLoader.exists("res://assets/units/%s_full.webp" % u.id)
-	var art := UI.pic("units/%s_%s" % [u.id, "full" if full else "face"], Vector2(420, 420) if full else Vector2(90, 90))
-	var at: Array = Db.heroes[u.id].get("face", []) if Db.heroes.has(u.id) else [] # where the face is in a god's wide portrait
+	var full := ResourceLoader.exists("res://assets/units/%s_full.webp" % u.look)
+	var art := UI.pic("units/%s_%s" % [u.look, "full" if full else "face"], Vector2(420, 420) if full else Vector2(90, 90))
+	var at: Array = Db.looks[u.look] if Db.looks.has(u.look) else Db.heroes[u.id].get("face", []) if Db.heroes.has(u.id) else [] # where the face is in a god's wide portrait
 	art.flip_h = not left and u.id != "kuro" and full
 	var x := size.x * (0.2 if left else 0.8)
 	var ay := h * 0.5 - 420 * float(FACE_Y.get(u.id, 0.13)) if full else -13.0
@@ -1131,9 +1139,9 @@ func _process(dt: float) -> void:
 	world.scale = Vector2(z, z)
 	var p := size / 2 - _cam * z
 	# Never show past the edge of the painting. At rest the ground sits on the bottom of the screen.
-	p.x = clampf(p.x, minf(size.x - 840 * z, size.x / 2), maxf(840 * z, size.x / 2))
-	p.y = clampf(p.y, size.y - 720 * z, maxf(size.y - 720 * z, 0.0))
-	if _cam_zoom == 1.0: p.y = lerpf(size.y - 720 * z, p.y, clampf((_zoom - 1.0) * 12.0, 0, 1))
+	p.x = clampf(p.x, minf(size.x - HALF_W * z, size.x / 2), maxf(HALF_W * z, size.x / 2))
+	p.y = clampf(p.y, size.y - LOW * z, maxf(size.y - LOW * z, -TOP * z))
+	if _cam_zoom == 1.0: p.y = lerpf(size.y - LOW * z, p.y, clampf((_zoom - 1.0) * 12.0, 0, 1))
 	world.position = p + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
 
 # ---------------- results ----------------

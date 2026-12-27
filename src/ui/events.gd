@@ -127,7 +127,7 @@ func _boss() -> void:
 	var c: Dictionary = Db.events.boss
 	_title("Boss of the Day", "One mighty fighter, %d rounds. The more damage you do, the more tokens you win. The first try each day also pays %d Gold." % [int(c.rounds), int(c.gold)])
 	var h := UI.hbox(16)
-	h.add_child(UI.card(id, 120, "Lv %d" % int(Events.boss_run().lv)))
+	h.add_child(UI.card(id, 120, "Lv %d" % int(Events.boss_run().lv), Callable(), false, id))
 	var v := UI.vbox(3)
 	v.add_child(UI.label(Db.unit_name(id), 25, UI.GOLD, true))
 	v.add_child(UI.label("Best today: %s damage" % UI.commas(int(Game.s.boss.best)), 19))

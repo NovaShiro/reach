@@ -16,6 +16,7 @@ var dead := false
 var tall := 200.0
 var aura: ColorRect
 var _aura: ShaderMaterial
+var storm: Array = [] # lightning behind and in front of the body
 var flare := 0.0 # extra aura while powering up, fades by itself
 var _power := 0.0
 var ghosting := false
@@ -30,14 +31,18 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	ring.texture = Db.tex("fx/ground")
 	ring.modulate = Color("5ac8ff") if u.side == 0 else Color("ff5a4a")
 	ring.modulate.a = 0.55
-	ring.scale = Vector2(0.44, 0.44) * maxf(1.0, u.scale * 0.95)
+	ring.scale = Vector2(0.44, 0.44) / Fx.SHARP * maxf(1.0, u.scale * 0.95)
 	add_child(ring)
 	_aura = Vfx.shade("aura", {"col": Db.TONE_COLOR[u.tone], "seed": randf(), "power": 0.0})
 	aura = Vfx.quad(_aura, Vector2(10, 10))
 	add_child(aura)
-	sprite = UnitSprite.new(u.id)
+	sprite = UnitSprite.new(u.look)
 	sprite.flip = u.side == 1 and Db.heroes.has(u.id) # fighters are drawn facing right
+	if u.storm:
+		storm = [Storm.half(true), Storm.half(false)]
+		add_child(storm[0])
 	add_child(sprite)
+	if u.storm: add_child(storm[1])
 	sprite.trail_color = Db.TONE_COLOR[u.tone].lightened(0.25)
 	hud = Node2D.new()
 	bars.add_child(hud)
@@ -90,6 +95,9 @@ func _process(d: float) -> void:
 	var want: float = 0.2 + 0.6 * state.energy / 100.0 if u.side == 0 else {"": 0.15, "elite": 0.6, "boss": 0.8}[u.rank]
 	_power = lerpf(_power, 0.0 if dead else minf(want + flare, 1.0), 1.0 - exp(-d * 9.0))
 	_aura.set_shader_parameter("power", _power)
+	for r in storm:
+		Storm.fit(r, sprite.position - Vector2(0, base_y), tall)
+		r.material.set_shader_parameter("power", 0.0 if dead else 0.85 + flare * 0.5)
 	aura.position = Vector2(-aura.size.x / 2, sprite.position.y - base_y - aura.size.y + 16)
 
 func chest() -> Vector2: return home + Vector2(0, -tall * 0.52)
@@ -208,7 +216,7 @@ func show_state(s: Dictionary, now := false) -> void:
 		var i := Sprite2D.new()
 		i.texture = Db.tex("icons/st_" + e[0])
 		i.centered = false
-		i.scale = Vector2(0.31, 0.31)
+		i.scale = Vector2.ONE * 22.3 / i.texture.get_width()
 		i.position = Vector2(x, 0)
 		icons.add_child(i)
 		var n := UI.label(str(e[1]), 13, Color.WHITE, false, 5)

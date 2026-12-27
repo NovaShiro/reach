@@ -128,7 +128,7 @@ static func scroll(inner: Control) -> ScrollContainer:
 	return s
 
 ## Portrait card. The face, element and level of one fighter or enemy.
-static func card(id: String, size: float, sub := "", cb := Callable(), picked := false) -> Button:
+static func card(id: String, size: float, sub := "", cb := Callable(), picked := false, look := "") -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(size, size)
 	for s in ["normal", "hover", "pressed", "focus", "disabled"]: b.add_theme_stylebox_override(s, box("slot", 4))
@@ -153,7 +153,7 @@ static func card(id: String, size: float, sub := "", cb := Callable(), picked :=
 	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip.add_child(g)
-	var f := rect(Db.face(id), clip.size)
+	var f := rect(Db.face(look if look != "" else Game.look(id)), clip.size)
 	clip.add_child(f)
 	var tone: String = Db.heroes[id].tone if hero else Db.enemies[id].tone
 	var ti := pic("icons/tone_" + tone, Vector2(size, size) * 0.3)

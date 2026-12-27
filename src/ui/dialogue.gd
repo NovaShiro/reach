@@ -66,7 +66,7 @@ func _next() -> void:
 	var who: String = lines[i][0]
 	if not _side.has(who): _side[who] = 0 if who == "toma" else (1 if not 1 in _side.values() or _side.has("toma") else 0)
 	var s: int = _side[who]
-	_arts[s].texture = Db.tex("units/%s_full" % who)
+	_arts[s].texture = Db.tex("units/%s_full" % Game.look(who))
 	for k in 2: _arts[k].create_tween().tween_property(_arts[k], "modulate", Color.WHITE if k == s else Color(0.4, 0.36, 0.46), 0.15)
 	_name.text = Db.unit_name(who)
 	_text.text = lines[i][1]

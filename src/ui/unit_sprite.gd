@@ -7,7 +7,10 @@ const TRAIL := 0.13 # seconds a trail lasts
 var sheet: Dictionary
 var tex: Texture2D
 var small := false
-var tex2: Texture2D # the most detailed fighters take two pages
+var pages: Array[Texture2D] = [] # detailed fighters take up to four
+var starts: Array = [] # the first frame of every page after the first
+var field := false
+var god := false # drawn from a wider sheet
 var anim := ""
 var flip := false
 var trail_color := Color.WHITE
@@ -25,9 +28,14 @@ var _pts: Array = [] # [inner, tip, age]
 func _init(id: String, kind := "sheet") -> void:
 	sheet = Db.sheets[id + "_" + kind]
 	tex = Db.tex("units/%s_%s" % [id, kind])
-	if sheet.has("split"): tex2 = Db.tex("units/%s_sheet2" % id)
+	pages = [tex]
+	starts = sheet.get("splits", [sheet.split] if sheet.has("split") else [])
+	for i in starts.size(): pages.append(Db.tex("units/%s_sheet%d" % [id, i + 2]))
+	field = kind == "field"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	small = kind == "sheet" and sheet.has("tip") and int(Db.heroes.get(id, {}).get("rarity", 0)) < 5
+	var form := id.get_slice("_", 0)
+	god = kind == "sheet" and (int(Db.heroes.get(form, {}).get("rarity", 0)) == 5 or id.ends_with("_3"))
+	small = kind == "sheet" and sheet.has("tip") and not god
 	if sheet.has("tip"):
 		_trail = Node2D.new()
 		var m := CanvasItemMaterial.new()
@@ -108,9 +116,9 @@ func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color,
 
 ## The gods' wide sheets are drawn at a smaller scale; this brings them back to everyone else's size.
 ## Sheets of the later fighters are stored a little smaller to keep the app light.
-func fit() -> float: return 220.18 / float(sheet.ppm) if small else (205.0 / float(sheet.ppm) if tex2 else 1.0)
+func fit() -> float: return (176.0 if field else 205.0 if god else 220.18 if small else float(sheet.ppm)) / float(sheet.ppm)
 
-func page() -> Texture2D: return tex2 if tex2 and frame >= int(sheet.split) else tex
+func page() -> Texture2D: return pages[starts.filter(func(n): return frame >= int(n)).size()]
 
 func height() -> float: return float(sheet.ppm) * 1.75
 
