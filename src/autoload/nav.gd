@@ -9,6 +9,7 @@ var name_now := ""
 var _layer: Control
 var _fade: ColorRect
 var _busy := false
+var _mood: ShaderMaterial
 
 func start(h: Control) -> void:
 	host = h
@@ -24,8 +25,25 @@ func start(h: Control) -> void:
 	_fade.z_index = 90
 	host.add_child(_fade)
 	UI.full(_fade)
+	var top := CanvasLayer.new()
+	top.layer = 100
+	host.add_child(top)
+	var dim := ColorRect.new()
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mood = ShaderMaterial.new()
+	_mood.shader = load("res://src/ui/mood.gdshader")
+	dim.material = _mood
+	top.add_child(dim)
+	UI.full(dim)
+	light()
 	get_window().size_changed.connect(_measure)
 	_measure()
+
+## Sets the dark light of the game for this screen, with the player's own brightness.
+func light() -> void:
+	_mood.set_shader_parameter("deep", 1.0 if name_now in ["battle/battle", "ui/town", "ui/title"] else 0.45)
+	_mood.set_shader_parameter("lift", (float(Game.setting("bright")) - 0.5) * 2.0)
+	_mood.set_shader_parameter("colour", (float(Game.setting("colour")) - 0.5) * 2.0)
 
 func _measure() -> void:
 	var win := Vector2(DisplayServer.window_get_size())
@@ -56,6 +74,7 @@ func go(n: String, args := {}) -> void:
 	UI.full(screen)
 	host.add_child(screen)
 	host.move_child(screen, 0)
+	light()
 	_busy = false
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	create_tween().tween_property(_fade, "color:a", 0.0, 0.22)

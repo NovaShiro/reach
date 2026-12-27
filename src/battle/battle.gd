@@ -537,8 +537,8 @@ func _begin_action(h: Dictionary) -> void:
 			_dir = way
 			v.sprite.scale.x = -absf(v.sprite.scale.x) # leap_home turns it back
 		_pop(v, "Bewildered!", Color("ff9ae0"), 24, -26)
-	if _big and Grand.has(h.id) and not foes.is_empty():
-		await Grand.play(self, h.id, v, foes.map(func(i): return views[i]))
+	if _big and Grand.has(h.id) and (Grand.blesses(h.id) or not foes.is_empty()):
+		await Grand.play(self, h.id, v, (h.targets if Grand.blesses(h.id) else foes).map(func(i): return views[i]))
 		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)

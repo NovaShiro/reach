@@ -4,7 +4,7 @@ func _ready() -> void:
 	add_child(o)
 	var v: VBoxContainer = o.get_meta("body")
 	v.add_child(UI.center(UI.label("Settings", 34, UI.GOLD, true)))
-	for d in [["Music", "music"], ["Sound effects", "sfx"]]:
+	for d in [["Music", "music"], ["Sound effects", "sfx"], ["Brightness", "bright"], ["Colour strength", "colour"]]:
 		var h := UI.hbox(20)
 		var l := UI.label(d[0], 23)
 		l.custom_minimum_size.x = 190
@@ -28,7 +28,7 @@ func _ready() -> void:
 		s.add_theme_stylebox_override("grabber_area_highlight", fill)
 		var kn := ImageTexture.create_from_image(_knob())
 		for k in ["grabber", "grabber_highlight"]: s.add_theme_icon_override(k, kn)
-		s.value_changed.connect(func(x): Game.set_setting(d[1], x); Sound.apply())
+		s.value_changed.connect(func(x): Game.set_setting(d[1], x); Sound.apply(); Nav.light())
 		s.drag_ended.connect(func(_c): Sound.sfx("coin"))
 		h.add_child(s)
 		v.add_child(h)
