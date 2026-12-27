@@ -1101,3 +1101,38 @@ func _cast(b: Control, src: UnitView, id: String, tg: Array) -> void:
 	for i in tg: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 5, "crit": false, "s": b.views[i].state})
 	await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
 	b.set_meta("done", true)
+
+## One LR fighter's normal attack and big skill with sound. STAGE=fighter, recorded with --write-movie; prints the first and last picture to keep.
+func show_skill() -> void:
+	RenderingServer.render_loop_enabled = true
+	wipe()
+	Game.new_game(0)
+	grow(13)
+	Game.set_setting("speed", 1)
+	Game.set_setting("music", 0.0)
+	Sound.apply()
+	var hero := OS.get_environment("STAGE")
+	Game.add_hero(hero)
+	var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
+	for t in Game.s.team: if int(t.col) == row and not Game.in_team(hero): t.id = hero
+	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5, "demo": true})
+	var b: Control = Nav.screen
+	await w(1.5)
+	var cv := CanvasLayer.new()
+	cv.layer = 90
+	add_child(cv)
+	cv.add_child(Kit.text(Db.heroes[hero].name, Vector2(0, 590), Vector2(1560, 60), 46, Color("ffe9c0"), HORIZONTAL_ALIGNMENT_RIGHT, Color("14060c"), true, 12))
+	cv.add_child(Kit.text(Db.skills[hero + "_u"].name, Vector2(0, 648), Vector2(1560, 36), 24, Color("d8c8b0"), HORIZONTAL_ALIGNMENT_RIGHT, Color("14060c"), false, 8))
+	var src: UnitView = b.views.filter(func(v): return v.u.id == hero and v.u.side == 0)[0]
+	var foes: Array = b.views.filter(func(v): return v.u.side == 1).map(func(v): return v.u.idx)
+	var first := Engine.get_process_frames()
+	await w(0.3)
+	for id in [hero + "_1", hero + "_u"]:
+		var tg := foes.slice(0, 1) if id.ends_with("_1") else foes
+		var ev := []
+		for i in tg: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": false, "s": b.views[i].state})
+		await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
+		await w(0.45)
+	await w(0.5)
+	print("BOT KEEP ", first, " ", Engine.get_process_frames())
+	get_tree().quit()
