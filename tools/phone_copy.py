@@ -1,0 +1,54 @@
+# Makes build/phone: a copy of the project with pictures sized for a phone screen, which is what the APK is built from.
+# The full-size art in assets/ is never touched. Only changed pictures are done again.
+# Battle sheets become 0.66 of full size: a fighter is then about 260 px tall, what a 1080p phone shows.
+import glob, json, os, re, shutil, subprocess
+from multiprocessing import Pool
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+K, OUT = 0.66, 'build/phone/'
+KEEP = ('icons', 'ui', 'menu', 'fx') # small crisp things stay exactly as they are
+S = json.load(open('data/sheets.json'))
+def sized(f):
+    m = re.match(r'assets/units/(.+_sheet)\d*\.webp$', f)
+    return bool(m) and 'tip' in S.get(m[1], {})
+def newer(a, b): return not os.path.exists(b) or os.path.getmtime(a) > os.path.getmtime(b)
+def one(f):
+    o = OUT + f
+    if newer(f, o):
+        os.makedirs(os.path.dirname(o), exist_ok=True)
+        if sized(f):
+            im = Image.open(f).convert('RGBa')
+            im = im.resize((round(im.width * K), round(im.height * K)), Image.LANCZOS).convert('RGBA')
+            # Transparency in steps of 8 of 255: cannot be seen, and it takes a quarter off the file.
+            im.putalpha(im.getchannel('A').point(lambda v: v if v == 255 else min(255, round(v / 8) * 8)))
+            im.save(o, lossless=True, method=1)
+        else: shutil.copy(f, o)
+    t = open(f + '.import').read()
+    if (sized(f) or not f.endswith('_sheet.webp')) and f.split('/')[1] not in KEEP:
+        t = re.sub(r'compress/mode=\d', 'compress/mode=1', t)
+        t = re.sub(r'compress/lossy_quality=\S+', 'compress/lossy_quality=' + ('0.84' if sized(f) else '0.9'), t)
+        if sized(f): t = re.sub(r'mipmaps/generate=\w+', 'mipmaps/generate=false', t) # already the size they are shown at
+    if os.path.exists(o + '.import') and re.findall(r'^(?:compress|mipmaps).*', open(o + '.import').read(), re.M) == re.findall(r'^(?:compress|mipmaps).*', t, re.M): return
+    open(o + '.import', 'w').write(t)
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    open('build/.gdignore', 'a').close()
+    rest = [f for f in subprocess.run(['git', 'ls-files', '-co', '--exclude-standard'], capture_output=True, text=True, check=True).stdout.split('\n')
+        if f and os.path.exists(f) and f.split('/')[0] not in ('tools', 'docs', '.gitignore', '.gitattributes') and not f.endswith(('.webp', '.webp.import'))]
+    for d, sub, names in os.walk(OUT):
+        if d == OUT and '.godot' in sub: sub.remove('.godot')
+        for n in names:
+            f = os.path.join(d, n)[len(OUT):]
+            if not f.endswith(('.webp', '.webp.import')) and f not in rest: os.remove(OUT + f)
+    for f in rest:
+        os.makedirs(os.path.dirname(OUT + f) or OUT, exist_ok=True)
+        if newer(f, OUT + f): shutil.copy2(f, OUT + f)
+    F = glob.glob('assets/**/*.webp', recursive=True)
+    for f in glob.glob(OUT + 'assets/**/*.webp', recursive=True):
+        if f[len(OUT):] not in F: os.remove(f); os.path.exists(f + '.import') and os.remove(f + '.import')
+    with Pool(4) as p: p.map(one, F, 4)
+    for k, v in S.items():
+        if not (k.endswith('_sheet') and 'tip' in v): continue
+        for a in ('py', 'ppm'): v[a] *= K
+        for a in ('fr', 'tip'): v[a] = [[round(x * K, 3) for x in q] for q in v[a]]
+    json.dump(S, open(OUT + 'data/sheets.json', 'w'))
