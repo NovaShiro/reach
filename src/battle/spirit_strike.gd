@@ -101,7 +101,7 @@ static func _ash(b: Control, foes: Array, f: Vector2) -> void:
 	t.parallel().tween_property(sun, "modulate:a", 0.0, 0.22)
 	t.tween_callback(sun.queue_free)
 	await b.wait(0.27)
-	Sound.sfx("heavy")
+	Sound.sfx("land_fire")
 	shock(b, f + Vector2(0, 8), 1300, c, 0.9)
 	shock(b, f + Vector2(0, 8), 800, Color("ffd060"), 0.6, true)
 	for v in foes:
@@ -146,7 +146,7 @@ static func _fangs(b: Control, foes: Array, f: Vector2) -> void:
 			t.tween_callback(s.queue_free))
 	await b.wait(1.4)
 	if b.skipping: return
-	Sound.sfx("heavy")
+	Sound.sfx("land_dark")
 	b._tone = Color("9a40ff")
 	shock(b, f + Vector2(0, 8), 1200, venom, 0.9)
 	for v in foes:
@@ -185,7 +185,7 @@ static func _drums(b: Control, foes: Array, f: Vector2) -> void:
 		if b.skipping: return
 		var v: UnitView = foes[i % foes.size()]
 		pulse.call()
-		Sound.sfx("heavy")
+		Sound.sfx("thunder")
 		bolt(b, v.home + Vector2(0, 6), gold if i % 2 == 0 else sea, 420, 0.34)
 		shock(b, v.home + Vector2(0, 8), 420, sea, 0.45)
 		b.fx.burst("spark", v.home + Vector2(0, -20), Color(1, 1, 0.7), 16, 620, 0.6, 0.45, 500)
@@ -194,7 +194,7 @@ static func _drums(b: Control, foes: Array, f: Vector2) -> void:
 	await b.wait(0.24)
 	if b.skipping: return
 	pulse.call()
-	Sound.sfx("ult")
+	Sound.sfx("land_thunder")
 	shock(b, f + Vector2(0, 8), 1400, sea, 1.0)
 	b._tone = sea
 	for v in foes:
@@ -210,7 +210,7 @@ static func _winter(b: Control, foes: Array, f: Vector2) -> void:
 	var ice := Color("80e0ff")
 	var row := foes.duplicate()
 	row.sort_custom(func(x, y): return x.home.x < y.home.x)
-	Sound.sfx("ice")
+	Sound.sfx("wind")
 	for i in 5: b._later(i * 0.12, func(): b.fx.burst("smoke", f + Vector2(-420, -160 + i * 30), Color(0.85, 0.96, 1, 0.4), 8, 520, 1.3, 1.5, 0, false, 120, false))
 	var all := []
 	var grow := func(host: Node, p: Vector2, k: float):
@@ -238,7 +238,7 @@ static func _winter(b: Control, foes: Array, f: Vector2) -> void:
 	for v in foes: b.fx.spr("glow", v.chest(), Color(0.6, 0.9, 1, 0.5), b.fx.one(1.4), b.fx.one(1.7), 0.6)
 	await b.wait(0.5) # stillness
 	if b.skipping: return
-	Sound.sfx("heavy")
+	Sound.sfx("land_ice")
 	for s in all:
 		var k: float = absf(s.scale.y)
 		b.fx.burst("shard", s.position + Vector2(0, -200 * k), Color(0.88, 0.98, 1), int(10 + 26 * k), 760, 1.0, 0.75, 700, false, 120 * k, false)
@@ -276,7 +276,7 @@ static func _moon(b: Control, foes: Array, allies: Array, f: Vector2) -> void:
 		await b.wait(0.17)
 	await b.wait(0.42) # nothing moves
 	if b.skipping: return
-	Sound.sfx("heavy")
+	Sound.sfx("land_cut")
 	for v in foes:
 		for j in 3: slash(b, v.chest() + Vector2(0, j * 18 - 18), Vector2(360, 150), randf_range(-1.0, 1.0), red, 0.5, 0.3)
 		b.fx.burst("spark", v.chest(), Color(1, 0.25, 0.25), 26, 680, 0.8, 0.5, 300)
@@ -302,7 +302,7 @@ static func _bell(b: Control, foes: Array, f: Vector2) -> void:
 	t.tween_property(hang, "position:y", f.y - 462, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(hang, "position:y", f.y - 482, 0.08)
 	t.tween_property(hang, "position:y", f.y - 462, 0.08)
-	Sound.sfx("dark")
+	Sound.sfx("fall")
 	await b.wait(0.42)
 	b.shake(20)
 	shock(b, f + Vector2(0, 8), 900, c, 0.7)
@@ -317,7 +317,7 @@ static func _bell(b: Control, foes: Array, f: Vector2) -> void:
 		sw.tween_property(hang, "rotation", 0.0, 0.18)
 		bell.modulate = Color(1.9, 1.7, 2.2)
 		bell.create_tween().tween_property(bell, "modulate", Color.WHITE, 0.3)
-		Sound.sfx("ult" if last else "heavy")
+		Sound.sfx("land_dark" if last else "bell", 0.03)
 		var heart := hang.position + Vector2(0, 260)
 		for j in (4 if last else 2): b.fx.spr("ring", heart, Color(0.85, 0.65, 1, 0.9), b.fx.one(0.2), b.fx.one(2.2 + i * 0.7), 0.7, 0, 0, j * 0.07)
 		shock(b, f + Vector2(0, 8), 800 + i * 300, c, 0.8)

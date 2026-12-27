@@ -16,7 +16,7 @@ var t := 0.0
 var glows: Array = []
 
 func _ready() -> void:
-	Sound.music("town")
+	Sound.music("market")
 	UI.backdrop(self, "bg/courtyard", 0.35)
 	var night := ColorRect.new()
 	night.color = Color(0.1, 0.03, 0.2, 0.55)

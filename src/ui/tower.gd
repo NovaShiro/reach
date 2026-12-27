@@ -5,7 +5,7 @@ var at := 1
 var low := 1 # lowest storey on screen
 
 func _ready() -> void:
-	Sound.music("town")
+	Sound.music("deep")
 	at = mini(int(Game.s.tower) + 1, 100)
 	low = clampi(at - 1, 1, 96)
 	open("places/tower")

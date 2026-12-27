@@ -116,7 +116,7 @@ func _join() -> void:
 	UI.confirm("%s %s?" % ["Call" if god else "Recruit", Db.heroes[id].name], "This costs %s Gold. You have %s." % [UI.commas(int(Db.events.god_price)), UI.commas(int(Game.s.gold))] if god else "This uses %d shards." % Events.need(id), "Yes", func():
 		var err := Events.recruit(id)
 		if err != "": Nav.toast(err, true); return
-		Sound.sfx("ult")
+		Sound.sfx("summon")
 		_fill()
 		Nav.open(Dialogue.new([[id, Db.heroes[id].lines[0]]]))
 		Nav.toast("%s joins you" % Db.heroes[id].name))

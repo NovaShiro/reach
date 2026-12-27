@@ -38,7 +38,7 @@ class Scene extends Control:
 
 func _ready() -> void:
 	id = args.get("id", Game.HERO)
-	Sound.music("town")
+	Sound.music("deep")
 	var c := ColorRect.new()
 	c.color = SKY
 	add_child(c)
@@ -147,7 +147,7 @@ func _ceremony() -> void:
 	t.tween_property(old, "modulate:a", 0.0, 0.25)
 	for i in 5:
 		t.tween_callback(func():
-			Sound.sfx("ice" if i < 4 else "break")
+			Sound.sfx("thunder")
 			SpiritStrike.light(o, "bolt", Rect2(foot.x + [-190, 180, -80, 100, 0][i] - size.y * 0.35, -20, size.y * 0.7, foot.y + 26), Color("8ac4ff"), 0.45))
 		t.tween_interval(0.16)
 	var white := ColorRect.new()
@@ -159,7 +159,7 @@ func _ceremony() -> void:
 	t.tween_callback(func():
 		art.modulate = Color.WHITE
 		if Game.reborn(id) == 2: Storm.wrap(box, art, 1.0)
-		Sound.sfx("level"))
+		Sound.sfx("summon"))
 	t.tween_property(white, "color:a", 0.0, 0.7)
 	t.tween_callback(func():
 		var n := Kit.text(NAMES[Game.reborn(id)], Vector2(0, 16), Vector2(size.x, 60), 46, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER, Color("0a0820"), true, 12)

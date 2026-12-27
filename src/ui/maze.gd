@@ -3,7 +3,7 @@ extends Place
 var args := {}
 
 func _ready() -> void:
-	Sound.music("town")
+	Sound.music("deep")
 	open("places/maze")
 	fill()
 

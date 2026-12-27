@@ -199,7 +199,7 @@ static func _every_blade(b: Control, v: UnitView, foes: Array) -> void:
 	v.ghosting = false
 	v.sprite.play("cast", 16.0, false)
 	# the blades rise out of the circle and swirl around him
-	Sound.sfx("ult")
+	Sound.sfx("blades")
 	var blades: Array = []
 	var turn := [0.0]
 	var c := v.home + Vector2(0, -150)
@@ -256,7 +256,7 @@ static func _every_blade(b: Control, v: UnitView, foes: Array) -> void:
 	if b.skipping: return
 	dust(b, f, wide, 6, 0.42, Color(0.92, 0.84, 0.82), 1.0)
 	# a dark ring opens in the sky, a thin line of light marks the place
-	Sound.sfx("dark")
+	Sound.sfx("fall")
 	b.cam(f + Vector2(-40 * d, -250), 0.98)
 	var sky: Vector2 = f + Vector2(10 * d, -470)
 	circle(b, sky, red, 0.62, 0.9)
@@ -277,7 +277,7 @@ static func _every_blade(b: Control, v: UnitView, foes: Array) -> void:
 	fall.tween_callback(great.queue_free)
 	await b.wait(0.2)
 	if b.skipping: return
-	Sound.sfx("heavy")
+	Sound.sfx("land_cut")
 	Sound.sfx("break")
 	crater(b, f + Vector2(0, 8), wide * 1.05, red)
 	column(b, f + Vector2(10 * d, 0), 420, red, 0.7)
@@ -318,8 +318,14 @@ static func _tell(b: Control, v: UnitView, foes: Array, o: Dictionary) -> void:
 	await b.wait(0.08)
 
 ## Everything that happens the moment the great blow lands.
+## What the final blow sounds like: its element, and lighter when only one enemy is struck.
+static func landing(o: Dictionary, foes: Array) -> String:
+	if o.get("great", "") == "wave" or o.get("piece", "") == "dragon": return "water"
+	if foes.size() == 1 and o.get("great", "") == "burst": return "heavy"
+	return {"fire": "land_fire", "fire_pillar": "land_fire", "ice": "land_ice", "rock": "land_rock", "dark": "land_dark", "spark": "land_light"}.get(o.burst, "land_cut")
+
 static func _land(b: Control, foes: Array, o: Dictionary, c: Color, f: Vector2, wide: float) -> void:
-	Sound.sfx("heavy")
+	Sound.sfx(landing(o, foes))
 	SpiritStrike.shock(b, f + Vector2(0, 8), wide * 1.7, c, 0.9)
 	if foes.size() > 1: SpiritStrike.shock(b, f + Vector2(0, 8), wide, c.lightened(0.6), 0.55, true)
 	if o.get("soil", false):
@@ -394,7 +400,7 @@ static func _cross(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 				t.tween_property(s, "position", to, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 				t.tween_callback(func():
 					x.flash()
-					if i % 3 == 0: Sound.sfx("slash")
+					if i % 3 == 0: Sound.sfx({"fx/shard": "ice", "fx/flame": "fire", "grand/rock_a": "rock"}.get(o.piece2, "wind"), 0.12, -5.0)
 					b.shake(6)
 					b.fx.impact(to, d, c, 0.7)
 					b.fx.burst("spark", to, c.lightened(0.4), 7, 460, 0.5, 0.45, 200))
@@ -451,7 +457,7 @@ static func _cross(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 			b.shake(12)
 			await b.wait(0.18) # drawn tight
 		"mirrors":
-			Sound.sfx("ice")
+			Sound.sfx("light")
 			for i in 6:
 				var a := TAU * i / 6 + 0.3
 				var p := f + Vector2(cos(a) * wide * 0.5, sin(a) * 60 - 20)
@@ -469,7 +475,7 @@ static func _cross(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 				var q := f + Vector2(cos(a + 2.4) * wide * 0.48, sin(a + 2.4) * 60 - 150)
 				b.fx.spr("beam", (p + q) / 2, c.lightened(0.4), Vector2(p.distance_to(q) / 64.0, 1.2), Vector2(p.distance_to(q) / 64.0, 0.05), 0.4, (q - p).angle())
 				foes[i % foes.size()].flash()
-				Sound.sfx("coin")
+				Sound.sfx("light", 0.15, -3.0)
 				b.shake(5)
 				await b.wait(0.06)
 		"still": # all light is drawn into one point, and there is no sound
@@ -483,7 +489,7 @@ static func _cross(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 
 static func _wave(b: Control, v: UnitView, foes: Array, c: Color, f: Vector2, wide: float, k: float) -> void:
 	var d: float = b._dir
-	Sound.sfx("ice")
+	Sound.sfx("water")
 	for i in 2:
 		var s := put(b.back if i == 0 else b.fx, "wave", Vector2(v.home.x - 120 * d, f.y + 20 + i * 40), Vector2.ZERO)
 		s.offset = Vector2(0, -430)
@@ -509,7 +515,7 @@ static func _great(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 	match str(o.great):
 		"fall":
 			var sky := f + Vector2(0, -470)
-			Sound.sfx("dark")
+			Sound.sfx("fall")
 			circle(b, sky, c, 0.6 * minf(1.0, k + 0.3), 0.8)
 			circle(b, f + Vector2(0, 6), c, minf(0.85, wide / 950.0), 0.6)
 			b.fx.spr("pillar", f + Vector2(0, -230), Color(c, 1), Vector2(0.02, 1.0), Vector2(0.14, 1.0), 0.6)
@@ -553,7 +559,7 @@ static func _great(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 			t.tween_property(s, "modulate:a", 0.0, 0.3)
 			t.tween_callback(s.queue_free)
 			Vfx.energy(b.back, v.home, Vector2(330, 480), c, 0.8, 0.8, 0.9)
-			Sound.sfx("ult")
+			Sound.sfx("swing")
 			if b._swings: v.swing("attack", 26.0)
 			await b.wait(0.4)
 			if b.skipping: return
@@ -593,7 +599,7 @@ static func _great(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 			var from: Vector2 = v.home + Vector2(-330 * d, -230)
 			var s := put(b.fx, o.piece, from, Vector2(k * d, k) * 0.4)
 			s.modulate.a = 0.0
-			Sound.sfx("ult")
+			Sound.sfx("roar" if o.piece != "eagle" else "wind")
 			var to: Vector2 = f + Vector2(-80 * d, -140)
 			var t := s.create_tween()
 			t.tween_property(s, "modulate:a", 1.0, 0.14)
@@ -615,7 +621,7 @@ static func _great(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 					b.fx.burst("spark", s.position, c.lightened(0.4), 8, 260, 0.7, 0.5, 60, false, 120))
 			await b.wait(0.76)
 		"tornado":
-			Sound.sfx("dark")
+			Sound.sfx("wind")
 			for i in 4: Vfx.energy(b.back if i % 2 == 0 else b.fx, f + Vector2((i - 1.5) * 40, 10), Vector2(wide * (0.42 + 0.12 * i), 620) * k, c if i % 2 == 0 else c.lightened(0.4), 1.5, 2.4 + i * 0.4, 0.95 if i % 2 == 0 else 0.45)
 			for i in 26:
 				b._later(i * 0.03, func():
@@ -640,7 +646,7 @@ static func _great(b: Control, v: UnitView, foes: Array, o: Dictionary, c: Color
 			var k2 := float(o.get("k2", 0.32))
 			circle(b, f + Vector2(0, -480), c, 0.7, 1.2)
 			if o.has("sky"): circle(b, f + Vector2(0, 6), c, minf(0.9, wide / 900.0), 1.2)
-			Sound.sfx("buff")
+			Sound.sfx("light")
 			await b.wait(0.3)
 			for i in n:
 				var x: UnitView = foes[i % foes.size()]

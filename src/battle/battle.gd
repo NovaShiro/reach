@@ -468,7 +468,7 @@ func _spirit_skill(id: String, foes: Array, allies: Array) -> void:
 				var w := Vfx.make(fx, "wave", from + Vector2(-i * 90, i * 24 - 30), c, 1.5 - i * 0.15, 1, 0.75)
 				w.create_tween().tween_property(w, "position", w.position + Vector2(980, 0), 0.75)
 			await wait(0.4)
-			Sound.sfx("heal")
+			Sound.sfx("water")
 			for v in allies:
 				Vfx.make(back, "lotus", v.home + Vector2(0, 6), Color("60d8ff"), 1.0, 1, 1.25)
 				fx.hit("heal", v.chest(), v.home, 1, c)

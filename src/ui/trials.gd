@@ -7,7 +7,7 @@ var at := ""
 var _lv := 5
 
 func _ready() -> void:
-	Sound.music("town")
+	Sound.music("deep")
 	_lv = int(Game.s.heroes.toma.lv)
 	open("places/trials")
 	fill()

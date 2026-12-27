@@ -4,7 +4,7 @@ var args := {}
 var page: Control
 
 func _ready() -> void:
-	Sound.music("town")
+	Sound.music("market")
 	page = Kit.scene(self, "places/shop")
 	Game.changed.connect(fill)
 	fill()

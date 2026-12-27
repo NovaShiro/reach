@@ -161,4 +161,4 @@ func gather(p: Vector2, foot: Vector2, tone: Color, dur: float) -> void:
 	spr("glow", p, Color(tone, 0.8), one(0.2), one(1.6), dur * 1.2)
 
 func sound(kind: String) -> String:
-	return {"slash": "slash", "slash_big": "heavy", "fire": "fire", "fire_pillar": "fire", "ice": "ice", "ice_storm": "ice", "dark": "dark", "rock": "rock", "heal": "heal", "buff": "buff", "spark": "coin", "charge": "ult"}.get(kind, "hit")
+	return {"slash": "slash", "slash_big": "heavy", "fire": "fire", "fire_pillar": "fire", "ice": "ice", "ice_storm": "ice", "dark": "dark", "rock": "rock", "heal": "heal", "buff": "buff", "spark": "light", "charge": "ult"}.get(kind, "hit")

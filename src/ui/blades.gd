@@ -12,7 +12,7 @@ var swords := {}
 var t := 0.0
 
 func _ready() -> void:
-	Sound.music("town")
+	Sound.music("deep")
 	var ink := ColorRect.new()
 	ink.color = Color("0a0610")
 	ink.mouse_filter = MOUSE_FILTER_IGNORE
