@@ -17,7 +17,7 @@ for(const f of ROSTER){const r={R:0,SR:1,SSR:2,UR:3}[f.rarity],b=f.robe,w=f.weap
 // The first heroes, dressed up to their new rank.
 const RANKS={toma:'SSR',akane:'SSR',shiori:'SSR',tsubame:'SSR',ayame:'SSR',suzune:'SR',daigo:'SR',minato:'SR',goro:'SR',rin:'UR',mitsuha:'UR'};for(const k in RANKS)CAST[k].rank=RANKS[k];
 CAST.minato.st='pole';CAST.rin.st='pole';CAST.tsubame.dual=true;CAST.toma.weapon.glow='#ff9a48';CAST.akane.robe.gem='#ff5a2a';
-Object.assign(CAST.toma,{st:'bell',hair:'#d8602c',hairS:'#7c2020',hairT:'#ffb050',weapon:{t:'katana',lb:1.06,clean:1,crack:1,tsuba:'bell',trim:'#d0a048',grip:'#7c1a20',glow:'#ff8a30'},
+Object.assign(CAST.toma,{st:'bell',hair:'#d8602c',hairS:'#7c2020',hairT:'#ffb050',weapon:{t:'katana',lb:1.06,clean:1,crack:1,trim:'#d0a048',grip:'#7c1a20',glow:'#ff8a30'},
  lux:{crest:'bell',acc:'#c89a48',band:'#6c1420',band2:'#1c0a10',gem:'#ff8a30',pearl:'#e8dcc8',rim:'#e08850',metals:[]},
  bell:{lacquer:'#2a2630',lacquer2:'#6a1a20',lining:'#4a1a14',trim:'#241c26',rope:'#c0a884',wrap:'#d0c4b0',wrap2:'#1c1820',burn:'#b8441c',stitch:'#5c2a22',flame:'#c8601c',fire:'#ff8a30'}});
 Object.assign(CAST.toma.robe,{main:'#221e2a',inner:'#d8ccb8',skirt:'#262230',skFade:'#4a1822',sash:'#b02a28',coat:'#9c2028',coatFade:'#400c18',short:0});
@@ -29,3 +29,4 @@ CAST.ayame.x=[{t:'orbit',k:'petal',c:'#7ab8ff',n:8},{t:'cape',c:'#3a5ca8',f:'#e8
 CAST.rin.x=[{t:'circlet',c:'#c8b0f0',g:'#d080ff'},{t:'halo',k:'moon',g:'#c890ff',r:.5},{t:'cape',c:'#1a1030',star:'#6a2f9a',e:'#b89af0',l:.7},{t:'bigpad',c:'#b89af0',c2:'#3a2458',g:'#d080ff',l:.24,n:3},{t:'orbit',k:'flame',n:5,g:'#b060ff'},{t:'mane',l:1.1}];
 CAST.mitsuha.x=[{t:'wings',k:'moth',c:'#6a58a8',c2:'#a04c78',g:'#ffc070',s:.95},{t:'halo',k:'ring',g:'#ffb45a',r:.5},{t:'orbit',k:'orb',n:5,g:'#ffb45a',s:.7},{t:'greaves',c:'#ffb45a',g:'#fff0c8'},{t:'mane',l:1.1}];
 for(const k in CAST)if(CAST[k].dual&&CAST[k].st==='sword')CAST[k].st='twin';
+for(const k in CAST){const w=CAST[k].weapon;if(w&&w.t==='katana'&&!CAST[k].lux&&!w.clean)w.clean=1}
