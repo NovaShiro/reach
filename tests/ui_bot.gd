@@ -86,6 +86,7 @@ func grow(lv: int) -> void:
 func check(what: String, good: bool) -> void: print("ok   " if good else "FAIL ", what)
 func menus() -> void:
 	wipe()
+	Save.erase(0)
 	await w(1.0)
 	await press("New Game")
 	await press("Start")
@@ -93,6 +94,7 @@ func menus() -> void:
 	await press("Skip")
 	await w(0.6)
 	grow(10)
+	Game.add_hero("goro")
 	await Nav.go("ui/town")
 	await w(0.7)
 	await shot("04_town")
@@ -159,8 +161,12 @@ func menus2() -> void:
 	await press("Enhance")
 	check("enhance spends", int(Game.s.coins) < up0)
 	await Nav.go("ui/town")
+	await w(0.5)
+	await shot("07c_town")
+	print("BOT at ", Nav.name_now, " ", find("Adventure").get_global_rect(), " ", Nav.overlays.size())
 	await press("Adventure")
 	await w(0.4)
+	print("BOT now ", Nav.name_now)
 	await press("Show Elite")
 	check("elite view", Nav.screen.elite)
 	await press("close")
@@ -172,7 +178,7 @@ func menus2() -> void:
 	await w(0.6)
 	check("back returns to trials", Nav.name_now == "ui/trials")
 	await press("close")
-	for x in ["Events", "Shop", "Spirit Blades", "Pets"]:
+	for x in ["Events", "Shop", "Blades", "Pets"]:
 		await press(x)
 		await w(0.3)
 		check("opens " + x, Nav.name_now != "ui/town")
@@ -763,7 +769,7 @@ func arena2() -> void:
 	await w(0.4)
 	await shot("a9_tower")
 	await press("▲")
-	await press("floor12")
+	await press("floor14")
 	await shot("b0_tower")
 	print("BOT DONE")
 

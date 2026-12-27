@@ -21,6 +21,12 @@ static func scene(host: Control, n: String) -> Control:
 	host.add_child(ink)
 	UI.full(ink)
 	var pic := UI.rect(Db.tex(n), Vector2(2000, 900), TextureRect.STRETCH_SCALE)
+	# On squarish tablets the picture ends above and below the page; a dim, larger copy fills the rest.
+	var far := UI.rect(pic.texture, Vector2.ZERO, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	far.modulate = Color(0.32, 0.3, 0.36)
+	host.add_child(far)
+	UI.full(far)
+	pic.draw.connect(func(): if far.texture != pic.texture: far.texture = pic.texture)
 	host.add_child(pic)
 	var page := Control.new()
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,8 +39,7 @@ static func scene(host: Control, n: String) -> Control:
 		page.scale = Vector2(k, k)
 		page.position = Vector2(Nav.pad.x + (w - 1600 * k) / 2, (host.size.y - 720 * k) / 2)
 		var c := page.position + Vector2(800, 360) * k
-		var need := maxf(k, maxf(maxf(c.x, host.size.x - c.x) / 1000.0, maxf(c.y, host.size.y - c.y) / 450.0))
-		pic.size = Vector2(2000, 900) * need
+		pic.size = Vector2(2000, 900) * k
 		pic.position = c - pic.size / 2
 	host.resized.connect(place)
 	Nav.resized.connect(place)
