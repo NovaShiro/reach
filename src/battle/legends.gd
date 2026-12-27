@@ -133,71 +133,63 @@ static func double(b: Control, v: UnitView, p: Vector2, c: Color) -> UnitSprite:
 	return e
 
 # ---- Asahiko: Daybreak Verdict ----
-## A supernova. He leaps, and every light on the field runs to the tip of his blade until it is a sun.
-## He throws it: it shrinks as it flies, hangs over the enemy as a single point, pulls them in, and dies.
+## A supernova. He leaps and points, and a spark appears right above the enemy. Every light on the field runs into it: it grows, and grows,
+## and the larger it is the harder it pulls them in, until it cannot hold itself any longer.
 static func _supernova(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
 	var gold := Color("ff9a2c")
 	var d: float = b._dir
+	var core := f + Vector2(0, -270)
 	veil(b, Color("05020c"), 0.72)
-	b.cam(v.home + Vector2(150 * d, -260), 0.99)
+	b.cam(core.lerp(v.home, 0.3) + Vector2(0, 70), 1.0)
 	Sound.sfx("swing")
 	b.fx.dust(v.home, d)
 	v._stop()
 	v.sprite.play("cast", 11.0, false)
 	v._mv = v.create_tween()
 	v._mv.tween_property(v.sprite, "position:y", v.base_y - 100, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	v._mv.tween_property(v.sprite, "position:y", v.base_y - 118, 1.1)
-	await b.wait(0.2)
+	v._mv.tween_property(v.sprite, "position:y", v.base_y - 118, 2.2)
+	await b.wait(0.3)
 	if b.skipping: return
 	Sound.sfx("light")
-	var seat := v.home + Vector2(80 * d, -400)
-	for i in 44: # the light of the whole field
-		var from := Vector2(randf_range(-900, 900), randf_range(200, 640))
-		soon(b, i * 0.013, func():
-			var way := seat - from
-			var s: Sprite2D = b.fx.spr("beam", from, Color(1, 0.8, 0.45, 0.95), Vector2(1.6, 0.16), Vector2(3.4, 0.05), 0.42, way.angle())
-			s.create_tween().tween_property(s, "position", seat, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
-	var sun := light(b.fx, "star", seat, Vector2(560, 560), gold, 6.0)
+	b.fx.spr("spark", core, Color(1, 0.95, 0.8), b.fx.one(0.2), b.fx.one(2.6), 0.4, 0, 1.0)
+	var grow := 1.75
+	var sun := light(b.back, "star", core, Vector2(920, 920), gold, 6.0)
 	sun.scale = Vector2.ZERO
-	var t := sun.create_tween()
-	t.tween_property(sun, "scale", Vector2.ONE * 0.92, 0.8).from(Vector2.ONE * 0.02).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await b.wait(0.86)
-	if b.skipping: return
-	# thrown: large and slow at first, then a falling point
-	Sound.sfx("fall")
-	v.sprite.play("attack", 30.0, false)
-	var core := f + Vector2(0, -185)
-	b.cam(core + Vector2(-60 * d, -10), 1.06)
-	var from2: Vector2 = sun.position
-	t = sun.create_tween()
-	t.tween_method(func(q: float):
-		sun.position = from2.lerp(core - sun.size / 2, q) + Vector2(0, -90.0 * sin(q * PI))
-		sun.scale = Vector2.ONE * lerpf(0.92, 0.07, q), 0.0, 1.0, 0.46).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	for i in 9: soon(b, 0.05 + i * 0.045, func(): b.fx.burst("spark", sun.position + sun.size / 2, Color(1, 0.75, 0.35), 8, 240, 0.8, 0.45, 60, false, 40))
-	await b.wait(0.48)
-	if b.skipping: return
-	# the fall inward: everything leans towards that point, and the sound goes
-	Sound.hush(0.4)
-	for x: UnitView in foes:
+	var beat := [0.0]
+	sun.create_tween().tween_method(func(q: float): # it swells in pulses, each larger than the last
+		sun.scale = Vector2.ONE * (0.05 + 0.95 * pow(q, 1.5)) * (1.0 + 0.07 * sin(q * q * 46.0))
+		if b.skipping or q - beat[0] < 0.17 - 0.09 * q: return
+		beat[0] = q
+		b.shake(2.0 + 9.0 * q)
+		b.fx.spr("ring", core, Color(1, 0.8, 0.5, 0.85), b.fx.one(3.0 + 3.6 * q), b.fx.one(0.2 + q), 0.42), 0.0, 1.0, grow)
+	for i in 80: # the light of the whole field, more and more of it
+		var a := randf() * TAU
+		var from := core + Vector2(cos(a), sin(a) * 0.6) * randf_range(380, 900)
+		soon(b, grow * 0.9 * pow(i / 80.0, 0.7), func():
+			var s: Sprite2D = b.fx.spr("beam", from, Color(1, 0.8, 0.45, 0.95), Vector2(1.6, 0.16), Vector2(3.4, 0.05), 0.4, (core - from).angle())
+			s.create_tween().tween_property(s, "position", core, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
+	for i in 3: soon(b, 0.35 + i * 0.5, func(): Sound.sfx("dark", 0.0, -9.0 + 4.0 * i))
+	for x: UnitView in foes: # held at first, then dragged, then off their feet
 		x._stop()
 		x._mv = x.create_tween()
-		x._mv.tween_property(x, "position", x.home.lerp(f, 0.42), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		x._mv.parallel().tween_property(x.sprite, "position:y", x.base_y - 46, 0.4)
-		x._mv.parallel().tween_property(x.sprite, "rotation", signf(f.x - x.home.x) * 0.3, 0.4)
-	for i in 6: b.fx.spr("ring", core, Color(1, 0.8, 0.5, 0.9), b.fx.one(5.4 - i * 0.6), b.fx.one(0.03), 0.42, 0, 0, i * 0.03)
-	for i in 30:
-		var a := randf() * TAU
-		var p := core + Vector2(cos(a), sin(a) * 0.7) * randf_range(260, 560)
-		var s: Sprite2D = b.fx.spr("beam", p, Color(1, 0.86, 0.6), Vector2(2.2, 0.12), Vector2(0.6, 0.05), 0.36, (core - p).angle(), 0, randf() * 0.1)
-		s.create_tween().tween_property(s, "position", core, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	t = sun.create_tween()
-	t.tween_property(sun, "scale", Vector2.ONE * 0.012, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		x._mv.tween_method(func(q: float):
+			var k := q * q
+			x.position = x.home.lerp(f, 0.55 * k) + Vector2(sin(q * 70.0) * 3.0 * q, 0)
+			x.sprite.position.y = x.base_y - 95.0 * k * q
+			x.sprite.rotation = signf(f.x - x.home.x) * 0.34 * k, 0.0, 1.0, grow)
+	await b.wait(grow)
+	if b.skipping: return
+	Sound.hush(0.25) # full: for one breath it holds, white
+	v.sprite.play("attack", 34.0, false)
+	var t := sun.create_tween()
+	t.tween_property(sun, "scale", Vector2.ONE * 0.8, 0.13).set_ease(Tween.EASE_OUT)
+	t.tween_property(sun, "scale", Vector2.ONE * 1.3, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(sun.queue_free)
-	await b.wait(0.46)
+	await b.wait(0.21)
 	if b.skipping: return
 	Sound.sfx("land_fire")
 	Sound.sfx("break")
-	b.cam(core + Vector2(-90 * d, 30), 0.98)
+	b.cam(core + Vector2(-90 * d, 100), 0.98)
 	b.shake(34)
 	blink(b, Color(1, 0.96, 0.86), 0.92, 0.3)
 	light(b.back, "nova", core, Vector2(1900, 1500), gold, 1.7)
