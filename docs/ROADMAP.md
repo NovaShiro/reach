@@ -62,6 +62,6 @@ The reincarnation aura is new: a few clean ribbons and shooting stars that circl
 Not tried on a real phone.
 
 ## 0.11.0
-Gouen, King of the First Forge: the eleventh LR fighter and the 61st in all. A heavy armoured boxer built in a new armour module (tools/models/forge.js) with his own fighting style (`forge` in poses.js), two reincarnated forms, an aura of forge heat that streams from his shoulders, and glowing ground. No weapon. Big skill Kingfall (src/battle/legends.gd): he charges, kicks the whole enemy team into the air, jumps after them and drives them into the ground with both fists. Two new teamwork pairs, with Hagane and with Akane.
+Gouen, King of the First Forge: the eleventh LR fighter and the 61st in all. A heavy armoured boxer built in a new armour module (tools/models/forge.js) with his own fighting style (`forge` in poses.js), two reincarnated forms and glowing ground under his feet. No weapon. Big skill Kingfall (src/battle/legends.gd): he charges, kicks the whole enemy team into the air, jumps after them and drives them into the ground with both fists. Two new teamwork pairs, with Hagane and with Akane.
 The character renderer now frees each frame's geometry, so a fighter sheet needs 1.5 GB of memory instead of 6. In the phone copy the walkers of the town are stored at 3/4 size, still above what any phone shows.
 Not tried on a real phone.

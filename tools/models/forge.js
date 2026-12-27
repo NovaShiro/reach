@@ -107,38 +107,7 @@ export function forge(o,G,J,wq,H){const{T,V,L,mem,cv2,ctex,put,glow,loft,ring,tu
  P(HM,new T.TorusGeometry(.020,.0082,8,20).rotateX(PI/2).translate(.0,-.24,.225),gold,.0016);
  // mane down the back
  for(let i=0;i<13;i++){const u=(i-6)/6,p0=V(u*.10,.115-.03*Math.abs(u),-.075+.06*Math.abs(u)).applyMatrix4(HM),bk=Z.clone().multiplyScalar(-1),l=.46+.05*S(i*2.6);const pts=[p0,p0.clone().addScaledVector(bk,.075).addScaledVector(X,u*.05).add(V(0,-.06,0)),p0.clone().addScaledVector(bk,.13+.02*wv(i)).addScaledVector(X,u*.10).add(V(0,-l*.5,0)),p0.clone().addScaledVector(bk,.17+.04*wv(i+1)).addScaledVector(X,u*.12).add(V(0,-l,0))];put(G,taper(pts,t=>.036*(t<.12?.55+t*3.7:Math.pow(1-(t-.12)/.88,.62)),12,4,.62),i%2?hr:hr2,.003)}
- // ---- an aura of forge heat streams from his shoulders and trails behind him where a king would wear a cape.
- // No cloth and no weight: see-through tongues that tear apart into wisps. The noise repeats, so the loop has no seam.
  const pw=o.pow||0,th=(o.t||0)*2*PI,gy=Math.min(J.leftFoot.y,J.rightFoot.y)-.088;
- {const raw=c=>{const q=new T.Color(c).convertLinearToSRGB();return new T.Vector3(q.r,q.g,q.b)},fl=K.flow||1,sway=o.sway||0,bk=Z.clone().negate().setY(Z.y*-.2).normalize(),up=V(0,1,0);
-  const FS=`varying vec2 q;uniform float t,seed,gain;uniform vec3 c0,c1,c2,c3;
-   float h(vec2 p,vec2 r){p=mod(p,r);return fract(sin(dot(p+seed,vec2(127.1,311.7)))*43758.5453);}
-   float n(vec2 p,vec2 r){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i,r),h(i+vec2(1,0),r),f.x),mix(h(i+vec2(0,1),r),h(i+vec2(1,1),r),f.x),f.y);}
-   void main(){float u=q.x,v=q.y,e=abs(u*2.-1.);
-    float w=n(vec2(u*5.,v*2.-t*2.),vec2(99.,2.))-.5;                        // the whole stream bends
-    float x=u+w*.16*v;
-    float a=n(vec2(x*11.,v*2.6-t*4.),vec2(99.,4.)),b=n(vec2(x*25.+3.,v*5.-t*8.),vec2(99.,8.)),d=n(vec2(x*52.,v*4.-t*8.),vec2(99.,8.));
-    float f=a*.56+b*.29+d*.15;
-    float body=1.-pow(v,1.5)*.68-pow(e,4.)*.42;                            // thick at the shoulders, torn at the end
-    float m=f*.78+body*.62-.50;
-    float k=smoothstep(.0,.13,m);
-    if(k<.01)discard;
-    float s=smoothstep(.10,.13,m)*.5+smoothstep(.22,.25,m)*.5;               // drawn in clear steps, like the rest of him
-    float hot=smoothstep(.41,.44,m+.10*(1.-v)-.06);
-    vec3 c=mix(c0,c1,smoothstep(.05,.09,m));c=mix(c,c2,s*(1.-v*.55));c=mix(c,c3,hot*(1.-v)*.9);
-    float al=k*mix(.86,.30,v)*(.55+.45*s)*gain*smoothstep(0.,.05,v);
-    gl_FragColor=vec4(c,al);}`;
-  const veil=(at2,seed,gain,NC=56,NR=36)=>{const ps=[],uv=[],ix=[];for(let j=0;j<=NR;j++)for(let i=0;i<=NC;i++){const q=at2(i/NC*2-1,j/NR);ps.push(q.x,q.y,q.z);uv.push(i/NC,j/NR);if(i<NC&&j<NR){const e=j*(NC+1)+i;ix.push(e,e+1,e+NC+1,e+1,e+NC+2,e+NC+1)}}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
-   const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{t:{value:(o.t||0)%1},seed:{value:seed},gain:{value:gain},c0:{value:raw(shade(K.ember,-.62))},c1:{value:raw(K.ember)},c2:{value:raw(shade(K.fire,-.10))},c3:{value:raw(K.hot)}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FS}));m.layers.enable(1);G.add(m)};
-  // trailing: off both shoulders, back and down, and lifting again at the end as if there were always wind
-  const trail=(r0,w1,len,far,ph)=>(u,t)=>{const a=u*(1.42-.25*t),w=L(sh*1.12+r0*.4,w1*fl,Math.pow(t,.75)),q=at(1.0).addScaledVector(X,S(a)*w).addScaledVector(bk,C(a)*L(.17+r0,.30,t)+far*fl*(.35*t+.65*t*t)*(1+.6*sway)+.07*wv(u*3-t*6+ph)*t);return q.addScaledVector(up,.10*C(a)*(1-t)+.03-len*fl*(t-.24*t*t*t)+.055*wv(t*5+u*2+ph)*t)};
-  veil(trail(.05,.86,1.20,1.05,0),3.1,.72);veil(trail(.0,.68,1.42,.72,2.2),8.7,.92);
-  // and a little of it rises from the shoulders themselves; in his later forms it stands up like a second crown
-  const rise=(h,w)=>(u,t)=>at(.98).addScaledVector(X,u*sh*(1.05+w*t)).addScaledVector(bk,.10+.05*(1-u*u)+.22*t).addScaledVector(up,.05-.10*u*u+t*h*(1-.35*u*u)*(1+.4*pw)+.02*wv(u*4+t*4));
-  if(K.mantle)veil(rise([.58,.92][K.mantle-1],[.25,.45][K.mantle-1]),5.3,.85);
-  for(let i=0;i<14;i++){const u=((i*.618)%1+(o.t||0))%1,q=trail(.03,.6,1.25,.55,1)(S(i*2.7)*.9,.12+.88*u);Gl(new T.Matrix4(),diamond(q.add(V(.03*S(u*9+i),.05,0)),(.0085+.004*S(i))*S(PI*u)+.0004,1.8),i%3?fire:hot)}
- }
  // ---- the ground under him never cooled: cracks full of fire, slabs pushed up at the edge
  if(!o.air){const c0=V((J.leftFoot.x+J.rightFoot.x)/2,gy,(J.leftFoot.z+J.rightFoot.z)/2),gp=(a,r)=>c0.clone().add(V(S(a)*r,.004,C(a)*r)),gr=1+.22*pw;
   for(let i=0;i<13;i++){const a=i/13*2*PI+.2,l=(.52+.24*S(i*4.7))*gr,pts=[0,.25,.5,.75,1].map((u,j)=>gp(a+.16*S(i*3.1+j*2.4)*(j>0?1:0),.07+u*l)),flat2=(pts,w,c)=>Gl(new T.Matrix4(),taper(pts,t=>w*(1-t*.9),6,3,.25),c);flat2(pts,.0135+.003*S(th+i),fire);flat2(pts.slice(0,4).map(v=>v.clone().add(V(0,.004,0))),.0055,hot);
