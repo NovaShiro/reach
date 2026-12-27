@@ -4,8 +4,9 @@ const NPC := {"suzune": Vector2(1090, 400), "daigo": Vector2(720, 640), "shiori"
 const BRIDGE := Vector2(1840, 400)
 const SOLID := [[Vector2(930, 335), 210.0], [Vector2(230, 700), 60.0], [Vector2(2130, 800), 60.0], [Vector2(1290, 1010), 40.0], [Vector2(730, 860), 40.0], [Vector2(1720, 640), 40.0]]
 ## Everything that has nothing to do with fighting lives top left, under the currencies: picture, name, page. New ones go into this list.
-const TABS := [["quests", "Quests", "quests"], ["events", "Events", "events"], ["recruit", "Recruit", "recruit"], ["shop", "Shop", "shop"]]
+const TABS := [["bag", "Inventory", "bag"], ["quests", "Quests", "quests"], ["events", "Events", "events"], ["recruit", "Recruit", "recruit"], ["shop", "Shop", "shop"]]
 const FIGHT := [["fighters", "Fighters", "fighter"], ["blades", "Blades", "blades"], ["pets", "Pets", "companions"], ["formation", "Formation", "team"], ["trials", "Trials", "trials"], ["adventure", "Adventure", "map"]]
+const Bag := preload("res://src/ui/bag.gd")
 var args := {}
 var tabs: HBoxContainer
 var fold: Button
@@ -155,7 +156,7 @@ func _tabs() -> Control:
 	for x in TABS:
 		var b := UI.icon_button("places/go_" + x[0], x[1], func(): Nav.go("ui/" + x[2]), 78)
 		tabs.add_child(b)
-		if (x[0] == "events" and Events.waiting()) or (x[0] == "quests" and Quests.waiting()): b.add_child(Dot.new(Vector2(70, 8)))
+		if (x[0] == "events" and Events.waiting()) or (x[0] == "quests" and Quests.waiting()) or (x[0] == "bag" and Bag.waiting()): b.add_child(Dot.new(Vector2(70, 8)))
 	fold = Button.new()
 	fold.custom_minimum_size = Vector2(52, 78)
 	fold.set_meta("word", "fold tabs")
@@ -166,7 +167,7 @@ func _tabs() -> Control:
 		fold.draw_arc(m, 19, 0, TAU, 48, Color("d8a94a"), 2.5, true)
 		var d := -1.0 if tabs.visible else 1.0
 		fold.draw_polyline([m + Vector2(-4 * d, -8), m + Vector2(4.5 * d, 0), m + Vector2(-4 * d, 8)], Color("ffe2a0"), 3.5, true)
-		if not tabs.visible and (Events.waiting() or Quests.waiting()): fold.draw_circle(m + Vector2(15, -15), 6.5, Color("ff5a3c"), true, -1, true))
+		if not tabs.visible and (Events.waiting() or Quests.waiting() or Bag.waiting()): fold.draw_circle(m + Vector2(15, -15), 6.5, Color("ff5a3c"), true, -1, true))
 	UI.press(fold, func(): _fold(not bool(Game.setting("tabs"))))
 	row.add_child(fold)
 	tabs.visible = bool(Game.setting("tabs"))
