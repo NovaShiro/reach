@@ -900,6 +900,7 @@ func _settle_later(v: UnitView) -> void:
 	t.tween_callback(func(): if v.sprite.anim in ["attack", "attack2", "cast"] and v != _actor: v.idle())
 
 func cam(focus: Vector2, zoom: float) -> void:
+	if not _big: return # the picture only moves for big skills
 	if not Game.setting("shake"): return # camera movement follows the same comfort setting
 	_cam_to = focus
 	_cam_zoom = zoom

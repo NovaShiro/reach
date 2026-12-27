@@ -241,7 +241,7 @@ static func _maelstrom(b: Control, v: UnitView, foes: Array, f: Vector2, wide: f
 	await b.wait(0.5)
 	if b.skipping: return
 	# up, once around with the scythe, and down into the reflection
-	Sound.sfx("dash")
+	Sound.sfx("swing")
 	v._stop()
 	var top := v.home.lerp(f, 0.42)
 	v.sprite.play("attack2", 24.0, false)
@@ -1580,7 +1580,7 @@ static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 	var rear := v.home + Vector2(-125 * d, 0)
 	rear.x = clampf(rear.x, -900.0, 900.0)
 	# The picture stands still while he crosses it: only so can his speed be seen.
-	b.cam(rear.lerp(stand, 0.52) + Vector2(0, -150), 1.12)
+	b.cam(rear.lerp(stand, 0.52) + Vector2(0, -260), 0.97)
 	v._stop()
 	v.sprite.frozen = 99.0 # the frames are turned by hand from here
 	v.hud.modulate.a = 0.0
@@ -1607,10 +1607,10 @@ static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 	v._stop()
 	v.hud.modulate.a = 0.0
 	v.aura.visible = false # the light on the ground does not fly with him
-	var fly := 1.02
+	var fly := 1.18
 	var spun := 0.93 # the third turn is complete here; the last moment is the drop onto his feet
 	var chest: float = v.tall * 0.52
-	var at := func(q: float) -> Vector2: return rear.lerp(stand, pow(clampf(q, 0.0, 1.0), 1.12)) + Vector2(0, -chest - 300.0 * clampf(q, 0.0, 1.0) * (1.0 - clampf(q, 0.0, 1.0)))
+	var at := func(q: float) -> Vector2: return rear.lerp(stand, pow(clampf(q, 0.0, 1.0), 1.12)) + Vector2(0, -chest - 1180.0 * clampf(q, 0.0, 1.0) * (1.0 - clampf(q, 0.0, 1.0)))
 	var turned := func(q: float) -> float: return 3.0 * TAU * minf(q / spun, 1.0)
 	var trail := func(host: Node, thick: float) -> Line2D:
 		var l := Line2D.new()

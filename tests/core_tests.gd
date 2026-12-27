@@ -743,11 +743,12 @@ func _reborn() -> void:
 	var last: Dictionary = Game.battle_team().filter(func(c): return c.id == "toma")[0]
 	ok(last.skills == ["toma_1x", "toma_ux"] and last.ai.all(func(r): return r.use in last.skills) and last.skill_lv.has("toma_ux") and Db.heroes.toma.skills == ["toma_1", "toma_u"], "the last form fights with both greater skills")
 	ok(Game.skill_now("toma", "toma_u", 1) == "toma_u" and Game.skill_now("kagari", "kagari_u") == "kagari_u", "nobody else does")
-	var b := mk([dummy("t", 0, 0, {"skills": ["toma_1x"], "stats": {"patk": 100, "acc": 200}})], [dummy("front", 0, 0, {"stats": {"hp": 9000}}), dummy("back", 2, 2, {"stats": {"hp": 5000}}), dummy("near", 1, 1, {"stats": {"hp": 5030}})])
-	AbilityManager.execute(b, b.units[0], "toma_1x")
-	var struck := b.events.filter(func(e): return e.t == "dmg" and not e.has("dot")).map(func(e): return int(e.dst))
-	ok(struck == [2, 3], "each strike finds the lowest health anew, in any row: %s" % str(struck))
-	ok(b.units[2].has("burn") and b.units[3].has("burn") and not b.units[1].has("burn"), "and everyone struck burns")
+	for x in [[5000, [2, 2]], [40, [2, 3]]]: # the weakest stays the weakest until it falls, then the next blow looks further
+		var b := mk([dummy("t", 0, 0, {"skills": ["toma_1x"], "stats": {"patk": 100, "acc": 200}})], [dummy("front", 0, 0, {"stats": {"hp": 9000}}), dummy("back", 2, 2, {"stats": {"hp": x[0]}}), dummy("near", 1, 1, {"stats": {"hp": 5030}})])
+		AbilityManager.execute(b, b.units[0], "toma_1x")
+		var struck := b.events.filter(func(e): return e.t == "dmg" and not e.has("dot")).map(func(e): return int(e.dst))
+		ok(struck == x[1], "each strike finds the lowest health anew, in any row: %s" % str(struck))
+		ok(b.units[int(x[1][1])].has("burn") and not b.units[1].has("burn"), "and the one struck last burns")
 	Game.save()
 	Game.load_game(1)
 	ok(Game.reborn("toma") == 2 and Game.cap("toma") == 100, "kept in the save")
