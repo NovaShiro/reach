@@ -34,3 +34,22 @@ function mpRoad(){return eScene([[0,'#080a1c'],[.45,'#242a54'],[.75,'#3c3050'],[
 PETS['places/map']='mpRoad()';
 function mpStop(e){const[c,g]=mk(128,128);g.LW=2.8;glow(g,64,62,62,e?'#ff4030':'#ffc060',.5);cel(g,ell(64,62,54),'#8c5c24',{grad:gMetal(g,e?'#a02c28':'#a87830',10,8,118,116)});cel(g,ell(64,62,44),'#241824',{lw:.8,grad:radG(g,64,50,50,[[0,e?'#7c2430':'#4c4470'],[1,'#140c18']])});for(let i=0;i<8;i++){const a=i*Math.PI/4;cel(g,ell(64+Math.cos(a)*49,62+Math.sin(a)*49,4),'#ffe8b0',{lw:.5})}if(e)for(const s of[-1,1])cel(g,spl([[64+s*30,20,1],[64+s*54,2,1],[64+s*50,34,1]]),'#e8dcc8',{lw:.7});return c}
 PETS['places/stop_0']='mpStop(0)';PETS['places/stop_1']='mpStop(1)';
+// The title: the unrung bell on its crag, the lantern town far below, a moon as large as the sky.
+function mpTitle(){return eScene([[0,'#070818'],[.4,'#1c1c44'],[.7,'#4c2c50'],[1,'#12080e']],(g,r)=>{eStars(g,r,260,620);
+ const X=1080,Y=300;for(const[R,a]of[[620,.28],[430,.4]]){g.globalAlpha=a;g.fillStyle=radG(g,X,Y,R,[[0,'#ffb080'],[.5,'#b04c60'],[1,'rgba(60,20,70,0)']]);g.fillRect(-200,-90,2000,900)}g.globalAlpha=1;
+ cel(g,ell(X,Y,262),'#f0c8a4',{lw:.4,grad:radG(g,X-80,Y-90,400,[[0,'#fff4dc'],[.55,'#f0c09c'],[1,'#a8586c']]),fn:g=>{for(let i=0;i<26;i++){const a=r()*6.3,d=Math.sqrt(r())*230,R=10+r()*38;g.fillStyle=`rgba(150,80,90,${.07+r()*.10})`;g.fill(ell(X+Math.cos(a)*d,Y+Math.sin(a)*d,R,R*.86))}}});
+ for(let i=0;i<13;i++){g.globalAlpha=.10+r()*.14;g.fillStyle=['#4c3464','#7c4460','#2c2450'][i%3];const x=-100+r()*1800,y=300+r()*160;g.fill(ell(x,y,170+r()*220,9+r()*16));g.globalAlpha=1}
+ eHills(g,r,350,['#3c2c54','#2c2246','#1e1836'],250);
+ for(let i=0;i<10;i++){g.globalAlpha=.12;g.fillStyle='#e0a0a8';g.fill(ell(-100+r()*1800,500+r()*70,200+r()*200,14+r()*16));g.globalAlpha=1}
+ // town lights below
+ for(let i=0;i<110;i++){const x=-180+r()*1960,y=590+r()*110;cel(g,poly([[x-15,y],[x-20,y-9],[x,y-20],[x+20,y-9],[x+15,y]]),'#1c1226',{lw:.3});g.fillStyle='#ffc060';g.fillRect(x-7,y-7,5,6);g.fillRect(x+3,y-7,5,6);if(i%3===0)glow(g,x,y-4,26,'#ff9c40',.55)}
+ // the crag and the bell tower
+ cel(g,spl([[180,840,1],[290,700],[330,590],[410,520],[430,470],[560,452],[700,462],[730,520],[800,600],[840,720],[930,840,1]]),'#241c34',{grad:linG(g,380,440,760,820,[[0,'#5c4460'],[.35,'#2c2240'],[1,'#0c0814']]),fn:g=>{for(let i=0;i<70;i++){const x=230+r()*650,y=480+r()*330;g.fillStyle=i%2?'rgba(230,140,130,.07)':'rgba(0,0,10,.24)';g.fill(poly([[x,y],[x+16+r()*40,y+20+r()*40],[x-12+r()*14,y+60+r()*50]]))}}});
+ const x=575;glow(g,x,330,240,'#ffb050',.55);for(const e of[-1,1]){eWood(g,x+e*104-11,250,22,212,'#8c2c24',{v:1});eWood(g,x+e*76-6,262,12,200,'#5c1c1c',{v:1})}eWood(g,x-136,452,272,18,'#7c4c34');eWood(g,x-124,252,248,16,'#a0382c');eWood(g,x-112,278,224,8,'#6c2420');
+ for(const[w,y,h]of[[204,256,50],[140,184,42]]){cel(g,spl([[x-w,y-10,1],[x-w*.5,y-h*.8],[x,y-h*1.5],[x+w*.5,y-h*.8],[x+w,y-10,1],[x+w*.9,y+8],[x,y-8],[x-w*.9,y+8]]),'#342c50',{grad:linG(g,0,y-h*1.4,0,y+8,[[0,'#8c6c8c'],[.5,'#3c3058'],[1,'#181028']])});for(let i=-7;i<8;i++){g.strokeStyle='rgba(10,4,20,.45)';g.lineWidth=3;g.stroke(spl([[x+i*w*.05,y-h*1.2],[x+i*w*.12,y-6]],false))}for(const e of[-1,1]){stroke(g,[[x+e*w*.97,y-6],[x+e*w*.97,y+16]],3,'#c8a050');cel(g,spl([[x+e*w*.97-8,y+34,1],[x+e*w*.97,y+15],[x+e*w*.97+8,y+34,1]]),'#d8a840',{lw:.5})}}
+ gGem(g,x,110,10,'#ffe080');stroke(g,[[x,268],[x,300]],9,'#5c3c24');cel(g,spl([[x-72,434,1],[x-64,398],[x-56,336],[x-34,302],[x,294],[x+34,302],[x+56,336],[x+64,398],[x+72,434,1],[x,444]]),'#c8902c',{grad:gMetal(g,'#c08828',x-72,294,x+72,434)});for(const y of[338,398])stroke(g,[[x-58,y],[x,y+9],[x+58,y]],5,'#6c4010');gEmblem(g,'star',x,368,22,'#ffecA0','#ffc040');for(const e of[-1,1])eLamp(g,x+e*104,330,.7,'#ffb050');
+ // near ledge for the fighters, leaves in the wind
+ g.fillStyle=linG(g,0,690,0,820,[[0,'#1c1220'],[1,'#080408']]);g.fill(spl([[-220,770,1],[100,745],[500,735],[800,700],[1200,686],[1820,690,1],[1820,840,1],[-220,840,1]]));
+ for(const[X,Y,s,c]of[[1620,700,2.4,'#8c2424'],[-120,770,2,'#6c1c24'],[1770,740,2,'#a03028']])mpMaple(g,r,X,Y,s,c);
+ for(let i=0;i<130;i++){const x=-190+r()*1980,y=r()*760,s=.6+r()*1.1;if(i%3===0)glow(g,x,y,5+r()*7,'#ffd090',.8);else{g.save();g.translate(x,y);g.rotate(r()*6.3);g.scale(s,s);g.fillStyle=['#c83c30','#e87840','#8c2430'][i%3];g.beginPath();g.moveTo(-9,0);g.quadraticCurveTo(0,-7,9,0);g.quadraticCurveTo(0,7,-9,0);g.fill();g.restore()}}})}
+PETS['places/title']='mpTitle()';

@@ -3,7 +3,7 @@ var args := {}
 
 func _ready() -> void:
 	Sound.music("title")
-	UI.backdrop(self, "bg/belltower", 0.12)
+	UI.backdrop(self, "places/title", 0.0)
 	var art := Control.new()
 	art.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(art)
