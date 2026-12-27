@@ -1574,11 +1574,16 @@ static func fang(b: Control, v: UnitView, x: UnitView, n: int) -> void:
 static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
 	var c := Color("ff5418")
 	var d: float = b._dir
-	var body := Vector2(0, -v.tall * 0.52)
-	veil(b, Color("0c0206"), 0.74)
-	b.cam(v.home.lerp(f, 0.35) + Vector2(0, -170), 1.04)
+	veil(b, Color("0c0206"), 0.2)
+	var front: float = foes.map(func(x: UnitView): return x.home.x * d).min() * d
+	var stand := Vector2(front - 118 * d, f.y + 26)
+	var rear := v.home + Vector2(-125 * d, 0)
+	rear.x = clampf(rear.x, -900.0, 900.0)
+	# The picture stands still while he crosses it: only so can his speed be seen.
+	b.cam(rear.lerp(stand, 0.52) + Vector2(0, -150), 1.12)
 	v._stop()
 	v.sprite.frozen = 99.0 # the frames are turned by hand from here
+	v.hud.modulate.a = 0.0
 	var own: Vector2 = v.sprite.scale
 	var show := func(i: int) -> void:
 		var k: int = int(v.sprite.sheet.an.cast[0]) + i
@@ -1586,78 +1591,92 @@ static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 		if v.sprite.frame != k:
 			v.sprite.frame = k
 			v.sprite.queue_redraw()
+	# one step back, already wound up, to make room
 	show.call(1)
-	Sound.sfx("bell")
-	Sound.sfx("fire")
-	for i in 3: b.fx.spr("ring", v.chest(), Color(1, 0.8, 0.45, 0.9), b.fx.one(0.1), b.fx.one(1.3 + i * 0.5), 0.55, 0, 0, i * 0.1)
-	light(b.back, "blackfire", v.home + Vector2(0, -160), Vector2(420, 400), c, 0.75)
-	SpiritStrike.shock(b, v.home, 420, c, 0.6)
-	await b.wait(0.34)
-	if b.skipping: return
 	Sound.sfx("swing")
+	b.fx.dust(v.home, -d)
+	v.move_to(rear, 0.24, Tween.TRANS_QUAD, Tween.EASE_OUT, 20.0)
+	await b.wait(0.32)
+	if b.skipping: return
+	# one spinning leap: exactly three turns from the ground behind him to the ground in front of them
 	Sound.sfx("land_fire", 0.0, -5.0)
-	b.fx.dust(v.home, d)
-	b.shake(10)
-	# One low spinning leap that ends on his feet in front of them. He never rises over their heads.
-	var front: float = foes.map(func(x: UnitView): return x.home.x * d).min() * d
-	var stand := Vector2(front - 118 * d, f.y + 26)
-	var fly := 1.8
-	var top := 0.72 # until here the fire grows, from here it runs back into the blades
-	var hop := 62.0
-	b.cam(v.home.lerp(stand, 0.6) + Vector2(0, -150), 1.14)
-	soon(b, fly * 0.4, func(): b.cam(stand + Vector2(110 * d, -150), 1.24))
+	Sound.sfx("wind")
+	b.fx.dust(rear, d)
+	b.shake(8)
+	SpiritStrike.shock(b, rear, 300, c, 0.35)
+	v._stop()
 	v.hud.modulate.a = 0.0
-	var wheels := [light(b.back, "firewheel", v.chest(), Vector2(820, 820), c, fly + 0.2, {"hollow": 0.05, "spin": 2.6}),
-		light(b.fx, "blackwind", v.chest(), Vector2(1000, 1000), Color("ff4a14"), fly + 0.2)]
-	var wind: ShaderMaterial = wheels[1].material
-	wind.set_shader_parameter("len", 0.01)
-	for w in wheels: w.scale = Vector2(0.12, 0.12)
-	var tips := Vector2(-96 * d, -104) # where the drawn-back blades are, from his feet
-	var ember := [0.0]
+	v.aura.visible = false # the light on the ground does not fly with him
+	var fly := 1.02
+	var spun := 0.93 # the third turn is complete here; the last moment is the drop onto his feet
+	var chest: float = v.tall * 0.52
+	var at := func(q: float) -> Vector2: return rear.lerp(stand, pow(clampf(q, 0.0, 1.0), 1.12)) + Vector2(0, -chest - 300.0 * clampf(q, 0.0, 1.0) * (1.0 - clampf(q, 0.0, 1.0)))
+	var turned := func(q: float) -> float: return 3.0 * TAU * minf(q / spun, 1.0)
+	var trail := func(host: Node, thick: float) -> Line2D:
+		var l := Line2D.new()
+		l.width = thick
+		l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+		l.joint_mode = Line2D.LINE_JOINT_ROUND
+		l.texture = Db.tex("fx/spark")
+		l.material = Vfx.shade("blackribbon", {"col": Color("ff4a14"), "seed": randf()})
+		host.add_child(l)
+		return l
+	# angle of each blade in the first picture of the turn, how far its middle and its point are from his chest, and where the end of its fire coils
+	var blades := [[deg_to_rad(211.7), 0.62, 1.0, 0.66, trail.call(b.fx, 100.0)], [deg_to_rad(185.7), 0.46, 0.73, 0.46, trail.call(b.back, 90.0)]]
+	var ghost := [0.0]
 	v._mv = v.create_tween()
 	v._mv.tween_method(func(q: float):
-		var p: Vector2 = v.home.lerp(stand, sin(q * PI / 2.0))
-		var h := hop * pow(maxf(sin(PI * q), 0.0), 0.7)
-		var grow := 1.0 + 0.22 * sin(PI * q)
-		var full := pow(smoothstep(0.0, top, q), 1.35)
-		var back := smoothstep(top, 0.985, q)
-		var i := int(8.0 * (0.9 * q + 3.1 * q * q)) # four turns, each faster than the last; the fourth ends as he touches down
-		if q < 0.05: show.call(2)
-		elif q < 0.93: show.call(3 + i % 8)
+		var grow := 1.0 + 0.16 * sin(PI * q)
+		var a: float = turned.call(q)
+		var i := roundi(a / (PI / 4.0))
+		var rest := 0.0
+		if q < spun:
+			show.call(3 + i % 8)
+			rest = (a - i * PI / 4.0) * d # what lies between two pictures
 		else: show.call(11)
-		wind.set_shader_parameter("turn", PI + i * PI / 4.0 + back * 7.0)
-		wind.set_shader_parameter("len", (0.6 + 21.4 * full) * (1.0 - back))
-		v.position = p
+		var here: Vector2 = at.call(q)
+		var foot := Vector2(here.x, lerpf(rear.y, stand.y, q))
+		v.position = foot
 		v.sprite.scale = own * grow
-		v.sprite.position.y = v.base_y - h + v.tall * 0.52 * (grow - 1.0)
-		var at := (p + body + Vector2(0, -h)).lerp(p + tips, back)
-		for w in wheels: if is_instance_valid(w):
-			w.position = at - w.size / 2
-			w.scale = Vector2(d, 1.0) * lerpf(0.16 + 0.78 * full, 0.1, back * back) * (0.92 if w == wheels[0] else 1.0)
-		if is_instance_valid(wheels[0]): wheels[0].modulate.a = 1.0 - back
-		if q - ember[0] > 0.05 and q < top:
-			ember[0] = q
-			b.fx.burst("flame", p + body, Color(1, 0.4, 0.16, 0.85), 3, 260, 0.9, 0.5, 200, true, 60), 0.0, 1.0, fly)
-	soon(b, fly * 0.2, func(): Sound.sfx("wind"))
-	for k in [0.05, 0.36, 0.55, 0.70, 0.82]: soon(b, fly * k, func(): Sound.sfx("swing"))
-	for i in 34: # sparks are pulled in after the fire
-		var a := randf() * TAU
-		soon(b, fly * randf_range(top, 0.84), func():
-			var goal := stand + tips + Vector2(randf_range(-60, 60), randf_range(-24, 24))
-			var sp: Sprite2D = b.fx.spr("flame" if i % 3 == 0 else "spark", stand + body + Vector2(cos(a), sin(a) * 0.8) * randf_range(190, 440), Color(1, 0.42, 0.18), b.fx.one(0.35), b.fx.one(0.08), 0.27)
-			sp.create_tween().tween_property(sp, "position", goal, 0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
-	soon(b, fly * 0.88, func(): # both swords burn black in the last moment of the fall
-		light(b.back, "blackfire", stand + tips + Vector2(-20 * d, -40), Vector2(430, 260), c, 0.3)
-		light(b.fx, "blackfire", stand + tips + Vector2(-70 * d, 4), Vector2(230, 84), c, 0.26))
+		v.sprite.rotation = rest
+		v.sprite.position = here - foot - Vector2(0, -chest * grow).rotated(rest) + Vector2(0, v.base_y)
+		# the fire: longer and thicker with every turn, drawn back into the steel as he comes down
+		var full := smoothstep(0.02, 0.70, q)
+		var back := smoothstep(0.76, 0.97, q)
+		var long := (0.9 + 4.9 * full) * (1.0 - back)
+		for x in blades:
+			var l: Line2D = x[4]
+			var pts := PackedVector2Array()
+			for k in 45:
+				var u := k / 44.0
+				var s := long * u # how far behind the blade, as an angle
+				var was: Vector2 = at.call(q - s / (3.0 * TAU) * spun)
+				var r: float = lerpf(lerpf(x[2], x[1], exp(-s * 3.5)), x[3], u * u * full) * v.tall * grow
+				r = lerpf(x[2] * 0.55 * v.tall * grow, r, smoothstep(0.0, 0.32, s)) # it starts along the steel and runs off the point
+				var g: float = x[0] + a - s - 0.14
+				pts.append(here.lerp(was, 0.5) + Vector2(cos(g) * d, sin(g)) * r)
+			l.points = pts
+			l.width = lerpf(70.0, 165.0, full) * (1.0 - 0.6 * back)
+			l.visible = back < 0.99
+			l.material.set_shader_parameter("t", q * fly)
+			l.material.set_shader_parameter("len", maxf(1.0, long * 1.15))
+		if q - ghost[0] > 0.045 and q < spun:
+			ghost[0] = q
+			v.sprite.ghost(Color(1.0, 0.36, 0.12), 0.2), 0.0, 1.0, fly)
+	for k in 3: soon(b, fly * spun * k / 3.0, func(): Sound.sfx("swing"))
+	for k in 12:
+		soon(b, fly * (0.12 + 0.055 * k), func(): b.fx.burst("flame", v.position + Vector2(0, -chest), Color(1, 0.4, 0.16, 0.8), 2, 220, 0.7, 0.4, 200, true, 90))
 	for x: UnitView in foes: # they brace
-		soon(b, fly * 0.6, func(): if not x.dead: x.sprite.play("hurt", 5.0, false))
-	soon(b, fly * 0.82, func(): Sound.hush(0.3))
+		soon(b, fly * 0.72, func(): if not x.dead: x.sprite.play("hurt", 5.0, false))
+	soon(b, fly * 0.8, func(): Sound.hush(0.25))
 	await b.wait(fly)
+	for x in blades: if is_instance_valid(x[4]): x[4].queue_free()
 	if b.skipping: return
 	b._moved = true
 	v._stop()
+	v.sprite.position.x = 0.0
+	v.aura.visible = true
 	v.position = stand
-	for w in wheels: if is_instance_valid(w): w.queue_free()
 	# his feet touch the ground and the swords come round in the same instant
 	Sound.sfx("land_rock")
 	Sound.sfx("bell")

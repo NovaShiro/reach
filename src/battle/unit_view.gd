@@ -133,8 +133,9 @@ func move_to(p: Vector2, dur: float, trans := Tween.TRANS_QUAD, ease_ := Tween.E
 func _stop() -> void:
 	if _mv: _mv.kill()
 	ghosting = false
-	sprite.position.y = base_y
+	sprite.position = Vector2(0, base_y)
 	sprite.rotation = 0.0
+	aura.visible = true
 	sprite.scale = Vector2(_own, _own) # face the enemy again after striking from behind
 	hud.modulate.a = 1.0
 
