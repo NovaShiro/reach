@@ -39,6 +39,16 @@ func _fill() -> void:
 	mid.add_child(art)
 	UI.full(art)
 	if Storm.on(id): Storm.wrap(mid, art, 0.9)
+	var names: Array = Db.gear.slots.keys()
+	for side in 2: # three places down each side of the fighter
+		var col := UI.vbox(10)
+		col.mouse_filter = MOUSE_FILTER_IGNORE
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		mid.add_child(col)
+		col.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE if side == 0 else PRESET_RIGHT_WIDE)
+		col.grow_horizontal = GROW_DIRECTION_END if side == 0 else GROW_DIRECTION_BEGIN
+		col.offset_bottom = -90
+		for i in 3: col.add_child(_slot(names[side * 3 + i]))
 	var nm := UI.vbox(0)
 	nm.mouse_filter = MOUSE_FILTER_IGNORE
 	mid.add_child(nm)
@@ -80,17 +90,7 @@ func _fill() -> void:
 		g.add_child(UI.label(UI.STAT_NAME[k].replace("Physical", "Phys.").replace("Spiritual", "Spirit").replace("Critical", "Crit"), 15, UI.DIM))
 		g.add_child(UI.label(UI.stat_text(k, st[k]), 17))
 	r.add_child(g)
-	var eh := UI.hbox(8)
-	for sl in ["weapon", "armour", "charm"]: eh.add_child(_slot(sl))
-	eh.add_child(UI.gap())
-	var eq := UI.button("Equip Best", func():
-		var n := Game.best_gear(id)
-		Nav.toast("%d changed" % n if n > 0 else "Already wearing the best you have")
-		Sound.sfx("buff")
-		_fill(), "dark", 17, Vector2(124, 54))
-	eq.size_flags_vertical = SIZE_SHRINK_CENTER
-	eh.add_child(eq)
-	r.add_child(eh)
+	r.add_child(_sets())
 	for sk in d.skills: r.add_child(_skill(sk, own))
 	for p in d.passives: r.add_child(Hold.passive(p))
 	var low := UI.hbox(8)
@@ -129,28 +129,53 @@ func _skill(sk: String, own: Dictionary) -> Control:
 	h.add_child(up)
 	return h
 
-## Tap to change. The colour of the name shows how good the item is.
+## Set bonuses being worn, each one explaining itself when held, and the Equip Best button.
+func _sets() -> Control:
+	var h := UI.hbox(8)
+	var worn := Game.sets_of(Game.s.heroes[id].gear)
+	worn.sort_custom(func(a, b): return a[1] > b[1])
+	var any := false
+	for x in worn.slice(0, 2):
+		var s: Dictionary = Db.gear.sets[x[0]]
+		var about := ""
+		for i in 3: about += "%d pieces%s: %s. " % [i * 2 + 2, " (active)" if x[1] >= i * 2 + 2 else "", s.tiers[i].desc]
+		var n := Hold.new(s.short if s.has("short") else s.name, "%d of 6 worn" % x[1], about)
+		n.custom_minimum_size.x = 176
+		n.modulate = Color.WHITE if x[1] >= 2 else Color(0.75, 0.72, 0.8)
+		h.add_child(n)
+		any = true
+	if not any: h.add_child(UI.label("Wear 2, 4 or 6 pieces of one set for bonuses", 16, UI.DIM))
+	h.add_child(UI.gap())
+	var eq := UI.button("Equip Best", func():
+		var n := Game.best_gear(id)
+		Nav.toast("%d changed" % n if n > 0 else "Already wearing the best you have")
+		Sound.sfx("buff")
+		_fill(), "red", 17, Vector2(124, 50))
+	eq.size_flags_vertical = SIZE_SHRINK_CENTER
+	h.add_child(eq)
+	return h
+
+## Tap to change. An empty place shows what belongs there.
 func _slot(sl: String) -> Control:
 	var it := Game.item(int(Game.s.heroes[id].gear.get(sl, -1)))
-	var b := UI.button("", _bag.bind(sl), "dark", 16, Vector2(100, 80))
-	var v := UI.vbox(0)
-	v.mouse_filter = MOUSE_FILTER_IGNORE
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	b.add_child(v)
-	UI.full(v)
-	if not it.is_empty():
-		var ic := UI.item_icon(it, 44)
-		ic.size_flags_horizontal = SIZE_SHRINK_CENTER
-		ic.mouse_filter = MOUSE_FILTER_IGNORE
-		v.add_child(ic)
-	v.add_child(UI.center(UI.label(sl.capitalize(), 15, UI.DIM if it.is_empty() else UI.item_color(it))))
-	if it.is_empty(): v.add_child(UI.center(UI.label("empty", 14, UI.DIM)))
+	var size_ := 88.0
+	var b := Kit.press(Vector2(size_, size_ + 20), Vector2.ZERO, _bag.bind(sl))
+	b.set_meta("word", Db.gear.slots[sl].name)
+	if it.is_empty():
+		b.add_child(Kit.img("slot0", Vector2.ZERO, Vector2(size_, size_)))
+		var ghost := UI.rect(Db.tex("gear/wayfarer_%s" % sl), Vector2(size_, size_) * 0.84)
+		ghost.position = Vector2(size_, size_) * 0.08
+		ghost.modulate = Color(0.32, 0.28, 0.38, 0.75)
+		b.add_child(ghost)
+		b.add_child(Kit.text("+", Vector2(0, 0), Vector2(size_, size_), 34, Color("d8c8a0"), HORIZONTAL_ALIGNMENT_CENTER))
+	else: b.add_child(UI.item_icon(it, size_))
+	b.add_child(Kit.text(Db.gear.slots[sl].name, Vector2(-10, size_ - 3), Vector2(size_ + 20, 22), 15, Color("c0b4a8") if it.is_empty() else UI.item_color(it), HORIZONTAL_ALIGNMENT_CENTER))
 	return b
 
 func _bag(sl: String) -> void:
 	var o := UI.overlay(900)
 	var v: VBoxContainer = o.get_meta("body")
-	v.add_child(UI.center(UI.label("Choose %s" % sl, 28, UI.GOLD, true)))
+	v.add_child(UI.center(UI.label("Choose %s" % Db.gear.slots[sl].name, 28, UI.GOLD, true)))
 	var list := UI.vbox(8)
 	var sc := UI.scroll(list)
 	sc.custom_minimum_size.y = 400
@@ -158,12 +183,12 @@ func _bag(sl: String) -> void:
 	var redo := func(): Nav.close(o); _fill(); _bag(sl)
 	var have: Array = Game.s.bag.filter(func(i): return Db.items.bases[i.base].slot == sl)
 	have.sort_custom(func(a, b): return Game.item_power(a, id) > Game.item_power(b, id))
-	if have.is_empty(): list.add_child(UI.center(UI.label("Nothing here yet. Battles and dungeons drop equipment.", 20, UI.DIM)))
+	if have.is_empty(): list.add_child(UI.center(UI.label("Nothing here yet. Story stages, the Daily Forge and Trials give equipment.", 20, UI.DIM)))
 	var now := Game.item(int(Game.s.heroes[id].gear.get(sl, -1)))
 	var base := {} if now.is_empty() else Game.item_stats(now)
 	for it in have:
 		var h := UI.hbox(10)
-		h.add_child(UI.item_icon(it, 58))
+		h.add_child(UI.item_icon(it, 76))
 		var t := UI.vbox(0)
 		t.size_flags_horizontal = SIZE_EXPAND_FILL
 		var w := Game.wearer(int(it.uid))
@@ -175,7 +200,7 @@ func _bag(sl: String) -> void:
 			for k in UI.STAT_NAME:
 				var df := int(n.get(k, 0)) - int(base.get(k, 0))
 				if df != 0: parts.append("%s %+d" % [UI.STAT_NAME[k], df])
-			t.add_child(UI.para("Change: " + ", ".join(parts), 15, UI.GOOD if Game.item_power(it, id) > (0.0 if now.is_empty() else Game.item_power(now, id)) else UI.BAD))
+			t.add_child(UI.para("Change: " + ", ".join(parts) if not parts.is_empty() else "Same numbers", 15, UI.GOOD if Game.item_power(it, id) > (0.0 if now.is_empty() else Game.item_power(now, id)) else UI.BAD))
 		h.add_child(t)
 		h.add_child(UI.button("Take Off" if w == id else "Equip", func():
 			if w == id: Game.unequip(id, sl)

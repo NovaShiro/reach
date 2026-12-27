@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7fltd0h8jmr1"
+uid="uid://dmepawfkudelw"
 path="res://.godot/imported/sk_sora_u.webp-ac58f09e52f86331ba6c62aa93c715cf.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/sk_sora_u.webp-ac58f09e52f86331ba6c62aa93c715
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://co1rxi7llm736"
+uid="uid://dxpehgpxko3jd"
 path="res://.godot/imported/sk_mayu_u.webp-80b31e32bfc842b8e33800b313880c10.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/sk_mayu_u.webp-80b31e32bfc842b8e33800b313880c
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

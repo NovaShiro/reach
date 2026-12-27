@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csks6qa8w73fo"
+uid="uid://d2b3ip6igvq2h"
 path="res://.godot/imported/sk_ringo_u.webp-4ec11b056405e5f6a9a407dc927a9548.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/sk_ringo_u.webp-4ec11b056405e5f6a9a407dc927a9
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

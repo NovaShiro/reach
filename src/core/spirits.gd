@@ -173,3 +173,22 @@ static func evolve(id: String, way: int) -> String:
 	p.evo = way
 	Events.done()
 	return ""
+
+const PET_WORD := {"patk": "Attack", "pdef": "Defence", "hp": "Health", "spd": "Speed", "crit": "Critical chance", "critdmg": "Critical damage", "acc": "Accuracy", "eva": "Dodge", "res": "Resistance", "heal": "Healing", "deal": "Damage", "taken": "Damage taken", "lifesteal": "Lifesteal", "regen": "Health back each turn"}
+## What a bonus from pet_bonus() does, in words. Each entry is one line.
+static func pet_lines(b: Dictionary) -> Array:
+	var out := []
+	for side in ["team", "foes"]:
+		for m in b.get(side, {}):
+			if m in ["satk", "sdef"]: continue
+			var v := float(b[side][m])
+			var flat: bool = m in ["crit", "critdmg", "acc", "eva", "res"]
+			var n := String.num(absf(v) * (1.0 if flat else 100.0), 1).trim_suffix(".0") + ("" if flat else "%")
+			out.append(("Enemies: " if side == "foes" else "") + "%s %s%s" % [PET_WORD[m], "-" if v < 0 else "+", n])
+	if float(b.get("energy", 0.0)) > 0: out.append("Team starts with %d Resonance" % int(round(b.energy)))
+	if float(b.get("rise", 0.0)) > 0: out.append("First fallen fighter returns with %d%% health" % int(round(b.rise)))
+	return out
+
+static func pet_art(id: String) -> String:
+	var e := int(Game.s.pets.get(id, {}).get("evo", -1))
+	return "pets/" + id + ("" if e < 0 else "_%d" % (e + 1))

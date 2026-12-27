@@ -739,12 +739,13 @@ func _reborn() -> void:
 	Game.save()
 	Game.load_game(1)
 	ok(Game.reborn("toma") == 2 and Game.cap("toma") == 100, "kept in the save")
-	for i in 4000: Game.gain_exp("daigo", 5000)
+	Game.add_hero("daigo")
+	for i in 400: Game.gain_exp("daigo", 5000)
 	ok(int(Game.s.heroes.daigo.lv) == 60, "the others stop at 60")
 	Game.new_game(1)
 	Game.add_hero("hagane")
 	Game.s.heroes.hagane.merge({"lv": 100, "reborn": 2}, true)
-	Game._place("hagane")
+	if not Game.in_team("hagane"): Game._place("hagane")
 	ok(Game.battle_team().filter(func(c): return c.storm).size() == 1, "another fighter's lightning is their own")
 	for id in Db.heroes: if Game.can_reborn(id):
 		for k in [2, 3]:

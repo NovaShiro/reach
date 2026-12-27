@@ -198,6 +198,7 @@ static func after(run: Dictionary, res: Dictionary, r: Dictionary) -> void:
 				Game.s.boss.paid = true
 				water()
 			Game.s.boss.best = maxi(int(Game.s.boss.best), int(res.dealt))
+			Game.s.boss.share = maxf(float(Game.s.boss.get("share", 0.0)), share)
 		"forge":
 			if int(Game.s.forge_day) < int(run.day):
 				Game.s.forge_day = run.day

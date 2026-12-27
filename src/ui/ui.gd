@@ -310,12 +310,18 @@ static func overlay(width: float) -> Control:
 
 static func item_color(it: Dictionary) -> Color: return Color(str(Db.items.rarity[int(it.r)].color))
 
+static func item_art(base: String) -> String:
+	var b: Dictionary = Db.items.bases[base]
+	return "gear/%s" % base if b.has("set") else "icons/it_" + b.icon
+
 static func item_icon(it: Dictionary, size: float) -> Control:
+	if Db.items.bases[it.base].has("set"):
+		return Kit.slot(int(Db.gear.sets[Db.items.bases[it.base].set].rarity), item_art(it.base), "+%d" % int(it.up) if int(it.up) else "", size)
 	var p := panel("slot", size * 0.13)
 	p.custom_minimum_size = Vector2(size, size)
 	p.self_modulate = item_color(it).lightened(0.2)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(pic("icons/it_" + Db.items.bases[it.base].icon, Vector2(size, size) * 0.7))
+	p.add_child(pic(item_art(it.base), Vector2(size, size) * 0.7))
 	return p
 
 const STAT_NAME := {"hp": "Health", "patk": "Physical Attack", "satk": "Spiritual Attack", "pdef": "Physical Defence", "sdef": "Spiritual Defence", "spd": "Speed", "crit": "Critical Chance", "critdmg": "Critical Damage", "acc": "Accuracy", "eva": "Evasion", "res": "Resistance"}

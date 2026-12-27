@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dg5dmx68unw0y"
+uid="uid://daat46x75j6eg"
 path="res://.godot/imported/spark.webp-f374c893a74e4746645a388f692d91ee.ctex"
 metadata={
 "vram_texture": false
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/spark.webp-f374c893a74e4746645a388f692d91ee.c
 compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
