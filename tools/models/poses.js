@@ -43,6 +43,7 @@ ST.godcast={...ST.staff,idle:mk({hy:0,sp:[-.05,-.05,0],he:[.05,.08,.03],...LG.th
 ST.godpole={...ST.scythe,idle:mk({hy:0,sp:[-.05,-.15,0],he:[.04,.16,0],...LG.hover,ra:[-.85,-.5,.0],rf:[-.45,.2,.85],w:[-.28,1,-.12],la:[.85,-.4,.2],lf:[.45,.45,.75],sway:.26,wind:.75,wface:[-1,0,.6]}),cast:ST.god.cast,vic:ST.god.vic};
 // Gouen plants both feet and keeps a peek-a-boo guard: fists at the cheeks, elbows on the ribs.
 ST.forge={...ST.heavy,idle:mk({hy:-.23,sp:[.20,-.45,0],ch:[.12,-.18,0],ne:[-.14,-.1,0],he:[-.10,-.1,0],L:[[.46,-1,.74],[.12,-1,-.42]],R:[[-.56,-1,.0],[-.24,-1,-.70]],two:0,sway:.3,wind:.7,ra:[-0.456, -0.88, 0.286],rf:[0.057, 1, 0.363],w:[0.057, 1, 0.363],la:[-0.157, -0.88, 0.554],lf:[-0.375, 1, 0.073]})};
+ST.forge.vic=mk({hy:-.04,sp:[-.08,-.30,0],ch:[-.05,-.10,0],ne:[-.05,0,0],he:[-.12,-.05,0],L:[[.40,-1,.16],[.12,-1,-.06]],R:[[-.42,-1,-.02],[-.14,-1,-.14]],ra:[-.55,.62,.30],rf:[.12,1,.05],w:[.1,1,0],la:[.62,-.85,.10],lf:[-.05,-.55,.80],two:0,exp:shout,sway:.2,wind:.5});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
@@ -73,7 +74,25 @@ function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.win
   dash:[[0,r1],[.5,r2,'io'],[1,r1,'io']],leap:[[0,lp0],[1,V2(lp0,{hy:-.15,sway:-.05}),'io']],
   cast:[[0,I],[.24,gather,'out'],[.42,rel,'in'],[.55,S.cast,'out'],[.75,V2(S.cast,{sway:.34,wind:1}),'lin'],[1,I,'io']],
   hurt:[[0,mixP(I,h,.7)],[.25,h2,'out'],[.5,h,'io'],[1,I,'io']],defeat:[[0,h],[.3,h2,'out'],[.75,V2(kneel,{hy:-.53}),'in'],[1,kneel,'io']]};
- if(st==='goddual')floating(all,S);return MOVES[st]=all}
+ if(st==='goddual')floating(all,S);if(st==='forge')boxing(all,S);return MOVES[st]=all}
+// Slip under, right cross; and from there a left uppercut out of the knees. Between blows the fists always come home to the cheeks.
+function boxing(m,S){const I=S.idle,G=o=>V2(I,o),leg=(L,R)=>({lu:L[0],ll:L[1],ru:R[0],rl:R[1]}),
+ lunge=leg([[.24,-.78,1.0],[.05,-1,-.25]],[[-.34,-1,-.72],[-.16,-.72,-1]]),deep=leg([[.52,-.62,1.0],[.12,-1,-.50]],[[-.60,-.80,.05],[-.24,-.85,-1]]),
+ slip=G({hy:-.36,spine:[.40,-.75,.16],chest:[.14,-.30,.08],neck:[-.22,.30,0],head:[-.16,.30,0],...deep,exp:ang,sway:.05,wind:.1}),
+ load=G({hy:-.34,spine:[.26,-.95,-.10],chest:[.10,-.40,0],neck:[-.14,.50,0],head:[-.12,.45,0],...deep,ra:[-.80,-.52,-.55],rf:[-.05,.35,1],w:[0,.3,1],exp:ang,sway:-.1,wind:.2}),
+ cross=G({hy:-.27,spine:[.30,.55,0],chest:[.10,.38,0],neck:[-.20,-.36,0],head:[-.12,-.40,0],...lunge,ra:[-.02,.04,1],rf:[.16,.03,1],w:[.1,0,1],la:[.42,-.85,.30],lf:[-.30,.98,.30],exp:shout,sway:.45,wind:1.1}),
+ past=V2(cross,{hy:-.30,spine:[.38,.80,0],chest:[.12,.48,0],ra:[.22,-.04,1],rf:[.55,-.05,.85],sway:.55,wind:1.3}),
+ dip=G({hy:-.46,spine:[.52,.42,-.10],chest:[.16,.26,0],neck:[-.30,-.20,0],head:[-.24,-.24,0],...deep,la:[.70,-.90,-.25],lf:[.10,-.50,.95],ra:[-.24,-.88,.45],rf:[.30,1,.22],exp:ang,sway:.15,wind:.2}),
+ upper=G({hy:-.06,spine:[-.10,-.50,0],chest:[-.10,-.30,0],neck:[-.02,.30,0],head:[-.10,.32,0],...leg([[.20,-1,.34],[.05,-1,-.04]],[[-.30,-1,-.34],[-.12,-1,-.46]]),la:[.16,.30,1],lf:[-.05,1,.28],exp:shout,sway:.45,wind:1.1}),
+ sky=V2(upper,{hy:.0,spine:[-.20,-.72,0],chest:[-.14,-.36,0],la:[.12,.92,.55],lf:[-.12,1,-.05],sway:.6,wind:1.3}),
+ wide=G({hy:-.20,spine:[-.12,-.10,0],chest:[-.10,0,0],neck:[.02,.05,0],head:[-.04,.05,0],ra:[-.95,.02,.25],rf:[-.35,.45,.85],w:[0,.4,.9],la:[.95,.02,.25],lf:[.35,.45,.85],exp:ang,sway:0,wind:.3}),
+ clash=G({hy:-.27,spine:[.22,-.12,0],chest:[.12,0,0],neck:[-.12,.05,0],head:[-.06,.05,0],ra:[-.62,-.34,.72],rf:[.90,.22,.42],w:[1,0,.4],la:[.62,-.34,.72],lf:[-.90,.22,.42],exp:shout,sway:.4,wind:1.1}),
+ roar=G({hy:-.16,spine:[-.16,-.12,0],chest:[-.12,0,0],neck:[-.04,.05,0],head:[-.18,.06,0],ra:[-.86,-.52,.12],rf:[-.42,.55,.75],w:[0,.5,.8],la:[.86,-.52,.12],lf:[.42,.55,.75],exp:shout,sway:.45,wind:1.2});
+ m.attack=[[0,I],[.18,slip,'out'],[.34,load,'io'],[.52,cross,'in'],[.62,past,'out'],[.74,past,'lin'],[1,I,'io']];
+ m.attack2=[[0,past],[.18,dip,'out'],[.33,upper,'in'],[.44,sky,'out'],[.62,sky,'lin'],[1,I,'io']];
+ m.cast=[[0,I],[.24,wide,'out'],[.42,clash,'in'],[.52,clash,'lin'],[.66,roar,'out'],[.80,roar,'lin'],[1,I,'io']];
+ const low={ra:I.v.ra,rf:I.v.rf,la:I.v.la,lf:I.v.lf};for(const k of['dash','leap'])m[k]=m[k].map(([t,p,e])=>[t,V2(p,{...low,hy:p.hy-.10}),e]);
+ m.hurt=[[0,G({hy:-.14,spine:[-.22,-.62,0],head:[-.22,.10,0],exp:pain,sway:-.1,wind:-.3})],[.25,G({hy:-.18,spine:[-.32,-.72,0],head:[-.30,.10,0],exp:pain,sway:-.2,wind:-.4}),'out'],[.5,G({hy:-.26,spine:[.12,-.5,0],exp:ang}),'io'],[1,I,'io']]}
 // Blades that fly by themselves: they lunge at the enemy, then scissor across. The arms stay crossed for the second blow.
 function floating(m,S){const I=S.idle,W=S.wind,H=S.hit,F=(p,fR,w,fL,wl,o={})=>V2(p,{fR,w,fL,wl,...o}),coil=F(W,[-.74,.42,-.5],[-.05,.1,1],[.52,.66,-.5],[.05,.1,1]),
  thru=F(H,[-.12,.3,1.25],[.14,-.06,1],[.12,.3,1.25],[-.14,-.06,1]),op=F(W,[-.75,.7,.55],[-.9,.75,.5],[.75,.7,.55],[.9,.75,.5],{sway:.3}),x=F(W,[-.1,.35,1.0],[.85,-.5,.5],[.1,.5,1.0],[-.85,-.5,.5],{spine:[.06,.1,0],exp:shout,sway:.4,wind:1}),x2=F(x,[.15,.15,.95],[1,-.75,.2],[-.15,.3,.95],[-1,-.75,.2]);
@@ -83,7 +102,7 @@ function floating(m,S){const I=S.idle,W=S.wind,H=S.hit,F=(p,fR,w,fL,wl,o={})=>V2
 const AT={attack:[0,.07,.14,.22,.33,.375,.41,.44,.467,.493,.52,.57,.66,.8,.9,1],attack2:[0,.1,.17,.2,.23,.26,.29,.33,.38,.46,.62,.8,1],cast:[0,.1,.2,.26,.32,.37,.42,.47,.55,.68,.8,.9,1]};
 const HIT={attack:10,attack2:7,cast:6},MHIT={attack:7,attack2:7,cast:4};
 function heroFrame(st,an,i){const S=ST[st];let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
- const g=st.startsWith('god'),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
+ const g=/^(god|forge)/.test(st),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'&&st!=='forge'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
 const MM={attack:[[0,{}],[.3,{lunge:-.5,open:.6},'out'],[.4,{lunge:-.55,open:.75}],[.55,{lunge:1,open:1},'in'],[.68,{lunge:.95,open:.35},'out'],[1,{}]],cast:[[0,{}],[.4,{open:1,lunge:-.15},'out'],[.7,{open:1.12,lunge:.1}],[1,{}]],hurt:[[0,{hurt:.7}],[.25,{hurt:1.1},'out'],[1,{}]],defeat:[[0,{hurt:.9}],[.8,{hurt:.1,down:1},'in'],[1,{down:.96}]]};
 function monFrame(an,i){const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);
