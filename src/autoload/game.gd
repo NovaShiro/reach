@@ -10,7 +10,7 @@ const CAP := [60, 100, 100]
 const REBIRTH := [{"lv": 60, "coins": 50000}, {"lv": 100, "coins": 200000}]
 const REBORN_POWER := [1.0, 1.15, 1.35]
 const MAX_SKILL := 10
-const DEFAULT_SETTINGS := {"bright": 0.5, "colour": 0.5, "music": 0.7, "sfx": 0.8, "speed": 1, "auto": true, "shake": true, "cutins": true, "log": false}
+const DEFAULT_SETTINGS := {"bright": 0.5, "colour": 0.5, "music": 0.7, "sfx": 0.8, "speed": 1, "auto": true, "shake": true, "cutins": true, "log": false, "tabs": true}
 
 var slot := -1
 var s: Dictionary = {}

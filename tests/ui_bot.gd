@@ -178,7 +178,17 @@ func menus2() -> void:
 	await w(0.6)
 	check("back returns to trials", Nav.name_now == "ui/trials")
 	await press("close")
-	for x in ["Events", "Shop", "Blades", "Pets"]:
+	await press("fold tabs")
+	await w(0.5)
+	check("tabs fold away", not Nav.screen.tabs.visible and not Game.setting("tabs"))
+	await shot("07d_folded")
+	await Nav.go("ui/town")
+	await w(0.2)
+	check("and stay folded", not Nav.screen.tabs.visible)
+	await press("fold tabs")
+	await w(0.5)
+	check("and come back", Nav.screen.tabs.visible)
+	for x in ["Events", "Recruit", "Shop", "Blades", "Pets"]:
 		await press(x)
 		await w(0.3)
 		check("opens " + x, Nav.name_now != "ui/town")

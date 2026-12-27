@@ -3,7 +3,12 @@ extends Control
 const NPC := {"suzune": Vector2(1090, 400), "daigo": Vector2(720, 640), "shiori": Vector2(1560, 430), "akane": Vector2(1940, 850), "rin": Vector2(330, 800)}
 const BRIDGE := Vector2(1840, 400)
 const SOLID := [[Vector2(930, 335), 210.0], [Vector2(230, 700), 60.0], [Vector2(2130, 800), 60.0], [Vector2(1290, 1010), 40.0], [Vector2(730, 860), 40.0], [Vector2(1720, 640), 40.0]]
+## Everything that has nothing to do with fighting lives top left, under the currencies: picture, name, page. New ones go into this list.
+const TABS := [["events", "Events", "events"], ["recruit", "Recruit", "recruit"], ["shop", "Shop", "shop"]]
+const FIGHT := [["fighters", "Fighters", "fighter"], ["blades", "Blades", "blades"], ["pets", "Pets", "companions"], ["formation", "Formation", "team"], ["trials", "Trials", "trials"], ["adventure", "Adventure", "map"]]
 var args := {}
+var tabs: HBoxContainer
+var fold: Button
 var world: Node2D
 var people := {}
 var hero: UnitSprite
@@ -109,39 +114,97 @@ func _hud() -> void:
 	nv.add_child(UI.label("Team power %s" % UI.commas(Game.team_power()), 19, UI.DIM))
 	h.add_child(nv)
 	id.add_child(h)
+	id.size_flags_vertical = SIZE_SHRINK_BEGIN
 	top.add_child(id)
+	var mid := UI.vbox(6)
+	mid.mouse_filter = MOUSE_FILTER_IGNORE
+	top.add_child(mid)
+	var money := UI.wallet(["gold", "coins", "marks"])
+	money.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	mid.add_child(money)
+	mid.add_child(_tabs())
 	top.add_child(UI.gap())
-	var gl := UI.wallet(["gold"])
-	gl.size_flags_vertical = SIZE_SHRINK_BEGIN
-	top.add_child(gl)
-	var pr := UI.purse()
-	pr.size_flags_vertical = SIZE_SHRINK_BEGIN
-	top.add_child(pr)
+	var right := UI.vbox(8)
+	right.mouse_filter = MOUSE_FILTER_IGNORE
+	top.add_child(right)
 	var gear := UI.icon_button("icons/gear", "", func(): Nav.open(load("res://src/ui/settings.gd").new()), 52)
-	gear.size_flags_vertical = SIZE_SHRINK_BEGIN
-	top.add_child(gear)
+	gear.size_flags_horizontal = SIZE_SHRINK_END
+	gear.custom_minimum_size.y = 56
+	right.add_child(gear)
 	var st := Game.next_stage()
-	var q := UI.button("", func(): Nav.go("ui/map"), "dark", 19, Vector2(330, 84))
-	q.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	var q := UI.button("", func(): Nav.go("ui/map"), "dark", 19, Vector2(310, 78))
+	q.size_flags_horizontal = SIZE_SHRINK_END
 	q.text = "Main story\n%s  %s" % [st.id, st.name] if not st.is_empty() else "Chapter 1 complete\nReplay any battle"
 	q.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for s in ["normal", "hover", "pressed"]:
 		var b := UI.box("dark", 10)
 		b.content_margin_left = 24
 		q.add_theme_stylebox_override(s, b)
-	v.add_child(q)
+	right.add_child(q)
 	v.add_child(UI.gap())
 	var bot := UI.hbox(2)
 	bot.mouse_filter = MOUSE_FILTER_IGNORE
 	bot.alignment = BoxContainer.ALIGNMENT_END
-	for x in [["events", "Events", "events"], ["recruit", "Recruit", "recruit"], ["shop", "Shop", "shop"], ["fighters", "Fighters", "fighter"], ["blades", "Blades", "blades"], ["pets", "Pets", "companions"], ["formation", "Formation", "team"], ["trials", "Trials", "trials"], ["adventure", "Adventure", "map"]]:
-		bot.add_child(UI.icon_button("places/go_" + x[0], x[1], func(): Nav.go("ui/" + x[2]), 124 if x[0] == "adventure" else 104))
-		if x[0] == "events" and Events.waiting():
-			var dot := UI.label("!", 32, Color("ff6a4a"), true, 8)
-			dot.position = Vector2(84, -10)
-			bot.get_child(-1).add_child(dot)
-	for c in bot.get_children(): (c as Control).size_flags_vertical = SIZE_SHRINK_END
+	for x in FIGHT:
+		var b := UI.icon_button("places/go_" + x[0], x[1], func(): Nav.go("ui/" + x[2]), 124 if x[0] == "adventure" else 104)
+		b.size_flags_vertical = SIZE_SHRINK_END
+		bot.add_child(b)
 	v.add_child(bot)
+
+## The row of tabs, and the arrow that folds it away. The choice is remembered.
+func _tabs() -> Control:
+	var row := UI.hbox(0)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	tabs = UI.hbox(0)
+	tabs.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(tabs)
+	for x in TABS:
+		var b := UI.icon_button("places/go_" + x[0], x[1], func(): Nav.go("ui/" + x[2]), 78)
+		tabs.add_child(b)
+		if x[0] == "events" and Events.waiting(): b.add_child(_dot(Vector2(70, 8)))
+	fold = Button.new()
+	fold.custom_minimum_size = Vector2(52, 78)
+	fold.set_meta("word", "fold tabs")
+	for s in ["normal", "hover", "pressed", "focus"]: fold.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	fold.draw.connect(func():
+		var m := Vector2(27, 39)
+		fold.draw_circle(m, 19, Color(0.07, 0.04, 0.1, 0.92), true, -1, true)
+		fold.draw_arc(m, 19, 0, TAU, 48, Color("d8a94a"), 2.5, true)
+		var d := -1.0 if tabs.visible else 1.0
+		fold.draw_polyline([m + Vector2(-4 * d, -8), m + Vector2(4.5 * d, 0), m + Vector2(-4 * d, 8)], Color("ffe2a0"), 3.5, true)
+		if not tabs.visible and Events.waiting(): fold.draw_circle(m + Vector2(15, -15), 6.5, Color("ff5a3c"), true, -1, true))
+	UI.press(fold, func(): _fold(not bool(Game.setting("tabs"))))
+	row.add_child(fold)
+	tabs.visible = bool(Game.setting("tabs"))
+	return row
+
+func _dot(at: Vector2) -> Control:
+	var c := Control.new()
+	c.mouse_filter = MOUSE_FILTER_IGNORE
+	c.position = at
+	c.draw.connect(func():
+		c.draw_circle(Vector2.ZERO, 8.5, Color(0.1, 0.02, 0.05), true, -1, true)
+		c.draw_circle(Vector2.ZERO, 6.5, Color("ff5a3c"), true, -1, true))
+	return c
+
+func _fold(open: bool) -> void:
+	Game.set_setting("tabs", open)
+	Sound.sfx("open" if open else "back")
+	tabs.visible = true
+	var t := create_tween().set_parallel()
+	for i in tabs.get_child_count():
+		var b: Control = tabs.get_child(i)
+		var wait := i * 0.04 if open else (tabs.get_child_count() - 1 - i) * 0.03
+		b.pivot_offset = Vector2(0, 39)
+		if open:
+			b.scale = Vector2(0.4, 0.4)
+			b.modulate.a = 0.0
+		t.tween_property(b, "scale", Vector2.ONE if open else Vector2(0.4, 0.4), 0.18).set_delay(wait).set_trans(Tween.TRANS_BACK if open else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(b, "modulate:a", 1.0 if open else 0.0, 0.14).set_delay(wait)
+	t.chain().tween_callback(func():
+		tabs.visible = open
+		fold.queue_redraw())
+	fold.queue_redraw()
 
 static func walkable(p: Vector2) -> bool:
 	if p.x < 60 or p.x > 2340 or p.y > 1310: return false
