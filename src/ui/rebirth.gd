@@ -84,6 +84,7 @@ func _fill() -> void:
 		stage_.add_child(box)
 		var art := UI.pic("units/%s_full" % Game.look(id, k), box.size)
 		box.add_child(art)
+		_stand(art)
 		if k > now: art.modulate = Color(0.5, 0.55, 0.8, 0.8) if k == now + 1 else Color(0.2, 0.22, 0.4, 0.85)
 		if k == 2: Storm.wrap(box, art, 1.0 if now == 2 else 0.35, Game.look(id, k))
 		var top := foot.y + 20
@@ -99,6 +100,12 @@ func _fill() -> void:
 			stage_.add_child(Kit.button("Reincarnate" if ready_ else "Level %d of %d" % [mini(lv, int(c.lv)), int(c.lv)] if lv < int(c.lv) else "Reincarnate", Vector2(foot.x - 168, size.y - 86), Vector2(206, 50), _ask, "red" if ready_ else "grey", 21))
 			stage_.add_child(Kit.text("%s coins" % UI.commas(int(c.coins)), Vector2(foot.x - 168, size.y - 36), Vector2(206, 24), 16, UI.GOLD if int(Game.s.coins) >= int(c.coins) else UI.BAD, HORIZONTAL_ALIGNMENT_CENTER))
 		if k > now: stage_.add_child(Kit.button("Try it", Vector2(foot.x + 48 if k == now + 1 else foot.x - 62, size.y - 86), Vector2(124, 50), func(): Nav.go("battle/battle", {"run": Game.trial_run(id, k)}), "dark", 20))
+
+## Wide pictures (wings) are shown smaller than their frame: set them down on its lower edge.
+func _stand(a: TextureRect) -> void:
+	if a.texture == null: return
+	var k := minf(a.size.x / a.texture.get_width(), a.size.y / a.texture.get_height())
+	a.position.y = (a.size.y - a.texture.get_height() * k) / 2
 
 func _ask() -> void:
 	var why := Game.rebirth_needs(id)
@@ -137,9 +144,11 @@ func _ceremony() -> void:
 	o.add_child(box)
 	var old := UI.pic("units/%s_full" % before, box.size)
 	box.add_child(old)
+	_stand(old)
 	var art := UI.pic("units/%s_full" % Game.look(id), box.size)
 	art.modulate = Color(1, 1, 1, 0)
 	box.add_child(art)
+	_stand(art)
 	var t := create_tween()
 	t.tween_property(bg, "color:a", 0.94, 0.5)
 	t.parallel().tween_property(ring, "modulate:a", 1.0, 0.8)
