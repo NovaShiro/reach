@@ -131,22 +131,16 @@ func _hud() -> void:
 		q.add_theme_stylebox_override(s, b)
 	v.add_child(q)
 	v.add_child(UI.gap())
-	var bot := UI.hbox(14)
+	var bot := UI.hbox(2)
 	bot.mouse_filter = MOUSE_FILTER_IGNORE
-	bot.add_child(UI.gap())
-	bot.add_child(UI.icon_button("icons/ui_event", "Events", func(): Nav.go("ui/events")))
-	if Events.waiting():
-		var dot := UI.label("!", 26, Color("ff6a4a"), true, 8)
-		dot.position = Vector2(72, -8)
-		bot.get_child(-1).add_child(dot)
-	bot.add_child(UI.icon_button("icons/ui_party", "Recruit", func(): Nav.go("ui/recruit")))
-	bot.add_child(UI.icon_button("icons/ui_bag", "Shop", func(): Nav.go("ui/shop")))
-	bot.add_child(UI.icon_button("icons/ui_weapon", "Fighters", func(): Nav.go("ui/fighter")))
-	bot.add_child(UI.icon_button("icons/ui_blade", "Blades", func(): Nav.go("ui/blades")))
-	bot.add_child(UI.icon_button("icons/ui_pets", "Pets", func(): Nav.go("ui/companions")))
-	bot.add_child(UI.icon_button("icons/ui_form", "Formation", func(): Nav.go("ui/team")))
-	bot.add_child(UI.icon_button("icons/ui_recruit", "Trials", func(): Nav.go("ui/trials")))
-	bot.add_child(UI.icon_button("icons/ui_map", "Adventure", func(): Nav.go("ui/map"), 100))
+	bot.alignment = BoxContainer.ALIGNMENT_END
+	for x in [["events", "Events", "events"], ["recruit", "Recruit", "recruit"], ["shop", "Shop", "shop"], ["fighters", "Fighters", "fighter"], ["blades", "Blades", "blades"], ["pets", "Pets", "companions"], ["formation", "Formation", "team"], ["trials", "Trials", "trials"], ["adventure", "Adventure", "map"]]:
+		bot.add_child(UI.icon_button("places/go_" + x[0], x[1], func(): Nav.go("ui/" + x[2]), 124 if x[0] == "adventure" else 104))
+		if x[0] == "events" and Events.waiting():
+			var dot := UI.label("!", 32, Color("ff6a4a"), true, 8)
+			dot.position = Vector2(84, -10)
+			bot.get_child(-1).add_child(dot)
+	for c in bot.get_children(): (c as Control).size_flags_vertical = SIZE_SHRINK_END
 	v.add_child(bot)
 
 static func walkable(p: Vector2) -> bool:

@@ -3,89 +3,89 @@ extends Control
 static var rank := 1
 var args := {}
 var id := ""
-var _body: HBoxContainer
+var page: Control
+var row: ScrollContainer
+var slid := 0
 
 func _ready() -> void:
 	Sound.music("town")
 	if args.has("id"): rank = int(Db.heroes[args.id].rarity)
 	elif Events.seek() != "": rank = int(Db.heroes[Events.seek()].rarity)
 	id = args.get("id", Events.seek() if Events.seek() != "" else list()[0])
-	UI.backdrop(self, "bg/belltower", 0.5)
-	var m := UI.safe(self, 18)
-	var v := UI.vbox(12)
-	m.add_child(v)
-	v.add_child(UI.header("Recruit", on_back, ["gold"]))
-	_body = UI.hbox(16)
-	_body.size_flags_vertical = SIZE_EXPAND_FILL
-	v.add_child(_body)
+	page = Kit.scene(self, "places/recruit")
 	_fill()
 
 func list() -> Array: return Game.for_sale().filter(func(h): return int(Db.heroes[h].rarity) == rank)
 
+## The chosen fighter stands on the dais before the moon window. Rarities hang as ribbons on the left,
+## everyone of that rarity waits in a row below.
 func _fill() -> void:
-	for c in _body.get_children():
-		_body.remove_child(c)
+	if row and is_instance_valid(row): slid = row.scroll_horizontal
+	for c in page.get_children():
+		page.remove_child(c)
 		c.queue_free()
-	var lp := UI.panel("panel", 18)
-	_body.add_child(lp)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	for k in ["h_separation", "v_separation"]: grid.add_theme_constant_override(k, 8)
-	for g in list():
-		var c := UI.card(g, 96, "With you" if Game.s.heroes.has(g) else tag(g), func(): id = g; _fill(), g == id)
-		if not Game.s.heroes.has(g): c.modulate = Color(0.72, 0.68, 0.78)
-		grid.add_child(c)
-	lp.custom_minimum_size.x = 256
-	var lv := UI.vbox(8)
-	above(lv)
-	var gs := UI.scroll(grid)
-	gs.size_flags_vertical = SIZE_EXPAND_FILL
-	lv.add_child(gs)
-	lp.add_child(lv)
 	var d: Dictionary = Db.heroes[id]
-	var mid := Control.new()
-	mid.size_flags_horizontal = SIZE_EXPAND_FILL
-	mid.mouse_filter = MOUSE_FILTER_IGNORE
-	_body.add_child(mid)
-	var rays := UI.pic("fx/rays", Vector2.ZERO)
-	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.5)
-	mid.add_child(rays)
-	UI.full(rays)
-	var art := UI.pic("units/%s_full" % id, Vector2.ZERO)
-	mid.add_child(art)
-	UI.full(art)
-	var nm := UI.vbox(0)
-	nm.mouse_filter = MOUSE_FILTER_IGNORE
-	mid.add_child(nm)
-	nm.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	nm.grow_vertical = GROW_DIRECTION_BEGIN
-	nm.add_child(UI.center(UI.label(d.name, 38, UI.GOLD, true, 10)))
-	nm.add_child(UI.center(UI.label(d.title, 21, UI.TEXT, false, 7)))
+	var rays := UI.rect(Db.tex("fx/rays"), Vector2(700, 700))
+	rays.position = Vector2(270, -70)
+	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.4)
+	page.add_child(rays)
+	var art := UI.rect(Db.tex("units/%s_full" % id), Vector2(600, 600))
+	art.position = Vector2(320, 14)
+	page.add_child(art)
+	page.add_child(Kit.text("Recruit", Vector2(24, 8), Vector2(300, 56), 42, Color("e8d4ff"), HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), true, 12))
+	for r in [1, 2, 3, 4, 5]:
+		var on: bool = r == rank
+		var b := Kit.press(Vector2(96, 100), Vector2(30 if on else 14, 70 + (r - 1) * 101), func(): rank = r; id = list()[0]; slid = 0; _fill())
+		b.set_meta("word", UI.RARITY_NAME[r])
+		var rb := UI.rect(Db.tex("places/ribbon_%d" % r), Vector2(96, 100), TextureRect.STRETCH_SCALE)
+		if not on: rb.modulate = Color(0.62, 0.58, 0.68)
+		b.add_child(rb)
+		b.add_child(Kit.text(UI.RARITY_NAME[r], Vector2(0, 14), Vector2(96, 40), 27, Color("fff4d8"), HORIZONTAL_ALIGNMENT_CENTER))
+		page.add_child(b)
+	page.add_child(Kit.text(d.name, Vector2(330, 488), Vector2(580, 54), 41, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), true, 12))
+	page.add_child(Kit.text(d.title, Vector2(330, 540), Vector2(580, 28), 20, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false))
+	# who they are
 	var rp := UI.panel("panel", 22)
-	rp.custom_minimum_size.x = 460
-	_body.add_child(rp)
+	rp.position = Vector2(1080, 80)
+	rp.custom_minimum_size = Vector2(496, 500)
+	rp.size = rp.custom_minimum_size
+	page.add_child(rp)
 	var side := UI.vbox(10)
 	rp.add_child(side)
-	var r := UI.vbox(9)
-	var sc := UI.scroll(r)
+	var v := UI.vbox(9)
+	var sc := UI.scroll(v)
 	sc.size_flags_vertical = SIZE_EXPAND_FILL
 	side.add_child(sc)
-	r.add_child(UI.label("%s  %s" % [UI.RARITY_NAME[int(d.rarity)], d.role], 24, UI.RARITY[int(d.rarity)], true))
-	r.add_child(UI.para(d.bio, 18))
-	r.add_child(UI.label("%s fighter" % Db.CLASS_NAME[d["class"]], 18, UI.GOOD))
-	for k in d.skills: r.add_child(Hold.skill(k))
-	for p in d.passives: r.add_child(Hold.passive(p))
-	r.add_child(UI.center(UI.label("Hold a name to read about it", 16, UI.DIM)))
+	v.add_child(UI.label("%s  %s" % [UI.RARITY_NAME[int(d.rarity)], d.role], 24, UI.RARITY[int(d.rarity)], true))
+	v.add_child(UI.para(d.bio, 18))
+	v.add_child(UI.label("%s fighter" % Db.CLASS_NAME[d["class"]], 18, UI.GOOD))
+	for k in d.skills: v.add_child(Hold.skill(k))
+	for p in d.passives: v.add_child(Hold.passive(p))
+	v.add_child(UI.center(UI.label("Hold a name to read about it", 16, UI.DIM)))
 	footer(side)
+	# everyone of this rarity
+	row = ScrollContainer.new()
+	row.position = Vector2(20, 588)
+	row.size = Vector2(1560, 128)
+	row.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	page.add_child(row)
+	var h := UI.hbox(8)
+	row.add_child(h)
+	for g in list():
+		var mine: bool = Game.s.heroes.has(g)
+		var c := UI.card(g, 118, "With you" if mine else tag(g), func(): id = g; _fill(), g == id)
+		c.mouse_filter = MOUSE_FILTER_PASS
+		if not mine and g != id: c.modulate = Color(0.72, 0.68, 0.78)
+		h.add_child(c)
+	row.set_deferred("scroll_horizontal", slid)
+	page.add_child(Kit.round_button("close", Vector2(1530, 12), on_back, 56))
+	var purse := UI.wallet(["gold"])
+	page.add_child(purse)
+	purse.position = Vector2(1518 - purse.get_combined_minimum_size().x, 14)
 
 func tag(g: String) -> String:
 	return UI.commas(int(Db.events.god_price)) if rank == 5 else "%d/%d" % [Events.shards(g), Events.need(g)]
-
-func above(v: VBoxContainer) -> void:
-	var tabs := UI.hbox(3)
-	for r in [1, 2, 3, 4, 5]:
-		tabs.add_child(UI.button(UI.RARITY_NAME[r], func(): rank = r; id = list()[0]; _fill(), "gold" if r == rank else "dark", 14, Vector2(42, 48)))
-	v.add_child(tabs)
 
 func footer(side: VBoxContainer) -> void:
 	var who: String = Db.heroes[id].name.get_slice(" ", 0)

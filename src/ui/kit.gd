@@ -12,6 +12,36 @@ static func img(n: String, at: Vector2, size: Vector2) -> TextureRect:
 	r.position = at
 	return r
 
+## A painted place filling the whole screen, with a page of 1600 x 720 fixed on it. The picture is 2000 x 900 with the
+## page in its middle, so nothing moves apart on wider or taller phones. Returns the page.
+static func scene(host: Control, n: String) -> Control:
+	var ink := ColorRect.new()
+	ink.color = Color("0a060c")
+	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(ink)
+	UI.full(ink)
+	var pic := UI.rect(Db.tex(n), Vector2(2000, 900), TextureRect.STRETCH_SCALE)
+	host.add_child(pic)
+	var page := Control.new()
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(page)
+	page.set_meta("pic", pic)
+	var place := func():
+		if not is_instance_valid(page): return
+		var w := host.size.x - Nav.pad.x - Nav.pad.z
+		var k := minf(w / 1600.0, host.size.y / 720.0)
+		page.scale = Vector2(k, k)
+		page.position = Vector2(Nav.pad.x + (w - 1600 * k) / 2, (host.size.y - 720 * k) / 2)
+		var c := page.position + Vector2(800, 360) * k
+		var need := maxf(k, maxf(maxf(c.x, host.size.x - c.x) / 1000.0, maxf(c.y, host.size.y - c.y) / 450.0))
+		pic.size = Vector2(2000, 900) * need
+		pic.position = c - pic.size / 2
+	host.resized.connect(place)
+	Nav.resized.connect(place)
+	host.tree_exited.connect(func(): if Nav.resized.is_connected(place): Nav.resized.disconnect(place))
+	place.call()
+	return page
+
 ## A stretchable box. All box art is painted at double size, so it is laid out twice as big and shown at half scale.
 static func plate(n: String, size: Vector2, edge := 28, at := Vector2.ZERO) -> NinePatchRect:
 	var b := NinePatchRect.new()

@@ -1,35 +1,58 @@
 extends Control
 ## Materials for Bellmarks (Trial Tower, Survival) and for Gold. Neither is ever sold for money, and fighters are found on the Recruit page.
 var args := {}
+var page: Control
 
 func _ready() -> void:
 	Sound.music("town")
-	UI.backdrop(self, "bg/courtyard", 0.55)
-	var m := UI.safe(self, 18)
-	var v := UI.vbox(14)
-	m.add_child(v)
-	v.add_child(UI.header("Shop", on_back, ["gold", "marks", "dust", "coins"]))
-	var h := UI.hbox(16)
-	h.size_flags_vertical = SIZE_EXPAND_FILL
-	v.add_child(h)
-	for with in ["marks", "gold"]:
-		var p := UI.panel("panel", 24)
-		p.size_flags_horizontal = SIZE_EXPAND_FILL
-		h.add_child(p)
-		var l := UI.vbox(12)
-		p.add_child(UI.scroll(l))
-		l.add_child(UI.label("For Bellmarks" if with == "marks" else "For Gold", 28, UI.GOLD, true))
-		l.add_child(UI.para("Won in the Trial Tower and Survival. Also needed for a fighter's fourth and fifth star." if with == "marks" else "Earned by logging in and playing events. LR fighters wait on the Recruit page.", 17, UI.DIM))
-		for it in Db.events.shop[with]:
-			var row := UI.hbox(12)
-			var t := UI.vbox(0)
-			t.size_flags_horizontal = SIZE_EXPAND_FILL
-			t.add_child(UI.label(it.name, 22, UI.GOLD))
-			t.add_child(UI.para(it.text, 17))
-			row.add_child(UI.pic("icons/" + ("it_sword" if it.has("gear") else "ui_" + ("dust" if it.has("dust") else "bag")), Vector2(56, 56)))
-			row.add_child(t)
-			row.add_child(price_button(int(it.price), with, _buy.bind(it, with)))
-			l.add_child(row)
+	page = Kit.scene(self, "places/shop")
+	Game.changed.connect(fill)
+	fill()
+
+## Two stalls on the night street: Bellmarks at the red one, Gold at the green one. Goods stand on the counters.
+func fill() -> void:
+	for c in page.get_children():
+		page.remove_child(c)
+		c.queue_free()
+	for i in 2:
+		var with: String = ["marks", "gold"][i]
+		var x: float = [440.0, 1130.0][i]
+		page.add_child(Kit.text(["Bellmark Stall", "Gold Stall"][i], Vector2(x - 135, 17), Vector2(270, 46), 29, Color("ffe6b0"), HORIZONTAL_ALIGNMENT_CENTER))
+		var goods: Array = Db.events.shop[with]
+		for j in goods.size():
+			var it: Dictionary = goods[j]
+			var at := Vector2(x + (j - (goods.size() - 1) / 2.0) * 192 - 88, 346)
+			var b := Kit.press(Vector2(176, 286), at, _buy.bind(it, with))
+			b.set_meta("word", it.name)
+			page.add_child(b)
+			var box := UI.panel("dark", 8)
+			box.mouse_filter = MOUSE_FILTER_IGNORE
+			box.size = Vector2(176, 286)
+			b.add_child(box)
+			var show := Kit.slot(2, "gear/lantern_robe", "", 104) if it.has("gear") else Kit.goods(it, 104)
+			show.position = Vector2(36, 12)
+			b.add_child(show)
+			b.add_child(Kit.fitted(Kit.text(it.name, Vector2(8, 120), Vector2(160, 28), 21, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER), 156))
+			var n := Kit.note(it.text, Vector2(12, 148), 152, 14, Color("eee2d6"))
+			n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_child(n)
+			var rich: bool = int(Game.s[with]) >= int(it.price)
+			var tag := Kit.plate("orange" if rich else "grey", Vector2(150, 46), 24, Vector2(13, 230))
+			b.add_child(tag)
+			var m := UI.money(with, int(it.price), 22)
+			(m.get_child(1) as Label).add_theme_color_override("font_color", Color.WHITE)
+			m.position = Vector2(88 - m.get_combined_minimum_size().x / 2, 235)
+			b.add_child(m)
+		var say := Kit.note(["Bellmarks are won in the Trial Tower and Survival.", "Gold comes from logging in and from events."][i], Vector2(x - 250, 246), 500, 19, Color("ffe8c8"))
+		say.add_theme_color_override("font_outline_color", Color("14060c"))
+		say.add_theme_constant_override("outline_size", 7)
+		say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		page.add_child(say)
+	page.add_child(Kit.button("Recruit Fighters", Vector2(1300, 652), Vector2(250, 56), func(): Nav.go("ui/recruit"), "red", 21))
+	page.add_child(Kit.round_button("close", Vector2(1530, 12), on_back, 56))
+	var purse := UI.wallet(["gold", "marks", "dust", "coins"])
+	page.add_child(purse)
+	purse.position = Vector2(16, 656)
 
 static func price_button(n: int, kind: String, cb: Callable) -> Button:
 	var b := UI.button("", cb, "gold" if int(Game.s[kind]) >= n else "dark", 18, Vector2(140, 58))

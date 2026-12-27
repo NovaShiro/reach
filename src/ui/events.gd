@@ -16,19 +16,8 @@ func _ready() -> void:
 	Sound.music("town")
 	if args.has("tab"): tab = args.tab
 	if tab == "market": tab = "login"
-	var ink := ColorRect.new()
-	ink.color = Color("0a060c")
-	ink.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(ink)
-	UI.full(ink)
-	scene = UI.pic("events/login", Vector2.ZERO)
-	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	add_child(scene)
-	page = Control.new()
-	page.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(page)
-	resized.connect(_place)
-	Nav.resized.connect(_place)
+	page = Kit.scene(self, "events/login")
+	scene = page.get_meta("pic")
 	fill()
 
 func _process(dt: float) -> void:
@@ -37,17 +26,6 @@ func _process(dt: float) -> void:
 		var d := drift[i]
 		if is_instance_valid(d): d.rotation = sin(t * 1.3 + i * 0.9) * float(d.get_meta("sway"))
 	if clock and is_instance_valid(clock): clock.text = str(clock.get_meta("say")) % Events.until_tomorrow()
-
-func _place() -> void:
-	var w := size.x - Nav.pad.x - Nav.pad.z
-	var k := minf(w / 1600.0, size.y / 720.0)
-	page.scale = Vector2(k, k)
-	page.position = Vector2(Nav.pad.x + (w - 1600 * k) / 2, (size.y - 720 * k) / 2)
-	# the scene is painted 200 and 90 past the page on every side, and grows if the screen shows still more
-	var c := page.position + Vector2(800, 360) * k
-	var need := maxf(k, maxf(maxf(c.x, size.x - c.x) / 1000.0, maxf(c.y, size.y - c.y) / 450.0))
-	scene.size = Vector2(2000, 900) * need
-	scene.position = c - scene.size / 2
 
 func fill() -> void:
 	drift.clear()
@@ -63,7 +41,6 @@ func fill() -> void:
 	var purse := UI.wallet({"login": ["gold"], "fund": ["gold"], "tree": ["gold"], "forge": ["dust"], "boss": ["gold", "tokens"], "featured": ["gold", "dust"]}[tab])
 	page.add_child(purse)
 	purse.position = Vector2(1520 - purse.get_combined_minimum_size().x, 14)
-	_place()
 
 func _rail() -> void:
 	var tr := Events.tree()
@@ -153,8 +130,8 @@ func _login() -> void:
 		_p("icons/ui_gold", 53 - g / 2, 60 - g / 2, g, g, b)
 		b.add_child(Kit.text(str(int(Db.events.login[i % 7])), Vector2(0, 82), Vector2(106, 22), 19, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 		if past:
-			b.modulate = Color(0.72, 0.68, 0.7)
-			_p("events/stamp", 10, 18, 88, 88, b)
+			for x in b.get_children(): x.modulate = Color(0.7, 0.66, 0.66)
+			_p("events/stamp", 8, 14, 90, 90, b)
 		elif now: b.set_meta("word", "Claim")
 	_stand("suzune", 1380, 742, 560)
 	_p("menu/bubble", 1170, 40, 300, 150)
@@ -162,7 +139,7 @@ func _login() -> void:
 	var f := 0
 	for x in Db.events.funds: if int(Game.s.funds.get(x.id, 0)) > 0: f += int(x.pay)
 	if f > 0 and can: say = "Your funds add %d Gold today as well." % f
-	page.add_child(Kit.note(say, Vector2(1196, 62), 250, 19))
+	page.add_child(Kit.note(say, Vector2(1206, 66), 232, 18))
 	if can: page.add_child(Kit.button("Claim %d Gold" % (int(Db.events.login[n % 7]) + f), Vector2(1240, 628), Vector2(280, 68), _claim, "red", 25))
 	else: _tick("Next Gold in %s", 1200, 640, 380, 21, HORIZONTAL_ALIGNMENT_CENTER)
 	_t("A missed day only pauses your place", 480, 668, 520, 17, Color("d8c8b0"), HORIZONTAL_ALIGNMENT_CENTER)
@@ -214,15 +191,15 @@ func _tree() -> void:
 	var full := int(c.full)
 	var age := 0 if n == 0 else clampi(1 + n * 4 / (full + 1), 1, 4)
 	_t("Money Tree", 150, 14, 500, 42, Color("d0f4d8"), HORIZONTAL_ALIGNMENT_LEFT, true)
-	_t("Every watering grows %d Gold. A new seed is planted on Monday." % int(c.gold), 152, 68, 700, 18, Color("c0d8dc"))
-	var tree := _p("events/tree_%d" % age, 300, -18, 820, 620)
+	_n("Every watering grows %d Gold. A new seed is planted on Monday." % int(c.gold), 152, 72, 300, 18, Color("c0d8dc"))
+	var tree := _p("events/tree_%d" % age, 372, -18, 820, 620)
 	tree.pivot_offset = Vector2(410, 600)
 	tree.set_meta("sway", 0.006)
 	drift.append(tree)
 	var s: float = [0.0, 0.42, 0.62, 0.82, 1.0][age]
 	var ripe := n - int(tr.taken)
 	for i in mini(ripe, FRUIT.size()):
-		var top := 600 - [0.0, 220.0, 330.0, 430.0, 500.0][age] * 0.78 - 20
+		var top: float = 600 - [0.0, 220.0, 330.0, 430.0, 500.0][age] * 0.78 - 20
 		var at := Vector2(410 + FRUIT[i].x * s, top + (FRUIT[i].y + 366) * s * 0.8)
 		var f := _p("events/fruit", at.x - 27, at.y - 20, 54, 65, tree)
 		_sway(f, 0.12)
@@ -238,9 +215,9 @@ func _tree() -> void:
 		if j[1]: can.modulate = Color(0.4, 0.42, 0.5)
 		b.add_child(Kit.text(j[0], Vector2(120, 14), Vector2(220, 30), 22, Color("fff0d0")))
 		b.add_child(Kit.text("Watered" if j[1] else "Go and do it", Vector2(120, 44), Vector2(220, 26), 17, UI.GOOD if j[1] else Color("9cdcf0"), HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false))
-	_t("Watered %d of %d times this week" % [n, full], 440, 618, 540, 20, Color("e0f4e8"), HORIZONTAL_ALIGNMENT_CENTER)
+	_t("Watered %d of %d times this week" % [n, full], 512, 618, 540, 20, Color("e0f4e8"), HORIZONTAL_ALIGNMENT_CENTER)
 	var bar := Bar.new(Color("6ac8f0"), Vector2(480, 18))
-	bar.position = Vector2(470, 652)
+	bar.position = Vector2(542, 652)
 	page.add_child(bar)
 	bar.put(float(n) / full, true)
 	if ripe > 0: page.add_child(Kit.button("Pick %d Gold" % (ripe * int(c.gold)), Vector2(1230, 604), Vector2(280, 70), func(): _say("", "+%d Gold" % Events.pick_tree()), "red", 26))
@@ -307,7 +284,7 @@ func _boss() -> void:
 	bar.put(fillv, true)
 	for i in c.tiers.size():
 		var got: bool = share >= float(c.tiers[i][0])
-		var x := 866 + 124 * (i + 1) - 74
+		var x: float = 866 + 124 * (i + 1) - 74
 		_p("events/chest_%d" % int(got), x, 208, 100, 93)
 		var m := UI.money("tokens", int(c.tiers[i][1]), 19)
 		m.position = Vector2(x + 50 - m.get_combined_minimum_size().x / 2, 176)

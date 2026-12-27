@@ -111,7 +111,7 @@ func _about() -> void:
 	else: page.add_child(Kit.text("Not found yet", Vector2(x, 174), Vector2(280, 26), 20, Color("ffb090")))
 	page.add_child(Kit.text("Gift as leader", Vector2(x, 210), Vector2(200, 24), 17, UI.DIM, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false))
 	var gift := Spirits.pet_lines(Spirits.pet_bonus(pick, lv, evo))
-	page.add_child(Kit.note("\n".join(gift) if gift.size() < 5 else ",  ".join(gift), Vector2(x, 236), 300 if gift.size() < 5 else 450, 20, Color("fff2d8")))
+	page.add_child(Kit.note("\n".join(gift) if gift.size() < 5 else ",  ".join(gift), Vector2(x, 236), 300, 20, Color("fff2d8")))
 	if lv < top and gift.size() < 5:
 		page.add_child(Kit.text("At level %d" % top, Vector2(x + 250, 272), Vector2(200, 24), 17, UI.DIM, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false))
 		page.add_child(Kit.note(_lines(Spirits.pet_bonus(pick, top, evo)), Vector2(x + 250, 298), 230, 17, Color("c8f0d8")))
