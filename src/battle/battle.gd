@@ -245,6 +245,7 @@ func _leave() -> void:
 	if run.mode == "side": Nav.go("ui/quests", {"id": run.id})
 	elif run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
 	elif run.mode == "tower": Nav.go("ui/tower")
+	elif run.mode == "trial": Nav.go("ui/rebirth", {"id": run.id})
 	elif run.mode in ["boss", "forge", "featured"]: Nav.go("ui/events", {"tab": run.mode})
 	elif run.mode in ["arena", "maze"]: Nav.go("ui/" + run.mode)
 	else: Nav.go("ui/trials")
@@ -1186,7 +1187,7 @@ func _finish() -> void:
 		return
 	if won:
 		var total := _sum(all)
-		var pay := Game.finish(run, total)
+		var pay: Dictionary = {} if run.mode == "trial" else Game.finish(run, total)
 		await talk("post")
 		Engine.time_scale = 1.0
 		_result(total, pay)

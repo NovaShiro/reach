@@ -720,6 +720,14 @@ func _vanguard() -> void:
 func _reborn() -> void:
 	Game.new_game(1)
 	for h in ["hagane", "kagari", "pim"]: Game.add_hero(h)
+	var before := JSON.stringify(Game.s)
+	var own: Dictionary = Game.stats("toma")
+	for x in ["toma", "hagane"]:
+		if not Game.s.heroes.has(x): continue
+		var pack := Game.battle_team([x, 2])
+		var me: Dictionary = pack.filter(func(c): return c.id == x)[0]
+		ok(me.look == x + "_3" and me.storm and (x != "toma" or (me.skills == ["toma_1x", "toma_ux"] and me.stats.hp > own.hp)), "%s can be tried in the last form" % x)
+	ok(JSON.stringify(Game.s) == before and Game.trial_run("toma", 2).fights[0].trial == ["toma", 2], "trying a form changes nothing")
 	ok(Game.can_reborn("toma") and Game.can_reborn("hagane") and Game.can_reborn("kagari") and not Game.can_reborn("pim") and not Game.can_reborn("daigo"), "Toma, LR and UR can be reincarnated")
 	Game.s.coins = 1000000
 	ok(Game.rebirth("toma") != "" and int(Game.s.coins) == 1000000, "not before level 60")

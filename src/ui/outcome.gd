@@ -41,10 +41,11 @@ func _ready() -> void:
 	low.mouse_filter = MOUSE_FILTER_IGNORE
 	page.add_child(low)
 	if not pay.is_empty(): _rewards(low, run)
+	elif run.mode == "trial" and won: low.add_child(UI.center(UI.label("Practice only: nothing won, nothing changed", 20, UI.DIM, false, 6)))
 	elif r.outcome != "win": low.add_child(UI.center(UI.para(fight._advice(r), 20)))
 	var go := func(): Nav.go("battle/battle", {"run": run})
 	var x := 690.0
-	for b in [["Full Log", fight._full_log, "dark", 190], ["Fighters", func(): Nav.go("ui/fighter"), "dark", 190], ["Formation", func(): Nav.go("ui/team", {"run": run} if not run.mode in ["survival", "boss"] else {}), "dark", 190], ["Continue", fight._leave, "red", 262] if won else ["Try Again", go, "red", 262]]:
+	for b in [["Full Log", fight._full_log, "dark", 190], ["Fighters", func(): Nav.go("ui/fighter"), "dark", 190], ["Formation", func(): Nav.go("ui/team", {"run": run} if not run.mode in ["survival", "boss", "trial"] else {}), "dark", 190], ["Continue", fight._leave, "red", 262] if won else ["Try Again", go, "red", 262]]:
 		page.add_child(Kit.button(b[0], Vector2(x, 646), Vector2(b[3], 60), b[1], b[2], 23))
 		x += b[3] + 16
 
@@ -52,7 +53,7 @@ func _ready() -> void:
 func _hero() -> void:
 	var best: Dictionary = r.fighters[0]
 	for f in r.fighters: if int(f.tally.dealt) > int(best.tally.dealt): best = f
-	var a := _p("units/%s_full" % Game.look(best.id), 0, 66, 650, 640)
+	var a := _p("units/%s_full" % Game.look(best.id, int(fight.run.fights[0].trial[1]) if fight.run.mode == "trial" and best.id == fight.run.id else -1), 0, 66, 650, 640)
 	a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if not won: a.modulate = Color(0.55, 0.6, 0.72)
 	a.position.x = -60

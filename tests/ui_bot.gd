@@ -560,6 +560,36 @@ func blades() -> void:
 	check("the blade learned", int(Game.s.blades.mizuhane.exp) != 40)
 	get_tree().quit()
 
+## A form not reached yet, tried in practice from the reincarnation page: nothing may change.
+func tryform() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(20)
+	var was := JSON.stringify([Game.s.heroes, Game.s.team, Game.s.coins, Game.s.wins])
+	await Nav.go("ui/rebirth", {"id": "toma"})
+	await w(0.6)
+	await shot("80_page")
+	var tries: Array = Nav.host.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and (b.text == "Try it" or b.get_meta("word", "") == "Try it" or b.find_children("*", "Label", true, false).any(func(k): return k.text == "Try it")))
+	check("two forms to try", tries.size() == 2)
+	await tap(tries.back().get_global_rect().get_center())
+	await w(1.0)
+	check("the last form fights", Nav.screen.views.any(func(v): return v.u.id == "toma" and v.u.side == 0 and v.u.look == "toma_3"))
+	for i in 6:
+		await shot("81_fight_%d" % i)
+		await w(1.0)
+	await press("Skip")
+	await until_result()
+	await w(1.0)
+	await shot("82_result")
+	check("nothing changed", JSON.stringify([Game.s.heroes, Game.s.team, Game.s.coins, Game.s.wins]) == was)
+	if find("Continue"):
+		await press("Continue")
+		await w(0.6)
+		check("back on the page", find("Try it") != null)
+	print("BOT DONE")
+	get_tree().quit()
+
 ## Reincarnation through real taps: from level 60 to the last form, then the whole team in lightning.
 func rebirth() -> void:
 	wipe()

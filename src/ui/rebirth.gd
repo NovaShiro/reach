@@ -96,8 +96,9 @@ func _fill() -> void:
 			var c: Dictionary = Game.REBIRTH[now]
 			var lv := int(Game.s.heroes[id].lv)
 			var ready_ := Game.rebirth_needs(id) == ""
-			stage_.add_child(Kit.button("Reincarnate" if ready_ else "Level %d of %d" % [mini(lv, int(c.lv)), int(c.lv)] if lv < int(c.lv) else "Reincarnate", Vector2(foot.x - 105, size.y - 86), Vector2(210, 50), _ask, "red" if ready_ else "grey", 21))
-			stage_.add_child(Kit.text("%s coins" % UI.commas(int(c.coins)), Vector2(foot.x - 105, size.y - 36), Vector2(210, 24), 16, UI.GOLD if int(Game.s.coins) >= int(c.coins) else UI.BAD, HORIZONTAL_ALIGNMENT_CENTER))
+			stage_.add_child(Kit.button("Reincarnate" if ready_ else "Level %d of %d" % [mini(lv, int(c.lv)), int(c.lv)] if lv < int(c.lv) else "Reincarnate", Vector2(foot.x - 168, size.y - 86), Vector2(206, 50), _ask, "red" if ready_ else "grey", 21))
+			stage_.add_child(Kit.text("%s coins" % UI.commas(int(c.coins)), Vector2(foot.x - 168, size.y - 36), Vector2(206, 24), 16, UI.GOLD if int(Game.s.coins) >= int(c.coins) else UI.BAD, HORIZONTAL_ALIGNMENT_CENTER))
+		if k > now: stage_.add_child(Kit.button("Try it", Vector2(foot.x + 48 if k == now + 1 else foot.x - 62, size.y - 86), Vector2(124, 50), func(): Nav.go("battle/battle", {"run": Game.trial_run(id, k)}), "dark", 20))
 
 func _ask() -> void:
 	var why := Game.rebirth_needs(id)

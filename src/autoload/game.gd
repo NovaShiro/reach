@@ -546,7 +546,29 @@ func fight(run: Dictionary, i: int) -> Dictionary:
 
 func _fighter(id: String) -> Dictionary: return Db.heroes[id] if Db.heroes.has(id) else Db.enemies[id]
 
-func battle_team() -> Array:
+## A practice fight with a form that is not reached yet: [fighter, form]. Nothing is won and nothing is saved.
+func trial_run(id: String, form: int) -> Dictionary:
+	var lv := maxi(8, int(s.heroes[id].lv))
+	var f := {"foes": [["cairn", 0, 1], ["blade", 0, 0], ["blade", 0, 2], ["chanter", 1, 0], ["emberling", 1, 2]], "lv": lv, "health": 3.0, "trial": [id, form]}
+	return {"mode": "trial", "id": id, "name": "Practice: %s" % Db.unit_name(id).get_slice(" ", 0), "bg": "courtyard", "music": "battle", "lv": lv, "fights": [f], "recover": 0.0, "par": 12}
+
+func battle_team(trial := []) -> Array:
+	if not trial.is_empty(): # as if that form were reached and the fighter stood in the team, only while this list is made
+		var id: String = trial[0]
+		var h: Dictionary = s.heroes[id]
+		var was: int = reborn(id)
+		var team: Array = s.team
+		if not in_team(id):
+			s.team = team.duplicate(true)
+			var spare: Array = s.team.filter(func(t): return t.id != HERO)
+			if s.team.size() > PARTNERS and not spare.is_empty(): spare[-1].id = id
+			else: _place(id)
+		h.reborn = int(trial[1])
+		var made := battle_team()
+		if was == 0: h.erase("reborn")
+		else: h.reborn = was
+		s.team = team
+		return made
 	var out := []
 	for t in s.team:
 		var h: Dictionary = Db.heroes[t.id].duplicate(true)
@@ -576,7 +598,7 @@ func guest(f: Dictionary) -> Array:
 	return []
 
 func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
-	return CombatManager.new().setup({"team": battle_team() + guest(f), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {}), "blade": Spirits.blade_in_battle(), "pets": Spirits.pets_in_battle()}, Db.combat)
+	return CombatManager.new().setup({"team": battle_team(f.get("trial", [])) + guest(f), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {}), "blade": Spirits.blade_in_battle(), "pets": Spirits.pets_in_battle()}, Db.combat)
 
 func mode_unlocked(need: String) -> bool: return s.cleared.has(need)
 
