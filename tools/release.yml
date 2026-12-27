@@ -1,0 +1,24 @@
+# Used by tools/publish.sh on its temporary branch only.
+name: Publish a finished build
+on:
+  push:
+    branches: ['release-upload-*']
+    paths: [ready]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join, check and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -e
+          f=$(cat name)
+          for p in piece.*; do cat "$p" >> "$f"; rm "$p"; done
+          echo "$(cat sum)  $f" | sha256sum -c
+          gh release create "$(cat tag)" "$f" --target "$(cat commit)" --title "$(cat title)" --notes-file notes.md
+          git push origin --delete "$BRANCH"
