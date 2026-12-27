@@ -37,7 +37,11 @@ func fill() -> void:
 			n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			b.add_child(n)
 			var rich: bool = int(Game.s[with]) >= int(it.price)
-			var tag := Kit.plate("orange" if rich else "grey", Vector2(150, 46), 24, Vector2(13, 230))
+			var tag := Panel.new()
+			tag.add_theme_stylebox_override("panel", UI.box("gold" if rich else "grey"))
+			tag.mouse_filter = MOUSE_FILTER_IGNORE
+			tag.position = Vector2(13, 230)
+			tag.size = Vector2(150, 46)
 			b.add_child(tag)
 			var m := UI.money(with, int(it.price), 22)
 			(m.get_child(1) as Label).add_theme_color_override("font_color", Color.WHITE)

@@ -10,12 +10,7 @@ const RARITY_NAME := {1: "R", 2: "SR", 3: "SSR", 4: "UR", 5: "LR"}
 
 static func display_font() -> Font: return load("res://assets/fonts/display.ttf")
 
-static func box(kind: String, pad := 18.0) -> StyleBoxTexture:
-	var b := StyleBoxTexture.new()
-	b.texture = Db.tex("ui/" + kind)
-	b.set_texture_margin_all({"panel": 44.0, "slot": 20.0}.get(kind, 26.0))
-	b.set_content_margin_all(pad)
-	return b
+static func box(kind: String, pad := 18.0, line := Color.TRANSPARENT, glow := 0.0) -> Frame: return Frame.new(kind, pad, line, glow)
 
 static func label(text: String, size := 22, color := TEXT, fancy := false, outline := 0) -> Label:
 	var l := Label.new()
@@ -42,15 +37,13 @@ static func button(text: String, cb: Callable, kind := "red", size := 24, min_si
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_override("font", display_font())
 	b.add_theme_font_size_override("font_size", size)
-	var fc := Color("4a2208") if kind == "gold" else Color("fff0cc")
+	var fc := Color("2c1404") if kind == "gold" else Color("fff0cc")
 	for s in ["font_color", "font_hover_color", "font_focus_color"]: b.add_theme_color_override(s, fc)
 	b.add_theme_color_override("font_pressed_color", fc.lightened(0.3))
-	b.add_theme_color_override("font_disabled_color", Color("8f8478"))
+	b.add_theme_color_override("font_disabled_color", Color("a49aa8"))
 	for s in ["normal", "hover", "focus"]: b.add_theme_stylebox_override(s, box(kind, 10))
-	var p := box(kind, 10)
-	p.modulate_color = Color(1.25, 1.2, 1.1)
-	b.add_theme_stylebox_override("pressed", p)
-	b.add_theme_stylebox_override("disabled", box("dark", 10))
+	b.add_theme_stylebox_override("pressed", box(kind, 10, Color.TRANSPARENT, 1.0))
+	b.add_theme_stylebox_override("disabled", box("grey", 10))
 	press(b, cb)
 	return b
 
@@ -131,7 +124,7 @@ static func scroll(inner: Control) -> ScrollContainer:
 static func card(id: String, size: float, sub := "", cb := Callable(), picked := false, look := "") -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(size, size)
-	for s in ["normal", "hover", "pressed", "focus", "disabled"]: b.add_theme_stylebox_override(s, box("slot", 4))
+	for s in ["normal", "hover", "pressed", "focus", "disabled"]: b.add_theme_stylebox_override(s, box("slot", 4, (RARITY[int(Db.heroes[id].rarity)] as Color).lerp(Color("c8a058"), 0.35) if Db.heroes.has(id) else Color("a05048")))
 	var m := size * 0.075
 	var clip := Control.new()
 	clip.clip_contents = true
@@ -166,11 +159,13 @@ static func card(id: String, size: float, sub := "", cb := Callable(), picked :=
 		l.size = Vector2(size - m - 4, size * 0.24)
 		b.add_child(l)
 	if picked:
-		var hl := ReferenceRect.new()
-		hl.editor_only = false
-		hl.border_color = Color("fff0a0")
-		hl.border_width = 4
+		var hl := Control.new()
 		hl.size = Vector2(size, size)
+		hl.draw.connect(func():
+			var o := Frame.cut(Rect2(Vector2.ZERO, hl.size), 7)
+			o.append(o[0])
+			hl.draw_polyline(o, Color(1, 0.85, 0.45, 0.35), 9.0, true)
+			hl.draw_polyline(o, Color("fff0a8"), 3.0, true))
 		hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(hl)
 	if cb.is_valid(): press(b, cb)
@@ -234,6 +229,8 @@ static func money(kind: String, n: int, size := 24) -> HBoxContainer:
 ## What the player owns of several currencies, kept up to date.
 static func wallet(kinds: Array) -> Control:
 	var p := panel("dark", 10)
+	p.get_theme_stylebox("panel").set_content_margin(SIDE_LEFT, 14)
+	p.get_theme_stylebox("panel").set_content_margin(SIDE_RIGHT, 16)
 	var h := hbox(16)
 	p.add_child(h)
 	var up := func():

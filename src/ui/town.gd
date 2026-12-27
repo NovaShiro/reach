@@ -106,6 +106,7 @@ func _hud() -> void:
 	top.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(top)
 	var id := UI.panel("dark", 10)
+	id.get_theme_stylebox("panel").set_content_margin(SIDE_RIGHT, 20)
 	var h := UI.hbox(12)
 	h.add_child(UI.card("toma", 82, "", func(): Nav.go("ui/fighter", {"id": "toma"})))
 	var nv := UI.vbox(0)

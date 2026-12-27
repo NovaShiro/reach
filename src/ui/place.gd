@@ -60,14 +60,9 @@ func _stand(id: String, x: float, foot: float, h: float) -> void:
 ## A dark lacquer sheet to write on.
 func _sheet(x: float, y: float, w: float, h: float, a := 0.9) -> Panel:
 	var p := Panel.new()
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.075, 0.04, 0.075, a)
-	s.border_color = Color("a8823c")
-	s.set_border_width_all(3)
-	s.set_corner_radius_all(14)
-	s.shadow_color = Color(0, 0, 0, 0.5)
-	s.shadow_size = 12
+	var s := UI.box("sheet")
 	p.add_theme_stylebox_override("panel", s)
+	p.self_modulate.a = minf(1.0, a + 0.1)
 	p.position = Vector2(x, y)
 	p.size = Vector2(w, h)
 	page.add_child(p)

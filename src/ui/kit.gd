@@ -104,7 +104,10 @@ static func press(size: Vector2, at: Vector2, cb: Callable) -> Button:
 
 static func button(t: String, at: Vector2, size: Vector2, cb: Callable, kind := "red", px := 19) -> Button:
 	var b := press(size, at, cb)
-	var p := plate(kind, size, 24)
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", UI.box({"orange": "gold"}.get(kind, kind)))
+	p.size = size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(p)
 	lit(b, p)
 	b.add_child(text(t, Vector2(0, -2), size, px, Color("fffbe6"), HORIZONTAL_ALIGNMENT_CENTER, Color("4a0f0a") if kind == "red" else Color("5a2a08")))
