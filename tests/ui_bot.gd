@@ -1368,6 +1368,7 @@ func errand() -> void:
 	wipe()
 	Game.new_game(0)
 	grow(20)
+	for st in Db.stages: Game.s.cleared[st.id] = 3
 	var q: Dictionary = Quests.all().filter(func(x): return x.has("fight") and Quests.open(x))[0]
 	await Nav.go("ui/quests", {"id": q.id, "tab": q.kind})
 	await w(0.5)
