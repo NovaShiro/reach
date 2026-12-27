@@ -1128,9 +1128,11 @@ func show_skill() -> void:
 	var first := Engine.get_process_frames()
 	await w(0.3)
 	for id in [hero + "_1", hero + "_u"]:
+		var own: bool = Db.skills[id].target.side == "ally"
 		var tg := foes.slice(0, 1) if id.ends_with("_1") else foes
+		if own: tg = b.views.filter(func(v): return v.u.side == 0).map(func(v): return v.u.idx)
 		var ev := []
-		for i in tg: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": false, "s": b.views[i].state})
+		for i in tg: ev.append({"t": "heal" if own else "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": false, "s": b.views[i].state})
 		await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
 		await w(0.45)
 	await w(0.5)
