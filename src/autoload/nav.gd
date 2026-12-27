@@ -11,6 +11,22 @@ var _fade: ColorRect
 var _busy := false
 var _mood: ShaderMaterial
 
+## Drains the colour from the whole picture. It comes back with unmute, or by itself after dur seconds.
+var _grey: Tween
+
+func mute(dur: float) -> void:
+	if _grey: _grey.kill()
+	_grey = create_tween()
+	_grey.tween_method(_mute, 0.0, 1.0, 0.3)
+	_grey.tween_interval(dur)
+	_grey.tween_method(_mute, 1.0, 0.0, 0.1)
+
+func unmute() -> void:
+	if _grey: _grey.kill()
+	_mute(0.0)
+
+func _mute(k: float) -> void: _mood.set_shader_parameter("mute", k)
+
 func start(h: Control) -> void:
 	host = h
 	process_mode = Node.PROCESS_MODE_ALWAYS

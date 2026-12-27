@@ -588,6 +588,7 @@ func _send(from: Vector2, i: int, k: float) -> float:
 func _strike(targets: Array) -> void:
 	if skipping: return
 	Sound.sfx(fx.sound(_effect))
+	if _skill.kind == "basic" and _actor: Legends.touch(self, _actor, targets.map(func(i): return views[i]))
 	if _skill.kind != "basic": _field_effect(targets)
 	for i in targets:
 		if not _skill.has("sig") or views[i].u.side == _actor.u.side: fx.hit(_effect, views[i].chest(), views[i].home, _dir, _tone)

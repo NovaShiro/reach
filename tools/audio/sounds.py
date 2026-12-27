@@ -43,6 +43,7 @@ Z = 'Dan Tranh/Normal _ff_'; ZM = 'Dan Tranh/Normal _mf_'
 
 def ui():
     for i in range(3): make(f'tap_{i+1}', .22, [(smp('wood_click_pp', i, .62, .12), 0, .7, .15), (smp('HDrumS_HitMuted_v2', i, 1.3, .12, hi=1800), 0, .5, .1)], -27)
+    make('tick', .5, [(smp('claves_mp', 0, .72, .2), 0, .6, .5), (smp('wood_click_pp', 0, .4, .3), .004, .5, .4)], -24, HALL)
     make('back', .3, [(smp('wood_click_pp', 1, .45, .16), 0, .7, .2), (smp('HDrumL_HitMuted_v2', 0, .95, .16, hi=1200), .01, .6, .1), (air('back', .2, [(0, 1800), (1, 500)], .6, .2), 0, .1, .1)], -27)
     make('open', .5, [(air('open', .42, [(0, 500), (.5, 1900), (1, 900)], .7, .35), 0, .28, .3), (smp('HDrumL_HitMuted_v2', 1, .8, .2, hi=900), .05, .6, .3), (smp('LogDrumLo_MedM_v1', 0, .8, .3), .05, .25, .4)], -26)
     make('error', .5, [(smp('LogDrumLo_MedM_v1', 0, .7, .25, hi=1500), 0, .7, .2), (smp('LogDrumLo_MedM_v1', 0, .62, .3, hi=1300), .13, .75, .25)], -24)

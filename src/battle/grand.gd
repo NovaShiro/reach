@@ -10,13 +10,6 @@ const PLAN := {
 	"shiori_u": {"c": "80e0ff", "cross": "volley", "piece2": "fx/shard", "n": 12, "great": "rise", "piece": "ice", "k": 0.72, "burst": "ice"},
 	"akane_u": {"c": "ff6a1c", "great": "fall", "piece": "sun", "k": 0.8, "burst": "fire_pillar", "soil": true},
 	"rin_u": {"c": "a050ff", "cross": "cuts", "n": 4, "great": "swing", "piece": "scythe", "k": 0.72, "burst": "dark"},
-	"asahiko_u": {"c": "ffb030", "cross": "beam", "great": "fall", "piece": "sun", "k": 1.15, "burst": "fire_pillar", "soil": true},
-	"yorunagi_u": {"c": "7a8cff", "cross": "moon", "n": 3, "great": "swing", "piece": "scythe", "k": 0.95, "burst": "dark"},
-	"ryusen_u": {"c": "40d8f0", "cross": "wave", "k2": 0.62, "great": "beast", "piece": "dragon", "k": 0.78, "burst": "ice", "soil": true},
-	"homurei_u": {"c": "ff7a1c", "cross": "volley", "piece2": "fx/flame", "n": 18, "great": "beast", "piece": "phoenix", "k": 0.86, "burst": "fire_pillar", "soil": true},
-	"yumekaze_u": {"c": "f060e0", "cross": "volley", "piece2": "fx/flame", "n": 9, "great": "rise", "piece": "mask", "k": 0.72, "burst": "dark"},
-	"shijima_u": {"c": "8c80ff", "cross": "still", "great": "rise", "piece": "clock", "k": 0.74, "burst": "dark", "shatter": true},
-	"kanenari_u": {"c": "ffc040", "cross": "rings", "great": "fall", "piece": "bell", "k": 0.86, "burst": "spark", "soil": true},
 	"mitsuha_u": {"c": "ff80dc", "cross": "volley", "piece2": "grand/lantern", "n": 9, "great": "rise", "piece": "mask", "k": 0.5, "burst": "dark"},
 	"kagari_u": {"c": "ff5a14", "cross": "volley", "piece2": "fx/flame", "n": 8, "great": "swing", "piece": "hammer", "k": 0.72, "burst": "fire_pillar", "soil": true},
 	"fujin_u": {"c": "50e8b0", "cross": "cuts", "n": 3, "great": "tornado", "k": 1.15, "burst": "slash_big"},
@@ -56,7 +49,6 @@ const PLAN := {
 	"shun_u": {"c": "60f0b0", "cross": "cuts", "n": 6, "great": "burst", "burst": "slash_big"},
 	# for the own side
 	"suzune_u": {"c": "ffd870", "bless": "bell", "k": 0.46},
-	"senrei_u": {"c": "ff90c8", "bless": "lotus", "k": 0.72},
 	"amane_u": {"c": "fff0b0", "bless": "bell", "k": 0.62},
 	"chiyo_u": {"c": "ffc860", "bless": "sun", "k": 0.6},
 	"ume_u": {"c": "90f0a0", "bless": "lotus", "k": 0.42},
@@ -65,17 +57,17 @@ const PLAN := {
 	"tamae_u": {"c": "a0e080", "bless": "lotus", "k": 0.46},
 }
 
-static func has(id: String) -> bool: return id in ["hagane_u", "ikazu_u", "shirotae_u"] or PLAN.has(id)
-static func blesses(id: String) -> bool: return PLAN.has(id) and PLAN[id].has("bless")
+static func has(id: String) -> bool: return id in ["hagane_u", "shirotae_u"] or PLAN.has(id) or Legends.has(id)
+static func blesses(id: String) -> bool: return id == "senrei_u" or PLAN.has(id) and PLAN[id].has("bless")
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 	b.fx.gain = 0.55
 	Vfx.gain = 0.55
+	if Legends.has(id):
+		await Legends.play(b, id, v, at)
+		return
 	match id:
 		"hagane_u": await _every_blade(b, v, at)
-		"ikazu_u":
-			await _open(b, v, Color("a0a0ff"))
-			await SpiritStrike._drums(b, at, b._middle(at))
 		"shirotae_u":
 			await _open(b, v, Color("80e0ff"))
 			await SpiritStrike._winter(b, at, b._middle(at))

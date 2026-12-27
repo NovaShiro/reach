@@ -300,13 +300,15 @@ func film() -> void:
 		var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
 		for t in Game.s.team: if int(t.col) == row and not Game.in_team(hero): t.id = hero
 	if hero == "rin": for i in Game.s.team.size(): if Game.s.team[i].id == "toma": Game.s.team[i].id = "rin"
-	await Nav.go("battle/battle", {"run": Game.story_run("1-7"), "seed": 5, "demo": true})
+	var run := Game.story_run("1-7")
+	if OS.get_environment("FOE") != "": run.fights = [{"foes": [[hero, 1, 1, "", 13], ["daigo", 0, 0, "", 13], ["rin", 0, 2, "", 13]], "lv": 13}] # the other side casts it
+	await Nav.go("battle/battle", {"run": run, "seed": 5, "demo": true})
 	var b: Control = Nav.screen
 	while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
 	b.ui.visible = true
 	RenderingServer.render_loop_enabled = true
 	if hero == "kuro": b._add_view(Game.combat(Game.story_run("1-6").fights[0], {}, 1).start_cards.filter(func(c): return c.id == "kuro").map(func(c): c.idx = b.views.size(); return c)[0])
-	var src: UnitView = b.views.filter(func(v): return v.u.id == hero)[0]
+	var src: UnitView = b.views.filter(func(v): return v.u.id == hero and v.u.side == (1 if OS.get_environment("FOE") != "" else 0))[0]
 	var foes: Array = b.views.filter(func(v): return v.u.side != src.u.side).map(func(v): return v.u.idx)
 	print("film ready")
 	for id in OS.get_environment("MOVES").split(","):

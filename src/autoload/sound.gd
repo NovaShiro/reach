@@ -95,10 +95,13 @@ func sfx(id: String, pitch_var := 0.05, db := 0.0) -> void:
 	p.play()
 	if id in DUCK or id.begins_with("land_"): _duck(-7.0 if id.begins_with("land_") else -5.0)
 
-func _duck(db: float) -> void:
+## The music falls silent for a moment.
+func hush(dur: float) -> void: _duck(-60.0, dur, 0.4)
+
+func _duck(db: float, hold := 0.35, into := 0.05) -> void:
 	var a: AudioEffectAmplify = AudioServer.get_bus_effect(AudioServer.get_bus_index("Music"), 0)
 	if _dip: _dip.kill()
 	_dip = create_tween().set_ignore_time_scale(true)
-	_dip.tween_property(a, "volume_db", db, 0.05)
-	_dip.tween_interval(0.35)
+	_dip.tween_property(a, "volume_db", db, into)
+	_dip.tween_interval(hold)
 	_dip.tween_property(a, "volume_db", 0.0, 1.1).set_trans(Tween.TRANS_SINE)
