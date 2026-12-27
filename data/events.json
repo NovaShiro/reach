@@ -184,7 +184,7 @@
    {
     "id": "gear",
     "name": "Smith's crate",
-    "text": "One R or SR equipment piece at your best fighter's level",
+    "text": "One R or SR piece at your best level",
     "price": 40,
     "gear": 1
    },

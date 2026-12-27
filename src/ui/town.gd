@@ -179,6 +179,10 @@ func _tabs() -> Control:
 	tabs.visible = bool(Game.setting("tabs"))
 	return row
 
+## After the settings window, which can also show or hide them.
+func show_tabs() -> void:
+	if tabs.visible != bool(Game.setting("tabs")): _fold(bool(Game.setting("tabs")))
+
 func _dot(at: Vector2) -> Control:
 	var c := Control.new()
 	c.mouse_filter = MOUSE_FILTER_IGNORE

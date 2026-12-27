@@ -178,7 +178,7 @@ static func _drums(b: Control, foes: Array, f: Vector2) -> void:
 	fade(ring, 0.3, 1.9)
 	var pulse := func():
 		beat[0] = 1.0
-		ring.create_tween().tween_method(func(x: float): beat[0] = x, 1.0, 0.0, 0.16)
+		if is_instance_valid(ring): ring.create_tween().tween_method(func(x: float): beat[0] = x, 1.0, 0.0, 0.16)
 	Sound.sfx("buff")
 	await b.wait(0.45)
 	for i in maxi(5, foes.size()):

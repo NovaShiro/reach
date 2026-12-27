@@ -1029,3 +1029,75 @@ func trailer() -> void:
 			await w(0.8)
 	print("SCENE END %.2f" % (Engine.get_frames_drawn() / 30.0))
 	get_tree().quit()
+
+## The windows no other bot photographs.
+func rest_() -> void:
+	wipe()
+	await w(0.4)
+	Game.new_game(0)
+	grow(30)
+	await Nav.go("ui/town")
+	Nav.open(load("res://src/ui/settings.gd").new())
+	await w(0.5)
+	await shot("e0_settings")
+	await press("Done", Nav.overlays.back())
+	Nav.open(Dialogue.new([["suzune", "The road is open. I will ring for you when you leave."]]))
+	await w(1.2)
+	await shot("e1_talk")
+	await Nav.go("ui/blades")
+	await w(0.6)
+	await shot("e2_blades")
+	await Nav.go("ui/events", {"tab": "market"})
+	await w(0.8)
+	await shot("e3_market")
+	await Nav.go("ui/events", {"tab": "fest"})
+	await w(0.8)
+	await shot("e4_fest")
+	await Nav.go("ui/tower")
+	await w(0.8)
+	await shot("e5_tower")
+	await Nav.go("ui/title")
+	await w(0.8)
+	await shot("e6_title")
+	await Nav.go("ui/team")
+	await press("Teamwork")
+	await w(0.5)
+	await shot("e7_teamwork")
+	print("BOT DONE")
+	get_tree().quit()
+
+## Skips in the middle of every LR skill: nothing may stay behind on the field.
+func skips() -> void:
+	wipe()
+	await w(0.4)
+	Game.new_game(0)
+	grow(13)
+	for x in Legends.ALL:
+		var id: String = x.trim_suffix("_u")
+		var run := Game.story_run("1-7")
+		run.fights = [{"foes": [[id, 1, 1, "", 13], ["daigo", 0, 0, "", 13], ["rin", 0, 2, "", 13]], "lv": 13}]
+		await Nav.go("battle/battle", {"run": run, "seed": 5, "demo": true})
+		var b: Control = Nav.screen
+		await w(0.5)
+		var src: UnitView = b.views.filter(func(v): return v.u.id == id and v.u.side == 1)[0]
+		var tg: Array = b.views.filter(func(v): return v.u.side == 0).map(func(v): return v.u.idx)
+		for part in [0.35, 0.9, 1.7]:
+			b.skipping = false
+			b.set_meta("done", false)
+			_cast(b, src, id + "_u", tg)
+			await w(part)
+			b._skip()
+			var t := 0.0
+			while not b.get_meta("done") and t < 6.0: await w(0.1); t += 0.1
+			await w(0.15)
+			var dim: bool = b.views.any(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05))
+			var left: int = b.back.get_child_count()
+			check("%s skipped at %.1f: ends, everyone visible, field clear (%d)" % [id, part, left], b.get_meta("done") and not dim and left == 0 and (Nav._mood.get_shader_parameter("mute") == null or Nav._mood.get_shader_parameter("mute") < 0.01))
+	print("BOT DONE")
+	get_tree().quit()
+
+func _cast(b: Control, src: UnitView, id: String, tg: Array) -> void:
+	var ev := []
+	for i in tg: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 5, "crit": false, "s": b.views[i].state})
+	await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
+	b.set_meta("done", true)

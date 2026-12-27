@@ -50,7 +50,7 @@ func _show() -> void:
 		if on: m.modulate = Color(1.5, 1.35, 1.0)
 		var n := int(got.get(s.id, 0))
 		if n > 0: b.add_child(Kit.text("★".repeat(n) + "☆".repeat(3 - n), Vector2(-20, -26), Vector2(z + 40, 26), 19, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false))
-		var nm := Kit.text("%s  %s" % [s.id, s.name], Vector2(z / 2 - 110, z - 6), Vector2(220, 24), 17, Color("ffecc8") if can else Color("a498a8"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false, 8)
+		var nm := Kit.text("%s  %s" % [s.id, s.name], Vector2(z / 2 - 110 - maxf(0.0, c.x + 128 - 1210), z - 6), Vector2(220, 24), 17, Color("ffecc8") if can else Color("a498a8"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false, 8)
 		b.add_child(nm)
 	if Game.mode_unlocked(Db.modes.elite.unlock): page.add_child(Kit.button("Show Story" if elite else "Show Elite", Vector2(30, 104), Vector2(180, 54), func(): elite = not elite; _show(), "red" if elite else "orange", 21))
 	corner([], on_back)
