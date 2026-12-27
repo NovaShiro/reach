@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "choir_big"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "choir_big", "toma_ux"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -20,6 +20,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"shijima_u": await _stopped(b, v, at, f, wide)
 		"kanenari_u": await _constellation(b, v, at, f, wide)
 		"gouen_u": await _kingfall(b, v, at, f, wide)
+		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
 		x.remove_from_group("veil")
@@ -1505,6 +1506,201 @@ static func _high_tide(b: Control, v: UnitView, foes: Array, f: Vector2, wide: f
 	for q in waves: SpiritStrike.fade(q, 0.4, 0.06)
 	await b.wait(0.08)
 
+
+# ---- Toma, last form ----
+## An unbroken wall of black fire along the ground, laid back by its own wind. run: seconds to reach the end, burn: seconds it needs to die down.
+static func wake(host: Node, from: Vector2, to: Vector2, high: float, c: Color, run: float, burn: float) -> void:
+	var d := 1.0 if to.x >= from.x else -1.0
+	var long := from.distance_to(to) * 1.12
+	var q := light(host, "blackwake", from.lerp(to, 0.5) + Vector2(0, -high * 0.38), Vector2(long, high), c, run + burn + 0.1, {"ratio": long / high})
+	q.pivot_offset = Vector2(long / 2, high * 0.88)
+	q.rotation = ((to - from) * d).angle()
+	q.scale.x = d
+	var m: ShaderMaterial = q.material
+	var t := q.create_tween()
+	t.tween_method(func(k: float): m.set_shader_parameter("head", k), 0.05, 0.96, run).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_method(func(k: float): m.set_shader_parameter("tail", k); m.set_shader_parameter("strong", 1.0 - 0.25 * k), 0.0, 1.05, burn).set_trans(Tween.TRANS_SINE)
+
+## He does not run in: he cuts the air where he stands, and the cut itself crosses the field as black fire.
+## n: 0 the low sword, straight up; 1 the sword from his shoulder, out of the full turn the first blow gave him.
+static func fang(b: Control, v: UnitView, x: UnitView, n: int) -> void:
+	var c := Color("ff4418")
+	var d := 1.0 if x.home.x >= v.home.x else -1.0
+	var to := x.chest()
+	var from := v.chest() + Vector2(74 * d, -14)
+	b.cam(v.home + Vector2(150 * d, -130), 1.32)
+	var hit: float = v.swing("attack" if n % 2 == 0 else "attack2", 30.0 if n % 2 == 0 else 19.0, 1 if n % 2 == 0 else 0)
+	Sound.sfx("swing")
+	# the fire gathers on the blade while it is raised
+	light(b.back, "blackfire", v.home + Vector2(-10 * d, -150), Vector2(330, 360), c, hit + 0.4)
+	for i in 14:
+		var a := randf() * TAU
+		var s: Sprite2D = b.fx.spr("spark", from + Vector2(cos(a), sin(a)) * randf_range(90, 170), Color(1, 0.5, 0.25), b.fx.one(0.5), b.fx.one(0.1), hit + 0.02)
+		s.create_tween().tween_property(s, "position", from, hit).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(hit)
+	if b.skipping: return
+	Sound.sfx("slash")
+	Sound.sfx("fire")
+	Sound.sfx("dark", 0.0, -6.0)
+	b.shake(7)
+	var lean := (-0.22 if n % 2 == 0 else 0.10) * d
+	var way := (to - from).angle()
+	b.cam(from.lerp(to, 0.62) + Vector2(0, 0), 1.12)
+	b.fx.burst("spark", from, Color(1, 0.62, 0.3), 16, 620, 0.8, 0.4, 500, true, 60)
+	var time := clampf(from.distance_to(to) / 1500.0, 0.2, 0.42)
+	var moon := light(b.fx, "getsuga", from, Vector2(470, 470), c, time + 0.42)
+	moon.rotation = way + lean
+	moon.scale = Vector2(0.5, 0.62)
+	var fly := moon.create_tween()
+	fly.tween_property(moon, "position", to - moon.size / 2, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	fly.parallel().tween_property(moon, "scale", Vector2.ONE, time * 0.8).set_ease(Tween.EASE_OUT)
+	fly.tween_property(moon, "position", to - moon.size / 2 + (to - from).normalized() * 190, 0.34).set_ease(Tween.EASE_OUT)
+	fly.parallel().tween_property(moon, "scale", Vector2(1.15, 1.3), 0.34)
+	fly.parallel().tween_method(func(k: float): (moon.material as ShaderMaterial).set_shader_parameter("gone", k), 0.0, 1.0, 0.34)
+	wake(b.back, v.home + Vector2(40 * d, 6), x.home + Vector2(10 * d, 6), 250, c, time, 0.55)
+	await b.wait(time)
+	if b.skipping: return
+	Sound.sfx("land_fire")
+	b.shake(13)
+	light(b.back, "blackfire", x.home + Vector2(0, -170), Vector2(380, 420) * clampf(x.tall / 210.0, 0.8, 1.5), c, 1.0)
+	light(b.fx, "blackfire", x.home + Vector2(0, -74), Vector2(300, 210), c, 0.8)
+	SpiritStrike.shock(b, x.home, 380, c, 0.5)
+	_scar(b, to + Vector2.from_angle(way + lean + PI / 2) * 190, to - Vector2.from_angle(way + lean + PI / 2) * 190, 9, 0.12)
+	b.fx.burst("flame", to, Color(1, 0.36, 0.16, 0.9), 9, 480, 0.9, 0.5, -160, true, 40)
+	b.fx.burst("spark", to, Color(1, 0.75, 0.45), 20, 760, 0.7, 0.45, 700, true, 30)
+
+## The Wheel of the Last Bell. A leap, and he lies down on the air and turns, faster and faster, winding his own fire around himself,
+## until he is a wheel of it hanging over the enemy. Then the wheel comes down.
+static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("ff5418")
+	var d: float = b._dir
+	var body := Vector2(0, -v.tall * 0.52)
+	veil(b, Color("0c0206"), 0.74)
+	b.cam(v.home.lerp(f, 0.35) + Vector2(0, -170), 1.04)
+	v._stop()
+	v.sprite.frozen = 99.0 # the frames are turned by hand from here
+	var own: Vector2 = v.sprite.scale
+	var show := func(i: int) -> void:
+		var k: int = int(v.sprite.sheet.an.cast[0]) + i
+		if v.sprite.anim != "cast": v.sprite.play("cast", 24.0, false)
+		if v.sprite.frame != k:
+			v.sprite.frame = k
+			v.sprite.queue_redraw()
+	show.call(1)
+	Sound.sfx("bell")
+	Sound.sfx("fire")
+	for i in 3: b.fx.spr("ring", v.chest(), Color(1, 0.8, 0.45, 0.9), b.fx.one(0.1), b.fx.one(1.3 + i * 0.5), 0.55, 0, 0, i * 0.1)
+	light(b.back, "blackfire", v.home + Vector2(0, -160), Vector2(420, 400), c, 0.75)
+	SpiritStrike.shock(b, v.home, 420, c, 0.6)
+	await b.wait(0.34)
+	if b.skipping: return
+	Sound.sfx("swing")
+	Sound.sfx("land_fire", 0.0, -5.0)
+	b.fx.dust(v.home, d)
+	b.shake(10)
+	# One low spinning leap that ends on his feet in front of them. He never rises over their heads.
+	var front: float = foes.map(func(x: UnitView): return x.home.x * d).min() * d
+	var stand := Vector2(front - 118 * d, f.y + 26)
+	var fly := 1.8
+	var top := 0.72 # until here the fire grows, from here it runs back into the blades
+	var hop := 62.0
+	b.cam(v.home.lerp(stand, 0.6) + Vector2(0, -150), 1.14)
+	soon(b, fly * 0.4, func(): b.cam(stand + Vector2(110 * d, -150), 1.24))
+	v.hud.modulate.a = 0.0
+	var wheels := [light(b.back, "firewheel", v.chest(), Vector2(820, 820), c, fly + 0.2, {"hollow": 0.05, "spin": 2.6}),
+		light(b.fx, "blackwind", v.chest(), Vector2(1000, 1000), Color("ff4a14"), fly + 0.2)]
+	var wind: ShaderMaterial = wheels[1].material
+	wind.set_shader_parameter("len", 0.01)
+	for w in wheels: w.scale = Vector2(0.12, 0.12)
+	var tips := Vector2(-96 * d, -104) # where the drawn-back blades are, from his feet
+	var ember := [0.0]
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float):
+		var p: Vector2 = v.home.lerp(stand, sin(q * PI / 2.0))
+		var h := hop * pow(maxf(sin(PI * q), 0.0), 0.7)
+		var grow := 1.0 + 0.22 * sin(PI * q)
+		var full := pow(smoothstep(0.0, top, q), 1.35)
+		var back := smoothstep(top, 0.985, q)
+		var i := int(8.0 * (0.9 * q + 3.1 * q * q)) # four turns, each faster than the last; the fourth ends as he touches down
+		if q < 0.05: show.call(2)
+		elif q < 0.93: show.call(3 + i % 8)
+		else: show.call(11)
+		wind.set_shader_parameter("turn", PI + i * PI / 4.0 + back * 7.0)
+		wind.set_shader_parameter("len", (0.6 + 21.4 * full) * (1.0 - back))
+		v.position = p
+		v.sprite.scale = own * grow
+		v.sprite.position.y = v.base_y - h + v.tall * 0.52 * (grow - 1.0)
+		var at := (p + body + Vector2(0, -h)).lerp(p + tips, back)
+		for w in wheels: if is_instance_valid(w):
+			w.position = at - w.size / 2
+			w.scale = Vector2(d, 1.0) * lerpf(0.16 + 0.78 * full, 0.1, back * back) * (0.92 if w == wheels[0] else 1.0)
+		if is_instance_valid(wheels[0]): wheels[0].modulate.a = 1.0 - back
+		if q - ember[0] > 0.05 and q < top:
+			ember[0] = q
+			b.fx.burst("flame", p + body, Color(1, 0.4, 0.16, 0.85), 3, 260, 0.9, 0.5, 200, true, 60), 0.0, 1.0, fly)
+	soon(b, fly * 0.2, func(): Sound.sfx("wind"))
+	for k in [0.05, 0.36, 0.55, 0.70, 0.82]: soon(b, fly * k, func(): Sound.sfx("swing"))
+	for i in 34: # sparks are pulled in after the fire
+		var a := randf() * TAU
+		soon(b, fly * randf_range(top, 0.84), func():
+			var goal := stand + tips + Vector2(randf_range(-60, 60), randf_range(-24, 24))
+			var sp: Sprite2D = b.fx.spr("flame" if i % 3 == 0 else "spark", stand + body + Vector2(cos(a), sin(a) * 0.8) * randf_range(190, 440), Color(1, 0.42, 0.18), b.fx.one(0.35), b.fx.one(0.08), 0.27)
+			sp.create_tween().tween_property(sp, "position", goal, 0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
+	soon(b, fly * 0.88, func(): # both swords burn black in the last moment of the fall
+		light(b.back, "blackfire", stand + tips + Vector2(-20 * d, -40), Vector2(430, 260), c, 0.3)
+		light(b.fx, "blackfire", stand + tips + Vector2(-70 * d, 4), Vector2(230, 84), c, 0.26))
+	for x: UnitView in foes: # they brace
+		soon(b, fly * 0.6, func(): if not x.dead: x.sprite.play("hurt", 5.0, false))
+	soon(b, fly * 0.82, func(): Sound.hush(0.3))
+	await b.wait(fly)
+	if b.skipping: return
+	b._moved = true
+	v._stop()
+	v.position = stand
+	for w in wheels: if is_instance_valid(w): w.queue_free()
+	# his feet touch the ground and the swords come round in the same instant
+	Sound.sfx("land_rock")
+	Sound.sfx("bell")
+	b.fx.dust(stand, d)
+	SpiritStrike.shock(b, stand, 460, c, 0.45)
+	# and the blow lets all of it go at once
+	show.call(12)
+	v.sprite.scale = own
+	soon(b, 1.0, func(): v.sprite.frozen = 0.0)
+	v.move_to(stand + Vector2(64 * d, 0), 0.14, Tween.TRANS_EXPO, Tween.EASE_OUT)
+	var from := stand + Vector2(110 * d, -96)
+	b.cam(f + Vector2(-40 * d, -150), 1.06)
+	Sound.sfx("heavy")
+	Sound.sfx("fire")
+	Sound.sfx("land_fire")
+	b.shake(26)
+	blink(b, Color(1, 0.62, 0.36), 0.5, 0.2)
+	b.fx.burst("spark", from, Color(1, 0.7, 0.4), 30, 1100, 0.9, 0.5, 500, true, 60)
+	for i in 3: # three black crescents, one inside the other, opening as they go
+		soon(b, i * 0.07, func():
+			var side := 860.0 - i * 170.0
+			var moon := light(b.fx if i else b.back, "getsuga", from, Vector2(side, side), c, 0.85)
+			moon.rotation = (0.0 if d > 0 else PI) + [0.0, -0.3, 0.3][i] * d
+			moon.scale = Vector2(0.3, 0.3)
+			var t := moon.create_tween()
+			var far: Vector2 = f + Vector2((wide * 0.5 + 60) * d, -110) - moon.size / 2
+			t.tween_property(moon, "position", far, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			t.parallel().tween_property(moon, "scale", Vector2(1.0, 1.12), 0.48).set_ease(Tween.EASE_OUT)
+			t.tween_property(moon, "position", far + Vector2(170 * d, 0), 0.4)
+			t.parallel().tween_method(func(k: float): (moon.material as ShaderMaterial).set_shader_parameter("gone", k), 0.0, 1.0, 0.4))
+	for i in 3: # black fire rolls out over the ground in a widening fan
+		var y := f.y + (i - 1) * 74.0
+		wake(b.back if i < 2 else b.fx, stand + Vector2(70 * d, -4 + i * 6), Vector2(f.x + (wide * 0.5 + 170) * d, y), [400, 350, 210][i], c, 0.3 + i * 0.03, 0.7)
+	await b.wait(0.16)
+	if b.skipping: return
+	Vfx.make(b.back, "fissure", f + Vector2(0, 10), c, 2.4, d, 1.3)
+	SpiritStrike.shock(b, f + Vector2(0, 10), wide * 1.7, c, 0.8)
+	for x: UnitView in foes:
+		x.flash()
+		x.sprite.rotation = 0.0
+		lift(x, randf_range(70, 120), 0.13, 0.05, 0.22)
+	b.fx.burst("rock", f, Color(0.5, 0.36, 0.34), 16, 720, 0.9, 0.7, 1300, false, 120)
+	b.fx.burst("spark", f, Color(1, 0.8, 0.5), 40, 1200, 0.9, 0.6, 900, true, 140)
 
 # ---- their ordinary blows ----
 ## One small thing each, laid over the plain effect of the element.

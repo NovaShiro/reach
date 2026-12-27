@@ -157,13 +157,13 @@ func _star() -> void:
 func _skill(sk: String, own: Dictionary) -> Control:
 	var lv := int(own.skills[sk])
 	var h := UI.hbox(8)
-	h.add_child(Hold.skill(sk, lv))
+	h.add_child(Hold.skill(Game.skill_now(id, sk), lv))
 	var up := UI.button("Mastered" if lv >= Game.MAX_SKILL else "Upgrade  %d" % Game.skill_cost(id, sk), func():
 		var err := Game.upgrade_skill(id, sk)
 		if err != "": Nav.toast(err, true)
 		else:
 			Sound.sfx("level")
-			Nav.toast("%s is now level %d: 8%% stronger" % [Db.skills[sk].name, int(own.skills[sk])])
+			Nav.toast("%s is now level %d: 8%% stronger" % [Db.skills[Game.skill_now(id, sk)].name, int(own.skills[sk])])
 			_fill(), "gold" if Game.skill_cost(id, sk) <= int(Game.s.coins) else "dark", 17, Vector2(142, 44))
 	up.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(up)

@@ -13,6 +13,7 @@ def aim(t):
         return {'dead': 'a fallen ally', 'self': 'self'}.get(p, 'the most wounded ally') if sh == 'one' else 'all allies'
     if sh == 'all': return 'all enemies'
     if sh == 'random': return 'random enemies'
+    if sh == 'again': return 'whoever has the lowest health, wherever they stand'
     if p[:3] == 'row': return f"the enemy {ROW[int(p[3])]} row" if sh == 'row' else f"an enemy in the {ROW[int(p[3])]} row"
     if sh == 'row': return "the enemy front row" if p == 'nearest' else 'an enemy row'
     if sh == 'lane': return 'a whole line of enemies, front to back'
@@ -98,7 +99,7 @@ if __name__ == '__main__':
         for k in h['passives']: P[k]['desc'] = passive(P[k])
     json.dump(P, open('passives.json', 'w'), ensure_ascii=False, indent=1)
     for h in H.values():
-        for k in h['skills']: S[k]['desc'] = describe(S[k])
+        for k in h['skills'] + list(h.get('awake', {}).values()): S[k]['desc'] = describe(S[k])
     for h in E.values():
         for k in h['skills']: S[k]['desc'] = 'Gathers strength. Its strongest attack follows next.' if any(e.get('id') == 'charge' and e['do'] == 'status' for e in S[k]['effects']) else describe(S[k])
     json.dump(S, open('skills.json', 'w'), ensure_ascii=False, indent=1)

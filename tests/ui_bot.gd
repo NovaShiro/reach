@@ -306,6 +306,7 @@ func film() -> void:
 	grow(13)
 	Game.s.settings.speed = 1
 	var hero := OS.get_environment("STAGE")
+	if OS.get_environment("FORM") != "": Game.s.heroes.toma.reborn = int(OS.get_environment("FORM"))
 	if Db.heroes.has(hero) and not Game.in_team(hero): # a god takes the place of whoever stands in that row
 		Game.add_hero(hero)
 		var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
@@ -331,11 +332,15 @@ func film() -> void:
 		var ev := []
 		for i in tg:
 			for h in (s.effects.reduce(func(m, e): return maxi(m, int(e.get("hits", 1))), 1) as int): ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": h == 3, "s": b.views[i].state})
+		if s.target.shape == "again":
+			tg = [foes[-1]]
+			ev = [foes[-1], foes[0]].map(func(i): return {"t": "dmg", "src": src.u.idx, "dst": i, "amt": 486, "crit": false, "s": b.views[i].state})
 		_run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
 		var f := 0
 		while f < int(OS.get_environment("FRAMES")):
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
+			if f == 0 and OS.get_environment("REC") != "": print("REC %s %d" % [id, Engine.get_process_frames()])
+			if OS.get_environment("REC") == "": get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
 			f += 1
 	get_tree().quit()
 ## Five gods in one team, from an old save, in a real battle and on the formation screen.

@@ -35,7 +35,11 @@
    {
     "use": "toma_u"
    }
-  ]
+  ],
+  "awake": {
+   "toma_1": "toma_1x",
+   "toma_u": "toma_ux"
+  }
  },
  "suzune": {
   "name": "Suzune Arai",

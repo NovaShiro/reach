@@ -196,6 +196,10 @@ func look(id: String, form := -1) -> String:
 	var k := "%s_%d" % [id, n + 1]
 	return k if n > 0 and Db.sheets.has(k + "_sheet") else id
 
+## The last form fights with greater versions of the same skills. Their levels carry over.
+func skill_now(id: String, sk: String, form := -1) -> String:
+	return Db.heroes[id].get("awake", {}).get(sk, sk) if (reborn(id) if form < 0 else form) == 2 else sk
+
 ## What is missing before the next form, or "" when it can be done now.
 func rebirth_needs(id: String) -> String:
 	if not can_reborn(id): return "Only Toma and fighters of the UR and LR ranks can be reincarnated."
@@ -548,6 +552,10 @@ func battle_team() -> Array:
 		var h: Dictionary = Db.heroes[t.id].duplicate(true)
 		h.merge({"id": t.id, "name": h.name.get_slice(" ", 0), "lv": int(s.heroes[t.id].lv), "row": int(t.col), "slot": int(t.lane), "stats": stats(t.id), "skill_lv": s.heroes[t.id].skills, "look": look(t.id), "storm": reborn(HERO) == 2 or reborn(t.id) == 2}, true)
 		h.passives = h.passives + set_passives(t.id)
+		h.skill_lv = h.skill_lv.duplicate()
+		for k in Db.heroes[t.id].skills: h.skill_lv[skill_now(t.id, k)] = h.skill_lv[k]
+		h.skills = h.skills.map(func(k): return skill_now(t.id, k))
+		for r in h.ai: r.use = skill_now(t.id, r.use)
 		out.append(h)
 	return out
 

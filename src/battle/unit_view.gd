@@ -17,6 +17,8 @@ var tall := 200.0
 var aura: ColorRect
 var _aura: ShaderMaterial
 var storm: Array = [] # lightning behind and in front of the body
+var _calm := 1.0 # it sinks away while its owner acts, so the move itself can be seen
+var _own := 1.0 # the size the picture is shown at
 var flare := 0.0 # extra aura while powering up, fades by itself
 var _power := 0.0
 var ghosting := false
@@ -78,6 +80,7 @@ func place(p: Vector2, sc: float) -> void:
 	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.id == "gong" else 1.0) * sprite.fit()
 	if beast: s = sc * u.scale * 220.18 / float(sprite.sheet.ppm)
 	sprite.scale = Vector2(s, s)
+	_own = s
 	base_y = 34.0 if u.id == "gong" else 0.0
 	sprite.position.y = base_y
 	tall = float(sprite.sheet.py) * s if wraith or beast or u.id in ["gong", "cairn"] else 1.78 * float(sprite.sheet.ppm) * s
@@ -98,9 +101,10 @@ func _process(d: float) -> void:
 	var want: float = 0.2 + 0.6 * state.energy / 100.0 if u.side == 0 else {"": 0.15, "elite": 0.6, "boss": 0.8}[u.rank]
 	_power = lerpf(_power, 0.0 if dead else minf(want + flare, 1.0), 1.0 - exp(-d * 9.0))
 	_aura.set_shader_parameter("power", _power)
+	if storm: _calm = move_toward(_calm, 0.0 if sprite.anim in ["attack", "attack2", "cast", "dash"] else 1.0, d * 6.0)
 	for r in storm:
 		Storm.fit(r, sprite.position - Vector2(0, base_y), tall)
-		r.material.set_shader_parameter("power", 0.0 if dead else 0.85 + flare * 0.5)
+		r.material.set_shader_parameter("power", 0.0 if dead else (0.85 + flare * 0.5) * _calm)
 	aura.position = Vector2(-aura.size.x / 2, sprite.position.y - base_y - aura.size.y + 16)
 
 func chest() -> Vector2: return home + Vector2(0, -tall * 0.52)
@@ -131,7 +135,8 @@ func _stop() -> void:
 	ghosting = false
 	sprite.position.y = base_y
 	sprite.rotation = 0.0
-	sprite.scale.x = absf(sprite.scale.x) # face the enemy again after striking from behind
+	sprite.scale = Vector2(_own, _own) # face the enemy again after striking from behind
+	hud.modulate.a = 1.0
 
 func settle() -> void:
 	_stop()
@@ -150,6 +155,7 @@ func dash_to(p: Vector2) -> float:
 ## Springs back home and settles.
 func leap_home() -> void:
 	sprite.trailing = false
+	sprite.frozen = 0.0
 	if position.distance_to(home) < 4: idle(); return
 	move_to(home, 0.3, Tween.TRANS_SINE, Tween.EASE_OUT, 46.0)
 	sprite.play("leap", 9.0, false)

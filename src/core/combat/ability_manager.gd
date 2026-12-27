@@ -104,6 +104,7 @@ static func _react_to_inflicted(b: CombatManager, u: Combatant) -> void:
 
 static func _damage(b: CombatManager, u: Combatant, a: Dictionary, e: Dictionary, list: Array, boost: float) -> void:
 	var random: bool = not e.has("to") and a.get("target", {}).get("shape", "") == "random"
+	var again: bool = not e.has("to") and a.get("target", {}).get("shape", "") == "again" and list.size() == 1
 	var wide := list.size() > 1 and not random
 	var melee: bool = a.get("move", false)
 	for h in int(e.get("hits", 1)):
@@ -112,5 +113,10 @@ static func _damage(b: CombatManager, u: Combatant, a: Dictionary, e: Dictionary
 			var pool := b.living(1 - u.side)
 			if pool.is_empty(): return
 			now = [pool[b.rng.randi() % pool.size()]]
+		elif again and h > 0: # every blow looks for its own target
+			var next := TargetingManager.resolve(b, u, a.target)
+			if next.is_empty(): return
+			now = next
+			if not next[0] in list: list.append(next[0]) # what follows reaches everyone who was struck
 		for t in now:
 			if t.alive() and u.alive(): b.strike(u, t, e, boost, wide, a.get("target", {}).get("pierce", false), melee)

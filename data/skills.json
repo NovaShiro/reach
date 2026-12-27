@@ -4450,5 +4450,90 @@
   "cost": 100,
   "sfx": "fire",
   "sig": "forge_king"
+ },
+ "toma_1x": {
+  "name": "Black Ember Fangs",
+  "desc": "Deals 90% physical damage 2 times to whoever has the lowest health, wherever they stand. Inflicts Burn for 2 turns. Gives 10 Resonance to self.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "again",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "phys",
+    "hits": 2
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "energy",
+    "amount": 10,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "sig": "black_fang"
+ },
+ "toma_ux": {
+  "name": "Wheel of the Last Bell",
+  "desc": "Deals 260% physical damage to all enemies. Inflicts Burn for 3 turns. Inflicts Defence Down (25%) for 2 turns. Gives Blazing Heart to self for 2 turns. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.6,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 3,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.25
+   },
+   {
+    "do": "status",
+    "id": "blaze",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire_pillar",
+  "sfx": "fire",
+  "move": false,
+  "cost": 100,
+  "sig": "fire_wheel"
  }
 }

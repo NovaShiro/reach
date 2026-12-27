@@ -445,7 +445,7 @@ func _shrine() -> void:
 		var h: Dictionary = Db.heroes[id]
 		ok(int(h.rarity) in UI.RARITY and Db.sheets.has(id + "_sheet") and FileAccess.file_exists("res://assets/units/%s_full.webp.import" % id), "%s has a rank and art" % id)
 		for r in h.ai: ok(h.skills.has(r.use), "%s only plans moves it knows" % id)
-		for k in h.skills: ok(FileAccess.file_exists("res://assets/icons/sk_%s.webp.import" % k), "%s has an icon" % k)
+		for k in h.skills + h.get("awake", {}).values(): ok(Db.skills.has(k) and FileAccess.file_exists("res://assets/icons/sk_%s.webp.import" % k), "%s has an icon" % k)
 
 ## Random teams, rows, levels and enemies, looking for illegal states and endless fights.
 func _fuzz() -> void:
@@ -740,6 +740,14 @@ func _reborn() -> void:
 	ok(Game.rebirth("toma") == "" and Game.look("toma") == "toma_3" and int(Game.s.coins) == 750000 and Game.rebirth("toma") != "", "last form")
 	ok(int(Game.s.heroes.toma.lv) == 1, "and level 1 again")
 	ok(Game.battle_team().all(func(c): return c.storm), "and lightning around the whole team")
+	var last: Dictionary = Game.battle_team().filter(func(c): return c.id == "toma")[0]
+	ok(last.skills == ["toma_1x", "toma_ux"] and last.ai.all(func(r): return r.use in last.skills) and last.skill_lv.has("toma_ux") and Db.heroes.toma.skills == ["toma_1", "toma_u"], "the last form fights with both greater skills")
+	ok(Game.skill_now("toma", "toma_u", 1) == "toma_u" and Game.skill_now("kagari", "kagari_u") == "kagari_u", "nobody else does")
+	var b := mk([dummy("t", 0, 0, {"skills": ["toma_1x"], "stats": {"patk": 100, "acc": 200}})], [dummy("front", 0, 0, {"stats": {"hp": 9000}}), dummy("back", 2, 2, {"stats": {"hp": 5000}}), dummy("near", 1, 1, {"stats": {"hp": 5030}})])
+	AbilityManager.execute(b, b.units[0], "toma_1x")
+	var struck := b.events.filter(func(e): return e.t == "dmg" and not e.has("dot")).map(func(e): return int(e.dst))
+	ok(struck == [2, 3], "each strike finds the lowest health anew, in any row: %s" % str(struck))
+	ok(b.units[2].has("burn") and b.units[3].has("burn") and not b.units[1].has("burn"), "and everyone struck burns")
 	Game.save()
 	Game.load_game(1)
 	ok(Game.reborn("toma") == 2 and Game.cap("toma") == 100, "kept in the save")

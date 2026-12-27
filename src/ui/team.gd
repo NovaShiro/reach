@@ -283,7 +283,7 @@ func info(id: String) -> void:
 		g.add_child(UI.label(UI.stat_text(k[1], t[k[1]]), 18))
 	a.add_child(g)
 	for p in d.passives: v.add_child(UI.para("%s (passive): %s" % [Db.passives[p].name, Db.passives[p].desc], 17))
-	var big: String = d.skills[-1]
+	var big := Game.skill_now(id, d.skills[-1])
 	v.add_child(UI.para("%s (big skill): %s" % [Db.skills[big].name, Db.skills[big].desc], 17, UI.GOLD))
 	var mates := Synergy.partners(id, Game.s.heroes.keys()).slice(0, 2)
 	for f in mates: v.add_child(UI.para("With %s: %s" % [Db.unit_name(f.id).get_slice(" ", 0), f.links[0].text], 16, UI.GOOD))

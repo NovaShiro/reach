@@ -80,7 +80,7 @@ function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.win
   dash:[[0,r1],[.5,r2,'io'],[1,r1,'io']],leap:[[0,lp0],[1,V2(lp0,{hy:-.15,sway:-.05}),'io']],
   cast:[[0,I],[.24,gather,'out'],[.42,rel,'in'],[.55,S.cast,'out'],[.75,V2(S.cast,{sway:.34,wind:1}),'lin'],[1,I,'io']],
   hurt:[[0,mixP(I,h,.7)],[.25,h2,'out'],[.5,h,'io'],[1,I,'io']],defeat:[[0,h],[.3,h2,'out'],[.75,V2(kneel,{hy:-.53}),'in'],[1,kneel,'io']]};
- if(st==='goddual')floating(all,S);if(st==='forge')boxing(all,S);return MOVES[st]=all}
+ if(st==='goddual')floating(all,S);if(st==='forge')boxing(all,S);if(st==='wings')winged(all,S);return MOVES[st]=all}
 // He fights with his body: slip under and right cross; a rising kick; and both fists together from above. After each, the guard comes home to the cheeks.
 function boxing(m,S){const I=S.idle,G=o=>V2(I,o),leg=(L,R)=>({lu:L[0],ll:L[1],ru:R[0],rl:R[1]}),
  lunge=leg([[.24,-.78,1.0],[.05,-1,-.25]],[[-.34,-1,-.72],[-.16,-.72,-1]]),deep=leg([[.52,-.62,1.0],[.12,-1,-.50]],[[-.60,-.80,.05],[-.24,-.85,-1]]),
@@ -102,6 +102,29 @@ coil=G({hy:-.34,spine:[.34,-.50,0],chest:[.10,-.16,0],neck:[-.18,.26,0],head:[-.
  m.cast=[[0,I],[.12,coil,'out'],[.24,over,'io'],[.33,top,'out'],[.42,down,'in'],[.50,held,'out'],[.78,held,'lin'],[1,I,'io']];
  const low={ra:I.v.ra,rf:I.v.rf,la:I.v.la,lf:I.v.lf};for(const k of['dash','leap'])m[k]=m[k].map(([t,p,e])=>[t,V2(p,{...low,hy:p.hy-.10}),e]);
  m.hurt=[[0,G({hy:-.14,spine:[-.22,-.62,0],head:[-.22,.10,0],exp:pain,sway:-.1,wind:-.3})],[.25,G({hy:-.18,spine:[-.32,-.72,0],head:[-.30,.10,0],exp:pain,sway:-.2,wind:-.4}),'out'],[.5,G({hy:-.26,spine:[.12,-.5,0],exp:ang}),'io'],[1,I,'io']]}
+// Two swords: the low one rips upwards, the blow carries him round, and the one on the shoulder strikes out of the turn. For the great skill he lies in the air, head towards us, and spins like a wheel.
+function winged(m,S){const I=S.idle,G=o=>V2(I,o),deep={lu:[.34,-.80,.80],ll:[.08,-1,-.35],ru:[-.44,-.95,-.45],rl:[-.18,-.85,-.85]},UP=[0,.5,1],
+ load=G({hy:-.24,spine:[.26,.36,0],chest:[.10,.18,0],neck:[-.10,-.22,0],head:[-.10,-.20,0],...deep,la:[.66,-.80,-.42],lf:[.34,-.92,-.18],wl:[.34,-.66,-.62],exp:ang,sway:-.1,wind:.2}),
+ over=G({hy:-.22,spine:[.24,.14,0],chest:[.10,.06,0],neck:[-.12,-.08,0],head:[-.10,-.08,0],...deep,la:[.36,-.72,.62],lf:[.08,-.72,.72],wl:[.06,-.74,.68],exp:shout,sway:.1,wind:.6}),
+ cut=G({hy:-.15,spine:[.06,-.20,0],chest:[.02,-.10,0],neck:[-.08,.12,0],head:[-.08,.12,0],...deep,la:[.12,.06,1],lf:[-.02,.30,1],wl:[.02,.26,1],exp:shout,sway:.4,wind:1.1}),
+ thru=V2(cut,{hy:-.07,spine:[-.12,-.40,0],chest:[-.08,-.20,0],neck:[.02,.22,0],head:[0,.20,0],la:[.12,.80,.62],lf:[-.06,1,.18],wl:[-.10,.92,-.30],sway:.5,wind:1.2}),
+ // the slash carries him round: heroFrame turns the whole body once while these play
+ open=G({hy:-.16,spine:[.10,-.20,0],chest:[.04,-.10,0],neck:[0,.10,0],head:[0,.12,0],...deep,ra:[-1,-.12,.10],rf:[-1,.02,.12],w:[-.96,.12,-.20],la:[.62,-.78,.10],lf:[.30,-.80,.40],wl:[.70,-.55,.10],wface:[0,-1,0],exp:ang,sway:.4,wind:1.2}),
+ back=V2(open,{spine:[.14,.30,0],chest:[.06,.16,0],ra:[.02,-.10,1],rf:[.60,-.06,.80],w:[.80,.06,.55],wface:[-1,0,0]}),
+ hit2=V2(open,{hy:-.20,spine:[.20,.04,0],chest:[.08,.02,0],neck:[-.10,0,0],head:[-.08,0,0],ra:[-.30,-.06,1],rf:[-.06,-.04,1],w:[.05,.02,1],wface:[-1,0,0],exp:shout,sway:.5,wind:1.3}),
+ past=V2(hit2,{hy:-.18,spine:[.14,-.34,0],chest:[.05,-.16,0],neck:[-.05,.20,0],head:[-.06,.20,0],ra:[-.85,.02,.50],rf:[-.80,.14,.55],w:[-.62,.22,.75],sway:.45,wind:1}),
+ lift=G({hy:-.08,ra:[-.80,-.30,.45],rf:[-.10,.70,.60],w:[-.40,.85,.10],wface:UP});
+ m.attack=[[0,I],[.20,load,'out'],[.33,load,'lin'],[.44,over,'in'],[.52,cut,'lin'],[.64,thru,'out'],[.74,thru,'lin'],[1,I,'io']];
+ m.attack2=[[0,thru],[.10,open,'io'],[.20,open,'lin'],[.28,back,'io'],[.33,hit2,'lin'],[.42,past,'out'],[.60,past,'lin'],[.82,lift,'io'],[1,I,'io']];
+ for(const k of['hurt','defeat','dash','leap'])m[k]=m[k].map(([t,p,e])=>[t,p===I||t===1&&k==='hurt'?p:V2(p,{wface:null,wl:k==='defeat'&&t>.5?[.55,-.30,.80]:[.45,-.25,.85]}),e])}
+// both blades are drawn back to the same side, wound up, and stay there through the whole turn; they come round only when he lands
+const BOTH={ra:[-.96,-.30,-.22],rf:[-.86,-.10,-.42],w:[-.84,.10,-.56],la:[-.10,-.34,.98],lf:[-.98,-.12,.16],wl:[-.94,-.16,-.30],wface:[0,-1,0]};
+const SPIN=[V2(mk({hy:-.28,sp:[.34,-.62,0],ch:[.12,-.34,0],ne:[-.10,.36,0],he:[-.14,.38,0],L:[[.36,-.75,.85],[.10,-1,-.55]],R:[[-.40,-.85,.25],[-.16,-.75,-.95]],ra:[-1,0,0],rf:[-1,0,0],w:[-1,0,0],exp:ang,sway:0,wind:.2}),BOTH),
+ V2(mk({hy:0,sp:[-.06,-.56,0],ch:[-.06,-.30,0],ne:[-.18,.30,0],he:[-.36,.30,0],L:[[.42,-1,.20],[.20,-1,-.45]],R:[[-.46,-1,-.25],[-.20,-.85,-.75]],ra:[-1,0,0],rf:[-1,0,0],w:[-1,0,0],exp:shout,sway:.4,wind:1.2}),BOTH),
+ // out of the turn: he drops feet first with both swords still drawn back on the same side, then swings them straight through
+ V2(mk({hy:-.20,sp:[.26,-.46,.06],ch:[.10,-.26,0],ne:[-.14,.30,0],he:[-.20,.32,0],L:[[.75,-.75,.75],[.25,-1,-.45]],R:[[-.62,-.85,.10],[-.20,-.70,-.95]],ra:[-1,0,0],rf:[-1,0,0],w:[-1,0,0],exp:shout,sway:.6,wind:1.4}),{ra:[-.98,-.16,-.12],rf:[-.90,.06,-.36],w:[-.86,.28,-.42],la:[-.16,-.26,1],lf:[-.98,.02,.20],wl:[-.95,.08,-.26],wface:[0,-1,0]}),
+ V2(mk({hy:-.38,sp:[.30,.46,-.14],ch:[.12,.24,-.06],ne:[-.12,-.20,0],he:[-.14,-.16,0],L:[[.95,-.75,.40],[.10,-1,-.18]],R:[[-.70,-.85,.42],[-.34,-.80,-.80]],ra:[-1,0,0],rf:[-1,0,0],w:[-1,0,0],exp:shout,sway:.6,wind:1.4}),{ra:[.02,-.42,1],rf:[.92,-.34,.42],w:[.90,-.22,.30],la:[.86,-.45,.42],lf:[.94,-.40,.20],wl:[.92,-.34,.10],wface:[0,-1,0]})];
+function spinFrame(I,i){const s=i>2&&i<11,p=i<1?mixP(I,SPIN[0],.55):i<2?SPIN[0]:i<3?mixP(SPIN[0],SPIN[1],.6):s?SPIN[1]:SPIN[i-9];return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/8,tilt:s?74:i===2?30:i===11?38:0,turn:s?(i-3)*-45:i===2?-26:i===11?-14:i===12?-30:0}}
 // Blades that fly by themselves: they lunge at the enemy, then scissor across. The arms stay crossed for the second blow.
 function floating(m,S){const I=S.idle,W=S.wind,H=S.hit,F=(p,fR,w,fL,wl,o={})=>V2(p,{fR,w,fL,wl,...o}),coil=F(W,[-.74,.42,-.5],[-.05,.1,1],[.52,.66,-.5],[.05,.1,1]),
  thru=F(H,[-.12,.3,1.25],[.14,-.06,1],[.12,.3,1.25],[-.14,-.06,1]),op=F(W,[-.75,.7,.55],[-.9,.75,.5],[.75,.7,.55],[.9,.75,.5],{sway:.3}),x=F(W,[-.1,.35,1.0],[.85,-.5,.5],[.1,.5,1.0],[-.85,-.5,.5],{spine:[.06,.1,0],exp:shout,sway:.4,wind:1}),x2=F(x,[.15,.15,.95],[1,-.75,.2],[-.15,.3,.95],[-1,-.75,.2]);
@@ -110,8 +133,8 @@ function floating(m,S){const I=S.idle,W=S.wind,H=S.hit,F=(p,fR,w,fL,wl,o={})=>V2
 // When each frame is taken. Frames crowd into the strike, where the eye needs them; HIT is the frame that lands.
 const AT={attack:[0,.07,.14,.22,.33,.375,.41,.44,.467,.493,.52,.57,.66,.8,.9,1],attack2:[0,.1,.17,.2,.23,.26,.29,.33,.38,.46,.62,.8,1],cast:[0,.1,.2,.26,.32,.37,.42,.47,.55,.68,.8,.9,1]};
 const HIT={attack:10,attack2:7,cast:6},MHIT={attack:7,attack2:7,cast:4};
-function heroFrame(st,an,i){const S=ST[st];let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
- const g=/^(god|forge)/.test(st),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,...(st==='forge'&&(an==='leap'||an==='dash'||an==='cast'&&i>1&&i<6)?{air:1}:{}),t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'&&st!=='forge'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
+function heroFrame(st,an,i){const S=ST[st];if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:AT[an]?.[i]??i/(n-1),an==='dash'?0:.07)}
+ const g=/^(god|forge)/.test(st),u=i/(COUNT[an]-1);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,...(turn?{turn}:{}),...(st==='forge'&&(an==='leap'||an==='dash'||an==='cast'&&i>1&&i<6)?{air:1}:{}),t:an==='idle'||an==='victory'||an==='dash'?i/COUNT[an]:u,...(g?{pow:an==='cast'||/^attack/.test(an)?Math.pow(Math.sin(Math.PI*u),.8):an==='victory'?.35:0,...(an==='defeat'&&st!=='forge'?{lift:.28*Math.max(0,1-u*1.6)}:{})}:{})}}
 const MM={attack:[[0,{}],[.3,{lunge:-.5,open:.6},'out'],[.4,{lunge:-.55,open:.75}],[.55,{lunge:1,open:1},'in'],[.68,{lunge:.95,open:.35},'out'],[1,{}]],cast:[[0,{}],[.4,{open:1,lunge:-.15},'out'],[.7,{open:1.12,lunge:.1}],[1,{}]],hurt:[[0,{hurt:.7}],[.25,{hurt:1.1},'out'],[1,{}]],defeat:[[0,{hurt:.9}],[.8,{hurt:.1,down:1},'in'],[1,{down:.96}]]};
 function monFrame(an,i){const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);
