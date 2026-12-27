@@ -851,3 +851,148 @@ func title() -> void:
 	await w(0.6)
 	await shot("t_title")
 	print("BOT DONE")
+
+## One scene of the preview film. STAGE=scene, recorded with --write-movie by tests/trailer.sh
+func trailer() -> void:
+	RenderingServer.render_loop_enabled = true
+	wipe()
+	Game.new_game(0)
+	Game.set_setting("music", 0.0)
+	Game.set_setting("speed", 1)
+	Sound.apply()
+	var part := OS.get_environment("STAGE")
+	var cv := CanvasLayer.new()
+	cv.layer = 90
+	add_child(cv)
+	var root_ := Control.new()
+	cv.add_child(root_)
+	UI.full(root_)
+	root_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words := func(txt: String, px: int, y: float, at_: float, stay: float, col := Color("ffe9c0")) -> void:
+		var l := UI.label(txt, px, col, true, 14)
+		root_.add_child(l)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.position = Vector2(0, y)
+		l.size = Vector2(1600, px * 1.6)
+		l.pivot_offset = l.size / 2
+		l.modulate.a = 0
+		l.scale = Vector2(0.94, 0.94)
+		var tw := l.create_tween()
+		tw.tween_interval(at_)
+		tw.tween_property(l, "modulate:a", 1.0, 0.5)
+		tw.parallel().tween_property(l, "scale", Vector2.ONE, stay + 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(l, "modulate:a", 0.0, 0.4)
+	var paint := func(path: String, from: float, to: float, sec: float) -> TextureRect:
+		var r := UI.rect(Db.tex(path), Vector2(2000, 900), TextureRect.STRETCH_SCALE)
+		root_.add_child(r)
+		r.position = Vector2(-200, -90)
+		r.pivot_offset = Vector2(1000, 450)
+		r.scale = Vector2(from, from)
+		r.create_tween().tween_property(r, "scale", Vector2(to, to), sec).set_trans(Tween.TRANS_SINE)
+		return r
+	match part:
+		"open":
+			paint.call("places/title", 1.5, 1.05, 6.5)
+			words.call("Every night, one bell kept the dark asleep.", 46, 540, 0.5, 1.8)
+			words.call("Tonight, it did not ring.", 54, 540, 3.6, 1.8)
+			await w(3.8)
+			Sound.sfx("bell", 0)
+			await w(2.7)
+		"town":
+			grow(30)
+			await Nav.go("ui/town")
+			Nav.screen.goal = Vector2(1500, 560)
+			await w(4.0)
+		"gods":
+			var ids := ["asahiko", "yorunagi", "ryusen", "homurei", "ikazu", "senrei", "hagane", "yumekaze", "shijima", "kanenari"]
+			for id in ids:
+				var bg := ColorRect.new()
+				bg.size = Vector2(1600, 720)
+				var tone: Color = Db.TONE_COLOR[Db.heroes[id].tone]
+				bg.color = tone.darkened(0.82)
+				root_.add_child(bg)
+				var rays := UI.rect(Db.tex("places/title"), Vector2(2000, 900), TextureRect.STRETCH_SCALE)
+				rays.modulate = Color(tone.lightened(0.2), 0.35)
+				rays.position = Vector2(-200, -90)
+				bg.add_child(rays)
+				var p := UI.rect(Db.tex("units/%s_full" % id), Vector2(1000, 1000))
+				p.position = Vector2(620, -110)
+				p.pivot_offset = Vector2(500, 500)
+				bg.add_child(p)
+				p.create_tween().tween_property(p, "position:x", 560.0, 1.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUINT)
+				var l := UI.label("LR", 40, Color("ffd060"), true, 12)
+				l.position = Vector2(110, 230)
+				bg.add_child(l)
+				var n_ := UI.label(Db.unit_name(id), 104, Color("fff0d0"), true, 18)
+				n_.position = Vector2(100, 270)
+				bg.add_child(n_)
+				n_.create_tween().tween_property(n_, "position:x", 124.0, 1.5)
+				var q := UI.label(Db.heroes[id].title, 36, Color("ffd9b0"), true, 10)
+				q.position = Vector2(110, 410)
+				bg.add_child(q)
+				var fl := ColorRect.new()
+				fl.size = Vector2(1600, 720)
+				bg.add_child(fl)
+				fl.create_tween().tween_property(fl, "color:a", 0.0, 0.22)
+				Sound.sfx("slash", 0.1)
+				await w(1.25)
+				if id != ids.back(): bg.queue_free()
+		"life":
+			grow(60)
+			Game.s.coins = 400000
+			await Nav.go("ui/rebirth", {"id": "toma"})
+			await w(0.8)
+			words.call("Reincarnate", 60, 24, 0.1, 1.2)
+			await press("Reincarnate")
+			await press("Reincarnate", Nav.overlays.back())
+			await w(5.0)
+		"pages":
+			grow(40)
+			for x in Db.stages: Game.s.cleared[x.id] = 3
+			for id in Db.pets.list.keys().slice(0, 14): Spirits.add_pet(id)
+			Game.s.arena.merge({"rank": 36, "best": 36}, true)
+			Game.s.gold = 6400
+			Events.ensure()
+			for x in [["ui/map", {}, "A road to the bell"], ["ui/arena", {}, "200 rival teams"], ["ui/tower", {}, "100 floors"], ["ui/maze", {}, "A maze that changes"], ["ui/companions", {}, "24 companions"], ["ui/market", {}, "The Black Market"], ["ui/events", {"tab": "fest"}, "Festivals all year"]]:
+				await Nav.go(x[0], x[1])
+				words.call(x[2], 62, 600, 0.0, 0.7)
+				await w(1.5)
+		"end":
+			paint.call("places/title", 1.05, 1.2, 5.0)
+			for d in [["homurei", 260, 560], ["ryusen", 1340, 560], ["asahiko", 480, 640], ["hagane", 1120, 640], ["toma", 800, 700]]:
+				var p := UI.rect(Db.tex("units/%s_full" % d[0]), Vector2(d[2], d[2]))
+				p.position = Vector2(d[1] - d[2] / 2.0, 740 - d[2])
+				if d[0] != "toma": p.modulate = Color(0.62, 0.58, 0.7)
+				root_.add_child(p)
+			var sh := ColorRect.new()
+			sh.size = Vector2(1600, 720)
+			sh.color = Color(0.02, 0.0, 0.05, 0.0)
+			root_.add_child(sh)
+			sh.create_tween().tween_property(sh, "color:a", 0.55, 1.4)
+			words.call("BELLWARDEN", 150, 200, 0.6, 5.0)
+			words.call("60 fighters.  One player.  No internet needed.", 40, 460, 1.6, 4.0)
+			await w(0.7)
+			Sound.sfx("bell", 0)
+			await w(4.4)
+		_: # a hero's great skill
+			grow(40)
+			Game.s.heroes.toma.lv = 40
+			if not Game.in_team(part):
+				Game.add_hero(part)
+				var row: int = FormationManager.CLASS_ROW[Db.heroes[part]["class"]]
+				for x in Game.s.team: if int(x.col) == row and not Game.in_team(part): x.id = part
+			var r_ := Game.story_run("1-7")
+			await Nav.go("battle/battle", {"run": r_, "seed": 5, "demo": true})
+			var b: Control = Nav.screen
+			while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
+			b.ui.visible = false
+			var src: UnitView = b.views.filter(func(v): return v.u.id == part)[0]
+			var foes: Array = b.views.filter(func(v): return v.u.side != src.u.side).map(func(v): return v.u.idx)
+			var id := part + "_u"
+			var ev := []
+			for i in foes: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 4120 + randi() % 5000, "crit": i % 2 == 0, "s": b.views[i].state})
+			print("SKILL AT %.2f" % (Engine.get_frames_drawn() / 30.0))
+			await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": foes}, ev)
+			await w(0.4)
+	print("SCENE END %.2f" % (Engine.get_frames_drawn() / 30.0))
+	get_tree().quit()
