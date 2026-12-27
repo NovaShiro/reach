@@ -35,7 +35,7 @@ static func wrap(box: Control, art: TextureRect, power := 1.0, look := "") -> vo
 		# the face says where the body is: wings and halos make the picture much larger than the fighter
 		var face: Array = Db.looks[look] if Db.looks.has(look) else Db.heroes.get(look.get_slice("_", 0), {}).get("face", [0.5, 0.15])
 		var foot := corner + Vector2(pic.x * float(face[0]), pic.y * 0.97)
-		var tall := (foot.y - corner.y - pic.y * float(face[1])) * (1.0 if floats(look) else 1.19)
+		var tall := (foot.y - corner.y - pic.y * float(face[1])) * (1.0 if floats(look) else 1.06)
 		for r in [a, b]: fit(r, foot, tall)
 	art.resized.connect(place)
 	place.call()

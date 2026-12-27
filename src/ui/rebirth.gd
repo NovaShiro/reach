@@ -85,10 +85,10 @@ func _fill() -> void:
 		var art := UI.pic("units/%s_full" % Game.look(id, k), box.size)
 		box.add_child(art)
 		if k > now: art.modulate = Color(0.5, 0.55, 0.8, 0.8) if k == now + 1 else Color(0.2, 0.22, 0.4, 0.85)
-		if k == 2: Storm.wrap(box, art, 1.0 if now == 2 else 0.35)
+		if k == 2: Storm.wrap(box, art, 1.0 if now == 2 else 0.35, Game.look(id, k))
 		var top := foot.y + 20
 		stage_.add_child(Kit.text(NAMES[k], Vector2(foot.x - 150, top), Vector2(300, 26), 22, UI.GOLD if k <= now else Color("b4bcdc"), HORIZONTAL_ALIGNMENT_CENTER))
-		var line: String = ["Levels 1 to 60", "+15% to all numbers\nLevels up to 100", "+35% to all numbers\n" + ("Lightning around the whole team" if id == Game.HERO else "Wrapped in lightning")][k]
+		var line: String = ["Levels 1 to 60", "+15% to all numbers\nLevels up to 100", "+35% to all numbers\n" + ("Storm light around the whole team" if id == Game.HERO else "Wrapped in storm light")][k]
 		var l := Kit.text(line, Vector2(foot.x - 150, top + 26), Vector2(300, 42 if k else 22), 15, Color("dfe6ff"), HORIZONTAL_ALIGNMENT_CENTER, Color("0a0820"), false, 5)
 		stage_.add_child(l)
 		if k == now: stage_.add_child(Kit.text("Now", Vector2(foot.x - 60, foot.y - h - 14), Vector2(120, 24), 18, Color("9af0a0"), HORIZONTAL_ALIGNMENT_CENTER))
@@ -166,7 +166,7 @@ func _ceremony() -> void:
 	t.tween_callback(func():
 		var n := Kit.text(NAMES[Game.reborn(id)], Vector2(0, 16), Vector2(size.x, 60), 46, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER, Color("0a0820"), true, 12)
 		o.add_child(n)
-		var gain := "+15% to all numbers. Levels up to 100 are open." if Game.reborn(id) == 1 else "+35% to all numbers. " + ("Lightning wraps the whole team." if id == Game.HERO else "Lightning answers now.")
+		var gain := "+15% to all numbers. Levels up to 100 are open." if Game.reborn(id) == 1 else "+35% to all numbers. " + ("Storm light wraps the whole team." if id == Game.HERO else "Storm light answers now.")
 		o.add_child(Kit.text(gain, Vector2(0, 72), Vector2(size.x, 28), 20, Color("dfe6ff"), HORIZONTAL_ALIGNMENT_CENTER, Color("0a0820"), false, 6))
 		o.add_child(Kit.button("Continue", Vector2(size.x / 2 - 95, size.y - 62), Vector2(190, 52), func():
 			_busy = false

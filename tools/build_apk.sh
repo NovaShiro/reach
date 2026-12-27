@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.."; mkdir -p build
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=${KEYSTORE:-$PWD/keys/bellwarden-test.keystore} GODOT_ANDROID_KEYSTORE_RELEASE_USER=${KEY_USER:-bellwarden} GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${KEY_PASS:-bellwarden}
 # Built from a copy whose pictures are sized for phone screens; FULL=1 packs the full-size art instead (over 1.5 GB).
-OUT=$PWD/build/Bellwarden-0.10.1.apk
-[ -n "$FULL" ] && { OUT=$PWD/build/Bellwarden-0.10.1-full.apk; python3 tools/import_note.py; }
+OUT=$PWD/build/Bellwarden-0.10.2.apk
+[ -n "$FULL" ] && { OUT=$PWD/build/Bellwarden-0.10.2-full.apk; python3 tools/import_note.py; }
 if [ -z "$FULL" ]; then python3 tools/phone_copy.py; cd build/phone; fi
 godot --headless --export-release Android "$OUT"

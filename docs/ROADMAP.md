@@ -56,3 +56,7 @@ Tuned by simulation: with the story goals and most errands a team stays level wi
 - Every enemy skill now has a description, written from its rules.
 - An LR fighter bought in the market stays on the shelf marked as sold; before, another one took the place at once.
 Not tried on a real phone.
+
+## 0.10.2
+The reincarnation aura is new: a few clean ribbons and shooting stars that circle each fighter up to the chest, sized to the body, in place of the large crackling lightning.
+Not tried on a real phone.
