@@ -953,7 +953,6 @@ func trailer() -> void:
 			Game.s.coins = 400000
 			await Nav.go("ui/rebirth", {"id": "toma"})
 			await w(0.8)
-			words.call("Reincarnate", 60, 24, 0.1, 1.2)
 			await press("Reincarnate")
 			await press("Reincarnate", Nav.overlays.back())
 			await w(5.0)
@@ -963,11 +962,21 @@ func trailer() -> void:
 			for id in Db.pets.list.keys().slice(0, 14): Spirits.add_pet(id)
 			Game.s.arena.merge({"rank": 36, "best": 36}, true)
 			Game.s.gold = 6400
+			Game.s.tower = 57
 			Events.ensure()
+			var g := Gradient.new()
+			g.offsets = [0.0, 0.45, 1.0]
+			g.colors = [Color(0.03, 0.01, 0.06, 0.0), Color(0.03, 0.01, 0.06, 0.93), Color(0.03, 0.01, 0.06, 1.0)]
+			var gt := GradientTexture2D.new()
+			gt.gradient = g
+			gt.fill_to = Vector2(0, 1)
+			var band := UI.rect(gt, Vector2(1600, 210), TextureRect.STRETCH_SCALE)
+			band.position = Vector2(0, 510)
+			root_.add_child(band)
 			for x in [["ui/map", {}, "A road to the bell"], ["ui/arena", {}, "200 rival teams"], ["ui/tower", {}, "100 floors"], ["ui/maze", {}, "A maze that changes"], ["ui/companions", {}, "24 companions"], ["ui/market", {}, "The Black Market"], ["ui/events", {"tab": "fest"}, "Festivals all year"]]:
 				await Nav.go(x[0], x[1])
-				words.call(x[2], 62, 600, 0.0, 0.7)
-				await w(1.5)
+				words.call(x[2], 62, 598, 0.0, 0.75)
+				await w(1.7)
 		"end":
 			paint.call("places/title", 1.05, 1.2, 5.0)
 			for d in [["homurei", 260, 560], ["ryusen", 1340, 560], ["asahiko", 480, 640], ["hagane", 1120, 640], ["toma", 800, 700]]:
