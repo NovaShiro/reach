@@ -2037,5 +2037,66 @@
     ]
    }
   ]
+ },
+ "bankoku_p": {
+  "name": "Never Beaten",
+  "desc": "+20% health, +20% physical attack, +10% physical defence. When hit, 50% chance of Attack Down on the attacker for 2 turns. Immune to Stun and Attack Down. Allies: +10% damage against enemies with Attack Down. Gains 8 Resonance when the team causes Attack Down.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.2,
+     "patk": 0.2,
+     "pdef": 0.1
+    }
+   },
+   {
+    "when": "on_damaged",
+    "chance": 50,
+    "effects": [
+     {
+      "do": "status",
+      "id": "atk_down",
+      "turns": 2,
+      "chance": 100,
+      "pct": 0.2,
+      "to": "targets"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun",
+     "atk_down"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "atk_down"
+     ]
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "atk_down"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 8,
+      "to": "self"
+     }
+    ]
+   }
+  ]
  }
 }

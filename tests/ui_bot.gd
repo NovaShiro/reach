@@ -1116,7 +1116,7 @@ func skips() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else Legends.ALL.slice(9, 11):
+	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else ["bankoku_u"] if OS.get_environment("STAGE") == "k" else Legends.ALL.slice(9, 11):
 		var id: String = x.trim_suffix("_ux").trim_suffix("_u")
 		var run := Game.story_run("1-7")
 		var side := 0 if id == "toma" else 1 # his last form is the player's own
@@ -1127,7 +1127,7 @@ func skips() -> void:
 		await w(0.5)
 		var src: UnitView = b.views.filter(func(v): return v.u.id == id and v.u.side == side)[0]
 		var tg: Array = b.views.filter(func(v): return v.u.side == 1 - side).map(func(v): return v.u.idx)
-		for part in [0.35, 0.9, 1.7, 2.7]:
+		for part in [0.35, 0.9, 1.7, 2.7] if x != "bankoku_u" else [0.9, 1.4, 1.9, 2.4, 3.1]:
 			b.skipping = false
 			b.set_meta("done", false)
 			_cast(b, src, x, tg)
@@ -1137,7 +1137,7 @@ func skips() -> void:
 			var t := 0.0
 			while not b.get_meta("done") and t < 6.0: await w(0.1); t += 0.1
 			await w(2.0 if late else 0.15)
-			var dim: bool = b.views.any(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05))
+			var dim: bool = b.views.any(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05 or not v.sprite.visible or absf(v.sprite.rotation) > 0.05)) or b.ground.get_children().any(func(q): return not q is UnitView and not q.is_queued_for_deletion())
 			var left: int = b.back.get_child_count()
 			check("%s skipped at %.1f: ends, everyone visible, field clear (%d)" % [id, part, left], b.get_meta("done") and not dim and left == 0 and (Nav._mood.get_shader_parameter("mute") == null or Nav._mood.get_shader_parameter("mute") < 0.01))
 	print("BOT DONE")
@@ -1494,11 +1494,15 @@ func omni() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for id in ["gouen", "reiha"]: Game.add_hero(id)
+	for id in ["gouen", "reiha", "bankoku"]: Game.add_hero(id)
+	Game.s.heroes.bankoku.reborn = int(OS.get_environment("STAGE")) if OS.get_environment("STAGE") != "" else 0
 	Game.recommend()
 	await Nav.go("ui/fighter", {"id": "reiha"})
 	await w(0.8)
 	await shot("o1_reiha")
+	await Nav.go("ui/fighter", {"id": "bankoku"})
+	await w(0.8)
+	await shot("o1_bankoku" + OS.get_environment("STAGE"))
 	await Nav.go("ui/team")
 	await press("Teamwork")
 	await w(0.5)

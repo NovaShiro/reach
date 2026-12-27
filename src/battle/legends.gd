@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "choir_big", "toma_ux"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "choir_big", "toma_ux"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -21,6 +21,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"kanenari_u": await _constellation(b, v, at, f, wide)
 		"gouen_u": await _kingfall(b, v, at, f, wide)
 		"reiha_u": await _voyage(b, v, at, f, wide)
+		"bankoku_u": await _conquest(b, v, at, f, wide)
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
@@ -37,6 +38,8 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 			x.scale = Vector2.ONE
 			x.z_index = 0
 			x.sprite.rotation = 0.0
+			x.sprite.visible = true
+			x.sprite.flip = x.u.side == 1 and Db.heroes.has(x.u.id)
 			if not x.dead:
 				x.settle()
 				x.modulate.a = 1.0
@@ -2202,6 +2205,493 @@ static func _voyage(b: Control, v: UnitView, foes: Array, f: Vector2, wide: floa
 				t.tween_callback(l.queue_free)
 			Sound.sfx("tick"))
 	await b.wait(0.2)
+
+# ---- Bankoku ----
+const WAR := Color("ff3418") # his power is war itself
+const WARGOLD := Color("ffc070")
+
+## Where the point of his glaive is at this moment, on the battlefield.
+static func _point(v: UnitView) -> Vector2:
+	var q: Array = v.sprite.sheet.tip[v.sprite.frame]
+	return v.transform * (v.sprite.transform * Vector2(q[2] * (-1.0 if v.sprite.flip else 1.0), q[3]))
+
+## Sparks and a glowing groove where steel is dragged over stone. Returns the groove; feed it with _drag().
+static func _groove(b: Control, thick := 15.0) -> Line2D:
+	var l := Line2D.new()
+	l.width = thick
+	l.default_color = Color(1.0, 0.36, 0.12)
+	l.texture = Db.tex("fx/spark")
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.material = CanvasItemMaterial.new()
+	l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	b.back.add_child(l)
+	return l
+
+static func _drag(b: Control, v: UnitView, l: Line2D, floor_: float, d: float) -> void:
+	if not is_instance_valid(l): return
+	var p := Vector2(_point(v).x, floor_)
+	if l.get_point_count() and l.points[-1].distance_to(p) < 9.0: return
+	l.add_point(p)
+	b.fx.burst("spark", p, Color(1, 0.78, 0.42), 5, 560, 0.55, 0.34, 1100, true, 8)
+	for i in 2:
+		var a := PI + randf_range(0.12, 0.85) if d > 0 else -randf_range(0.12, 0.85)
+		var s: Sprite2D = b.fx.spr("beam", p, Color(1, 0.72, 0.34), Vector2(randf_range(0.35, 0.8), 0.05), Vector2(0.1, 0.02), 0.22, a)
+		s.create_tween().tween_property(s, "position", p + Vector2.from_angle(a) * randf_range(70, 170), 0.22).set_ease(Tween.EASE_OUT)
+
+## Sky Piercer. He runs with the glaive dragging behind him, plants his feet, and rips it out of the ground. The cut goes on alone,
+## up through the enemy and into the sky.
+static func pierce(b: Control, v: UnitView, x: UnitView) -> void:
+	var c := WAR
+	var d := 1.0 if x.home.x >= v.home.x else -1.0
+	var heavy: bool = str(x.u.rank) == "boss" or x.tall > 290.0
+	var to := x.home + Vector2(-(150.0 + 0.22 * x.tall) * d, 8)
+	b._moved = true
+	var groove := _groove(b)
+	Sound.sfx("swing")
+	b.fx.dust(v.home, d)
+	var run: float = maxf(v.dash_to(to) * 1.35, 0.2)
+	v.move_to(to, run, Tween.TRANS_SINE, Tween.EASE_IN)
+	v.ghosting = true
+	Sound.sfx("tick", 0.1, -6.0)
+	var scrape := groove.create_tween()
+	scrape.tween_method(func(_q: float): _drag(b, v, groove, v.position.y + 10, d), 0.0, 1.0, run)
+	await b.wait(run)
+	if b.skipping: return
+	# feet down, the weight goes back over the blade
+	b.fx.dust(to, d)
+	var fps := 27.0
+	var hit: float = v.swing("attack", fps, 2)
+	Sound.sfx("crit", 0.0, -9.0)
+	var dig := groove.create_tween()
+	dig.tween_method(func(q: float): if q < 0.55: _drag(b, v, groove, to.y + 10, d), 0.0, 1.0, hit)
+	soon(b, hit * 0.62, func(): Sound.sfx("swing"))
+	await b.wait(hit)
+	if b.skipping: return
+	# up
+	var foot := Vector2(lerpf(to.x, x.home.x, 0.55), x.home.y + 12)
+	Sound.sfx("heavy")
+	Sound.sfx("slash")
+	Sound.sfx("wind", 0.0, -5.0)
+	b.shake(13)
+	var fade_ := groove.create_tween()
+	fade_.tween_property(groove, "width", 0.0, 0.5)
+	fade_.parallel().tween_property(groove, "modulate:a", 0.0, 0.5)
+	fade_.tween_callback(groove.queue_free)
+	Vfx.make(b.back, "fissure", foot, c, 0.8, d, 0.8)
+	SpiritStrike.shock(b, foot, 360, c, 0.4)
+	b.fx.burst("rock", foot, Color(0.36, 0.26, 0.26), 12, 760, 0.7, 0.45, 1500, false, 50)
+	b.fx.burst("spark", foot, WARGOLD, 22, 920, 0.8, 0.45, 900, true, 30)
+	var way := deg_to_rad(-66.0)
+	var size := 520.0 * clampf(x.tall / 210.0, 0.95, 1.35)
+	for i in 2: # the cut, and its shadow a breath behind it
+		var moon := light(b.back if i else b.fx, "warcut", foot, Vector2(size, size) * (1.0 - 0.18 * i), c, 0.62)
+		var m: ShaderMaterial = moon.material
+		moon.rotation = way if d > 0 else PI - way
+		if d < 0: moon.scale.y = -1.0
+		var sy := moon.scale.y
+		var dir := Vector2(cos(way) * d, sin(way))
+		var from := foot + dir * 45.0 - moon.size / 2
+		var end := x.chest() + dir * (x.tall * 0.5 + 330.0) - moon.size / 2
+		moon.position = from
+		moon.scale = Vector2(0.30, 0.42 * sy)
+		var t := moon.create_tween()
+		if i: t.tween_interval(0.06)
+		t.tween_property(moon, "position", end, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(moon, "scale", Vector2(1.05, 1.1 * sy), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_method(func(k: float): m.set_shader_parameter("gone", k), 0.0, 1.0, 0.30).set_delay(0.20)
+	for i in 9: # what it tears loose follows it up
+		var from := foot + Vector2(randf_range(-70, 70), 0)
+		var s: Sprite2D = b.fx.spr("beam", from, Color(1, 0.34, 0.16, 0.9), Vector2(0.5, 0.07), Vector2(2.2, 0.02), 0.34, way if d > 0 else PI - way, 0, i * 0.012)
+		s.create_tween().tween_property(s, "position", from + Vector2(cos(way) * d, sin(way)) * randf_range(260, 460), 0.36).set_ease(Tween.EASE_OUT)
+	await b.wait(0.07)
+	if b.skipping: return
+	if not heavy: soon(b, 0.07, func(): lift(x, 96, 0.13, 0.04, 0.2))
+
+## One of his banners bursts out of the ground. size 1 is twice the height of a man.
+static func _banner(b: Control, p: Vector2, size: float, kind: int, dim: Color, stay: float, d: float) -> void:
+	var info: Dictionary = Db.props["bankoku_banner%d" % kind]
+	var h := 400.0 * size
+	var tex: Texture2D = Db.tex("grand/bankoku_banner%d" % kind)
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.centered = false
+	s.offset = -Vector2(info.foot[0], 1.0) * tex.get_size()
+	var k := h / tex.get_height()
+	var m := Vfx.shade("warbanner", {"pole": info.foot[0], "seed": randf(), "dim": dim, "gust": 0.0, "bar": 0.215 if kind == 1 else 0.22, "hem": 0.68 if kind == 1 else 0.6})
+	s.material = m
+	s.position = p
+	s.scale = Vector2(k * d, 0.0)
+	s.rotation = randf_range(-0.07, 0.07) - 0.03 * d
+	b.back.add_child(s)
+	b.fx.burst("rock", p, Color(0.30, 0.22, 0.24) * Color(dim, 1.0), 6, 420 * size, 0.55, 0.4, 1300, false, 20)
+	SpiritStrike.shock(b, p, 230.0 * size, WAR, 0.4)
+	var t := s.create_tween()
+	t.tween_property(s, "scale:y", k * 1.12, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(s, "scale:y", k, 0.10).set_trans(Tween.TRANS_SINE)
+	var w := s.create_tween()
+	w.tween_method(func(q: float):
+		m.set_shader_parameter("t", q)
+		m.set_shader_parameter("gust", smoothstep(0.02, 0.3, q))
+		m.set_shader_parameter("gone", smoothstep(stay, stay + 0.7, q)), 0.0, stay + 0.7, stay + 0.7)
+	w.tween_callback(s.queue_free)
+
+## One Against Ten Thousand. The foot of the glaive comes down and his banners take the field. His horse rises out of the fire under him;
+## he rides through their line and they are thrown into the air, turns, rides through it again beneath them, and leaves the saddle in front
+## of them. When they come down the blade is already there, and what it cuts does not stop at them.
+static func _conquest(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := WAR
+	var d: float = b._dir
+	var form := str(v.u.look).trim_prefix("bankoku")
+	veil(b, Color("1c060c"), 0.10)
+	var front: float = foes.map(func(x: UnitView): return x.home.x * d).min() * d
+	var rear: float = foes.map(func(x: UnitView): return x.home.x * d).max() * d
+	var lane := f.y + 26.0
+	var stand := Vector2(front - 178 * d, lane)
+	b.cam(v.home.lerp(f, 0.35) + Vector2(0, -220), 0.94)
+	v._stop()
+	v.sprite.frozen = 99.0 # the pictures are turned by hand from here
+	v.hud.modulate.a = 0.0
+	var own: Vector2 = v.sprite.scale
+	var facing: bool = v.sprite.flip
+	var show := func(i: int) -> void:
+		var n: int = int(v.sprite.sheet.an.cast[0]) + i
+		if v.sprite.anim != "cast": v.sprite.play("cast", 24.0, false)
+		if v.sprite.frame != n:
+			v.sprite.frame = n
+			v.sprite.queue_redraw()
+	# ---- the glaive goes up, and its foot comes down
+	show.call(0)
+	Sound.sfx("swing")
+	b.fx.gather(v.home + Vector2(20 * d, -210), v.home, c, 0.24)
+	await b.wait(0.27)
+	if b.skipping: return
+	show.call(1)
+	Sound.sfx("land_rock")
+	Sound.sfx("heavy")
+	Sound.sfx("bell", 0.0, -3.0)
+	b.shake(20)
+	var foot := v.home + Vector2(30 * d, 10)
+	SpiritStrike.shock(b, foot, 720, c, 0.55)
+	Vfx.make(b.back, "fissure", foot, c, 1.3, d, 1.4)
+	b.fx.burst("rock", foot, Color(0.34, 0.25, 0.26), 12, 620, 0.8, 0.5, 1200, false, 40)
+	b.fx.burst("spark", foot, WARGOLD, 26, 900, 0.8, 0.45, 900, true, 40)
+	# the banners, one after another away from him, the far ones smaller and darker
+	var flags := [[-300, -118, 0.80, 2], [-90, -148, 0.72, 1], [130, -112, 0.86, 1], [330, -152, 0.70, 2], [520, -116, 0.84, 1], [735, -146, 0.74, 2], [930, -108, 0.88, 1], [1120, -140, 0.76, 2]]
+	for i in flags.size():
+		var z: Array = flags[i]
+		var p := Vector2(v.home.x + float(z[0]) * d, 490.0 + float(z[1]))
+		if absf(p.x) > 1010.0: continue
+		soon(b, 0.05 + absf(p.x - v.home.x) / 3000.0, func():
+			_banner(b, p, z[2], z[3], Color(0.42, 0.36, 0.40).lerp(Color(0.66, 0.60, 0.61), (z[2] - 0.7) / 0.2), 3.0 + randf() * 0.2, d)
+			b.shake(7)
+			if i % 2: Sound.sfx("rock", 0.1, -8.0))
+	await b.wait(0.16)
+	if b.skipping: return
+	show.call(2)
+	await b.wait(0.26)
+	if b.skipping: return
+	# ---- the horse
+	var info: Dictionary = Db.props["bankoku_horse" + form]
+	var tex: Texture2D = Db.tex("grand/bankoku_horse" + form)
+	var cell := Vector2(tex.get_width() / 4.0, tex.get_height() / 3.0)
+	var big := 1.22
+	var k: float = own.y * float(v.sprite.sheet.ppm) / float(info.ppm) * float(info.w) / cell.x * big
+	var saddle := Vector2(0, -124.0 * big) # how high it lifts the soles of his feet
+	var horse := Sprite2D.new()
+	horse.texture = tex
+	horse.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	horse.hframes = 4
+	horse.vframes = 3
+	horse.frame = 9
+	horse.centered = false
+	horse.offset = -Vector2(info.feet[0], info.feet[1]) * cell
+	var skin := Vfx.shade("warhorse", {"heat": 1.0, "floor_y": info.feet[1]})
+	horse.material = skin
+	horse.scale = Vector2(k * d, k)
+	horse.position = v.home + Vector2(0, 6)
+	horse.z_index = 0
+	b.ground.add_child(horse)
+	b.ground.move_child(horse, 0)
+	b._moved = true
+	show.call(3)
+	v.aura.visible = false
+	Sound.sfx("roar")
+	Sound.sfx("fire")
+	Sound.sfx("land_fire", 0.0, -4.0)
+	Vfx.energy(b.back, v.home + Vector2(0, 6), Vector2(520, 460), c, 0.6, 1.2, 0.8)
+	b.fx.burst("flame", v.home, Color(1, 0.4, 0.15, 0.9), 16, 420, 1.1, 0.6, -260, true, 120)
+	var rise := 0.30
+	var up := horse.create_tween()
+	var offs := horse.offset
+	var deep := cell.y * 0.78
+	up.tween_method(func(q: float):
+		var e := 1.0 - pow(1.0 - q, 2.2)
+		horse.offset = offs + Vector2(0, deep * (1.0 - e))
+		skin.set_shader_parameter("floor_y", float(info.feet[1]) + 0.02 - 0.78 * (1.0 - e))
+		skin.set_shader_parameter("heat", 1.0 - 0.45 * q)
+		skin.set_shader_parameter("t", q * rise)
+		v.sprite.scale = own * lerpf(1.0, big, q)
+		v.sprite.position = Vector2(0, v.base_y) + saddle * maxf(0.0, (e - 0.45) / 0.55), 0.0, 1.0, rise)
+	await b.wait(rise)
+	if b.skipping: return
+	# in the saddle: it rears
+	v.sprite.visible = false
+	horse.frame = 8
+	horse.offset = offs
+	skin.set_shader_parameter("floor_y", 2.0)
+	b.shake(14)
+	Sound.sfx("roar", 0.0, -2.0)
+	blink(b, Color(1, 0.5, 0.3), 0.16, 0.14)
+	light(b.back, "blast", v.home + Vector2(20 * d, -190), Vector2(620, 620), c, 0.4)
+	SpiritStrike.shock(b, v.home, 560, c, 0.45)
+	var cool := horse.create_tween()
+	cool.tween_method(func(q: float): skin.set_shader_parameter("heat", q), 0.6, 0.0, 0.4)
+	var tip_ := horse.create_tween()
+	tip_.tween_property(horse, "rotation", -0.07 * d, 0.16).set_ease(Tween.EASE_OUT)
+	tip_.tween_property(horse, "rotation", 0.05 * d, 0.10).set_ease(Tween.EASE_IN)
+	await b.wait(0.27)
+	if b.skipping: return
+	# ---- when each of them is thrown, thrown again, cut, and let fall (seconds from the start of the charge)
+	var go := 0.52
+	var turn := 0.20
+	var back_ := 0.40
+	var leap_ := 0.40
+	var far := rear + 150 * d
+	var start := horse.position
+	var cut := go + turn + back_ * 0.86 + leap_ + 0.13
+	var fall := cut + 0.26
+	var ride := func(q: float) -> float: return lerpf(start.x, far, pow(q, 1.55))
+	for x: UnitView in foes:
+		var q1 := pow(clampf(absf(x.home.x - 70 * d - start.x) / absf(far - start.x), 0.0, 1.0), 1.0 / 1.55)
+		var t1 := go * q1
+		var t2 := go + turn + back_ * 0.86 * clampf(absf(far - x.home.x) / absf(far - (stand.x + 60 * d)), 0.0, 1.0)
+		var heavy: bool = str(x.u.rank) == "boss" or x.tall > 290.0
+		var m := (0.34 if heavy else 1.0) * randf_range(0.92, 1.08)
+		var lean := randf_range(0.35, 0.7) * (0.25 if heavy else 1.0) * d
+		x._stop()
+		x._mv = x.create_tween()
+		x._mv.tween_method(func(t: float):
+			if x.dead or b.skipping or t < t1: return
+			var h := 0.0
+			if t < t2: h = lerpf(0.0, 90.0, (t - t1) / (t2 - t1)) + 4.0 * 165.0 * (t - t1) * (t2 - t) / pow(t2 - t1, 2.0)
+			elif t < cut: h = lerpf(90.0, 58.0, (t - t2) / (cut - t2)) + 4.0 * 190.0 * (t - t2) * (cut - t) / pow(cut - t2, 2.0)
+			else: h = 58.0 * (1.0 - pow(clampf((t - fall) / 0.13, 0.0, 1.0), 2.0))
+			x.sprite.position.y = x.base_y - h * m
+			var r := lerpf(0.0, -lean, clampf((t - t1) / 0.25, 0.0, 1.0))
+			if t > t2: r = lerpf(-lean, lean * 0.7, clampf((t - t2) / 0.3, 0.0, 1.0))
+			if t > fall: r = lerpf(lean * 0.7, 0.0, clampf((t - fall) / 0.13, 0.0, 1.0))
+			x.sprite.rotation = r, 0.0, fall + 0.14, fall + 0.14)
+		for w: float in [t1, t2]:
+			var p := x.home + Vector2(0, -50.0 - (100.0 * m if w == t2 else 0.0))
+			soon(b, w, func(): _trampled(b, x, p, c))
+	# ---- the charge
+	Sound.sfx("wind")
+	Sound.sfx("rock")
+	b.cam(f + Vector2(-10 * d, -225), 0.92)
+	var stride := [0.0]
+	var gallop := func(p: Vector2, face: float, time: float, dt: float) -> void:
+		if not is_instance_valid(horse): return
+		horse.position = p
+		horse.scale.x = k * face
+		horse.frame = int(time * 26.0) % 8
+		v.position = Vector2(p.x, lane)
+		if time - stride[0] > 0.055: # every hoof leaves fire
+			stride[0] = time
+			b.fx.dust(p + Vector2(-60 * face, 4), face)
+			b.fx.burst("flame", p + Vector2(randf_range(-90, 60) * face, 0), Color(1, 0.42, 0.16, 0.8), 3, 200, 0.7, 0.4, -120, true, 24)
+			b.fx.burst("rock", p + Vector2(-40 * face, 0), Color(0.30, 0.22, 0.24), 3, 420, 0.45, 0.4, 1300, false, 20)
+			b.shake(4)
+	horse.rotation = 0.0
+	var charge := horse.create_tween()
+	var ghost := [0.0]
+	charge.tween_method(func(q: float):
+		var p := Vector2(ride.call(q), lerpf(start.y, lane, smoothstep(0.0, 0.5, q)))
+		gallop.call(p, d, q * go, 0.0)
+		if q - ghost[0] > 0.14:
+			ghost[0] = q
+			_shade(horse, 0.30), 0.0, 1.0, go)
+	wake(b.back, start + Vector2(60 * d, 4), Vector2(far, lane + 4), 210, c, go, 0.8)
+	for i in 5: soon(b, i * 0.10, func(): Sound.sfx("rock", 0.12, -7.0))
+	await b.wait(go)
+	if b.skipping: return
+	# ---- it wheels round on its hind legs
+	horse.frame = 8
+	horse.position = Vector2(far, lane)
+	b.fx.dust(horse.position, d)
+	b.fx.burst("rock", horse.position + Vector2(50 * d, 0), Color(0.34, 0.25, 0.26), 10, 520, 0.7, 0.4, 1200, false, 60)
+	Sound.sfx("roar", 0.0, -5.0)
+	var wheel := horse.create_tween()
+	wheel.tween_property(horse, "scale:x", -k * d, turn * 0.7).set_trans(Tween.TRANS_SINE)
+	wheel.parallel().tween_property(horse, "position:x", far + 46 * d, turn * 0.6).set_ease(Tween.EASE_OUT)
+	await b.wait(turn)
+	if b.skipping: return
+	# ---- and back through them, under their feet
+	Sound.sfx("wind")
+	stride[0] = 0.0
+	ghost[0] = 0.0
+	var off_at := stand.x + 60 * d
+	var out := Vector2(off_at - 900 * d, lane)
+	var charge2 := horse.create_tween()
+	charge2.tween_method(func(q: float):
+		var p := Vector2(lerpf(far + 46 * d, off_at, pow(q, 1.2)), lane)
+		gallop.call(p, -d, q * back_, 0.0)
+		if q - ghost[0] > 0.16:
+			ghost[0] = q
+			_shade(horse, 0.30), 0.0, 1.0, back_ * 0.86)
+	wake(b.back, Vector2(far, lane + 6), Vector2(off_at, lane + 6), 190, c, back_ * 0.86, 0.7)
+	await b.wait(back_ * 0.86)
+	if b.skipping: return
+	# ---- he leaves the saddle; the horse runs on and burns out
+	var on := horse.create_tween()
+	on.tween_method(func(q: float):
+		horse.position = Vector2(lerpf(off_at, out.x, q), lane)
+		horse.frame = 9 + int(q * 0.6 * 16.0) % 3
+		skin.set_shader_parameter("t", q * 0.6)
+		skin.set_shader_parameter("heat", q * 0.7)
+		skin.set_shader_parameter("gone", smoothstep(0.08, 0.92, q)), 0.0, 1.0, 0.6)
+	on.tween_callback(horse.queue_free)
+	v.sprite.visible = true
+	v.sprite.flip = not facing # still looking the way he rode
+	show.call(7)
+	Sound.sfx("swing")
+	b.cam(stand.lerp(f, 0.5) + Vector2(0, -205), 1.02)
+	var off := Vector2(off_at, lane) + saddle
+	v._stop()
+	v.hud.modulate.a = 0.0
+	v.aura.visible = false
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float):
+		var p := off.lerp(stand, q) + Vector2(0, -4.0 * 120.0 * q * (1.0 - q))
+		v.position = Vector2(p.x, lane)
+		v.sprite.position = Vector2(0, p.y - lane + v.base_y)
+		v.sprite.scale = own * lerpf(big, 1.0, q)
+		if q > 0.24: # he comes round to face them, already wound up
+			v.sprite.flip = facing
+			show.call(8)
+			v.sprite.rotation = 0.10 * d * (q - 0.24), 0.0, 1.0, leap_)
+	soon(b, leap_ * 0.75, func(): Sound.hush(0.18))
+	await b.wait(leap_)
+	if b.skipping: return
+	v._stop()
+	v.sprite.scale = own
+	v.sprite.flip = facing
+	v.hud.modulate.a = 0.0
+	v.position = stand
+	show.call(9)
+	Sound.sfx("land_rock")
+	b.fx.dust(stand, d)
+	b.fx.dust(stand, -d)
+	SpiritStrike.shock(b, stand, 420, c, 0.4)
+	b.shake(10)
+	await b.wait(0.10)
+	if b.skipping: return
+	# ---- one sweep
+	show.call(10)
+	soon(b, 0.05, func(): show.call(11))
+	soon(b, 0.20, func(): show.call(12))
+	Sound.sfx("slash")
+	Sound.sfx("swing")
+	var waist := stand.y - 122.0
+	var reach := (absf(rear - stand.x) + 300.0 + 270.0) / 2.0 # from the point behind him to past the last of them
+	var mid := Vector2(stand.x + (reach - 270.0) * d, waist)
+	for i in 2:
+		var q := light(b.back if i == 0 else b.fx, "reap", mid, Vector2(reach * 2.0, reach * 0.62), c, 0.62, {"near": float(i), "seed": 0.3})
+		q.scale.x = d
+		q.rotation = -0.035 * d
+	var step := v.create_tween()
+	step.tween_property(v, "position:x", stand.x + 34 * d, 0.08).set_ease(Tween.EASE_OUT)
+	await b.wait(0.05)
+	if b.skipping: return
+	# everything stands still, and there is only a line
+	for x: UnitView in foes: x.flash()
+	var y0 := waist - 40.0
+	for z in [[13.0, Color(1.0, 0.24, 0.10, 0.9)], [4.0, Color(1, 0.97, 0.9)]]:
+		var l := Line2D.new()
+		l.points = PackedVector2Array([Vector2(-1500 * d, y0 + 52), Vector2(0, y0), Vector2(1500 * d, y0 - 52)])
+		l.width = z[0]
+		l.default_color = z[1]
+		l.material = CanvasItemMaterial.new()
+		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		b.fx.add_child(l)
+		var t := l.create_tween()
+		t.tween_property(l, "width", float(z[0]) * 0.55, 0.22)
+		t.tween_property(l, "width", 0.0, 0.10)
+		t.tween_callback(l.queue_free)
+	await b.wait(0.21)
+	if b.skipping: return
+	# ---- and the sky comes away from the earth
+	Sound.sfx("break")
+	Sound.sfx("land_rock")
+	Sound.sfx("land_fire")
+	Sound.sfx("bell")
+	b.shake(34)
+	blink(b, Color(1, 0.72, 0.5), 0.26, 0.14)
+	var sky := Rect2(-1500, y0 - 900, 3000, 1400)
+	var sm := Vfx.shade("sundered", {"col": c, "line": 900.0 / 1400.0, "slope": -104.0 / 1400.0 * d})
+	var world_ := Vfx.quad(sm, sky.size)
+	world_.position = sky.position
+	b.back.add_child(world_)
+	b.back.move_child(world_, _veils(b))
+	var split := world_.create_tween()
+	split.tween_method(func(q: float):
+		var a := 1.0 - pow(1.0 - minf(q / 0.16, 1.0), 3.0)
+		var z := smoothstep(0.52, 1.0, q)
+		sm.set_shader_parameter("slip", 0.034 * d * a * (1.0 - z))
+		sm.set_shader_parameter("open", 0.030 * a * (1.0 - z))
+		sm.set_shader_parameter("glow", a * (1.0 - z))
+		sm.set_shader_parameter("t", q), 0.0, 1.0, 1.15)
+	split.tween_callback(world_.queue_free)
+	for i in 2: # the cut goes on over their heads and is gone
+		var moon := light(b.fx if i == 0 else b.back, "warcut", f + Vector2(0, -100), Vector2(620, 620) * (1.0 - 0.2 * i), c, 0.5)
+		var mm: ShaderMaterial = moon.material
+		moon.scale = Vector2(0.7 * d, 0.7)
+		var t := moon.create_tween()
+		t.tween_property(moon, "position:x", moon.position.x + (wide * 0.5 + 260) * d, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(moon, "scale", Vector2(1.15 * d, 1.25), 0.3)
+		t.parallel().tween_method(func(q: float): mm.set_shader_parameter("gone", q), 0.0, 1.0, 0.32).set_delay(0.12)
+	SpiritStrike.shock(b, f + Vector2(0, 14), wide * 1.6, c, 0.7)
+	Vfx.make(b.back, "fissure", f + Vector2(0, 12), c, 2.2, d, 1.2)
+	b.fx.burst("rock", f, Color(0.34, 0.25, 0.26), 20, 820, 0.9, 0.7, 1300, false, 150)
+	b.fx.burst("spark", f + Vector2(0, -100), WARGOLD, 46, 1250, 0.9, 0.5, 700, true, 160)
+	soon(b, 1.0, func(): v.sprite.frozen = 0.0)
+	v.aura.visible = true
+	await b.wait(0.12)
+
+## A horse goes through somebody.
+static func _trampled(b: Control, x: UnitView, p: Vector2, c: Color) -> void:
+	if x.dead: return
+	x.sprite.play("hurt", 3.0, false)
+	x.flash()
+	Sound.sfx("heavy", 0.1, -3.0)
+	b.shake(13)
+	light(b.fx, "blast", p, Vector2(330, 330), c, 0.3)
+	b.fx.burst("rock", x.home, Color(0.34, 0.25, 0.26), 7, 560, 0.7, 0.4, 1300, false, 40)
+	b.fx.burst("spark", p, WARGOLD, 16, 820, 0.8, 0.4, 900, true, 30)
+
+## How many veils lie at the bottom of the back layer: what is put after them is drawn over the scene only.
+static func _veils(b: Control) -> int:
+	var n := 0
+	for x in b.back.get_children(): if x.is_in_group("veil"): n = x.get_index() + 1
+	return n
+
+## An afterimage of a picture that moves.
+static func _shade(s: Sprite2D, a: float) -> void:
+	var g := Sprite2D.new()
+	g.texture = s.texture
+	g.hframes = s.hframes
+	g.vframes = s.vframes
+	g.frame = s.frame
+	g.centered = false
+	g.offset = s.offset
+	g.transform = s.transform
+	g.texture_filter = s.texture_filter
+	g.modulate = Color(1.0, 0.30, 0.14, a)
+	s.get_parent().add_child(g)
+	s.get_parent().move_child(g, 0)
+	var t := g.create_tween()
+	t.tween_property(g, "modulate:a", 0.0, 0.26)
+	t.tween_callback(g.queue_free)
 
 # ---- their ordinary blows ----
 ## One small thing each, laid over the plain effect of the element.

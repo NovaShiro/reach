@@ -402,5 +402,39 @@
    "hp": 0.08,
    "taken": -0.05
   }
+ },
+ {
+  "id": "duel",
+  "name": "The Unfinished Duel",
+  "needs": [
+   "bankoku",
+   "gouen"
+  ],
+  "desc": "",
+  "each": {
+   "bankoku": {
+    "patk": 0.12
+   },
+   "gouen": {
+    "patk": 0.12
+   }
+  }
+ },
+ {
+  "id": "standard",
+  "name": "Under One Banner",
+  "needs": [
+   "bankoku",
+   "daigo"
+  ],
+  "desc": "",
+  "each": {
+   "bankoku": {
+    "patk": 0.12
+   },
+   "daigo": {
+    "taken": -0.1
+   }
+  }
  }
 ]

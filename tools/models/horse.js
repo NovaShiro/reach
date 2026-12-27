@@ -59,4 +59,48 @@ export function bust(G,H,{neck,look,s,col,t=0,skin,flesh,tongue,carved}){const{T
  for(let i=0;i<3;i++)sheet(at(-.060-.02*i,.020,(i-1)*.034),Y.clone().multiplyScalar(.74).addScaledVector(X,-.72).addScaledVector(Zz,(i-1)*.14).normalize(),s*(.58-.05*i),s*.125,i*1.7,i%3,(i-1)*.3);
  // short beard of fire under the throat
  for(let i=0;i<7;i++){const u=.28+i*.098,f=F[Math.round(u*N)];sheet(cv.getPoint(u).addScaledVector(f.y,-f.b*.86),f.y.clone().multiplyScalar(-.60).addScaledVector(X,-.42).normalize(),s*(.21+.035*S(i*2)),s*.056,i*1.9,i%3)}
+ return{sheet,lac,pl,pl2,pd,dark,X,Y,Zz}
 }
+
+// The whole horse, for the charge. at: where the rider sits; gait 0..1: one stride of the gallop; rear 0..1: up on its hind legs.
+export function steed(G0,H,k){const{T,V,put,glow,taper,leaf,loft,shade,metalM}=H,PI=Math.PI,TAU=PI*2,S=Math.sin,C=Math.cos,{flesh,skin,tongue,carved,col,m,t}=k,G=new T.Group();G.userData.only='horse';G0.add(G);const g0=k.gait*TAU,rr=k.rear,bob=(1-rr)*.055*S(g0+.6),
+ // x forward, y up, z to its side; the body pitches round the hind feet when it rears
+ pit=(1-rr)*.055*S(g0-.7)+rr*.72,px=-.70,py=1.05,P0=(x,y,z)=>V(z,1.78*0+y,x),bp=(x,y,z)=>{const a=x-px,b=y-py,c=C(pit),n=S(pit);return P0(px+a*c-b*n,py+a*n+b*c+bob-rr*.10,z)},
+ pl=metalM(col.plate),pl2=metalM(shade(col.plate,.35)),light=g=>{const e=new T.Mesh(g,skin);e.layers.enable(1);G.add(e)},
+ oval=(x,top,bot,w,q=.9)=>[...Array(32)].map((_,i)=>{const a=i/32*TAU,c=C(a),n=S(a);return bp(x,(top+bot)/2+Math.sign(c)*Math.pow(Math.abs(c),q)*(top-bot)/2,Math.sign(n)*Math.pow(Math.abs(n),q)*w)}),
+ BD=[[-1.09,1.50,1.36,.04],[-1.04,1.66,1.18,.17],[-.92,1.79,1.04,.27],[-.72,1.85,.98,.335],[-.48,1.83,.99,.345],[-.20,1.73,.95,.345],[.08,1.68,.89,.35],[.34,1.73,.86,.345],[.58,1.84,.88,.32],[.78,1.86,.94,.285],[.93,1.76,1.02,.235],[1.04,1.60,1.14,.15],[1.08,1.46,1.28,.04]],
+ bd=x=>{let i=0;while(i<BD.length-2&&BD[i+1][0]<x)i++;const u=(x-BD[i][0])/(BD[i+1][0]-BD[i][0]);return[1,2,3].map(j=>BD[i][j]+(BD[i+1][j]-BD[i][j])*u)};
+ {const g=()=>loft(BD.map(r=>oval(...r)),true,3);put(G,g(),flesh,.0046);light(g())}
+ // neck and head
+ const nod=.05*S(g0+2.2)*(1-rr),nk=[bp(.62,1.36,0),bp(.86,1.66,0),bp(1.04,2.02+nod*.4,0),bp(1.20,2.34+nod*.8,0),bp(1.38,2.46+nod,0)],lk=bp(1.38+.74,2.46-.62+nod*.4,0).sub(bp(1.38,2.46,0)),B=bust(G,H,{...k,neck:nk,look:lk,s:.80}),{sheet,lac}=B;
+ // ---- legs. Angles in degrees from straight down, forward positive: thigh, shank, foot
+ const seg=(p,a,l)=>p.clone().add(V(0,-C(a)*l,S(a)*l)),R=PI/180,leg=(hind,z,ph)=>{const f=g0+ph*TAU,c=C(f),fold=Math.max(0,-S(f)),a0=pit*(hind?.25:.65);let a,b,e;
+  if(hind){a=-4+38*c-rr*2;b=a-34+46*fold*(1-rr);const kn=a+22;a=kn;b=kn-52-34*fold*(1-rr)*-0;b=kn-(46+38*fold*(1-rr));e=b+26-30*fold}else{a=6+44*c+16*fold;b=a-(6+100*fold);e=b+18-42*fold;if(rr){a=a*(1-rr)+rr*(ph>.05?78:52);b=b*(1-rr)+rr*(ph>.05?-34:-52);e=e*(1-rr)+rr*(-60)}}
+  a=(a*(1))*R+(rr?0:0);b*=R;e*=R;const A=bp(hind?-.70:.66,hind?1.26:1.22,z*.215),K1=seg(A,a,hind?.50:.46),K2=seg(K1,b,hind?.50:.44),K3=seg(K2,e,.17),hf=seg(K3,e*.6,.12),w=hind?.135:.115;
+  const limb=(ps,f2,q=1)=>{const g=taper(ps,f2,16,5,.86);put(G,g,flesh,.0040);const g2=taper(ps,u=>f2(u)+.0012,16,5,.86);light(g2)};
+  limb([bp(hind?-.66:.60,hind?1.52:1.50,z*.17),A.clone().lerp(bp(hind?-.80:.72,1.40,z*.20),.3),A.clone().lerp(K1,.45),K1],u=>w*(1.34-.92*u+(hind?.22:.10)*S(PI*Math.min(1,u*1.5))));
+  limb([A.clone().lerp(K1,.82),K1,K1.clone().lerp(K2,.30),K1.clone().lerp(K2,.75),K2],u=>w*(.52-.17*u+.16*Math.exp(-Math.pow((u-.22)*6,2))+.10*Math.exp(-Math.pow((u-1)*6,2))));
+  limb([K1.clone().lerp(K2,.92),K2,K3],u=>w*(.46-.06*u));
+  // greave, knee boss, hoof
+  const d=K2.clone().sub(K1).normalize(),fr=V(0,-d.z,d.y).multiplyScalar(-1);if(fr.z<0&&!hind&&false)fr.negate();const sd=V(1,0,0),gr=[...Array(9)].map((_,j)=>{const u=.10+.74*j/8,c0=K1.clone().lerp(K2,u),r0=w*(.62-.16*u+.10*Math.exp(-Math.pow((u-.2)*6,2)));return[...Array(13)].map((_,i)=>{const q=(i/12*2-1)*1.75;return c0.clone().addScaledVector(fr,C(q)*r0).addScaledVector(sd,S(q)*r0)})});put(G,loft(gr,false,2),carved,.0032);for(const i of[0,12])put(G,taper(gr.map(r=>r[i]),()=>.0085,16,3),pl,.0014);for(const j of[0,8])put(G,taper(gr[j],()=>.0095,16,2),pl,.0014);
+  put(G,new T.SphereGeometry(w*.40,16,12).translate(K1.x+fr.x*w*.42,K1.y+fr.y*w*.42,K1.z+fr.z*w*.42),pl,.0024);put(G,taper([K1.clone().addScaledVector(fr,w*.6),K1.clone().addScaledVector(fr,w*1.15).addScaledVector(d,-w*.3),K1.clone().addScaledVector(fr,w*1.5).addScaledVector(d,-w*1.0)],u=>w*.17*Math.pow(1-u,.7),10,4),pl2,.0016);
+  const h0=hf.clone().sub(K3).normalize(),hs=[0,.5,1].map(u=>[...Array(20)].map((_,i)=>{const q=i/20*TAU,c1=K3.clone().addScaledVector(h0,-.02+.135*u);return c1.add(V(S(q)*w*(.46+.20*u),0,C(q)*w*(.50+.28*u)).applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,-1,0),h0)))}));put(G,loft(hs,true,2),lac('#1a1014'),.0030);put(G,taper([...hs[2],hs[2][0]],()=>.013,24,6),pl2,.0014);glow(G,taper([...hs[1],hs[1][0]],()=>.0055,24,5),m.fire);
+  // fire round the fetlock, streaming back
+  for(let i=0;i<5;i++){const q=i/5*TAU+.4;sheet(K2.clone().lerp(K3,.35).add(V(S(q)*w*.36,0,C(q)*w*.36)),V(S(q)*.25,.34,-.95).normalize(),.36+.07*S(i*2+ph*9),.085,i*1.7+ph*6,i%3,q)}};
+ leg(1,-1,.00);leg(1,1,.13);leg(0,-1,.50);leg(0,1,.64);
+ // ---- tail
+ for(let i=0;i<9;i++){const q=(i-4)*.12,p=bp(-1.05,1.60-.03*Math.abs(i-4),q*.35);sheet(p,V(q*.6,.30-.10*(i%3)-rr*.7,-1).normalize(),1.05+.12*S(i*2.3),.20,i*1.2,i%3,q)}
+ // ---- barding: chest, croup, saddle and cloth
+ const band=(x0,x1,a0,a1,mg,n=8,sc=0)=>[...Array(n+1)].map((_,j)=>{const x=x0+(x1-x0)*j/n,[tp,bt,w]=bd(x);return[...Array(25)].map((_,i)=>{const v=i/12-1,q=v*(a0+(a1-a0)*j/n+sc*Math.abs(S(j*PI/2)))*1,c=C(q),n2=S(q),e=.9;return bp(x,(tp+bt)/2+Math.sign(c)*Math.pow(Math.abs(c),e)*((tp-bt)/2+mg),Math.sign(n2)*Math.pow(Math.abs(n2),e)*(w+mg))})}),
+ plate=(rs,mat=carved,rm=.013)=>{put(G,loft(rs,false,2),mat,.0036);for(const i of[0,24])put(G,taper(rs.map(r=>r[i]),()=>rm,30,3),pl,.0018);for(const j of[0,rs.length-1])put(G,taper(rs[j],()=>rm,30,2),pl,.0018)};
+ for(let i=0;i<4;i++)plate(band(-1.00+.17*i,-.80+.17*i,1.75-.06*i,1.98-.06*i,.018+.010*i,4),i%2?B.pd:carved,.010);
+ for(let i=0;i<3;i++)plate(band(.98-.15*i,.78-.15*i,2.2,2.34-.10*i,.020+.012*i,4),i%2?B.pd:carved,.011);
+ // cloth under the saddle, blown back along the flank, burning at its edge
+ for(const z of[1,-1]){const rs=[...Array(13)].map((_,j)=>{const v=j/12;return[...Array(17)].map((_,i)=>{const u=i/16,x=.44-.86*u-.34*v*v*(.4+.6*u),[tp,bt,w]=bd(Math.max(-1,x+.2*v)),q=.12+v*1.45,y=(tp+bt)/2+C(Math.min(q,PI/2))*(tp-bt)/2-Math.max(0,v-.55)*.62,ww=S(Math.min(q,PI/2))*w+.035+.10*v*v*(.6+.4*S(u*9+t*TAU));return bp(x,y,z*ww)})});put(G,loft(rs,false,2),k.cloth,.0036);for(const i of[0,16])put(G,taper(rs.map(r=>r[i]),()=>.010,20,5),pl,.0016);put(G,taper(rs[12],()=>.011,26,5),pl,.0016);for(let i=1;i<16;i+=2){const p=rs[12][i];put(G,taper([p,p.clone().add(V(0,-.05,-.02)),p.clone().add(V(0,-.11,-.055))],u=>.013*(1-u*.5),6,4),i%4===1?pl2:lac('#8c1a1c'),.0012)}
+  // girth and stirrup strap
+  put(G,taper([bp(.06,1.60,z*.34),bp(.10,1.30,z*.42),bp(.10,1.02,z*.40)],()=>.017,12,6,.5),lac(col.deep,.15),.0016)}
+ for(const[x,h,q]of[[.36,.17,.30],[-.36,.23,-.36]])put(G,loft([0,.35,.7,1].map(u=>[...Array(17)].map((_,i)=>{const a=(i/16*2-1)*1.25;const[tp]=bd(x);return bp(x+q*u*.35,tp-.06+C(a)*(h+.10)*u+.05*(1-u),S(a)*(.27-.05*u))})),false,2),carved,.0034);
+ // spikes along the croup
+ for(let i=0;i<6;i++){const x=-.95+.105*i,[tp]=bd(x),b=bp(x,tp+.03,0),d=bp(x-.7,tp+1,0).sub(bp(x,tp,0)).normalize();put(G,taper([b,b.clone().addScaledVector(d,.07),b.clone().addScaledVector(d,.13).add(V(0,-.02,-.03))],u=>.022*Math.pow(1-u,.7),9,4),i%2?pl2:pl,.0014)}
+ // seat it under the rider
+ const seat=bp(.02,1.80,0);G.position.copy(k.at).sub(seat);G.userData.ground=G.position.y;window.GROUND=G.position.y;return G}

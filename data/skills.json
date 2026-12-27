@@ -4606,5 +4606,77 @@
   "cost": 100,
   "sfx": "ice",
   "sig": "voyage"
+ },
+ "bankoku_1": {
+  "name": "Sky Piercer",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": true,
+  "sfx": "heavy",
+  "sig": "sky_piercer"
+ },
+ "bankoku_u": {
+  "name": "One Against Ten Thousand",
+  "desc": "Deals 220% physical damage to all enemies. 50% chance of Stunned for 1 turn. Inflicts Attack Down (25%) for 2 turns. Gives Counter to self for 2 turns. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.2,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 100,
+    "pct": 0.25
+   },
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "move": false,
+  "cost": 100,
+  "sfx": "heavy",
+  "sig": "conquest"
  }
 }

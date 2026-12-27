@@ -551,6 +551,9 @@ func _begin_action(h: Dictionary) -> void:
 	if s.get("sig", "") == "haul" and not foes.is_empty():
 		await Legends.haul(self, v, views[foes[0]])
 		return
+	if s.get("sig", "") == "sky_piercer" and not foes.is_empty():
+		await Legends.pierce(self, v, views[foes[0]])
+		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
 	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir"] and (s.get("move", false) or (_big and _multi)):
@@ -878,7 +881,7 @@ func _end_action(pause := true) -> void:
 	fx.gain = 1.0
 	Vfx.gain = 1.0
 	if _actor == null: return
-	if _skill.get("sig", "") in ["fire_wheel", "voyage"] and _moved: await wait(0.4) # he stands in the blow for a moment
+	if _skill.get("sig", "") in ["fire_wheel", "voyage", "conquest"] and _moved: await wait(0.4) # he stands in the blow for a moment
 	var v := _actor
 	if v == null: return
 	_actor = null
@@ -958,7 +961,7 @@ func _play(ev: Array) -> void:
 					var side := 1.0 if v.u.side == 1 else -1.0
 					v.hurt(side, force)
 					fx.impact(v.chest(), side, _tone, minf(force, 1.6))
-					if _actor and _swings: _actor.sprite.frozen = 0.045 * force
+					if _actor and _swings: _actor.sprite.frozen = maxf(_actor.sprite.frozen, 0.045 * force) # never lets go of a pose that is being held
 					Sound.sfx("crit" if e.get("crit", false) else "hit")
 					shake(9 if e.get("crit", false) else 4)
 			"miss":

@@ -2426,5 +2426,48 @@
    0.4
   ],
   "hue": "tide"
+ },
+ "bankoku": {
+  "name": "Bankoku",
+  "title": "Who Was Never Beaten",
+  "tone": "omni",
+  "role": "Warlord",
+  "rarity": 5,
+  "stats": {
+   "hp": 1958,
+   "patk": 175,
+   "satk": 101,
+   "pdef": 216,
+   "sdef": 181,
+   "spd": 92,
+   "crit": 5,
+   "critdmg": 150,
+   "acc": 5,
+   "eva": 0,
+   "res": 30
+  },
+  "skills": [
+   "bankoku_1",
+   "bankoku_u"
+  ],
+  "bio": "Ten thousand men were sent to stop him on a bridge. He asked them to send for more. War followed him home, and it has stood behind him ever since.",
+  "lines": [
+   "Is that all of you?",
+   "Raise the banners. I will go alone."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "bankoku_p"
+  ],
+  "ai": [
+   {
+    "use": "bankoku_u"
+   }
+  ],
+  "face": [
+   0.641,
+   0.473
+  ],
+  "hue": "#ff4a2c"
  }
 }
