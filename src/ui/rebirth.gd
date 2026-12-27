@@ -160,7 +160,7 @@ func _ceremony() -> void:
 	t.tween_property(white, "color:a", 1.0, 0.07)
 	t.tween_callback(func():
 		art.modulate = Color.WHITE
-		if Game.reborn(id) == 2: Storm.wrap(box, art, 1.0)
+		if Game.reborn(id) == 2: Storm.wrap(box, art, 1.0, Game.look(id))
 		Sound.sfx("summon"))
 	t.tween_property(white, "color:a", 0.0, 0.7)
 	t.tween_callback(func():
