@@ -813,3 +813,20 @@ func fest() -> void:
 			check("stall", int(Game.s.fest_coins) == 80 and int(Game.s.dust) > 0)
 	await press("close")
 	print("BOT DONE")
+
+func road() -> void:
+	await _contest()
+	await Nav.go("ui/map")
+	await w(0.4)
+	await shot("d0_map")
+	await press("Show Elite")
+	await press("1-5")
+	await shot("d1_elite")
+	Game.s.cleared = {"1-1": 3, "1-2": 2}
+	await Nav.go("ui/map")
+	await w(0.4)
+	await shot("d2_map")
+	await press("Fight")
+	await w(1.0)
+	check("fight begins", Nav.screen.get("run") != null)
+	print("BOT DONE")
