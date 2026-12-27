@@ -938,6 +938,7 @@ func trailer() -> void:
 				bg.add_child(q)
 				var fl := ColorRect.new()
 				fl.size = Vector2(1600, 720)
+				fl.color.a = 0.4
 				bg.add_child(fl)
 				fl.create_tween().tween_property(fl, "color:a", 0.0, 0.22)
 				Sound.sfx("slash", 0.1)
@@ -992,6 +993,7 @@ func trailer() -> void:
 			var b: Control = Nav.screen
 			while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
 			b.ui.visible = false
+			b.bars.visible = false
 			var src: UnitView = b.views.filter(func(v): return v.u.id == part)[0]
 			var foes: Array = b.views.filter(func(v): return v.u.side != src.u.side).map(func(v): return v.u.idx)
 			var id := part + "_u"
@@ -999,6 +1001,6 @@ func trailer() -> void:
 			for i in foes: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 4120 + randi() % 5000, "crit": i % 2 == 0, "s": b.views[i].state})
 			print("SKILL AT %.2f" % (Engine.get_frames_drawn() / 30.0))
 			await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": foes}, ev)
-			await w(0.4)
+			await w(0.8)
 	print("SCENE END %.2f" % (Engine.get_frames_drawn() / 30.0))
 	get_tree().quit()
