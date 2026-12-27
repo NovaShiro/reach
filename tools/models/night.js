@@ -25,7 +25,4 @@ for(const id in CAST){const base=id.replace(/_[23]$/,'');if(KEEP.has(id))continu
  const w=C.weapon={...C.weapon};for(const k of['trim','rib'])if(isHex(w[k]))w[k]=metal(w[k]);if(isHex(w.grip))w.grip=cloth(.05,.2)(w.grip,own);if(isHex(w.col))w.col=/fan|parasol/.test(w.t)?wing(w.col,own):w.t==='lantern'?w.col:metal(w.col);
  if(C.lux){const L=C.lux={...C.lux};L.acc=metal(L.acc);L.band=cloth(.11,.2,.66)(L.band,own);L.band2=cloth(.05,.14)(L.band2,own);L.pearl=metal(L.pearl);if(L.metals)L.metals=L.metals.map(metal);const[h,s,l]=toHsl(L.rim);L.rim=hex(h,Math.min(s,.8),Math.min(l,.66))}
  C.x=(C.x||[]).map(e=>{const q={...e};for(const k of['c','c2','c3','f','e','mc'])if(isHex(q[k]))q[k]=q.t==='cape'?(k==='e'||k==='mc'?metal(q[k]):cloth(.06,.17)(q[k],own)):MET.test(q.t)&&q.k!=='lotus'?metal(q[k]):wing(q[k],own);return q})}
-// Homurei burns: she keeps her orange, at the director's wish.
-{const C=CAST.homurei;Object.assign(C.robe,{main:'#7a1a12',skirt:'#5c1210',skFade:'#e8641a',coat:'#c8441a',coatFade:'#6a1810',slFade:'#e8641a',sash:'#c88a2c',inner:'#e0a050',mc:'#ffa038'});Object.assign(C,{hair:'#c8321c',hairS:'#641418',hairT:'#ff8a28'});Object.assign(C.lux,{band:'#9c2414',band2:'#e0601c',acc:'#d89a38',rim:'#ff9a48'});C.weapon.leaf='#e05a1a';C.weapon.trim='#d89a38';
- C.x=C.x.map(e=>e.t==='wings'?{...e,c:'#b82a14',c2:'#f06a18',c3:'#ffb03c'}:e.t==='peacock'?{...e,c:'#c83a18',c2:'#f08a24'}:e)}
 for(const k in MON){const c=MON[k].col={...MON[k].col};c.a=cloth(.08,.38,.5)(c.a,.1);c.b=cloth(.04,.26,.5)(c.b,.1);if(c.t)c.t=metal(c.t)}}
