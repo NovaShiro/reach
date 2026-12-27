@@ -2,7 +2,7 @@
 - [x] Stage 1 Foundation: project, saves, navigation, art and sound pipeline, tests, signed APK
 - [x] Stage 2 First playable: title, town, story, formation, battle, rewards, Chapter 1 (8 stages, 2 bosses)
 - [x] Automatic combat system: rows, initiative, targeting, effects, passives, bonds, AI, log, ranks
-- [ ] Stage 3 RPG systems: done: equipment, enhancing, elite, dungeons, survival, training, Trial Tower, shops, Gold and events, stars, new Formation screen. To do: arena, Hush Maze, festivals, outfits, Spirit companions, Great Beasts, awakening forms, ascension, quests, achievements
+- [ ] Stage 3 RPG systems: done: equipment and sets, enhancing, elite, dungeons, survival, training, Trial Tower, Arena, Hush Maze, festivals, shops, Gold and events, stars, Formation, spirit blades, companions, reincarnation. To do: outfits, titles, quests, achievements
 - [ ] Stage 4 World: chapters 2-6, new locations, enemies, bosses and fighters
 - [ ] Stage 5 Polish: more animation, tutorials, difficulty tuning, performance on real phones
 - [ ] Stage 6 Delivery: store-ready AAB, store key, final checks
@@ -31,3 +31,7 @@ The APK is about 409 MB, most of it battle animation.
 
 ## 0.7.0
 Gold, earned only by playing, and an Events page: daily login, three Growth Funds, Boss of the Day, Daily Forge, Featured Week, Money Tree, Black Market, Frog Bank. Fighters R to UR are recruited with shards, LR only for 6,000 Gold; Prayers are gone and Bellmarks no longer buy fighters. Five stars per fighter. New Formation screen with dragging and one Vanguard. All events run on the phone's own clock, ignoring any date earlier than the latest seen; setting the clock forward cannot be detected offline. Prices and payouts are starting values, not yet tried over real weeks.
+
+## 0.8.0
+Every fighter redrawn in finer detail with new weapons and a darker palette, and every menu repainted as its own place. New: spirit blades (a tenth seat that strikes on its own), 24 companions, equipment sets with icons (equipment never changes how a fighter looks), reincarnation for Toma, UR and LR fighters, Arena (200 written teams), Hush Maze (a new garden on Mondays and Thursdays), six seasonal festivals. The Frog Bank is gone; anything left in it is returned with 30% on top.
+Not tried on a real phone. The app is much larger than before, by choice. Prices, Arena strength and maze payouts are starting values. Festivals follow the phone's calendar.
