@@ -26,7 +26,7 @@ func fill() -> void:
 		page.add_child(b)
 	for id in SPOTS:
 		var c: Vector2 = SPOTS[id][2]
-		var w := 190.0
+		var w := 214.0 if names[id].length() > 15 else 180.0
 		var p := _sheet(c.x - w / 2, c.y - 18, w, 36, 0.94)
 		if id == at: p.modulate = Color(1.7, 1.5, 1.1)
 		_t(names[id], c.x - w / 2, c.y - 16, w, 20, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_CENTER)

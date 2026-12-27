@@ -1,108 +1,107 @@
-extends Control
+extends Place
+## The armoury: the fighter on the stand, equipment to both sides, everything about them on the right.
 var args := {}
 var id := ""
-var _body: HBoxContainer
+var _list: ScrollContainer
+var _at := 0
 
 func _ready() -> void:
 	id = args.get("id", Game.s.team[0].id)
-	UI.backdrop(self, "bg/forest", 0.55)
-	var m := UI.safe(self, 18)
-	var v := UI.vbox(12)
-	m.add_child(v)
-	v.add_child(UI.header("Fighters", on_back))
-	_body = UI.hbox(16)
-	_body.size_flags_vertical = SIZE_EXPAND_FILL
-	v.add_child(_body)
+	open("places/armoury")
 	_fill()
 
 func _fill() -> void:
-	for c in _body.get_children():
-		_body.remove_child(c)
-		c.queue_free()
-	var lp := UI.panel("panel", 20)
-	lp.custom_minimum_size.x = 156
-	_body.add_child(lp)
-	var lv := UI.vbox(8)
-	lp.add_child(UI.scroll(lv))
-	for h in Game.s.heroes: lv.add_child(UI.card(h, 108, "Lv %d" % int(Game.s.heroes[h].lv), func(): id = h; _fill(), h == id))
+	if _list: _at = _list.scroll_vertical
+	clear()
 	var d: Dictionary = Db.heroes[id]
 	var own: Dictionary = Game.s.heroes[id]
-	var mid := Control.new()
-	mid.size_flags_horizontal = SIZE_EXPAND_FILL
-	mid.mouse_filter = MOUSE_FILTER_IGNORE
-	_body.add_child(mid)
-	var rays := UI.pic("fx/rays", Vector2.ZERO)
-	rays.modulate = Color(Db.TONE_COLOR[d.tone], 0.4)
-	mid.add_child(rays)
-	UI.full(rays)
+	corner(["coins", "dust"], on_back)
+	_t("Fighters", 24, 12, 300, 40, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+	# everyone you have
+	var lv := UI.vbox(7)
+	_list = UI.scroll(lv)
+	_list.position = Vector2(18, 80)
+	_list.size = Vector2(124, 628)
+	page.add_child(_list)
+	for h in Game.s.heroes: lv.add_child(UI.card(h, 104, "Lv %d" % int(Game.s.heroes[h].lv), func(): id = h; _fill(), h == id))
+	var bar := _list
+	(func(): if is_instance_valid(bar): bar.scroll_vertical = _at).call_deferred()
+	# the stand
+	var halo := _p("fx/rays", 265, -10, 600, 600)
+	halo.modulate = Color(Db.TONE_COLOR[d.tone], 0.3)
+	halo.pivot_offset = Vector2(300, 300)
+	halo.create_tween().set_loops().tween_property(halo, "rotation", TAU, 60.0).from(0.0)
+	var box := Control.new()
+	box.position = Vector2(245, 40)
+	box.size = Vector2(640, 626)
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	page.add_child(box)
 	var art := UI.pic("units/%s_full" % Game.look(id), Vector2.ZERO)
-	mid.add_child(art)
+	box.add_child(art)
 	UI.full(art)
-	if Storm.on(id): Storm.wrap(mid, art, 0.9)
+	if Storm.on(id): Storm.wrap(box, art, 0.9)
 	var names: Array = Db.gear.slots.keys()
-	for side in 2: # three places down each side of the fighter
-		var col := UI.vbox(10)
-		col.mouse_filter = MOUSE_FILTER_IGNORE
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		mid.add_child(col)
-		col.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE if side == 0 else PRESET_RIGHT_WIDE)
-		col.grow_horizontal = GROW_DIRECTION_END if side == 0 else GROW_DIRECTION_BEGIN
-		col.offset_bottom = -90
-		for i in 3: col.add_child(_slot(names[side * 3 + i]))
-	var nm := UI.vbox(0)
-	nm.mouse_filter = MOUSE_FILTER_IGNORE
-	mid.add_child(nm)
-	nm.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	nm.grow_vertical = GROW_DIRECTION_BEGIN
-	nm.add_child(UI.center(UI.label(d.name, 34, UI.GOLD, true, 10)))
-	nm.add_child(UI.center(UI.label(d.title, 20, UI.TEXT, false, 7)))
-	var rp := UI.panel("panel", 24)
-	rp.custom_minimum_size.x = 560
-	_body.add_child(rp)
-	var r := UI.vbox(5)
-	rp.add_child(UI.scroll(r))
-	var top := UI.hbox(10)
-	top.add_child(UI.pic("icons/tone_" + d.tone, Vector2(40, 40)))
-	top.add_child(UI.label("%s  %s" % [UI.RARITY_NAME[int(d.rarity)], d.role], 24, UI.RARITY[int(d.rarity)], true))
-	top.add_child(UI.gap())
-	top.add_child(UI.label("Power %s" % UI.commas(Game.power(id)), 24, UI.GOLD, true))
-	r.add_child(top)
+	for i in 6:
+		var s := _slot(names[i])
+		s.position = Vector2(174 if i < 3 else 868, 236 + (i % 3) * 122)
+		page.add_child(s)
+	_t(d.name, 265, 612, 600, 42, Color("fff0cc"), HORIZONTAL_ALIGNMENT_CENTER, true)
+	_t(d.title, 265, 664, 600, 20, UI.RARITY[int(d.rarity)].lightened(0.25), HORIZONTAL_ALIGNMENT_CENTER)
+	# the sheet
+	var X := 988.0
+	_sheet(X, 78, 596, 628, 0.92)
+	_p("icons/tone_" + d.tone, X + 18, 92, 44, 44)
+	_t("%s  %s" % [UI.RARITY_NAME[int(d.rarity)], d.role], X + 72, 94, 260, 27, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_LEFT, true)
+	_t("Power", X + 330, 100, 100, 17, UI.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	_t(UI.commas(Game.power(id)), X + 440, 90, 138, 32, UI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	var need := Game.exp_need(int(own.lv))
 	var maxed := int(own.lv) >= Game.cap(id)
-	var lr := UI.hbox(8)
-	r.add_child(lr)
-	lr.add_child(UI.label("Level %d   %s" % [int(own.lv), ("Highest level" if Game.cap(id) == Game.MAX_LEVEL or not Game.can_reborn(id) else "Reincarnate to grow further") if maxed else "EXP %d of %d" % [int(own.exp), need]], 19))
-	lr.add_child(UI.gap())
-	lr.add_child(UI.stars(Events.stars(id), 5, 22))
-	if Events.stars(id) < 5: lr.add_child(UI.button("Raise", _star, "gold" if int(Game.s.dust) >= int(Events.star_cost(id).dust) and int(Game.s.marks) >= int(Events.star_cost(id).marks) else "dark", 16, Vector2(84, 40)))
-	var b := Bar.new(Color("5ab0ff"), Vector2(500, 12))
+	_t("Level %d" % int(own.lv), X + 20, 142, 120, 22)
+	_t(("Highest level" if Game.cap(id) == Game.MAX_LEVEL or not Game.can_reborn(id) else "Reincarnate to grow further") if maxed else "EXP %d of %d" % [int(own.exp), need], X + 128, 146, 230, 16, UI.DIM)
+	var st5 := UI.stars(Events.stars(id), 5, 23)
+	st5.position = Vector2(X + 358, 144)
+	page.add_child(st5)
+	if Events.stars(id) < 5:
+		var c := Events.star_cost(id)
+		page.add_child(Kit.button("Raise", Vector2(X + 492, 140), Vector2(86, 38), _star, "gold" if int(Game.s.dust) >= int(c.dust) and int(Game.s.marks) >= int(c.marks) else "dark", 17))
+	var b := Bar.new(Color("5ab0ff"), Vector2(560, 9))
+	b.position = Vector2(X + 18, 184)
 	b.put(1.0 if maxed else float(own.exp) / need, true)
-	r.add_child(b)
-	if Game.can_reborn(id):
-		var n := Game.reborn(id)
-		var up := UI.button(["Reincarnation", "Second life  ·  Reincarnation", "Storm-crowned"][n], func(): Nav.go("ui/rebirth", {"id": id}), "gold" if Game.rebirth_needs(id) == "" else "dark", 19, Vector2(200, 48))
-		r.add_child(up)
-	var st := Game.stats(id)
-	var g := GridContainer.new()
-	g.columns = 6
-	g.add_theme_constant_override("h_separation", 9)
-	for k in UI.STAT_NAME:
-		g.add_child(UI.label(UI.STAT_NAME[k].replace("Physical", "Phys.").replace("Spiritual", "Spirit").replace("Critical", "Crit"), 15, UI.DIM))
-		g.add_child(UI.label(UI.stat_text(k, st[k]), 17))
-	r.add_child(g)
-	r.add_child(_sets())
-	for sk in d.skills: r.add_child(_skill(sk, own))
-	for p in d.passives: r.add_child(Hold.passive(p))
+	page.add_child(b)
+	var stat := Game.stats(id)
+	var n := 0
+	for k in UI.STAT_NAME: # health takes two places, so the twelve places are full
+		var w := 137.0 if k != "hp" else 278.0
+		var at := Vector2(X + 18 + (n % 4) * 141, 202 + n / 4 * 52)
+		var tile := Panel.new()
+		tile.add_theme_stylebox_override("panel", UI.box("tile"))
+		tile.mouse_filter = MOUSE_FILTER_IGNORE
+		tile.position = at
+		tile.size = Vector2(w, 48)
+		page.add_child(tile)
+		_t(UI.STAT_NAME[k].replace("Physical", "Phys.").replace("Spiritual", "Spirit").replace("Critical", "Crit"), at.x + 10, at.y + 1, w, 13, UI.DIM)
+		_t(UI.commas(stat[k]) if k == "hp" else UI.stat_text(k, stat[k]), at.x + 10, at.y + 17, w - 16, 20, Color("fff4e4"))
+		n += 2 if k == "hp" else 1
+	var rows := UI.vbox(3)
+	rows.position = Vector2(X + 18, 364)
+	rows.size = Vector2(560, 0)
+	rows.mouse_filter = MOUSE_FILTER_IGNORE
+	page.add_child(rows)
+	rows.add_child(_sets())
+	for sk in d.skills: rows.add_child(_skill(sk, own))
+	for p in d.passives: rows.add_child(Hold.passive(p))
 	var low := UI.hbox(8)
+	low.position = Vector2(X + 18, 584 if Game.can_reborn(id) else 634)
+	low.size.x = 560
 	var home: Dictionary = Db.formation.rows[FormationManager.CLASS_ROW[d["class"]]]
-	low.add_child(Hold.new(Db.CLASS_NAME[d["class"]], "", "Best in the %s row: %s" % [home.name, home.match.desc]))
+	low.add_child(Hold.new(Db.CLASS_NAME[d["class"]], "Role", "Best in the %s row: %s" % [home.name, home.match.desc]))
 	var why := ""
 	for f in Synergy.partners(id, Db.heroes.keys()).slice(0, 4):
 		why += "%s%s: %s. " % [Db.unit_name(f.id).get_slice(" ", 0), "" if Game.s.heroes.has(f.id) else " (not with you yet)", f.links[0].text.replace(". ", ", ").trim_suffix(".")]
-	low.add_child(Hold.new("Works well with", "", why if why != "" else "Helps every team equally."))
-	low.add_child(Hold.new("Story", "", d.bio))
-	r.add_child(low)
-	r.add_child(UI.center(UI.label("Hold a name to read about it", 16, UI.DIM)))
+	low.add_child(Hold.new("Partners", "Works well with", why if why != "" else "Helps every team equally."))
+	low.add_child(Hold.new("Story", "Who they are", d.bio))
+	page.add_child(low)
+	if Game.can_reborn(id): page.add_child(Kit.button(["Reincarnation", "Second life  ·  Reincarnation", "Storm-crowned"][Game.reborn(id)], Vector2(X + 18, 650), Vector2(560, 45), func(): Nav.go("ui/rebirth", {"id": id}), "gold" if Game.rebirth_needs(id) == "" else "dark", 20))
 
 func _star() -> void:
 	var c := Events.star_cost(id)
@@ -124,7 +123,7 @@ func _skill(sk: String, own: Dictionary) -> Control:
 		else:
 			Sound.sfx("level")
 			Nav.toast("%s is now level %d: 8%% stronger" % [Db.skills[sk].name, int(own.skills[sk])])
-			_fill(), "gold" if Game.skill_cost(id, sk) <= int(Game.s.coins) else "dark", 17, Vector2(142, 52))
+			_fill(), "gold" if Game.skill_cost(id, sk) <= int(Game.s.coins) else "dark", 17, Vector2(142, 44))
 	up.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(up)
 	return h
@@ -150,7 +149,7 @@ func _sets() -> Control:
 		var n := Game.best_gear(id)
 		Nav.toast("%d changed" % n if n > 0 else "Already wearing the best you have")
 		Sound.sfx("buff")
-		_fill(), "red", 17, Vector2(124, 50))
+		_fill(), "red", 17, Vector2(142, 44))
 	eq.size_flags_vertical = SIZE_SHRINK_CENTER
 	h.add_child(eq)
 	return h

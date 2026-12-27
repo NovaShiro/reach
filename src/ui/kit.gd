@@ -21,6 +21,7 @@ static func scene(host: Control, n: String) -> Control:
 	host.add_child(ink)
 	UI.full(ink)
 	var pic := UI.rect(Db.tex(n), Vector2(2000, 900), TextureRect.STRETCH_SCALE)
+	pic.custom_minimum_size = Vector2.ZERO # it must be able to shrink together with the page
 	# On squarish tablets the picture ends above and below the page; a dim, larger copy fills the rest.
 	var far := UI.rect(pic.texture, Vector2.ZERO, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 	far.modulate = Color(0.32, 0.3, 0.36)
@@ -89,7 +90,7 @@ static func text(t: String, at: Vector2, size: Vector2, px := 16, color := Color
 static func fitted(l: Label, width: float) -> Label:
 	var f := l.get_theme_font("font")
 	var px := l.get_theme_font_size("font_size")
-	while px > 11 and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width: px -= 1
+	while px > 9 and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width: px -= 1
 	l.add_theme_font_size_override("font_size", px)
 	return l
 

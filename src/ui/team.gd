@@ -1,15 +1,15 @@
-extends Control
+extends Place
 ## Formation: drag partners from the left into the slots, or tap one to read about them.
 ## Three Support and three Assault places and one Vanguard: Toma and up to five partners.
 const PER_PAGE := 8
 const ORDER := [2, 1, 0] # columns from left to right: the Vanguard stands nearest the enemy
 var args := {} # optional: run = the battle being prepared for
 var pick := ""
-var page := 0
+var leaf := 0 # which page of the roster is open
 var _grid: GridContainer
 var _pages: Label
-var _mid: VBoxContainer
-var _right: VBoxContainer
+var _mid: Control
+var _right: Control
 var slots := {} # Vector2i(row, lane) -> Slot
 var cards := {} # id -> Card
 
@@ -56,21 +56,22 @@ class Slot extends Control:
 		row = r
 		lane = l
 		page_ = p
-		size_flags_horizontal = SIZE_EXPAND_FILL
-		size_flags_vertical = SIZE_EXPAND_FILL
-		custom_minimum_size = Vector2(130, 112)
+		size = Vector2(250, 138)
 		mouse_exited.connect(func(): over = false; queue_redraw())
 	func _draw() -> void:
 		var fits: bool = page_.pick != "" and int(FormationManager.CLASS_ROW[Db.heroes[page_.pick]["class"]]) == row
 		var c := Vector2(size.x / 2, size.y - 26)
-		var col: Color = [Color("6a2f38"), Color("6a4a26"), Color("2f4a68")][row]
+		var col: Color = [Color("ff6a62"), Color("ffb050"), Color("64b0ff")][row]
+		var lit := fits or over
 		for k in 3:
 			var pts := PackedVector2Array()
-			for i in 40: pts.append(c + Vector2(cos(i * TAU / 40) * (58 - k * 12), sin(i * TAU / 40) * (20 - k * 4)))
-			draw_colored_polygon(pts, Color(col.lightened(k * 0.09 + (0.25 if over else 0.0)), 0.95))
-			if k == 0:
-				pts.append(pts[0])
-				draw_polyline(pts, Color("ffe08a") if fits or over else Color("b08a4c"), 3.0 if fits or over else 2.0, true)
+			for i in 48: pts.append(c + Vector2(cos(i * TAU / 48) * (84 - k * 13), sin(i * TAU / 48) * (25 - k * 4)))
+			draw_colored_polygon(pts, Color(col, 0.10 + (0.12 if over else 0.0)))
+			pts.append(pts[0])
+			if k < 2: draw_polyline(pts, Color(Color("ffe9a0") if lit else col, [0.95, 0.4][k]), 3.0 if lit and k == 0 else 1.8, true)
+		for i in 12:
+			var a := i * TAU / 12
+			draw_line(c + Vector2(cos(a) * 71, sin(a) * 21), c + Vector2(cos(a) * 84, sin(a) * 25), Color(col, 0.7), 1.5, true)
 	func _get_drag_data(_p: Vector2) -> Variant:
 		var id := Game.at(row, lane)
 		return null if id == "" else Card.drag(self, id)
@@ -90,66 +91,38 @@ class Slot extends Control:
 			elif page_.pick != "" and not Game.in_team(page_.pick): page_.place(page_.pick, row, lane)
 
 func _ready() -> void:
-	UI.backdrop(self, "bg/courtyard", 0.5)
+	open("places/war")
 	pick = Game.s.team[0].id
-	var m := UI.safe(self, 10)
-	var frame := UI.panel("panel", 16)
-	m.add_child(frame)
-	var v := UI.vbox(8)
-	frame.add_child(v)
-	var top := UI.hbox(10)
-	v.add_child(top)
+	_t("Formation", 24, 10, 260, 40, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	if args.has("run"):
-		top.add_child(UI.button("Enemy", _enemy, "dark", 19, Vector2(120, 52)))
-		top.add_child(UI.button("Fight", func(): Nav.go("battle/battle", {"run": args.run}), "red", 25, Vector2(170, 56)))
-	else:
-		var side := Control.new() # keeps the title in the middle
-		side.custom_minimum_size.x = 262
-		top.add_child(side)
-	top.add_child(UI.gap())
-	var t := UI.center(UI.label("Formation", 34, UI.GOLD, true, 8))
-	top.add_child(t)
-	top.add_child(UI.gap())
-	top.add_child(UI.button("Teamwork", _teamwork, "dark", 18, Vector2(130, 52)))
-	top.add_child(UI.button("?", _help, "dark", 24, Vector2(56, 52)))
-	top.add_child(UI.button("X", on_back, "red", 22, Vector2(56, 52)))
-	var h := UI.hbox(12)
-	h.size_flags_vertical = SIZE_EXPAND_FILL
-	v.add_child(h)
+		page.add_child(Kit.button("Enemy", Vector2(236, 14), Vector2(110, 52), _enemy, "dark", 19))
+		page.add_child(Kit.button("Fight", Vector2(356, 10), Vector2(164, 60), func(): Nav.go("battle/battle", {"run": args.run}), "red", 26))
+	page.add_child(Kit.button("Teamwork", Vector2(1294, 14), Vector2(138, 50), _teamwork, "dark", 18))
+	page.add_child(Kit.button("?", Vector2(1442, 14), Vector2(56, 50), _help, "dark", 24))
+	corner([], on_back)
+	# the fighters stand first, so the sheets at the sides stay on top
+	_mid = Control.new()
+	_mid.mouse_filter = MOUSE_FILTER_IGNORE
+	page.add_child(_mid)
 	# left: everyone you have
-	var lp := UI.panel("dark", 12)
-	lp.custom_minimum_size.x = 264
+	var lp := _sheet(16, 82, 262, 624)
 	lp.set_drag_forwarding(Callable(), func(_p, d): return d is Dictionary and d.has("hero") and Game.in_team(d.hero), func(_p, d): take_out(d.hero))
-	h.add_child(lp)
-	var lv := UI.vbox(4)
-	lv.mouse_filter = MOUSE_FILTER_IGNORE
-	lp.add_child(lv)
-	lv.add_child(UI.center(UI.label("Drag partners into Formation", 16, UI.GOLD)))
+	_t("Drag partners into place", 16, 88, 262, 16, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	_grid = GridContainer.new()
 	_grid.columns = 2
-	_grid.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_grid.size_flags_vertical = SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 3)
-	lv.add_child(_grid)
-	var pg := UI.hbox(8)
-	pg.alignment = BoxContainer.ALIGNMENT_CENTER
-	pg.add_child(UI.button("<", func(): _turn(-1), "dark", 22, Vector2(62, 44)))
-	_pages = UI.center(UI.label("", 18))
-	_pages.custom_minimum_size.x = 64
-	pg.add_child(_pages)
-	pg.add_child(UI.button(">", func(): _turn(1), "dark", 22, Vector2(62, 44)))
-	lv.add_child(pg)
-	# middle: the field
-	_mid = UI.vbox(2)
-	_mid.size_flags_horizontal = SIZE_EXPAND_FILL
-	h.add_child(_mid)
+	_grid.position = Vector2(19, 34)
+	_grid.add_theme_constant_override("h_separation", 24)
+	_grid.add_theme_constant_override("v_separation", 6)
+	lp.add_child(_grid) # inside the sheet, so a fighter can be dropped anywhere on it
+	page.add_child(Kit.button("<", Vector2(34, 652), Vector2(62, 44), func(): _turn(-1), "dark", 22))
+	page.add_child(Kit.button(">", Vector2(198, 652), Vector2(62, 44), func(): _turn(1), "dark", 22))
+	_pages = _t("", 96, 658, 102, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	# right: the fighter you picked
-	var rp := UI.panel("dark", 12)
-	rp.custom_minimum_size.x = 316
-	h.add_child(rp)
-	_right = UI.vbox(4)
-	rp.add_child(_right)
+	_sheet(1290, 82, 294, 624)
+	_right = Control.new()
+	_right.position = Vector2(1290, 82)
+	_right.mouse_filter = MOUSE_FILTER_IGNORE
+	page.add_child(_right)
 	fill()
 
 ## Your fighters, the ones in battle first, then the strongest.
@@ -161,7 +134,7 @@ func roster() -> Array:
 	return ids
 
 func _turn(n: int) -> void:
-	page = posmod(page + n, _count())
+	leaf = posmod(leaf + n, _count())
 	fill()
 
 func _count() -> int: return ceili(Game.s.heroes.size() / float(PER_PAGE))
@@ -183,59 +156,41 @@ func turn_order() -> Dictionary:
 func fill() -> void:
 	_clear(_grid)
 	cards.clear()
-	page = mini(page, _count() - 1)
-	for id in roster().slice(page * PER_PAGE, (page + 1) * PER_PAGE):
+	leaf = mini(leaf, _count() - 1)
+	for id in roster().slice(leaf * PER_PAGE, (leaf + 1) * PER_PAGE):
 		var c := Card.new(id, self)
 		cards[id] = c
 		_grid.add_child(c)
-	_pages.text = "%d / %d" % [page + 1, _count()]
+	_pages.text = "%d / %d" % [leaf + 1, _count()]
 	_field()
 	_show()
 
 func _field() -> void:
 	_clear(_mid)
 	slots.clear()
-	_mid.add_theme_constant_override("separation", 6)
-	var pw := UI.hbox(12)
-	pw.alignment = BoxContainer.ALIGNMENT_CENTER
-	pw.add_child(_blade_slot())
-	pw.add_child(UI.label("Total Battle Power", 20, UI.TEXT, true))
-	pw.add_child(UI.label(UI.commas(Game.team_power()), 32, UI.GOLD, true, 8))
-	pw.add_child(UI.button("Recommended", _recommend, "gold", 17, Vector2(150, 46)))
-	_mid.add_child(pw)
+	var bl := _blade_slot()
+	bl.position = Vector2(548, 14)
+	_mid.add_child(bl)
+	_mid.add_child(Kit.text("Battle Power", Vector2(772, 8), Vector2(200, 24), 17, UI.DIM, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false))
+	_mid.add_child(Kit.text(UI.commas(Game.team_power()), Vector2(772, 28), Vector2(200, 44), 34, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), true, 8))
+	_mid.add_child(Kit.button("Recommended", Vector2(966, 14), Vector2(168, 50), _recommend, "gold", 18))
 	var order := turn_order()
-	var cols := UI.hbox(8)
-	cols.size_flags_vertical = SIZE_EXPAND_FILL
-	_mid.add_child(cols)
-	for row in ORDER:
-		var field := PanelContainer.new()
-		var look := StyleBoxFlat.new()
-		look.bg_color = [Color(0.42, 0.14, 0.18, 0.42), Color(0.42, 0.28, 0.12, 0.42), Color(0.14, 0.27, 0.44, 0.42)][row]
-		look.border_color = look.bg_color.lightened(0.35)
-		look.set_border_width_all(2)
-		look.set_corner_radius_all(10)
-		look.set_content_margin_all(5)
-		field.add_theme_stylebox_override("panel", look)
-		field.size_flags_horizontal = SIZE_EXPAND_FILL
-		cols.add_child(field)
-		var col := UI.vbox(0)
-		field.add_child(col)
-		var r: Dictionary = Db.formation.rows[row]
-		col.add_child(UI.center(UI.label(r.name, 21, [Color("ff9a8a"), Color("ffc87a"), Color("8ac8ff")][row], true)))
-		if row == 0: col.add_child(UI.gap(true))
-		for lane in ([1] if row == 0 else [0, 1, 2]):
+	for lane in 3: # from the back to the front, so nearer fighters stand before farther ones
+		for row in ORDER:
+			if row == 0 and lane != 1: continue
+			var foot: float = [370.0, 510.0, 652.0][lane]
+			var x: float = [1108.0, 780.0, 452.0][row]
+			x += (x - 780) * 0.12 * (foot - 236) / 524
 			var s := Slot.new(row, lane, self)
+			s.position = Vector2(x - 125, foot - 112)
 			slots[Vector2i(row, lane)] = s
-			if row == 0:
-				s.size_flags_vertical = SIZE_FILL
-				s.custom_minimum_size.y = 140
-			col.add_child(s)
-			_stand(s, order)
-		if row == 0: col.add_child(UI.gap(true))
-		var bonus := UI.para(["-12% damage taken", "+12% damage", "+15% healing, +6 Resonance"][row], 15, UI.GOOD)
-		bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bonus.custom_minimum_size.y = 40
-		col.add_child(bonus)
+			_mid.add_child(s)
+			_place_unit(s, order)
+	for row in 3:
+		var x: float = [1108.0, 780.0, 452.0][row]
+		_mid.add_child(Kit.text(Db.formation.rows[row].name, Vector2(x - 90, 126), Vector2(180, 40), 27, Color("fff0d0"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), true, 9))
+		x += (x - 780) * 0.12
+		_mid.add_child(Kit.text(["-12% damage taken", "+12% damage", "+15% healing, +6 Resonance"][row], Vector2(x - 160, 684), Vector2(320, 24), 16, UI.GOOD, HORIZONTAL_ALIGNMENT_CENTER, Color("0c060c"), false, 7))
 
 ## The spirit blade you carry. It has no place on the field, so it sits above it.
 func _blade_slot() -> Button:
@@ -248,7 +203,7 @@ func _blade_slot() -> Button:
 	b.add_child(Kit.text("Blade Lv %d" % int(Game.s.blades[id].lv), Vector2(108, 26), Vector2(100, 22), 14, UI.DIM, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false, 4))
 	return b
 
-func _stand(s: Slot, order: Dictionary) -> void:
+func _place_unit(s: Slot, order: Dictionary) -> void:
 	var id := Game.at(s.row, s.lane)
 	if id == "": return
 	var u := UnitSprite.new(Game.look(id))
@@ -264,23 +219,21 @@ func _stand(s: Slot, order: Dictionary) -> void:
 	var star := UI.label("★", 17, Color("ffd24a"), false, 6)
 	star.visible = int(FormationManager.CLASS_ROW[Db.heroes[id]["class"]]) == s.row
 	s.add_child(star)
-	var fit := func():
-		u.scale = Vector2.ONE * 0.27 * u.fit() * clampf(s.size.y / 128.0, 0.85, 1.15)
-		u.position = Vector2(s.size.x / 2, s.size.y - 24)
-		for r in bolts: Storm.fit(r, u.position, 1.78 * float(u.sheet.ppm) * u.scale.y)
-		n.position = Vector2(s.size.x / 2 - 66, s.size.y - 52)
-		star.position = Vector2(s.size.x / 2 + 46, s.size.y - 50)
-		nm.position = Vector2(s.size.x / 2 - 60, s.size.y - 20)
-		nm.size.x = 120
-	s.resized.connect(fit)
-	fit.call()
+	u.scale = Vector2.ONE * [0.34, 0.37, 0.4][s.lane] * u.fit()
+	u.position = Vector2(125, 114)
+	for r in bolts: Storm.fit(r, u.position, 1.78 * float(u.sheet.ppm) * u.scale.y)
+	n.position = Vector2(26, 92)
+	star.position = Vector2(206, 94)
+	nm.position = Vector2(45, 121)
+	nm.size.x = 160
+	for l in [n, nm, star]: l.z_index = 1 # above the fighters standing nearer
 
 func _show() -> void:
 	_clear(_right)
-	_right.add_child(UI.center(UI.label("Toma  +  Partners %d/%d" % [Game.partners(), Game.PARTNERS], 20, UI.GOLD, true)))
 	var d: Dictionary = Db.heroes[pick]
 	var box := Control.new()
-	box.size_flags_vertical = SIZE_EXPAND_FILL
+	box.position = Vector2(6, 40)
+	box.size = Vector2(282, 440)
 	box.clip_contents = true
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	_right.add_child(box)
@@ -289,14 +242,18 @@ func _show() -> void:
 	box.add_child(rays)
 	UI.full(rays)
 	var art := UI.pic("units/%s_full" % Game.look(pick), Vector2.ZERO)
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	box.add_child(art)
-	UI.full(art)
+	art.position = Vector2(-79, 0)
+	art.size = Vector2(440, 440)
 	if Storm.on(pick): Storm.wrap(box, art, 0.9)
-	_right.add_child(UI.center(UI.label(d.name, 25, UI.GOLD, true, 8)))
-	_right.add_child(UI.center(UI.label("%s   %s   Lv %d" % [UI.RARITY_NAME[int(d.rarity)], Db.CLASS_NAME[d["class"]], int(Game.s.heroes[pick].lv)], 17, UI.RARITY[int(d.rarity)])))
+	_right.add_child(Kit.text("Toma + Partners %d/%d" % [Game.partners(), Game.PARTNERS], Vector2(0, 6), Vector2(294, 30), 19, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	_right.add_child(Kit.fitted(Kit.text(d.name, Vector2(8, 482), Vector2(278, 38), 27, Color("fff0cc"), HORIZONTAL_ALIGNMENT_CENTER), 270))
+	_right.add_child(Kit.text("%s   %s   Lv %d" % [UI.RARITY_NAME[int(d.rarity)], Db.CLASS_NAME[d["class"]], int(Game.s.heroes[pick].lv)], Vector2(8, 518), Vector2(278, 26), 17, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false))
 	var on := Game.in_team(pick)
-	var b := UI.button("Always in battle" if pick == Game.HERO and on else "Take Out" if on else "Put In", func(): if on: take_out(pick) else: put_in(pick), "dark" if on else "gold", 20, Vector2(200, 52))
-	b.disabled = pick == Game.HERO and on
+	var fixed: bool = pick == Game.HERO and on
+	var b := Kit.button("Always in battle" if fixed else "Take Out" if on else "Put In", Vector2(20, 556), Vector2(254, 52), func(): if on: take_out(pick) else: put_in(pick), "grey" if fixed else "dark" if on else "gold", 21)
+	b.disabled = fixed
 	_right.add_child(b)
 
 ## The card with everything about one fighter.

@@ -93,7 +93,7 @@ func _login() -> void:
 			for x in b.get_children(): x.modulate = Color(0.7, 0.66, 0.66)
 			_p("events/stamp", 8, 14, 90, 90, b)
 		elif now: b.set_meta("word", "Claim")
-	_stand("suzune", 1380, 742, 560)
+	_stand("suzune", 1380, 634, 490)
 	_p("menu/bubble", 1170, 40, 300, 150)
 	var say := "Another day on the board!\nTap today's plaque." if can else "Stamped! Come back tomorrow."
 	var f := 0

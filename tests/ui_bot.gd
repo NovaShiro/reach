@@ -127,7 +127,7 @@ func menus() -> void:
 	await press("Close", Nav.overlays.back())
 	await press("Recommended")
 	check("recommended fills six", Game.s.team.size() == 6 and Game.in_team("toma"))
-	await press("X")
+	await press("close")
 	get_tree().quit()
 func menus2() -> void:
 	wipe()

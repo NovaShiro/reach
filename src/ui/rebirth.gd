@@ -66,7 +66,9 @@ func _fill() -> void:
 	stage_.add_child(Kit.text("Reincarnation", Vector2(0, 10), Vector2(w, 46), 36, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER, Color("0a0820"), true, 10))
 	stage_.add_child(Kit.text(Db.unit_name(id), Vector2(0, 50), Vector2(w, 26), 20, Color("cfe0ff"), HORIZONTAL_ALIGNMENT_CENTER, Color("0a0820"), false, 6))
 	stage_.add_child(Kit.round_button("close", Vector2(w - 76, 14), on_back, 58))
-	stage_.add_child(Kit.text("%s coins" % UI.commas(int(Game.s.coins)), Vector2(w - 330, 26), Vector2(240, 32), 20, UI.GOLD, HORIZONTAL_ALIGNMENT_RIGHT))
+	var purse := UI.wallet(["coins"])
+	stage_.add_child(purse)
+	purse.position = Vector2(w - 90 - purse.get_combined_minimum_size().x, 18)
 	for k in 3:
 		var foot := Vector2(w * (0.18 + k * 0.32), size.y * (0.795 - k * 0.055))
 		var h := size.y * (0.56 + k * 0.035)

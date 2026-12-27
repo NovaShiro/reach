@@ -340,6 +340,7 @@ static func mini_field(list: Array, cell: float, foe := true) -> Control:
 		var x := 12 + (row if foe else 2 - row) * (cell + 6)
 		var l := label(["Vanguard", "Assault", "Support"][row], 13, DIM)
 		center(l)
+		Kit.fitted(l, cell + 2)
 		l.position = Vector2(x - 10, cell * 3 + 12)
 		l.size.x = cell + 20
 		c.add_child(l)
