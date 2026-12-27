@@ -116,7 +116,7 @@ func _quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, ca: Color, cb: Color,
 
 ## The gods' wide sheets are drawn at a smaller scale; this brings them back to everyone else's size.
 ## Sheets of the later fighters are stored a little smaller to keep the app light.
-func fit() -> float: return (176.0 if field else 205.0 if god else 220.18 if small else float(sheet.ppm)) / float(sheet.ppm)
+func fit() -> float: return (float(sheet.ppm0) if sheet.has("ppm0") else 176.0 if field else 205.0 if god else 220.18 if small else float(sheet.ppm)) / float(sheet.ppm)
 
 func page() -> Texture2D: return pages[starts.filter(func(n): return frame >= int(n)).size()]
 

@@ -68,6 +68,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	st = Db.stage(run.id) if run.mode == "story" else {}
+	if run.mode == "side": st = Quests.by_id(run.id).fight.merged({"id": run.id})
 	Sound.music(run.music)
 	core = Game.combat(fight, args.get("carry", {}), int(args.get("seed", 0))).run()
 	world = Node2D.new()
@@ -241,7 +242,8 @@ func on_back() -> void:
 	Nav.open(o)
 
 func _leave() -> void:
-	if run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
+	if run.mode == "side": Nav.go("ui/quests", {"id": run.id})
+	elif run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
 	elif run.mode == "tower": Nav.go("ui/tower")
 	elif run.mode in ["boss", "forge", "featured"]: Nav.go("ui/events", {"tab": run.mode})
 	elif run.mode in ["arena", "maze"]: Nav.go("ui/" + run.mode)
@@ -320,7 +322,7 @@ func _run() -> void:
 	await wait(0.5)
 	if index == 0: await talk("pre")
 	_banner(run.name if index == 0 else _goal())
-	if st.has("tip") and not Game.s.cleared.has(st.id): _tip(st.tip)
+	if st.has("tip") and Game.first_clear(run): _tip(st.tip)
 	await wait(1.0)
 	var ev := core.events
 	var i := 0
@@ -506,7 +508,7 @@ func _begin_action(h: Dictionary) -> void:
 	_dir = 1.0 if v.u.side == 0 else -1.0
 	_tone = Db.TONE_COLOR[v.u.tone]
 	_effect = s.fx
-	_big = s.kind == "ult" or h.id == "gong_big"
+	_big = s.kind == "ult" or h.id in ["gong_big", "choir_big"]
 	_hits = 0
 	_swings = s.anim == "attack"
 	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
@@ -544,7 +546,7 @@ func _begin_action(h: Dictionary) -> void:
 		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
-	if _swings and not foes.is_empty() and v.u.id != "gong" and (s.get("move", false) or (_big and _multi)):
+	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir"] and (s.get("move", false) or (_big and _multi)):
 		_prelude(v, foes)
 		_moved = true
 		var to := _reach(v, foes if s.get("move", false) else [foes[0]])

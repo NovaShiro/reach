@@ -21,6 +21,7 @@ var events: Dictionary
 var arena: Dictionary
 var maze: Dictionary
 var festivals: Dictionary
+var quests: Dictionary
 var items: Dictionary
 var tune: Dictionary
 var gear: Dictionary
@@ -45,6 +46,7 @@ func _init() -> void:
 	arena = _load("arena")
 	maze = _load("maze")
 	festivals = _load("festivals")
+	quests = _load("quests")
 	items = _load("items")
 	gear = _load("gear")
 	blades = _load("blades")
@@ -72,6 +74,8 @@ func _any(n: String) -> Variant:
 	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
 	assert(v != null, "Bad data file: " + n)
 	return v
+
+func chapter(n: int) -> Dictionary: return chapters[n - 1]
 
 func stage(id: String) -> Dictionary:
 	for s in stages: if s.id == id: return s

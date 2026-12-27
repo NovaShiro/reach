@@ -6,15 +6,19 @@ from multiprocessing import Pool
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 K, OUT = 0.66, 'build/phone/'
+SEA = tuple(k + '_sheet' for k in ('eel', 'shell', 'lure', 'choir', 'hushling', 'emberling', 'chanter', 'cairn', 'gong')) # creatures, drawn as large as the fighters
 KEEP = ('icons', 'ui', 'menu', 'fx') # small crisp things stay exactly as they are
 S = json.load(open('data/sheets.json'))
 def sized(f):
     m = re.match(r'assets/units/(.+_sheet)\d*\.webp$', f)
-    return bool(m) and 'tip' in S.get(m[1], {})
+    return bool(m) and ('tip' in S.get(m[1], {}) or m[1] in SEA)
 def newer(a, b): return not os.path.exists(b) or os.path.getmtime(a) > os.path.getmtime(b)
+def stale(f, o): # done again when the picture is newer, or was made at another size
+    if newer(f, o): return True
+    return sized(f) and Image.open(o).width != round(Image.open(f).width * K)
 def one(f):
     o = OUT + f
-    if newer(f, o):
+    if stale(f, o):
         os.makedirs(os.path.dirname(o), exist_ok=True)
         if sized(f):
             im = Image.open(f).convert('RGBa')
@@ -48,7 +52,8 @@ if __name__ == '__main__':
         if f[len(OUT):] not in F: os.remove(f); os.path.exists(f + '.import') and os.remove(f + '.import')
     with Pool(4) as p: p.map(one, F, 4)
     for k, v in S.items():
-        if not (k.endswith('_sheet') and 'tip' in v): continue
+        if not (k.endswith('_sheet') and ('tip' in v or k in SEA)): continue
+        if k in SEA: v['ppm0'] = v['ppm'] # what the game's sizes for creatures were made for
         for a in ('py', 'ppm'): v[a] *= K
-        for a in ('fr', 'tip'): v[a] = [[round(x * K, 3) for x in q] for q in v[a]]
+        for a in [a for a in ('fr', 'tip') if a in v]: v[a] = [[round(x * K, 3) for x in q] for q in v[a]]
     json.dump(S, open(OUT + 'data/sheets.json', 'w'))

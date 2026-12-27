@@ -310,7 +310,8 @@ func film() -> void:
 		var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
 		for t in Game.s.team: if int(t.col) == row and not Game.in_team(hero): t.id = hero
 	if hero == "rin": for i in Game.s.team.size(): if Game.s.team[i].id == "toma": Game.s.team[i].id = "rin"
-	var run := Game.story_run("1-7")
+	var beast := not Db.heroes.has(hero) and hero != "kuro"
+	var run := Game.story_run("1-7" if not beast else Db.stages.filter(func(x): return x.foes.any(func(k): return k[0] == hero))[-1].id)
 	if OS.get_environment("FOE") != "": run.fights = [{"foes": [[hero, 1, 1, "", 13], ["daigo", 0, 0, "", 13], ["rin", 0, 2, "", 13]], "lv": 13}] # the other side casts it
 	await Nav.go("battle/battle", {"run": run, "seed": 5, "demo": true})
 	var b: Control = Nav.screen
@@ -318,7 +319,7 @@ func film() -> void:
 	b.ui.visible = true
 	RenderingServer.render_loop_enabled = true
 	if hero == "kuro": b._add_view(Game.combat(Game.story_run("1-6").fights[0], {}, 1).start_cards.filter(func(c): return c.id == "kuro").map(func(c): c.idx = b.views.size(); return c)[0])
-	var src: UnitView = b.views.filter(func(v): return v.u.id == hero and v.u.side == (1 if OS.get_environment("FOE") != "" else 0))[0]
+	var src: UnitView = b.views.filter(func(v): return v.u.id == hero and v.u.side == (1 if beast or OS.get_environment("FOE") != "" else 0))[0]
 	var foes: Array = b.views.filter(func(v): return v.u.side != src.u.side).map(func(v): return v.u.idx)
 	print("film ready")
 	for id in OS.get_environment("MOVES").split(","):
@@ -1137,4 +1138,89 @@ func show_skill() -> void:
 		await w(0.45)
 	await w(0.5)
 	print("BOT KEEP ", first, " ", Engine.get_process_frames())
+	get_tree().quit()
+
+## Chapter 2 and the ledger. STAGE=a town, map, chart, quests; b the whole way through an errand and the scrolls.
+func quests() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(11)
+	for x in Db.chapter(1).stages: Game.s.cleared[x.id] = 3
+	Game.s.scrolls = [8, 12, 1]
+	if OS.get_environment("STAGE") == "a":
+		await Nav.go("ui/town")
+		await w(0.8)
+		await shot("q01_town")
+		check("a reward waits", Quests.ready(Quests.current()))
+		await press("Quests")
+		await w(0.4)
+		await shot("q02_ledger")
+		for i in 4: await press("Take Reward")
+		check("chapter 1 is settled", Quests.claimed(Quests.by_id("m1_4")) and Quests.current().id == "m2_1")
+		await shot("q03_next")
+		for k in ["Errands", "Lessons", "Today", "This Week"]:
+			await press(k)
+			await shot("q04_" + k.replace(" ", ""))
+		await press("Story")
+		await press("Low Water")
+		await press("Show Me")
+		await w(0.6)
+		check("leads to the stage", Nav.screen.sel == "2-1")
+		await shot("q05_map2")
+		await press("All Bells")
+		await w(0.9)
+		await shot("q06_chart")
+		await press("bell 3")
+		await press("bell 1")
+		await w(0.4)
+		check("chapter 1 opens", Nav.screen.ch == 1)
+		await shot("q07_map1")
+		await Nav.go("ui/map", {"ch": 2})
+		await w(0.4)
+		await press("tracker")
+		await w(0.3)
+		check("the strip opens the ledger", Nav.screen.id == "m2_1")
+	else:
+		var lv := int(Game.s.heroes.toma.lv)
+		await Nav.go("ui/fighter", {"id": "toma"})
+		await w(0.4)
+		await press("EXP Scrolls")
+		await shot("q10_scrolls")
+		await press("Read 10")
+		check("scrolls raise a level", int(Game.s.heroes.toma.lv) > lv and int(Game.s.scrolls[0]) == 0)
+		await press("Close")
+		await shot("q11_fighter")
+		for x in Db.chapter(2).stages.slice(0, 9): Game.s.cleared[x.id] = 3
+		grow(24)
+		for h in Game.s.heroes: Game.best_gear(h)
+		await Nav.go("ui/quests", {"id": "s2_1"})
+		await w(0.4)
+		await shot("q12_errand")
+		await press("Begin")
+		await w(1.2)
+		await shot("q13_talk")
+		await skip_talk()
+		await w(1.0)
+		await press("Skip")
+		while not Game.s.side.has("s2_1") and not over(): await w(0.2)
+		await w(1.5)
+		await skip_talk()
+		await until_result()
+		await shot("q14_won")
+		check("the errand is done", Game.s.side.has("s2_1"))
+		await press("Continue")
+		await w(0.5)
+		await press("Take Reward")
+		check("and paid", Quests.claimed(Quests.by_id("s2_1")))
+		await Nav.go("ui/quests", {"id": "s2_3"})
+		await press("Prepare")
+		await w(0.4)
+		await shot("q15_prepare")
+		await Nav.go("battle/battle", {"run": Game.story_run("2-9"), "seed": 5})
+		await w(1.2)
+		await skip_talk()
+		await w(0.6)
+		check("the river fights too", Nav.screen.views.any(func(v): return v.u.id == "ryusen" and v.u.side == 0))
+		await shot("q16_guest")
 	get_tree().quit()

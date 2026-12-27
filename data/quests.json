@@ -1,0 +1,1177 @@
+{
+ "scrolls": [
+  {
+   "name": "Plain Scroll",
+   "exp": 150
+  },
+  {
+   "name": "Silk Scroll",
+   "exp": 600
+  },
+  {
+   "name": "Gilded Scroll",
+   "exp": 2500
+  }
+ ],
+ "list": [
+  {
+   "id": "m1_1",
+   "kind": "main",
+   "name": "A Blank Page",
+   "text": "Names are vanishing from the ledger. Follow the road out of town and find out what is taking them.",
+   "need": {
+    "clear": "1-2"
+   },
+   "reward": {
+    "exp": 80,
+    "coins": 300,
+    "scrolls": [
+     2,
+     0,
+     0
+    ]
+   },
+   "ch": 1,
+   "who": "suzune"
+  },
+  {
+   "id": "m1_2",
+   "kind": "main",
+   "name": "The Road by Lantern",
+   "text": "The sound of a cracked bell comes from the forest. Clear a way through to Lantern Road.",
+   "need": {
+    "clear": "1-5"
+   },
+   "reward": {
+    "exp": 250,
+    "coins": 600,
+    "scrolls": [
+     3,
+     0,
+     0
+    ]
+   },
+   "ch": 1,
+   "who": "daigo"
+  },
+  {
+   "id": "m1_3",
+   "kind": "main",
+   "name": "Someone Who Remembers",
+   "text": "A man in white stands on the road, and he knows every name the Hush has taken. Get past him.",
+   "need": {
+    "clear": "1-6"
+   },
+   "reward": {
+    "exp": 300,
+    "coins": 700,
+    "scrolls": [
+     0,
+     1,
+     0
+    ]
+   },
+   "ch": 1,
+   "who": "suzune"
+  },
+  {
+   "id": "m1_4",
+   "kind": "main",
+   "name": "Ring It",
+   "text": "Climb the burnt stair and answer the bell of Kanedera.",
+   "need": {
+    "clear": "1-8"
+   },
+   "reward": {
+    "exp": 600,
+    "coins": 1500,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 10
+   },
+   "ch": 1,
+   "who": "toma"
+  },
+  {
+   "id": "m2_1",
+   "kind": "main",
+   "name": "Low Water",
+   "text": "The next bell lies under the bay. Meet the ferryman while the tide is out.",
+   "need": {
+    "clear": "2-1"
+   },
+   "reward": {
+    "exp": 350,
+    "coins": 800,
+    "scrolls": [
+     2,
+     1,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "minato"
+  },
+  {
+   "id": "m2_2",
+   "kind": "main",
+   "name": "What the Nets Bring Up",
+   "text": "The drowned are fishing for names. See what they do with them.",
+   "need": {
+    "clear": "2-3"
+   },
+   "reward": {
+    "exp": 500,
+    "coins": 1000,
+    "scrolls": [
+     0,
+     1,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "suzune"
+  },
+  {
+   "id": "m2_3",
+   "kind": "main",
+   "name": "Two Hundred and Twelve",
+   "text": "Find whoever is counting out loud in the drowned market.",
+   "need": {
+    "clear": "2-5"
+   },
+   "reward": {
+    "exp": 700,
+    "coins": 1200,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "mayu"
+  },
+  {
+   "id": "m2_4",
+   "kind": "main",
+   "name": "An Oar for the Crew",
+   "text": "Every stage out here brings you Minato's shards. Collect 25 and ask him to join.",
+   "need": {
+    "hero": "minato"
+   },
+   "go": {
+    "page": "recruit",
+    "id": "minato"
+   },
+   "reward": {
+    "exp": 500,
+    "coins": 1000,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "minato"
+  },
+  {
+   "id": "m2_5",
+   "kind": "main",
+   "name": "A Familiar Hand",
+   "text": "Something is nailed to the notice board of Minasoko. Read it.",
+   "need": {
+    "clear": "2-7"
+   },
+   "reward": {
+    "exp": 800,
+    "coins": 1400,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "shiori"
+  },
+  {
+   "id": "m2_6",
+   "kind": "main",
+   "name": "Deep Enough to Stand",
+   "text": "The shell stair is no place for beginners. Bring six fighters to level 15.",
+   "need": {
+    "levels": [
+     15,
+     6
+    ]
+   },
+   "go": {
+    "page": "fighter"
+   },
+   "reward": {
+    "exp": 900,
+    "coins": 1500,
+    "scrolls": [
+     0,
+     3,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "daigo"
+  },
+  {
+   "id": "m2_7",
+   "kind": "main",
+   "name": "Held Breath",
+   "text": "Go down the stair with the river at your side.",
+   "need": {
+    "clear": "2-9"
+   },
+   "reward": {
+    "exp": 1000,
+    "coins": 1600,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "ch": 2,
+   "who": "shiho"
+  },
+  {
+   "id": "m2_8",
+   "kind": "main",
+   "name": "Knock Softly",
+   "text": "Answer the Tide Bell, and leave a door open for those who want one.",
+   "need": {
+    "clear": "2-10"
+   },
+   "reward": {
+    "exp": 1600,
+    "coins": 3000,
+    "scrolls": [
+     0,
+     0,
+     1
+    ],
+    "gold": 300,
+    "dust": 20
+   },
+   "ch": 2,
+   "who": "toma"
+  },
+  {
+   "id": "s2_1",
+   "kind": "side",
+   "ch": 2,
+   "who": "daigo",
+   "name": "A Door on the Beach",
+   "text": "There is a single door standing on the sand, with no house around it. Daigo refuses to leave it.",
+   "after": "2-2",
+   "need": {
+    "side": "s2_1"
+   },
+   "fight": {
+    "bg": "flats",
+    "lv": 14,
+    "foes": [
+     [
+      "hauler",
+      0,
+      1
+     ],
+     [
+      "hushling",
+      0,
+      0
+     ],
+     [
+      "hushling",
+      0,
+      2
+     ],
+     [
+      "lure",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "toma",
+      "It's a door, Daigo. It isn't attached to anything."
+     ],
+     [
+      "daigo",
+      "Somebody carried it here. While the water was rising. They could have carried anything, and they carried this."
+     ],
+     [
+      "toma",
+      "So what do we do?"
+     ],
+     [
+      "daigo",
+      "We guard it. For one hour. Somebody should have."
+     ]
+    ],
+    "post": [
+     [
+      "daigo",
+      "There are marks on the frame. A child's height. One for each birthday, up to seven."
+     ],
+     [
+      "toma",
+      "Daigo..."
+     ],
+     [
+      "daigo",
+      "It is a good door. I am taking it home."
+     ]
+    ],
+    "tip": "Hold on: this fight is about lasting, not speed.",
+    "par": 9
+   },
+   "reward": {
+    "exp": 500,
+    "coins": 900,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 8
+   }
+  },
+  {
+   "id": "s2_2",
+   "kind": "side",
+   "ch": 2,
+   "who": "akane",
+   "name": "Salt in the Bronze",
+   "text": "Akane wants to know what sixty years of sea water does to a bell. The bell has opinions.",
+   "after": "2-4",
+   "need": {
+    "side": "s2_2"
+   },
+   "fight": {
+    "bg": "market",
+    "lv": 16,
+    "foes": [
+     [
+      "shell",
+      0,
+      0
+     ],
+     [
+      "shell",
+      0,
+      2
+     ],
+     [
+      "chanter",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "akane",
+      "Listen to that crack. Hear it? That's not age. That's a bad pour, same as ours."
+     ],
+     [
+      "toma",
+      "Two bells with the same mistake?"
+     ],
+     [
+      "akane",
+      "Nobody makes the same mistake twice in bronze unless they mean to. Hold the crab off, I want a closer look!"
+     ]
+    ],
+    "post": [
+     [
+      "akane",
+      "Same alloy. Same hand. Whoever cast the bell of Kanedera cast this one too, and cracked both of them on purpose."
+     ],
+     [
+      "toma",
+      "Why would you make a bell and then break it?"
+     ],
+     [
+      "akane",
+      "No idea. But when I meet them, I'm going to shout."
+     ]
+    ],
+    "tip": "Two walls at once. Bring something that hits spirit, not steel.",
+    "par": 9
+   },
+   "reward": {
+    "exp": 600,
+    "coins": 1000,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 8,
+    "shards": [
+     "mayu",
+     5
+    ]
+   }
+  },
+  {
+   "id": "s2_3",
+   "kind": "side",
+   "ch": 2,
+   "who": "minato",
+   "name": "The Teacher's Boat",
+   "text": "Minato has found a small boat, tied with a knot only two people know.",
+   "after": "2-5",
+   "need": {
+    "side": "s2_3"
+   },
+   "fight": {
+    "bg": "flats",
+    "lv": 17,
+    "foes": [
+     [
+      "eel",
+      0,
+      0
+     ],
+     [
+      "hauler",
+      0,
+      1
+     ],
+     [
+      "eel",
+      0,
+      2
+     ],
+     [
+      "singer",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "minato",
+      "That knot. Twice under, once over, and then you swear at it. I tie it that way. I thought I had made it up."
+     ],
+     [
+      "suzune",
+      "Somebody taught you."
+     ],
+     [
+      "minato",
+      "Somebody taught me. And her boat is still here, waiting to be told where to go."
+     ]
+    ],
+    "post": [
+     [
+      "minato",
+      "There is a cushion on the bench, cut small. For a nine-year-old who could not see over the side."
+     ],
+     [
+      "suzune",
+      "Will you keep the boat?"
+     ],
+     [
+      "minato",
+      "I will row it. That is better than keeping."
+     ]
+    ],
+    "tip": "Bring Minato. His sweep covers a whole row of eels.",
+    "par": 9
+   },
+   "reward": {
+    "exp": 650,
+    "coins": 1000,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 8,
+    "shards": [
+     "mayu",
+     5
+    ]
+   }
+  },
+  {
+   "id": "s2_4",
+   "kind": "side",
+   "ch": 2,
+   "who": "shiori",
+   "name": "A Page in My Own Hand",
+   "text": "Shiori has gone back to the notice board alone. That is never a good sign.",
+   "after": "2-7",
+   "need": {
+    "side": "s2_4"
+   },
+   "fight": {
+    "bg": "market",
+    "lv": 18,
+    "foes": [
+     [
+      "lure",
+      1,
+      0
+     ],
+     [
+      "blade",
+      0,
+      1
+     ],
+     [
+      "lure",
+      1,
+      2
+     ],
+     [
+      "singer",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "shiori",
+      "I compared the strokes. Pressure, slant, the wretched R. It is mine. I have never been here, and it is mine."
+     ],
+     [
+      "toma",
+      "Are you frightened?"
+     ],
+     [
+      "shiori",
+      "I am taking notes. It is the same thing with better posture."
+     ],
+     [
+      "shiori",
+      "There is a second page under the first. Something very much does not want me to read it."
+     ]
+    ],
+    "post": [
+     [
+      "shiori",
+      "\"If you are reading this, you have started again. Do not trust the archive. Trust the loud one.\""
+     ],
+     [
+      "toma",
+      "Who's the loud one?"
+     ],
+     [
+      "shiori",
+      "I am going to let you think about that."
+     ]
+    ],
+    "tip": "Lures again. Try to end them in the same round so you are only blinded once.",
+    "par": 9
+   },
+   "reward": {
+    "exp": 700,
+    "coins": 1100,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 10,
+    "shards": [
+     "mayu",
+     5
+    ]
+   }
+  },
+  {
+   "id": "s2_5",
+   "kind": "side",
+   "ch": 2,
+   "who": "mayu",
+   "name": "Write It on the Wall",
+   "text": "Ink washes off. Mayu has a new plan, and it needs a hammer.",
+   "after": "2-8",
+   "need": {
+    "side": "s2_5"
+   },
+   "fight": {
+    "bg": "market",
+    "lv": 19,
+    "foes": [
+     [
+      "shell",
+      0,
+      1
+     ],
+     [
+      "hauler",
+      1,
+      0
+     ],
+     [
+      "hauler",
+      1,
+      2
+     ],
+     [
+      "singer",
+      2,
+      0
+     ],
+     [
+      "singer",
+      2,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "mayu",
+      "If I carve them, they can't wash off! I've got as far as \"A\"."
+     ],
+     [
+      "akane",
+      "That's my good chisel."
+     ],
+     [
+      "mayu",
+      "It's a very good chisel! Could you all keep those people busy for about two hundred names?"
+     ]
+    ],
+    "post": [
+     [
+      "mayu",
+      "Two hundred and twelve. All of them. Look, Toma. They fit on one wall. Isn't that a strange size for a whole town?"
+     ],
+     [
+      "toma",
+      "It looks big to me."
+     ],
+     [
+      "mayu",
+      "Yes. That's what I meant."
+     ]
+    ],
+    "tip": "Two singers heal each other. Pick one and stay on her.",
+    "par": 9
+   },
+   "reward": {
+    "exp": 750,
+    "coins": 1200,
+    "scrolls": [
+     0,
+     3,
+     0
+    ],
+    "dust": 10,
+    "shards": [
+     "shiho",
+     10
+    ]
+   }
+  },
+  {
+   "id": "s2_6",
+   "kind": "side",
+   "ch": 2,
+   "who": "shiho",
+   "name": "One Breath",
+   "text": "Shiho has seen something shine below the bell, deeper than anybody has ever dived.",
+   "after": "2-9",
+   "need": {
+    "side": "s2_6"
+   },
+   "fight": {
+    "bg": "shrine",
+    "lv": 20,
+    "foes": [
+     [
+      "eel",
+      0,
+      0
+     ],
+     [
+      "eel",
+      0,
+      2
+     ],
+     [
+      "lure",
+      1,
+      1
+     ],
+     [
+      "shell",
+      0,
+      1
+     ],
+     [
+      "singer",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "shiho",
+      "It's down there. I can get to it in one breath, if nobody bites me."
+     ],
+     [
+      "daigo",
+      "How long is one breath?"
+     ],
+     [
+      "shiho",
+      "About as long as one good fight. Go!"
+     ]
+    ],
+    "post": [
+     [
+      "shiho",
+      "Got it! It's a clapper. The tongue of a bell. But the Tide Bell still has its own..."
+     ],
+     [
+      "suzune",
+      "Then this belongs to another one. It has a kite scratched on the side."
+     ],
+     [
+      "shiho",
+      "Somebody hid it here. Where nobody would ever look, or remember to."
+     ]
+    ],
+    "tip": "A full enemy line. Shiho dives past the front, so let her.",
+    "par": 9
+   },
+   "reward": {
+    "exp": 900,
+    "coins": 1500,
+    "scrolls": [
+     0,
+     3,
+     0
+    ],
+    "dust": 12
+   }
+  },
+  {
+   "id": "t_1",
+   "kind": "training",
+   "name": "First Lesson",
+   "text": "Raise any skill to level 2. Skills are upgraded with coins on a fighter's page.",
+   "need": {
+    "skill": 2
+   },
+   "go": {
+    "page": "fighter"
+   },
+   "reward": {
+    "coins": 200,
+    "scrolls": [
+     2,
+     0,
+     0
+    ]
+   },
+   "who": "suzune"
+  },
+  {
+   "id": "t_2",
+   "kind": "training",
+   "name": "Six Strong",
+   "text": "Fill all six places in the formation.",
+   "need": {
+    "team": 6
+   },
+   "go": {
+    "page": "team"
+   },
+   "reward": {
+    "coins": 300,
+    "scrolls": [
+     3,
+     0,
+     0
+    ]
+   },
+   "who": "daigo"
+  },
+  {
+   "id": "t_3",
+   "kind": "training",
+   "name": "Dressed for It",
+   "text": "Give one fighter all six pieces of equipment.",
+   "need": {
+    "worn": 6
+   },
+   "go": {
+    "page": "fighter"
+   },
+   "reward": {
+    "coins": 400,
+    "scrolls": [
+     1,
+     1,
+     0
+    ]
+   },
+   "who": "akane"
+  },
+  {
+   "id": "t_4",
+   "kind": "training",
+   "name": "Hammer and Tongs",
+   "text": "Enhance any piece of equipment to +3.",
+   "need": {
+    "up": 3
+   },
+   "go": {
+    "page": "fighter"
+   },
+   "reward": {
+    "coins": 500,
+    "scrolls": [
+     0,
+     1,
+     0
+    ]
+   },
+   "who": "akane"
+  },
+  {
+   "id": "t_5",
+   "kind": "training",
+   "name": "Down Below",
+   "text": "Clear two different dungeons.",
+   "need": {
+    "dungeons": 2
+   },
+   "go": {
+    "page": "trials"
+   },
+   "reward": {
+    "coins": 600,
+    "scrolls": [
+     0,
+     1,
+     0
+    ]
+   },
+   "who": "rin"
+  },
+  {
+   "id": "t_6",
+   "kind": "training",
+   "name": "Something Old Answers",
+   "text": "Raise a spirit blade to level 3. It learns from the battles you win.",
+   "need": {
+    "blade": 3
+   },
+   "go": {
+    "page": "blades"
+   },
+   "reward": {
+    "coins": 600,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "who": "shiori"
+  },
+  {
+   "id": "t_7",
+   "kind": "training",
+   "name": "Practice Makes Loud",
+   "text": "Raise any skill to level 5.",
+   "need": {
+    "skill": 5
+   },
+   "go": {
+    "page": "fighter"
+   },
+   "reward": {
+    "coins": 800,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "who": "toma"
+  },
+  {
+   "id": "t_8",
+   "kind": "training",
+   "name": "The First Star",
+   "text": "Raise any fighter to one star with Star Dust.",
+   "need": {
+    "star": 1
+   },
+   "go": {
+    "page": "fighter"
+   },
+   "reward": {
+    "coins": 800,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "who": "suzune"
+  },
+  {
+   "id": "t_9",
+   "kind": "training",
+   "name": "Ten Flights Up",
+   "text": "Reach floor 10 of the Trial Tower.",
+   "need": {
+    "tower": 10
+   },
+   "go": {
+    "page": "tower"
+   },
+   "reward": {
+    "coins": 1000,
+    "scrolls": [
+     0,
+     2,
+     0
+    ]
+   },
+   "who": "daigo"
+  },
+  {
+   "id": "t_10",
+   "kind": "training",
+   "name": "Hold the Line",
+   "text": "Win 10 fights in a row in Survival.",
+   "need": {
+    "wave": 10
+   },
+   "go": {
+    "page": "trials"
+   },
+   "reward": {
+    "coins": 1200,
+    "scrolls": [
+     0,
+     0,
+     1
+    ]
+   },
+   "who": "rin"
+  },
+  {
+   "id": "x_1",
+   "kind": "mastery",
+   "name": "Every Name on the Road",
+   "text": "Win every battle of Chapter 1 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 1
+   },
+   "go": {
+    "page": "map",
+    "ch": 1
+   },
+   "reward": {
+    "coins": 3000,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 1
+  },
+  {
+   "id": "x_2",
+   "kind": "mastery",
+   "name": "Every Name in the Sea",
+   "text": "Win every battle of Chapter 2 with three stars.",
+   "need": {
+    "stars": 2
+   },
+   "go": {
+    "page": "map",
+    "ch": 2
+   },
+   "reward": {
+    "coins": 5000,
+    "scrolls": [
+     0,
+     0,
+     2
+    ],
+    "gear": 1
+   },
+   "who": "mayu",
+   "ch": 2
+  }
+ ],
+ "daily": [
+  {
+   "id": "d_1",
+   "kind": "daily",
+   "name": "Three Good Fights",
+   "text": "Win 3 battles of any kind.",
+   "need": {
+    "count": [
+     "day",
+     "win",
+     3
+    ]
+   },
+   "go": {
+    "page": "map"
+   },
+   "reward": {
+    "coins": 300,
+    "scrolls": [
+     2,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "d_2",
+   "kind": "daily",
+   "name": "Heat of the Day",
+   "text": "Win a Daily Forge battle.",
+   "need": {
+    "count": [
+     "day",
+     "forge",
+     1
+    ]
+   },
+   "go": {
+    "page": "events",
+    "tab": "forge"
+   },
+   "reward": {
+    "coins": 300,
+    "scrolls": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "d_3",
+   "kind": "daily",
+   "name": "Face the Boss",
+   "text": "Try the Boss of the Day.",
+   "need": {
+    "count": [
+     "day",
+     "boss",
+     1
+    ]
+   },
+   "go": {
+    "page": "events",
+    "tab": "boss"
+   },
+   "reward": {
+    "coins": 300,
+    "scrolls": [
+     0,
+     1,
+     0
+    ]
+   }
+  }
+ ],
+ "weekly": [
+  {
+   "id": "w_1",
+   "kind": "weekly",
+   "name": "Five Floors",
+   "text": "Climb 5 floors of the Trial Tower this week.",
+   "need": {
+    "count": [
+     "week",
+     "tower",
+     5
+    ]
+   },
+   "go": {
+    "page": "tower"
+   },
+   "reward": {
+    "coins": 1200,
+    "scrolls": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "w_2",
+   "kind": "weekly",
+   "name": "Ten in a Row",
+   "text": "Win 10 fights in one Survival run this week.",
+   "need": {
+    "count": [
+     "week",
+     "wave",
+     10
+    ]
+   },
+   "go": {
+    "page": "trials"
+   },
+   "reward": {
+    "coins": 1200,
+    "scrolls": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "w_3",
+   "kind": "weekly",
+   "name": "Guest of the Week",
+   "text": "Win 5 battles of the Featured Week.",
+   "need": {
+    "count": [
+     "week",
+     "featured",
+     5
+    ]
+   },
+   "go": {
+    "page": "events",
+    "tab": "featured"
+   },
+   "reward": {
+    "coins": 1200,
+    "scrolls": [
+     0,
+     0,
+     1
+    ]
+   }
+  }
+ ]
+}

@@ -143,7 +143,9 @@ func _rewards(v: VBoxContainer, run: Dictionary) -> void:
 		w.add_child(UI.item_icon(it, 58))
 		w.add_child(UI.label(Game.item_name(it), 20, UI.item_color(it), false, 6))
 	for k in ["gold", "marks", "dust", "tokens", "shards"]: if int(pay.get(k, 0)) > 0: w.add_child(UI.money(k, int(pay[k]), 25))
-	if run.mode == "story": w.add_child(UI.label("Chapter 1: %d of %d" % [Game.s.cleared.size(), Db.stages.size()], 18, UI.TEXT, false, 6))
+	if run.mode == "story":
+		var ch := Db.chapter(int(Db.stage(run.id).chapter))
+		w.add_child(UI.label("Chapter %d: %d of %d" % [int(ch.id), ch.stages.filter(func(x): return Game.s.cleared.has(x.id)).size(), ch.stages.size()], 18, UI.TEXT, false, 6))
 	if pay.has("climb"): w.add_child(UI.label("Up from rank %d to %d" % pay.climb, 24, UI.GOOD, false, 6))
 	if pay.get("record", false): w.add_child(UI.label("New best!", 22, UI.GOOD, false, 6))
 	v.add_child(w)

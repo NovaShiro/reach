@@ -10,6 +10,7 @@ const CAP := [60, 100, 100]
 const REBIRTH := [{"lv": 60, "coins": 50000}, {"lv": 100, "coins": 200000}]
 const REBORN_POWER := [1.0, 1.15, 1.35]
 const MAX_SKILL := 10
+const START_GOLD := 50000 # what every new game begins with
 const DEFAULT_SETTINGS := {"bright": 0.5, "colour": 0.5, "music": 0.7, "sfx": 0.8, "speed": 1, "auto": true, "shake": true, "cutins": true, "log": false, "tabs": true}
 
 var slot := -1
@@ -19,6 +20,7 @@ func new_game(slot_id: int) -> void:
 	slot = slot_id
 	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "gods_gift": false, "marks": 0, "tower": 0, "week": 0, "week_waves": 0, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
 	Events.ensure()
+	s.gold = START_GOLD
 	add_hero("toma")
 	add_hero("suzune")
 	save()
@@ -452,6 +454,7 @@ func story_run(id: String, elite := false) -> Dictionary:
 	var lv := int(st.lv) + (int(Db.modes.elite.plus) if elite else 0)
 	var f := {"foes": st.foes, "lv": lv}
 	if st.has("objective"): f.objective = st.objective
+	if st.has("guest"): f.guest = st.guest
 	return {"mode": "elite" if elite else "story", "id": id, "name": st.name, "bg": st.bg, "music": st.get("music", "battle"), "lv": lv, "fights": [f], "recover": 0.0, "par": int(st.par) + (3 if elite else 0)}
 
 func dungeon_run(id: String) -> Dictionary:
@@ -543,8 +546,16 @@ func foes(f: Dictionary) -> Array:
 		for k in ["patk", "satk"]: u.stats[k] *= b
 	return out
 
+## Someone from the story who fights beside the team for one battle, on a free place.
+func guest(f: Dictionary) -> Array:
+	if not f.has("guest") or in_team(f.guest.id): return []
+	var row := int(FormationManager.CLASS_ROW[Db.heroes[f.guest.id]["class"]])
+	for r in [row, 1, 2, 0]:
+		for sl in [1, 0, 2]: if at(r, sl) == "": return [CombatManager.make_enemy(Db.heroes, f.guest.id, int(f.guest.lv), "", r, sl)]
+	return []
+
 func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
-	return CombatManager.new().setup({"team": battle_team(), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {}), "blade": Spirits.blade_in_battle(), "pets": Spirits.pets_in_battle()}, Db.combat)
+	return CombatManager.new().setup({"team": battle_team() + guest(f), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {}), "blade": Spirits.blade_in_battle(), "pets": Spirits.pets_in_battle()}, Db.combat)
 
 func mode_unlocked(need: String) -> bool: return s.cleared.has(need)
 
@@ -554,6 +565,7 @@ const GRADE_BONUS := {"S": 1.2, "A": 1.1, "B": 1.0, "C": 0.9, "": 0.0}
 func first_clear(run: Dictionary) -> bool:
 	match run.mode:
 		"story": return not s.cleared.has(run.id)
+		"side": return not s.side.has(run.id)
 		"elite": return not s.elite.has(run.id)
 		"dungeon": return not s.dungeon.has(run.id)
 		"tower": return int(run.id) > int(s.tower)
@@ -619,6 +631,7 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 	Events.after(run, res, r)
 	Contests.after(run, res.get("outcome", "win") == "win", r)
 	Spirits.after(run, r, waves)
+	Quests.after(run, res.get("outcome", "win") == "win", waves, r.first)
 	if run.mode != "training": s.wins = int(s.wins) + 1
 	save()
 	changed.emit()

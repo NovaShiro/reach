@@ -123,7 +123,7 @@ func run() -> CombatManager:
 		if blade and (round_n - 1) % int(blade_info.every) == 0: _blade_turn()
 		for i in order:
 			if finished(): break
-			if units[i].alive(): _turn(units[i])
+			if units[i].alive() and units[i].rest != round_n: _turn(units[i])
 		if not finished() and objective.type == "survive" and round_n >= int(objective.rounds): _end("win", "Held out for %d rounds" % round_n)
 	return self
 

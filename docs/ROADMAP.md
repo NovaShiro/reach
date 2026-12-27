@@ -2,8 +2,8 @@
 - [x] Stage 1 Foundation: project, saves, navigation, art and sound pipeline, tests, signed APK
 - [x] Stage 2 First playable: title, town, story, formation, battle, rewards, Chapter 1 (8 stages, 2 bosses)
 - [x] Automatic combat system: rows, initiative, targeting, effects, passives, bonds, AI, log, ranks
-- [ ] Stage 3 RPG systems: done: equipment and sets, enhancing, elite, dungeons, survival, training, Trial Tower, Arena, Hush Maze, festivals, shops, Gold and events, stars, Formation, spirit blades, companions, reincarnation. To do: outfits, titles, quests, achievements
-- [ ] Stage 4 World: chapters 2-6, new locations, enemies, bosses and fighters
+- [ ] Stage 3 RPG systems: done: equipment and sets, enhancing, elite, dungeons, survival, training, Trial Tower, Arena, Hush Maze, festivals, shops, Gold and events, stars, Formation, spirit blades, companions, reincarnation. To do: outfits, titles, achievements
+- [ ] Stage 4 World: done: chapter 2. To do: chapters 3-7, new locations, enemies, bosses and fighters
 - [ ] Stage 5 Polish: more animation, tutorials, difficulty tuning, performance on real phones
 - [ ] Stage 6 Delivery: store-ready AAB, store key, final checks
 
@@ -43,3 +43,8 @@ Not tried on a real phone, and the sound was measured but never heard by its mak
 ## 0.9.1
 All ten LR big skills rebuilt so that no two start, travel or end alike: a growing sun and supernova, a whirlpool, a dragon ride, a meteor shower, a thunderstorm, healing hands and a petal river, a cage of swords, nine copies, stopped time with a black hole, and a star drawn between bells.
 Not tried on a real phone. The other 50 fighters still share big-skill stagings.
+
+## 0.10.0
+Chapter 2, The Bell Under the Sea: ten stages in three new places, six new enemies with the Drowned Choir as the boss, its own painted map and story. Ryusen fights beside the team in 2-9 as a guest. A chart of all seven bells leads to each chapter; five are still to come and say so. Suzune's ledger (src/core/quests.gd, data/quests.json) holds 12 story goals, 6 errands with their own fights and talks, 10 lessons, 2 mastery goals, and goals for each day and week. A strip in the town and on the map always shows the next goal. EXP scrolls can be read to any fighter. When the team is too weak for a stage the map says where to get stronger. New games begin with 50,000 Gold.
+Tuned by simulation: with the story goals and most errands a team stays level with the enemies; three levels below, the boss is won about one time in three. Not tried on a real phone.
+0.9.2 was a one-off build for the owner of 0.9.1 that also put old saves aside once; that part is not in later versions.

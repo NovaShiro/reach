@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -674,6 +674,7 @@ func _marks() -> void:
 	var items: Array = Db.events.shop.marks
 	ok(not Game.buy_item(items[0]).has("error") and int(Game.s.coins) == c + 2000 and int(Game.s.marks) == 100, "coins for marks")
 	ok(Game.buy_item(items[1]).item != "" and int(Game.s.marks) == 60, "crate holds an item")
+	Game.s.gold = 0
 	ok(Game.buy_item(Db.events.shop.gold[0], "gold").has("error"), "no gold, no sale")
 	ok(not items.any(func(i): return i.has("god") or i.has("shards")), "Bellmarks never buy fighters")
 	ok(Game.for_sale().size() + 6 == 60, "everyone else is for sale, %d" % Game.for_sale().size())
@@ -757,7 +758,8 @@ func _events() -> void:
 	Events.shift = 0
 	Game.new_game(1)
 	var day := func(n := 1): Events.shift += 86400 * n
-	ok(int(Game.s.gold) == 0 and Events.can_claim(), "a new game can claim its first day")
+	ok(int(Game.s.gold) == Game.START_GOLD and Events.can_claim(), "a new game starts with gold and can claim its first day")
+	Game.s.gold = 0
 	ok(Events.claim().gold == 100 and Events.claim().is_empty() and int(Game.s.gold) == 100, "one claim a day")
 	day.call(-3)
 	ok(not Events.can_claim() and int(Game.s.gold) == 100, "turning the clock back gives nothing")
@@ -872,6 +874,58 @@ func _events() -> void:
 	Events.shift = 0
 
 # 17
+func _quests() -> void:
+	Events.shift = 0
+	Game.new_game(1)
+	var kinds := ["clear", "side", "hero", "levels", "skill", "team", "worn", "up", "dungeons", "blade", "star", "tower", "wave", "stars", "count"]
+	var seen := {}
+	for q in Quests.all():
+		ok(not seen.has(q.id) and q.need.keys()[0] in kinds and q.reward.size() > 0, "quest %s is sound" % q.id)
+		seen[q.id] = true
+		var p := Quests.progress(q)
+		ok(p[1] > 0 and p[0] <= p[1] and Quests.goal(q) != "", "quest %s can be counted" % q.id)
+		if q.has("who"): ok(Db.heroes.has(q.who), q.id + " knows who asks")
+		if q.has("go"): ok(ResourceLoader.exists("res://src/ui/%s.gd" % q.go.page), q.id + " leads somewhere")
+		if q.need.has("clear"): ok(not Db.stage(q.need.clear).is_empty(), q.id + " names a stage")
+		if q.has("fight"):
+			for f in q.fight.foes: ok(Db.enemies.has(f[0]) or Db.heroes.has(f[0]), q.id + " has real enemies")
+			for l in q.fight.pre + q.fight.post: ok(FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [q.id, l[0]])
+	for st in Db.stages:
+		for l in st.get("pre", []) + st.get("post", []): ok(FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [st.id, l[0]])
+		var spots := {}
+		for f in st.foes: spots["%s,%s" % [f[1], f[2]]] = 1
+		ok(spots.size() == st.foes.size(), st.id + " gives every enemy a place")
+		ok(FileAccess.file_exists("res://assets/bg/%s.webp.import" % st.bg), st.id + " has a battlefield")
+	var q: Dictionary = Quests.by_id("m1_1")
+	ok(Quests.current().id == "m1_1" and Quests.claim(q).is_empty(), "nothing before it is done")
+	for x in Db.chapter(1).stages: Game.s.cleared[x.id] = 3
+	ok(Quests.ready(q) and not Quests.open(Quests.by_id("m1_2")), "one story goal at a time")
+	var c := int(Game.s.coins)
+	ok(not Quests.claim(q).is_empty() and int(Game.s.coins) == c + int(q.reward.coins) and int(Game.s.scrolls[0]) == int(q.reward.scrolls[0]), "a goal pays")
+	ok(Quests.claim(q).is_empty() and int(Game.s.coins) == c + int(q.reward.coins), "only once")
+	ok(Quests.claim(Quests.by_id("x_1")).items.size() == 1, "mastery gives equipment")
+	var e: Dictionary = Quests.by_id("s2_3")
+	ok(not Quests.open(e) and Quests.side_block(e) != "", "an errand waits for its road and its fighter")
+	Quests.after({"mode": "training"}, true, 0, false)
+	ok(int(Quests.tally("day").get("win", 0)) == 0, "practice does not count")
+	for i in 3: Quests.after({"mode": "story"}, true, 0, false)
+	var d: Dictionary = Quests.by_id("d_1")
+	ok(Quests.ready(d) and not Quests.claim(d).is_empty() and not Quests.ready(d), "today's goal pays once")
+	Events.shift += 86400
+	ok(not Quests.claimed(d) and Quests.progress(d)[0] == 0 and int(Quests.tally("week").get("win", 0)) in [0, 3], "and starts again tomorrow")
+	Events.shift = 0
+	Game.s.scrolls = [0, 0, 5]
+	Game.s.heroes.suzune.lv = Game.cap("suzune")
+	ok(Quests.read_scrolls(2, "suzune", 5) == 0 and int(Game.s.scrolls[2]) == 5, "no scroll is wasted at the highest level")
+	ok(Quests.read_scrolls(2, "toma", 10) == 5 and int(Game.s.heroes.toma.lv) > 5, "five scrolls read")
+	var g := Game.combat(Game.story_run("2-9").fights[0], {}, 3)
+	ok(g.units.any(func(u): return u.id == "ryusen" and u.side == 0), "the guest stands with the team")
+	ok(not Game.s.heroes.has("ryusen"), "but does not stay")
+	var old: Dictionary = Game.s.duplicate(true)
+	for k in Quests.FRESH: old.erase(k)
+	Save.write(1, old)
+	ok(Game.load_game(1) and Game.s.scrolls.size() == 3 and Quests.waiting(), "older saves get the ledger")
+
 func _progress() -> void:
 	Game.new_game(1)
 	var win := {"grade": "S", "stars": 3}
@@ -919,6 +973,9 @@ func _climb(run: Dictionary, sd: int) -> int:
 		for x in r.fighters: carry[x.id] = {"hp": minf(1.0, float(x.hp) + float(run.recover)), "energy": x.energy}
 	return 60
 
+func _pay(q: Dictionary) -> void:
+	for i in 3: Game.s.scrolls[i] = int(Game.s.scrolls[i]) + int(q.reward.scrolls[i])
+
 func _balance() -> void:
 	seed(4)
 	Game.new_game(1)
@@ -930,9 +987,27 @@ func _balance() -> void:
 		for h in Game.s.heroes: keep[h] = Game.s.heroes[h].gear; Game.s.heroes[h].gear = {}
 		var bare := series(run.fights[0], 40, int(st.par))
 		for h in keep: Game.s.heroes[h].gear = keep[h]
+		if OS.has_environment("DUMP"): FileAccess.open("%s/%s.json" % [OS.get_environment("DUMP"), st.id], FileAccess.WRITE).store_string(JSON.stringify(Game.s))
 		print("%s   %3d   %4.1f   %.1f/%d   %3d   %d vs %d   | %3d" % [st.id, bare[0], bare[1], bare[2], Game.s.team.size(), bare[3], int(Game.s.heroes.toma.lv), int(st.lv), geared[0]])
 		Game.finish(run, {"grade": "A", "stars": 3})
 		for h in Game.s.heroes: Game.best_gear(h)
+		# what the ledger gives on the way: story goals and the first lessons, scrolls read to the weakest of the team
+		if st.id == "1-8": for q in Db.quests.list: if q.id in ["t_1", "t_2", "t_3", "t_4", "t_5", "t_6"]: _pay(q)
+		for q in Db.quests.list: if q.kind == "main" and Quests.ready(q): Quests.claim(q)
+		if st.id == "2-4": Game.add_hero("minato")
+		if int(st.chapter) == 2:
+			Game.recommend()
+			for q in Db.quests.list: if q.kind == "side" and Quests.open(q) and not Quests.claimed(q) and Game.in_team(q.who):
+				var sr := Quests.side_run(q)
+				var res := series(sr.fights[0], 20, 9)
+				print("   errand %s with %s: %d%%  lv %d vs %d" % [q.id, q.who, res[0], int(Game.s.heroes.toma.lv), int(sr.lv)])
+				Game.finish(sr, {"grade": "A", "stars": 3, "outcome": "win"})
+				Quests.claim(q)
+		for i in 3:
+			while int(Game.s.scrolls[i]) > 0:
+				var t: Array = Game.s.team.map(func(x): return x.id)
+				t.sort_custom(func(x, y): return int(Game.s.heroes[x].lv) < int(Game.s.heroes[y].lv))
+				if Quests.read_scrolls(i, t[0], 1) == 0: break
 	# Dungeons at the team level where they open and a little later, survival at several levels; best gear on.
 	Game.recommend()
 	var set_lv := func(lv: int): for h in Game.s.heroes: Game.s.heroes[h].lv = lv

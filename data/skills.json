@@ -3936,5 +3936,447 @@
    ]
   },
   "sig": "toll_fire"
+ },
+ "eel_1": {
+  "name": "Glass Bite",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "eel_2": {
+  "name": "Straight Through",
+  "desc": "",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "lane",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "cd": 3
+ },
+ "shell_1": {
+  "name": "Hammer Claw",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true
+ },
+ "shell_2": {
+  "name": "Shrine Crush",
+  "desc": "",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "cd": 3
+ },
+ "shell_3": {
+  "name": "Close the Doors",
+  "desc": "",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.09
+   },
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "lure_1": {
+  "name": "Trailing Sting",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "lure_2": {
+  "name": "False Lantern",
+  "desc": "",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 75
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "hauler_1": {
+  "name": "Oar Swing",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "hauler_2": {
+  "name": "Cast the Net",
+  "desc": "",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "fastest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 2,
+    "chance": 80
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "cd": 3
+ },
+ "singer_1": {
+  "name": "Cold Breath",
+  "desc": "",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false
+ },
+ "singer_2": {
+  "name": "Drowned Lullaby",
+  "desc": "",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.5
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "singer_3": {
+  "name": "The Verse Without Names",
+  "desc": "",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "choir_1": {
+  "name": "Many Hands",
+  "desc": "",
+  "kind": "basic",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false
+ },
+ "choir_2": {
+  "name": "Song of the Forgotten",
+  "desc": "",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 55
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3,
+  "sig": "toll"
+ },
+ "choir_c": {
+  "name": "The Sea Draws Back",
+  "desc": "",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "choir_big": {
+  "name": "High Tide",
+  "desc": "",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice_storm",
+  "sfx": "ice_storm",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
  }
 }

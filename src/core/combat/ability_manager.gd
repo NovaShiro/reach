@@ -18,6 +18,7 @@ static func execute(b: CombatManager, u: Combatant, id: String, forced := []) ->
 	u.energy -= int(a.get("cost", 0))
 	u.used[id] = int(u.used.get(id, 0)) + 1
 	if a.has("cd"): u.cd[id] = int(a.cd) + 1
+	if a.get("ends_turn", false): u.rest = b.round_n
 	b.inflicted.clear()
 	if forced.is_empty() and a.target.side == "enemy" and a.target.shape == "one": list = [PassiveAbilityManager.intercept(b, list[0])]
 	b.emit("skill", {"src": u.idx, "id": id, "targets": list.map(func(t): return t.idx)})

@@ -1,6 +1,6 @@
 // The dark palette of the whole cast, measured on Hagane and Toma, whose colours are right and stay as they are.
 // Cloth sinks to a deep shade of its own colour, gold turns antique, white turns to ash. Eyes and magic light keep their glow.
-{const KEEP=new Set(['hagane','toma','blade']);
+{const KEEP=new Set(['hagane','toma','blade','eel','shell','lure','choir','hauler','singer']);
 const toHsl=x=>{const n=parseInt(x.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1)),h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[h/6,s,l]};
 const hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
 const isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);

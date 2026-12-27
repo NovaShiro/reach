@@ -16,6 +16,7 @@ static func ensure() -> void:
 	Game.s.erase("frog")
 	if int(Game.s.day0) == 0: Game.s.day0 = today()
 	Contests.ensure()
+	Quests.ensure()
 
 static func now() -> int:
 	var t := Time.get_unix_time_from_system() + int(Time.get_time_zone_from_system().bias) * 60 + shift
@@ -187,7 +188,9 @@ static func after(run: Dictionary, res: Dictionary, r: Dictionary) -> void:
 				Game.s.story_day = today()
 				Game.s.story_n = 0
 			var c: Dictionary = data().story_shards
-			if r.first: r.shards = int(c.first)
+			if r.first:
+				r.shards = int(c.first)
+				r["for"] = Db.stage(run.id).get("shard", "") # with that fighter found, they go to whoever is sought
 			elif int(Game.s.story_n) < int(c.a_day):
 				r.shards = int(c.again)
 				Game.s.story_n = int(Game.s.story_n) + 1

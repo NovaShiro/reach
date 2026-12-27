@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "choir_big"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -19,6 +19,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"yumekaze_u": await _masquerade(b, v, at, f, wide)
 		"shijima_u": await _stopped(b, v, at, f, wide)
 		"kanenari_u": await _constellation(b, v, at, f, wide)
+		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
 		x.remove_from_group("veil")
 		var t: Tween = x.create_tween()
@@ -1160,6 +1161,82 @@ static func _constellation(b: Control, v: UnitView, foes: Array, f: Vector2, wid
 	for x in own: b.fx.burst("spark", x.home, Color(1, 0.88, 0.5), 10, 260, 1.1, 0.4, -140, true, 40)
 	soon(b, 0.8, func(): for x in bells + web + [gate]: if is_instance_valid(x): SpiritStrike.fade(x, 0.4))
 	await b.wait(0.42)
+
+# ---- The Drowned Choir: High Tide ----
+## The whole sea. The water draws back under everyone's feet, stands up behind the bell, hangs there for a breath, and comes down over the team.
+static func _high_tide(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := Color("4cc0c4")
+	var d: float = b._dir
+	veil(b, Color("031a24"), 0.62)
+	b.cam(v.home.lerp(f, 0.45) + Vector2(0, -190), 0.94)
+	v.sprite.play("cast", 13.0, false)
+	Sound.sfx("wind")
+	for i in 7: # the shallow water runs away from the team, back to the bell
+		var p := f.lerp(v.home, i / 6.0) + Vector2(0, randf_range(-30, 40))
+		soon(b, i * 0.05, func():
+			var q := light(b.back, "stream", p, Vector2(520, 60), c.darkened(0.5), 0.6, {"solid": 0.4, "white": 0.12, "spread": 0.9})
+			if d > 0: q.rotation = PI)
+	await b.wait(0.45)
+	if b.skipping: return
+	Sound.sfx("roar")
+	var size := Vector2(1500, 720)
+	var waves: Array[ColorRect] = []
+	for k in 2: # one wall behind the fighters, and low foam in front of them
+		var m := Vfx.shade("swell", {"col": c if k == 0 else c.lightened(0.15), "seed": k * 0.37, "solid": 0.92 if k == 0 else 0.5})
+		var q := Vfx.quad(m, size * (1.0 if k == 0 else 0.62))
+		q.pivot_offset = q.size / 2
+		if d > 0: q.scale.x = -1.0
+		(b.back if k == 0 else b.fx).add_child(q)
+		waves.append(q)
+	var set_wave := func(x: float, high: float, curl: float, q: float):
+		for k in 2:
+			if not is_instance_valid(waves[k]): return
+			var m: ShaderMaterial = waves[k].material
+			m.set_shader_parameter("t", q)
+			m.set_shader_parameter("high", high if k == 0 else high * 0.42)
+			m.set_shader_parameter("curl", curl)
+			var s := waves[k].size
+			waves[k].position = Vector2(x - s.x / 2 - d * s.x * 0.26, f.y + (46 if k == 0 else 78) - s.y)
+	var x0 := v.home.x - d * 60
+	var x1 := f.x + d * (wide * 0.5 + 330)
+	var rise := 0.62
+	var hang := 0.2
+	var run := 0.62
+	var all := rise + hang + run
+	var hit := {}
+	b.shake(9)
+	var go: Tween = b.fx.create_tween()
+	go.tween_method(func(q: float):
+		if b.skipping: return
+		var a := smoothstep(0.0, rise, q)
+		var r := clampf((q - rise - hang) / run, 0.0, 1.0)
+		var way := r * r * (1.6 - 0.6 * r)
+		var x := lerpf(x0, x1, way)
+		set_wave.call(x, a * (1.0 - 0.25 * smoothstep(0.75, 1.0, r)), 0.35 * a + 0.65 * smoothstep(rise, rise + hang + 0.2, q), q)
+		for y: UnitView in foes:
+			if hit.has(y) or r <= 0.0 or (x - y.home.x) * d < -60: continue
+			hit[y] = true
+			y.flash()
+			Sound.sfx("water", 0.1, -3.0)
+			lift(y, 130, 0.2, 0.12, 0.26)
+			boom(b, y.chest(), 330, Color("9ae8e4"), 0.55, b.back)
+			b.fx.burst("spark", y.chest(), Color(0.8, 0.97, 1), 16, 760, 0.9, 0.5, 900, true, 60), 0.0, all, all)
+	soon(b, rise + hang * 0.5, func():
+		Sound.sfx("ult")
+		b.cam(f + Vector2(-60 * d, -170), 1.0))
+	soon(b, rise + hang + run * 0.55, func(): b.shake(26))
+	await b.wait(all - 0.1)
+	if b.skipping: return
+	Sound.sfx("land_ice")
+	SpiritStrike.shock(b, f, wide + 260, c, 0.7)
+	for i in 5: # columns of spray where it breaks
+		var p := f + Vector2((i - 2) * wide * 0.2, 14)
+		soon(b, absf(i - 2) * 0.05, func():
+			Vfx.energy(b.back, p, Vector2(240, 470 - absf(i - 2) * 80), Color("3aa8b0"), 0.7, 0.3, 0.9)
+			b.fx.burst("spark", p, Color(0.8, 0.97, 1), 14, 900, 0.9, 0.6, 1100, true, 40))
+	for q in waves: SpiritStrike.fade(q, 0.4, 0.06)
+	await b.wait(0.08)
+
 
 # ---- their ordinary blows ----
 ## One small thing each, laid over the plain effect of the element.

@@ -358,6 +358,275 @@
      ]
     }
    ]
+  },
+  "eel": {
+   "name": "Glass Eel",
+   "tone": "tide",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 910,
+    "patk": 143,
+    "satk": 101,
+    "pdef": 70,
+    "sdef": 74,
+    "spd": 116,
+    "crit": 12,
+    "acc": 5,
+    "eva": 8,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "eel_1",
+    "eel_2"
+   ],
+   "passives": [
+    "slick"
+   ],
+   "weak": [
+    "stone",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "eel_2"
+    }
+   ]
+  },
+  "shell": {
+   "name": "Shell Warden",
+   "tone": "stone",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1560,
+    "patk": 134,
+    "satk": 78,
+    "pdef": 128,
+    "sdef": 96,
+    "spd": 74,
+    "crit": 0,
+    "acc": 5,
+    "eva": 0,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "shell_1",
+    "shell_2",
+    "shell_3"
+   ],
+   "passives": [
+    "shellback"
+   ],
+   "weak": [
+    "dawn",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "shell_3",
+     "if": {
+      "hurt_allies": [
+       1,
+       0.8
+      ]
+     }
+    },
+    {
+     "use": "shell_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ]
+  },
+  "lure": {
+   "name": "Lure",
+   "tone": "dusk",
+   "scale": 0.95,
+   "class": "support",
+   "stats": {
+    "hp": 780,
+    "patk": 78,
+    "satk": 132,
+    "pdef": 58,
+    "sdef": 86,
+    "spd": 104,
+    "crit": 5,
+    "acc": 10,
+    "eva": 5,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "lure_1",
+    "lure_2"
+   ],
+   "passives": [
+    "afterglow"
+   ],
+   "weak": [
+    "dawn",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "lure_2"
+    }
+   ]
+  },
+  "hauler": {
+   "name": "Drowned Hauler",
+   "tone": "tide",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1066,
+    "patk": 146,
+    "satk": 90,
+    "pdef": 86,
+    "sdef": 74,
+    "spd": 100,
+    "crit": 8,
+    "acc": 8,
+    "eva": 3,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "hauler_1",
+    "hauler_2"
+   ],
+   "passives": [
+    "undertow"
+   ],
+   "weak": [
+    "gale",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "hauler_2"
+    }
+   ]
+  },
+  "singer": {
+   "name": "Drowned Singer",
+   "tone": "tide",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 832,
+    "patk": 67,
+    "satk": 130,
+    "pdef": 62,
+    "sdef": 90,
+    "spd": 108,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "singer_1",
+    "singer_2",
+    "singer_3"
+   ],
+   "passives": [
+    "refrain"
+   ],
+   "weak": [
+    "ember",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "singer_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "singer_3"
+    }
+   ]
+  },
+  "choir": {
+   "name": "The Drowned Choir",
+   "tone": "tide",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5000,
+    "patk": 160,
+    "satk": 160,
+    "pdef": 118,
+    "sdef": 118,
+    "spd": 92,
+    "crit": 5,
+    "acc": 12,
+    "eva": 0,
+    "res": 45,
+    "critdmg": 150
+   },
+   "skills": [
+    "choir_1",
+    "choir_2",
+    "choir_c",
+    "choir_big"
+   ],
+   "passives": [
+    "chorus"
+   ],
+   "weak": [
+    "gale",
+    "dawn"
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.45,
+     "text": "New voices rise from the deep",
+     "summon": [
+      [
+       "singer",
+       2,
+       0
+      ],
+      [
+       "singer",
+       2,
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "ai": [
+    {
+     "use": "choir_big"
+    },
+    {
+     "use": "choir_c",
+     "if": {
+      "round_min": 3
+     }
+    },
+    {
+     "use": "choir_2"
+    }
+   ]
   }
  }
 }

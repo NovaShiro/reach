@@ -9,6 +9,7 @@ func _ready() -> void:
 	id = args.get("id", Game.s.team[0].id)
 	open("places/armoury")
 	_fill()
+	if args.has("scrolls"): _scrolls.call_deferred()
 
 func _fill() -> void:
 	if _list: _at = _list.scroll_vertical
@@ -45,6 +46,9 @@ func _fill() -> void:
 		var s := _slot(names[i])
 		s.position = Vector2(174 if i < 3 else 868, 236 + (i % 3) * 122)
 		page.add_child(s)
+	var rd := Kit.button("EXP Scrolls  %d" % Quests.scroll_sum(), Vector2(210, 18), Vector2(190, 46), _scrolls, "gold" if Quests.scroll_sum() > 0 and int(own.lv) < Game.cap(id) else "dark", 19)
+	rd.set_meta("word", "EXP Scrolls")
+	page.add_child(rd)
 	_t(d.name, 265, 612, 600, 42, Color("fff0cc"), HORIZONTAL_ALIGNMENT_CENTER, true)
 	_t(d.title, 265, 664, 600, 20, UI.RARITY[int(d.rarity)].lightened(0.25), HORIZONTAL_ALIGNMENT_CENTER)
 	# the sheet
@@ -102,6 +106,43 @@ func _fill() -> void:
 	low.add_child(Hold.new("Story", "Who they are", d.bio))
 	page.add_child(low)
 	if Game.can_reborn(id): page.add_child(Kit.button(["Reincarnation", "Second life  ·  Reincarnation", "Storm-crowned"][Game.reborn(id)], Vector2(X + 18, 650), Vector2(560, 45), func(): Nav.go("ui/rebirth", {"id": id}), "gold" if Game.rebirth_needs(id) == "" else "dark", 20))
+
+## Three kinds of scroll, read one or ten at a time.
+func _scrolls() -> void:
+	var o := UI.overlay(760)
+	var v: VBoxContainer = o.get_meta("body")
+	var fill := [Callable()]
+	fill[0] = func():
+		for c in v.get_children():
+			v.remove_child(c)
+			c.queue_free()
+		var own: Dictionary = Game.s.heroes[id]
+		var maxed := int(own.lv) >= Game.cap(id)
+		v.add_child(UI.center(UI.label("EXP scrolls for %s" % Db.unit_name(id).get_slice(" ", 0), 30, UI.GOLD, true)))
+		v.add_child(UI.center(UI.label("Level %d%s" % [int(own.lv), ", the highest for now" if maxed else "   EXP %d of %d" % [int(own.exp), Game.exp_need(int(own.lv))]], 21)))
+		for i in 3:
+			var s: Dictionary = Db.quests.scrolls[i]
+			var n := int(Game.s.scrolls[i])
+			var h := UI.hbox(14)
+			h.add_child(UI.rect(Db.tex("places/exp_%d" % i), Vector2(72, 72)))
+			var t := UI.vbox(0)
+			t.size_flags_horizontal = SIZE_EXPAND_FILL
+			t.add_child(UI.label(s.name, 23, UI.GOLD, true))
+			t.add_child(UI.label("%s EXP   You have %d" % [UI.commas(int(s.exp)), n], 18, UI.DIM if n == 0 else UI.TEXT))
+			h.add_child(t)
+			for k in [1, 10]:
+				var b := UI.button("Read %d" % k, func():
+					if n == 0: Nav.toast("Quests give these scrolls.", true); return
+					if maxed: Nav.toast("Already at the highest level for now.", true); return
+					var was := int(own.lv)
+					Quests.read_scrolls(i, id, k)
+					Sound.sfx("level" if int(own.lv) > was else "buff")
+					fill[0].call(), "gold" if n > 0 and not maxed else "dark", 20, Vector2(120, 58))
+				h.add_child(b)
+			v.add_child(h)
+		v.add_child(UI.button("Close", func(): Nav.close(o); _fill(), "dark"))
+	fill[0].call()
+	Nav.open(o)
 
 func _star() -> void:
 	var c := Events.star_cost(id)

@@ -25,6 +25,7 @@ var ai: Array
 var phases: Array
 var weak: Array
 var actions := 1
+var rest := 0 # the round in which it does nothing more, after a move that ends its turn
 var bonds: Array = [] # synergy and formation modifiers fixed at the start
 var max_hp := 1
 var hp := 1

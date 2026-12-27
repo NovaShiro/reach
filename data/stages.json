@@ -382,6 +382,738 @@
      }
     }
    ]
+  },
+  {
+   "id": 2,
+   "name": "The Bell Under the Sea",
+   "map": "places/map2",
+   "stages": [
+    {
+     "id": "2-1",
+     "name": "Low Water",
+     "bg": "flats",
+     "lv": 12,
+     "music": "battle",
+     "foes": [
+      [
+       "eel",
+       0,
+       0
+      ],
+      [
+       "eel",
+       0,
+       2
+      ],
+      [
+       "hushling",
+       0,
+       1
+      ],
+      [
+       "hushling",
+       1,
+       0
+      ],
+      [
+       "hushling",
+       1,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "suzune",
+       "There is a town in the ledger I have never heard of. Minasoko. The page is wet."
+      ],
+      [
+       "minato",
+       "Then your book knows more than the maps do. Minasoko has been under the bay for sixty years."
+      ],
+      [
+       "toma",
+       "You're the ferryman? We need to get out there."
+      ],
+      [
+       "minato",
+       "Tonight the water goes out far enough to see the roofs. It does that twice a year. It is not kind enough to stay out."
+      ],
+      [
+       "minato",
+       "And something has learned to swim in what is left of it. Mind your ankles."
+      ]
+     ],
+     "post": [
+      [
+       "minato",
+       "Eels made of glass. In nine years on this water I never saw one."
+      ],
+      [
+       "toma",
+       "So you'll take us?"
+      ],
+      [
+       "minato",
+       "I will take you. We have not talked about my fee."
+      ]
+     ],
+     "tip": "Glass Eels strike a whole line, front to back. Fighters standing in different lines share less of the pain.",
+     "par": 8,
+     "shard": "minato"
+    },
+    {
+     "id": "2-2",
+     "name": "The Ferryman's Fee",
+     "bg": "flats",
+     "lv": 13,
+     "music": "battle",
+     "foes": [
+      [
+       "hauler",
+       0,
+       1
+      ],
+      [
+       "eel",
+       0,
+       0
+      ],
+      [
+       "eel",
+       0,
+       2
+      ],
+      [
+       "hushling",
+       1,
+       1
+      ]
+     ],
+     "pre": [
+      [
+       "minato",
+       "My fee is one name."
+      ],
+      [
+       "daigo",
+       "Whose?"
+      ],
+      [
+       "minato",
+       "If I could tell you that, I would not be charging it. Somebody taught me to row. I remember the hands. I remember being told off for splashing. Where the face should be, there is only river."
+      ],
+      [
+       "toma",
+       "Then we'll find it. That's a deal."
+      ],
+      [
+       "minato",
+       "You shake hands before you ask how deep it is. I like you. Somebody is walking up the beach, and he is not breathing."
+      ]
+     ],
+     "tip": "A Drowned Hauler nets your fastest fighter and hits harder while the net holds.",
+     "par": 8,
+     "shard": "minato"
+    },
+    {
+     "id": "2-3",
+     "name": "Nets Full of Names",
+     "bg": "flats",
+     "lv": 14,
+     "music": "battle",
+     "foes": [
+      [
+       "hauler",
+       0,
+       0
+      ],
+      [
+       "hauler",
+       0,
+       2
+      ],
+      [
+       "eel",
+       1,
+       1
+      ],
+      [
+       "singer",
+       2,
+       1
+      ]
+     ],
+     "pre": [
+      [
+       "akane",
+       "They're fishing. Dead men, fishing, in the mud."
+      ],
+      [
+       "suzune",
+       "Look at the nets. Those are not fish. They are slips of paper. Names."
+      ],
+      [
+       "shiori",
+       "They are not collecting them. Watch their hands. They pull each one out of the net, and they throw it back."
+      ],
+      [
+       "toma",
+       "Back into the sea? Why would anyone do that?"
+      ],
+      [
+       "hauler",
+       "Please. Let it sink."
+      ]
+     ],
+     "post": [
+      [
+       "suzune",
+       "He said please, Toma."
+      ],
+      [
+       "toma",
+       "The Hush put the words in his mouth."
+      ],
+      [
+       "suzune",
+       "The Hush has never once said please."
+      ]
+     ],
+     "tip": "The Drowned Singer in the back keeps the Haulers on their feet. Reach her first if you can.",
+     "par": 8,
+     "shard": "minato"
+    },
+    {
+     "id": "2-4",
+     "name": "Stalls Below the Tide",
+     "bg": "market",
+     "lv": 14,
+     "music": "battle",
+     "foes": [
+      [
+       "hauler",
+       0,
+       1
+      ],
+      [
+       "eel",
+       0,
+       0
+      ],
+      [
+       "eel",
+       0,
+       2
+      ],
+      [
+       "lure",
+       2,
+       0
+      ],
+      [
+       "lure",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "suzune",
+       "Stay inside the sound of my bell and you will have air. Do not wander off to look at things."
+      ],
+      [
+       "toma",
+       "The lanterns are still burning. Under water."
+      ],
+      [
+       "akane",
+       "The stalls are still open, too. Prices and everything. One comb. One spoon. One lullaby, second hand."
+      ],
+      [
+       "minato",
+       "Those moving lights further on are not lanterns."
+      ],
+      [
+       "toma",
+       "You sure?"
+      ],
+      [
+       "minato",
+       "Lanterns do not turn round to look at you."
+      ]
+     ],
+     "tip": "Lures blind your front row, and blind whoever puts one out. Fighters with good accuracy suffer least.",
+     "par": 8,
+     "shard": "minato"
+    },
+    {
+     "id": "2-5",
+     "name": "The Well Keeper's Count",
+     "bg": "market",
+     "lv": 16,
+     "music": "boss",
+     "elite": true,
+     "foes": [
+      [
+       "shell",
+       0,
+       1,
+       "elite"
+      ],
+      [
+       "hauler",
+       1,
+       0
+      ],
+      [
+       "hauler",
+       1,
+       2
+      ],
+      [
+       "singer",
+       2,
+       0
+      ],
+      [
+       "lure",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "mayu",
+       "Two hundred and eleven. Two hundred and twelve. Oh! You're dry. Nobody here is dry."
+      ],
+      [
+       "toma",
+       "Who are you?"
+      ],
+      [
+       "mayu",
+       "Mayu. I keep the well up in your town. I leaned in to fetch a name that was floating there, and, well. It goes further down than I thought."
+      ],
+      [
+       "shiori",
+       "What are you counting?"
+      ],
+      [
+       "mayu",
+       "Everybody who lived here. I write them on my arm, and when I wake up they've been washed off. Two hundred and twelve. I have done it nine times."
+      ],
+      [
+       "daigo",
+       "Behind you. That is not a shrine. It has legs."
+      ]
+     ],
+     "post": [
+      [
+       "mayu",
+       "You broke its shell! No, don't be sorry, it grows them back."
+      ],
+      [
+       "mayu",
+       "Two hundred and twelve people lived here, and every one of them signed the same paper. I don't know what it said. I only ever see the signatures."
+      ]
+     ],
+     "tip": "The Shell Warden shrugs off blades. Spiritual attacks, or anything that empties its Resolve bar, open it up.",
+     "par": 11,
+     "shard": "minato"
+    },
+    {
+     "id": "2-6",
+     "name": "Glass Eels",
+     "bg": "market",
+     "lv": 16,
+     "music": "battle",
+     "foes": [
+      [
+       "eel",
+       0,
+       0,
+       "elite"
+      ],
+      [
+       "eel",
+       0,
+       1
+      ],
+      [
+       "eel",
+       0,
+       2,
+       "elite"
+      ],
+      [
+       "hauler",
+       1,
+       1
+      ],
+      [
+       "singer",
+       2,
+       1
+      ]
+     ],
+     "pre": [
+      [
+       "shiho",
+       "Don't... move. They... only see... things that move."
+      ],
+      [
+       "toma",
+       "How long have you been holding your breath?"
+      ],
+      [
+       "shiho",
+       "Since... Tuesday."
+      ],
+      [
+       "suzune",
+       "You can breathe here. The bell is ringing."
+      ],
+      [
+       "shiho",
+       "Oh. That's much better. Shiho. I dive for sunken bells. Yours is at the bottom of the shell stair, and it's in a terrible mood."
+      ]
+     ],
+     "tip": "Three eels at once hit very fast. A shield or a group heal before their second turn helps a lot.",
+     "par": 8,
+     "shard": "mayu"
+    },
+    {
+     "id": "2-7",
+     "name": "Lights Under Water",
+     "bg": "market",
+     "lv": 17,
+     "music": "battle",
+     "foes": [
+      [
+       "shell",
+       0,
+       0
+      ],
+      [
+       "shell",
+       0,
+       2
+      ],
+      [
+       "hauler",
+       1,
+       1
+      ],
+      [
+       "lure",
+       2,
+       0
+      ],
+      [
+       "lure",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "shiori",
+       "The paper everyone signed. It is nailed up here, on the notice board."
+      ],
+      [
+       "suzune",
+       "\"We, the people of Minasoko, ask to be forgotten. The sea took the children first. We do not want to remember it, and we do not want to be remembered by it.\""
+      ],
+      [
+       "toma",
+       "They asked? They asked the Hush to take their names?"
+      ],
+      [
+       "akane",
+       "There's a note at the bottom, in a different ink. \"Do not ring this bell. They have suffered enough.\""
+      ],
+      [
+       "shiori",
+       "..."
+      ],
+      [
+       "daigo",
+       "Shiori? You have stopped blinking."
+      ],
+      [
+       "shiori",
+       "That is my handwriting."
+      ]
+     ],
+     "post": [
+      [
+       "shiori",
+       "The ink is sixty years old. I am twenty-three."
+      ],
+      [
+       "toma",
+       "So somebody copied it."
+      ],
+      [
+       "shiori",
+       "Nobody can copy how I write the letter R. I have tried to stop doing it for years."
+      ]
+     ],
+     "tip": "Break the Shell Warden's guard first, then the Lures behind it have nowhere to hide.",
+     "par": 9,
+     "shard": "mayu"
+    },
+    {
+     "id": "2-8",
+     "name": "The Shell Stair",
+     "bg": "shrine",
+     "lv": 19,
+     "music": "boss",
+     "foes": [
+      [
+       "blade",
+       0,
+       0,
+       "elite"
+      ],
+      [
+       "shell",
+       0,
+       1
+      ],
+      [
+       "blade",
+       0,
+       2,
+       "elite"
+      ],
+      [
+       "singer",
+       2,
+       0
+      ],
+      [
+       "chanter",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "kuro",
+       "You read the notice. Good. Then you can go home."
+      ],
+      [
+       "toma",
+       "You knew about this."
+      ],
+      [
+       "kuro",
+       "I carry two hundred and twelve of them. Every night they thank me for not waking them. You want to take that away, so that your book looks tidy."
+      ],
+      [
+       "toma",
+       "I don't know what I want. I haven't even met them yet."
+      ],
+      [
+       "kuro",
+       "Nobody ever has. That is what they asked for."
+      ],
+      [
+       "suzune",
+       "Kuro, wait. Who asks you what you want?"
+      ],
+      [
+       "kuro",
+       "...Hold the stair. Do not hurt the priestess."
+      ]
+     ],
+     "post": [
+      [
+       "minato",
+       "He left his guards and none of his anger. Did you notice?"
+      ],
+      [
+       "suzune",
+       "I noticed he didn't answer."
+      ]
+     ],
+     "tip": "Kuro's guards fight in two halves: blades that leap to your Support row, and a wall that keeps you from theirs.",
+     "par": 9,
+     "shard": "shiho"
+    },
+    {
+     "id": "2-9",
+     "name": "Held Breath",
+     "bg": "shrine",
+     "lv": 20,
+     "music": "boss",
+     "foes": [
+      [
+       "shell",
+       0,
+       0,
+       "elite"
+      ],
+      [
+       "shell",
+       0,
+       2,
+       "elite"
+      ],
+      [
+       "hauler",
+       1,
+       0
+      ],
+      [
+       "hauler",
+       1,
+       2
+      ],
+      [
+       "singer",
+       2,
+       1
+      ],
+      [
+       "lure",
+       2,
+       0
+      ]
+     ],
+     "pre": [
+      [
+       "shiho",
+       "Something big is coming down the current. Bigger than the bell."
+      ],
+      [
+       "ryusen",
+       "Be easy. I am only the river."
+      ],
+      [
+       "minato",
+       "Ryusen. My teacher used to pour you a cup every new year."
+      ],
+      [
+       "ryusen",
+       "She did. It was terrible wine. I carry every river to the sea, little ferryman, and whatever they drop on the way, I have had to listen to. This place has been holding its breath for sixty years. It is very loud."
+      ],
+      [
+       "toma",
+       "Will you help us ring it?"
+      ],
+      [
+       "ryusen",
+       "I will hold back the water. What you say to them is yours to choose. Choose slowly. I am old, and even I can only hold the sea for so long."
+      ]
+     ],
+     "post": [
+      [
+       "ryusen",
+       "Here I must stop. A river does not go into the bell. It only goes past."
+      ],
+      [
+       "ryusen",
+       "Ferryman. \"She.\" You asked about hands, and I gave you a word. Now you owe me a cup."
+      ]
+     ],
+     "tip": "Ryusen fights beside you in this battle. Behind his shield, take the Haulers down first.",
+     "par": 9,
+     "shard": "shiho",
+     "guest": {
+      "id": "ryusen",
+      "lv": 20
+     }
+    },
+    {
+     "id": "2-10",
+     "name": "The Tide Bell",
+     "bg": "shrine",
+     "lv": 20,
+     "music": "boss",
+     "boss": true,
+     "foes": [
+      [
+       "choir",
+       1,
+       1,
+       "boss"
+      ],
+      [
+       "singer",
+       2,
+       0
+      ],
+      [
+       "singer",
+       2,
+       2
+      ]
+     ],
+     "pre": [
+      [
+       "singer",
+       "Do not wake us. Do not wake us. Do not wake us."
+      ],
+      [
+       "toma",
+       "Is that... are they all in there?"
+      ],
+      [
+       "mayu",
+       "Two hundred and twelve voices, and not one of them is singing its own name."
+      ],
+      [
+       "suzune",
+       "If we break it, they all come back at once. The children, the water, everything. If we leave it, the Hush keeps them, and it is getting hungry."
+      ],
+      [
+       "toma",
+       "Then we don't break it and we don't leave it. We knock."
+      ],
+      [
+       "toma",
+       "Hey! You can put it down for a while. You don't have to throw it away. On my note, everyone. Softly!"
+      ]
+     ],
+     "post": [
+      [
+       "suzune",
+       "The ledger is filling in. Slowly. They are coming back one at a time, and only the ones who want to."
+      ],
+      [
+       "mayu",
+       "One hundred and ninety... and twenty-two who would rather stay on the bottom. I'll write \"asleep\" beside those. Not \"forgotten\"."
+      ],
+      [
+       "minato",
+       "Nagisa. Her name was Nagisa. She taught me to row, and she hated splashing. ...Consider the fare paid."
+      ],
+      [
+       "kuro",
+       "You left them a door. I only ever thought of a wall."
+      ],
+      [
+       "toma",
+       "Then walk through it. Come with us."
+      ],
+      [
+       "kuro",
+       "...Look up, swordsman. In Kazamine, on the cliffs, they are flying kites this morning. There has been no wind there for a hundred days."
+      ],
+      [
+       "shiori",
+       "Two bells answered. Five still silent. And one of them, it seems, knows me."
+      ]
+     ],
+     "tip": "While a Drowned Singer stands, the bell heals and is hard to hurt. End both singers, then break its Resolve before the tide comes in.",
+     "par": 12,
+     "objective": {
+      "type": "leader"
+     }
+    }
+   ]
   }
  ]
 }
