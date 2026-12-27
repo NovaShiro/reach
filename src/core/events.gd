@@ -230,9 +230,7 @@ static func swap(it: Dictionary) -> String:
 
 ## Hands over whatever an offer holds. Returns the item's name when it held equipment.
 static func team_best() -> int:
-	var lv := 1
-	for h in Game.s.heroes.values(): lv = maxi(lv, int(h.lv))
-	return lv
+	return Game.top_lv()
 
 static func receive(it: Dictionary) -> String:
 	var got := ""

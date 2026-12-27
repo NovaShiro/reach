@@ -2,7 +2,7 @@
 // the weapon, x towards its edge. A = the painters of arms.js (cloth leaves of fans, streamers), k.fx: r rank, m emblem, g light.
 import * as T from 'three';
 const V=(x,y,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2,PI=Math.PI,S=Math.sin,C=Math.cos;
-export function smith(g,k,H,A){const{put,glow,mem,tube,taper,loft,leaf,metalM,cv2,ctex}=H,{mix,GL,r,M,gold,grip,cloth9}=A;
+export function smith(g,k,H,A){const{put,glow,mem,tube,taper,loft,leaf,metalM,cv2,ctex}=H,{mix,GL,M,gold,grip,cloth9}=A,r=k.plain?0:A.r;
  const goldM=metalM(gold),goldE=mem('smge'+gold,()=>{const m=metalM(gold).clone(),[q,h]=cv2(1024,256);h.fillStyle='#fff';h.fillRect(0,0,1024,256);h.strokeStyle='rgba(78,30,14,.55)';h.lineWidth=5;for(const y of[26,230]){h.beginPath();h.moveTo(0,y);h.lineTo(1024,y);h.stroke()}for(let i=0;i<8;i++){const x=i*128+64,d=i%2?1:-1;h.beginPath();for(let j=0;j<=24;j++){const a=j/24*7,R=44*(1-j/29);h.lineTo(x+d*C(a)*R,128+S(a)*R*1.5)}h.stroke()}m.map=ctex(q);return m}),goldD=metalM(mix(gold,'#1a0a10',.42)),goldL=metalM(mix(gold,'#fff4d8',.35));
  // steel: a dark sky, a hard bright horizon, a cool bounce
  const steelC=(n,a,b,c)=>mem('smst'+n+a+b+GL,()=>{const[q,h]=cv2(256,256),f=h.createLinearGradient(50,0,200,256);for(const[t,x]of[[0,b],[.24,a],[.30,c],[.37,'#ffffff'],[.41,b],[.60,a],[.63,mix(a,'#05040c',.55)],[.86,mix(a,'#05040c',.35)],[.90,mix(b,GL,.25)],[1,b]])f.addColorStop(t,x);h.fillStyle=f;h.fillRect(0,0,256,256);return ctex(q)}),
@@ -66,7 +66,7 @@ export function smith(g,k,H,A){const{put,glow,mem,tube,taper,loft,leaf,metalM,cv
   put(g,new T.CylinderGeometry(.0335,.036,.050,22).scale(1,1,.42).translate(0,y0+.018,0),goldE,.002);put(g,new T.CylinderGeometry(.0345,.0345,.006,22).scale(1,1,.46).translate(0,y0+.046,0),goldL,.001);
   const lobes=/petal|lotus/.test(M)?6:/flame|sun|phoenix/.test(M)?8:4,R=.064+.004*r,rim=(a,m=1)=>V(C(a)*R*m*(1+.09*C(lobes*a)),.094,S(a)*R*m*.86*(1+.09*C(lobes*a)));put(g,loft([[.10,.0072],[.98,.0072],[.98,-.0072],[.10,-.0072]].map(([m,y])=>[...Array(48)].map((_,i)=>rim(i/48*TAU,m).add(V(0,y,0))))),lac(mix(cloth9,'#0a050c',.55)),.0024);put(g,taper([...Array(49)].map((_,i)=>rim(i/48*TAU)),()=>.0078,8,1),goldM,.0016);
   for(const e of[1,-1]){for(let i=0;i<lobes;i++){const a=i/lobes*TAU,p=rim(a,.62);put(g,leaf(rim(a,.36).add(V(0,e*.0085,0)),V(C(a),0,S(a)*.86).normalize(),R*.52,R*.13,V(0,e,0),{keel:.5,n:5}),goldL,.0009);if(e>0&&i%2===0)glow(g,new T.SphereGeometry(.0052,10,8).translate(...rim(a+PI/lobes,.72).add(V(0,.0100,0)).toArray()),GL)}}
-  if(k.lux||r>=4)for(const e of[1,-1])wingcurl(e,.05,.094,.115);
+  if(!k.plain&&(k.lux||r>=4))for(const e of[1,-1])wingcurl(e,.05,.094,.115);
   lathe([[.0200,-.012],[.0255,-.009],[.0255,.009],[.0200,.012]],.074);bind(-.262,.062,.0182);lathe([[.019,.018],[.0262,.012],[.0262,-.008],[.0225,-.020],[.012,-.030],[.0,-.032]],-.272);petals(-.268,.017,6,.034,.0095,.12,goldL);tassel(0,-.300,.19,.045);return[[cx(.3),y0+.3*Lb],[cx(1),y0+Lb]]}
  if(k.t==='great'){const Lb=1.17,y0=.16;blade([[.085,y0],[.100,y0+.25],[.108,y0+.6],[.112,y0+.86],[.100,y0+.98],[.040,y0+1.09],[-.050,y0+Lb]],[[-.075,y0],[-.080,y0+.25],[-.078,y0+.6],[-.072,y0+.86],[-.066,y0+.98],[-.060,y0+1.08],[-.052,y0+Lb+.001]],.0185,{n:34,bv:.24,rd:.70,core:[.05,.88],cw:.0052,iw:.0034,wr:.08});
   // blades breaking out of the back

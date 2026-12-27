@@ -47,6 +47,8 @@ ST.forge.vic=mk({hy:-.04,sp:[-.08,-.30,0],ch:[-.05,-.10,0],ne:[-.05,0,0],he:[-.1
 // Toma: low and coiled, blade forward, ready to spring.
 ST.bell=vary(ST.sword,{idle:{hy:-.11,rot:{spine:[.14,-.34,0],chest:[.05,-.14,0],neck:[-.08,.20,0],head:[-.06,.22,0]},v:{lu:[.26,-1,.62],ll:[.05,-1,-.30],ru:[-.36,-1,-.30],rl:[-.16,-1,-.62],w:[.02,.60,.80]}}});
 // Two blades: one low and drawn back, one held forward as a guard.
+// two swords held low before the waist, points forward and a little outward
+ST.wings=vary(ST.sword,{idle:{hy:-.07,rot:{spine:[.05,-.10,0],chest:[.02,-.04,0],head:[-.10,-.06,0]},v:{lu:[.26,-1,.46],ll:[.04,-1,-.24],ru:[-.34,-1,-.22],rl:[-.16,-1,-.50],ra:[-.52,-1,-.16],rf:[-.16,-1,.46],w:[-.30,-.24,.92],la:[.60,-1,.02],lf:[.20,-.92,.56],wl:[.40,-.20,.88]},two:0,wface:[0,-1,0]}});
 ST.twin=vary(ST.sword,{idle:{hy:-.09,rot:{spine:[.12,-.30,0],head:[-.04,.26,0]},v:{lu:[.22,-1,.56],ru:[-.32,-1,-.28],rl:[-.14,-1,-.60],ra:[-.78,-.86,-.10],rf:[-.42,-.42,.72],w:[-.80,-.30,.52],la:[.42,-.82,.52],lf:[-.10,.10,1],wl:[.16,.86,.46]},two:0}});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});

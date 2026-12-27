@@ -730,12 +730,15 @@ func _reborn() -> void:
 	Game.s.coins = 1000000
 	var hp: int = Game.stats("toma").hp
 	ok(Game.look("toma") == "toma" and Game.rebirth("toma") == "" and int(Game.s.coins) == 950000 and Game.look("toma") == "toma_2", "second life, new look")
-	ok(absf(float(Game.stats("toma").hp) / hp - 1.15) < 0.01, "15% stronger")
+	ok(int(Game.s.heroes.toma.lv) == 1 and int(Game.s.heroes.toma.exp) == 0 and Events.team_best() == 60, "a new life starts at level 1, the finds do not fall back")
+	Game.s.heroes.toma.lv = 60
+	ok(absf(float(Game.stats("toma").hp) / hp - 1.15) < 0.01, "15% stronger at the same level")
 	ok(Game.rebirth("toma") != "", "not again before level 100")
 	for i in 4000: Game.gain_exp("toma", 5000)
 	ok(int(Game.s.heroes.toma.lv) == 100, "the second life goes to 100")
 	ok(not Game.battle_team().any(func(c): return c.storm), "no lightning yet")
 	ok(Game.rebirth("toma") == "" and Game.look("toma") == "toma_3" and int(Game.s.coins) == 750000 and Game.rebirth("toma") != "", "last form")
+	ok(int(Game.s.heroes.toma.lv) == 1, "and level 1 again")
 	ok(Game.battle_team().all(func(c): return c.storm), "and lightning around the whole team")
 	Game.save()
 	Game.load_game(1)

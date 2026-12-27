@@ -67,9 +67,7 @@ func set_setting(k: String, v: Variant) -> void:
 # ---- heroes ----
 ## The level at which someone new would join today.
 func join_lv() -> int:
-	var lv := 1
-	for h in s.heroes.values(): lv = clampi(int(h.lv) - 1, lv, CAP[0])
-	return lv
+	return clampi(top_lv() - 1, 1, CAP[0])
 
 func add_hero(id: String) -> bool:
 	if s.heroes.has(id): return false
@@ -207,11 +205,21 @@ func rebirth_needs(id: String) -> String:
 	if int(s.coins) < int(REBIRTH[n].coins): return "Not enough coins. It takes %s." % UI.commas(int(REBIRTH[n].coins))
 	return ""
 
+## The highest level anyone ever had. Equipment that is bought and fighters who join go by it.
+func top_lv() -> int:
+	var lv := int(s.get("top_lv", 1))
+	for h in s.heroes.values(): lv = maxi(lv, int(h.lv))
+	return lv
+
+## A new life begins at level 1. Skills, stars and equipment stay.
 func rebirth(id: String) -> String:
 	var why := rebirth_needs(id)
 	if why != "": return why
 	s.coins = int(s.coins) - int(REBIRTH[reborn(id)].coins)
+	s.top_lv = top_lv() # what is found and who joins does not fall back with him
 	s.heroes[id].reborn = reborn(id) + 1
+	s.heroes[id].lv = 1
+	s.heroes[id].exp = 0
 	save()
 	changed.emit()
 	return ""
