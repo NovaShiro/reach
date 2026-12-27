@@ -86,8 +86,9 @@ func grow(lv: int) -> void:
 func check(what: String, good: bool) -> void: print("ok   " if good else "FAIL ", what)
 func menus() -> void:
 	wipe()
-	Save.erase(0)
 	await w(1.0)
+	await Nav.go("ui/title") # drawn again, now that old saves are gone
+	await w(0.5)
 	await press("New Game")
 	await press("Start")
 	await w(0.7)
@@ -1224,3 +1225,152 @@ func quests() -> void:
 		check("the river fights too", Nav.screen.views.any(func(v): return v.u.id == "ryusen" and v.u.side == 0))
 		await shot("q16_guest")
 	get_tree().quit()
+
+## Info pages: opened by the picture, never buying by themselves, and buying still works from both places.
+func info() -> void:
+	wipe()
+	Game.new_game(0)
+	grow(20)
+	Game.s.gold = 90000
+	Game.s.tokens = 900
+	Game.s.marks = 900
+	Game.s.fest_coins = 900
+	if OS.get_environment("STAGE") == "b": _info_b(); return
+	if OS.get_environment("STAGE") == "c": _info_c(); return
+	await Nav.go("ui/market")
+	for i in 80:
+		if Events.offers().any(func(o): return o.has("god")) and Events.offers().any(func(o): return o.has("pet")) and Events.offers().any(func(o): return o.has("set")): break
+		Events.market().extra = int(Events.market().extra) + 1
+	Nav.screen.fill()
+	await w(0.5)
+	await shot("i_market")
+	var stock := Events.offers()
+	for i in stock.size():
+		var gold := int(Game.s.gold)
+		await tap(Nav.screen.body.get_node("card%d/icon" % i).get_global_rect().get_center())
+		await w(0.4)
+		check("info of %s, nothing bought" % stock[i].name, Nav.overlays.size() == 1 and Nav.overlays.back() is Preview and int(Game.s.gold) == gold)
+		if i < 5 or i > 7: await shot("i_card%d" % i)
+		await press("close", Nav.overlays.back())
+		check("closed", Nav.overlays.is_empty())
+	# buying from the info page
+	for i in [0, 1, 2, stock.size() - 1]:
+		var gold := int(Game.s.gold)
+		await tap(Nav.screen.body.get_node("card%d/icon" % i).get_global_rect().get_center())
+		await w(0.4)
+		await press("buy now", Nav.overlays.back())
+		check("asks first", int(Game.s.gold) == gold and Nav.overlays.size() == 1)
+		await press("Pay", Nav.overlays.back())
+		check("bought %s from its page" % stock[i].name, int(Game.s.gold) == gold - int(stock[i].price))
+	check("fighter arrived", not stock[0].has("god") or Game.s.heroes.has(stock[0].god))
+	# buying from the card
+	var g2 := int(Game.s.gold)
+	await tap(Nav.screen.body.get_node("card4").get_global_rect().get_center() + Vector2(40, 0))
+	await w(0.4)
+	await press("Pay", Nav.overlays.back())
+	check("bought %s from its card" % stock[4].name, int(Game.s.gold) == g2 - int(stock[4].price))
+	await tap(Nav.screen.body.get_node("card0/icon").get_global_rect().get_center())
+	await w(0.4)
+	check("sold goods have no buy button", find("buy now", Nav.overlays.back()) == null and Nav.overlays.back() is Preview)
+	await shot("i_sold")
+	await press("close", Nav.overlays.back())
+	await press("May visit")
+	await shot("i_guest")
+	await press("close", Nav.overlays.back())
+	await press("Point Shelf")
+	await shot("i_shelf")
+	Game.s.market.points = 9999
+	await tap(Nav.screen.body.get_node("card0/icon").get_global_rect().get_center())
+	await w(0.4)
+	await press("buy now", Nav.overlays.back())
+	await press("Take", Nav.overlays.back())
+	check("points spent", int(Events.market().points) == 9999 - int(Db.events.market.points[0].points))
+	print("BOT DONE")
+
+func _look(word: String, pic: String) -> void:
+	await press(word)
+	check(pic + " opens", not Nav.overlays.is_empty() and Nav.overlays.back() is Preview)
+	await shot("i_" + pic)
+
+func _shut() -> void: await press("close", Nav.overlays.back())
+
+func _info_b() -> void:
+	await Nav.go("ui/events", {"tab": "boss"})
+	await w(0.5)
+	await shot("i_bosspage")
+	await _look("look boss", "boss")
+	await _shut()
+	await _look("Boss Info", "boss2")
+	await _shut()
+	await _look("info " + str(Db.events.boss.swap[0].name), "swap")
+	var had := int(Game.s.tokens)
+	await press("buy now", Nav.overlays.back())
+	check("swapped from its page", int(Game.s.tokens) == had - int(Db.events.boss.swap[0].tokens))
+	await tap(find("swap 1").get_global_rect().get_center() + Vector2(0, 40))
+	await w(0.5)
+	check("swapped from its card", int(Game.s.tokens) == had - int(Db.events.boss.swap[0].tokens) - int(Db.events.boss.swap[1].tokens))
+	await Nav.go("ui/events", {"tab": "forge"})
+	await w(0.5)
+	await shot("i_forgepage")
+	await _look("look 0", "forge")
+	await press("foe 1", Nav.overlays.back())
+	check("next enemy", Nav.overlays.back().at == 1)
+	await _shut()
+	await _look("info Forged piece", "piece")
+	await _shut()
+	await Nav.go("ui/events", {"tab": "featured"})
+	await w(0.5)
+	await _look("look star", "star")
+	await _shut()
+	await _look("look 1", "featured")
+	await _shut()
+	print("BOT DONE")
+
+func _info_c() -> void:
+	for i in 40:
+		if not Contests.festival().is_empty(): break
+		Events.shift += 86400
+	await Nav.go("ui/events", {"tab": "fest"})
+	await w(0.5)
+	await _look("info " + str(Db.festivals.shop[4].name), "fest")
+	var had := int(Game.s.fest_coins)
+	await press("buy now", Nav.overlays.back())
+	check("bought at the festival", int(Game.s.fest_coins) == had - int(Db.festivals.shop[4].price))
+	await Nav.go("ui/shop")
+	await w(0.5)
+	await _look("info Smith's crate", "shop")
+	had = int(Game.s.marks)
+	await press("buy now", Nav.overlays.back())
+	await press("Pay", Nav.overlays.back())
+	check("bought at the shop", int(Game.s.marks) == had - 40)
+	await Nav.go("ui/map", {"stage": "1-8"})
+	await w(0.5)
+	await shot("i_map")
+	await _look("look 0", "mapfoe")
+	await _shut()
+	await Nav.go("ui/tower")
+	await w(0.5)
+	await _look("look 0", "tower")
+	await _shut()
+	await Nav.go("ui/arena")
+	await w(0.5)
+	await press("leader 200")
+	check("team opens", not Nav.overlays.is_empty())
+	await shot("i_arenateam")
+	await _look("look 1", "arena")
+	await _shut()
+	await Nav.go("ui/team", {"run": Game.story_run("2-7", false)})
+	await w(0.5)
+	print("BOT DONE")
+
+## The enemies of an errand can be looked at from the ledger.
+func errand() -> void:
+	wipe()
+	Game.new_game(0)
+	grow(20)
+	var q: Dictionary = Quests.all().filter(func(x): return x.has("fight") and Quests.open(x))[0]
+	await Nav.go("ui/quests", {"id": q.id, "tab": q.kind})
+	await w(0.5)
+	await _look("look 0", "errand")
+	await _shut()
+	print("BOT DONE")

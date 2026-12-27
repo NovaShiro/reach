@@ -53,7 +53,7 @@ func fill() -> void:
 	_t("Floor %d" % at, 1006, 102, 330, 44, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_LEFT, true)
 	_t("Enemies Lv %d" % int(run.lv), 1290, 116, 270, 21, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
 	Kit.fitted(_t(fl.name + (", Keeper of this floor" if fl.boss else ""), 1006, 164, 556, 22, Color("ff9a6a") if fl.boss else Color("e8dcd0")), 550)
-	var field := UI.mini_field(fl.foes, 84)
+	var field := UI.mini_field(run.fights[0].foes, 84, true, run.fights[0])
 	field.position = Vector2(1138, 206)
 	page.add_child(field)
 	var y := 508.0

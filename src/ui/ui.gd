@@ -332,7 +332,8 @@ static func item_text(it: Dictionary) -> String:
 	return ", ".join(parts + t.keys().map(func(k): return "%s +%s" % [STAT_NAME[k], stat_text(k, t[k])]))
 
 ## Small picture of a formation. list entries: [id, row, slot, rank]. Enemies face left, so their front is on the left.
-static func mini_field(list: Array, cell: float, foe := true) -> Control:
+## Given the fight itself, every enemy opens its info page.
+static func mini_field(list: Array, cell: float, foe := true, fight := {}) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(cell * 3 + 36, cell * 3 + 34)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -353,7 +354,9 @@ static func mini_field(list: Array, cell: float, foe := true) -> Control:
 				n.size = Vector2(cell, cell)
 				n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			else:
-				n = card(here[0][0], cell)
+				n = card(here[0][0], cell, "", Preview.foes.bind(fight, list.find(here[0])) if not fight.is_empty() else Callable())
+				n.set_meta("word", "look %d" % list.find(here[0]))
+				if not fight.is_empty(): n.add_child(Preview.Badge.new(cell))
 				if here[0].size() > 3 and str(here[0][3]) != "": n.self_modulate = Color(2, 1.4, 0.5)
 			n.position = Vector2(x, sl * (cell + 4))
 			c.add_child(n)

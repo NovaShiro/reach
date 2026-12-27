@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the description of every hero skill and passive from its rules, so text and behaviour cannot disagree.
+"""Writes the description of every skill, and of every hero passive, from its rules, so text and behaviour cannot disagree.
 Run after changing data/skills.json:  python3 tools/describe_skills.py"""
 import json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
-S = json.load(open('skills.json')); P = json.load(open('passives.json')); H = json.load(open('heroes.json')); ST = json.load(open('statuses.json'))
+S = json.load(open('skills.json')); P = json.load(open('passives.json')); H = json.load(open('heroes.json')); E = json.load(open('enemies.json'))['list']; ST = json.load(open('statuses.json'))
 ROW = ['Vanguard', 'Assault', 'Support']
 PICK = {'nearest': 'the nearest enemy', 'weakest': 'the weakest enemy', 'lowest_pct': 'the most wounded enemy', 'strongest': 'the strongest enemy', 'fastest': 'the fastest enemy', 'support': 'an enemy support fighter', 'rear': 'the rearmost enemy'}
 def names(l): return ' or '.join(ST[s]['name'] for s in l)
@@ -52,6 +52,7 @@ def describe(a):
         elif d == 'dispel': s = f"Strips {e['count']} helpful effect{'s' if e['count'] > 1 else ''} from {w}"
         elif d == 'energy': s = f"{'Gives' if e['amount'] > 0 else 'Drains'} {abs(e['amount'])} Resonance {'to' if e['amount'] > 0 else 'from'} {w}"
         elif d == 'interrupt': s = 'Interrupts a charging attack'
+        elif d == 'remove': continue # the end of its own warning
         elif d == 'revive': s = f"Brings back a fallen ally with {round(e['pct'])}% health"
         else: raise SystemExit('No words for ' + d)
         out.append(s)
@@ -98,5 +99,7 @@ if __name__ == '__main__':
     json.dump(P, open('passives.json', 'w'), ensure_ascii=False, indent=1)
     for h in H.values():
         for k in h['skills']: S[k]['desc'] = describe(S[k])
+    for h in E.values():
+        for k in h['skills']: S[k]['desc'] = 'Gathers strength. Its strongest attack follows next.' if any(e.get('id') == 'charge' and e['do'] == 'status' for e in S[k]['effects']) else describe(S[k])
     json.dump(S, open('skills.json', 'w'), ensure_ascii=False, indent=1)
     print(max((len(S[k]['desc']), k) for h in H.values() for k in h['skills']))

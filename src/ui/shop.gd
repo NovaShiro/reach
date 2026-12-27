@@ -29,7 +29,7 @@ func fill() -> void:
 			box.mouse_filter = MOUSE_FILTER_IGNORE
 			box.size = Vector2(176, 286)
 			b.add_child(box)
-			var show := Kit.slot(2, "gear/lantern_robe", "", 104) if it.has("gear") else Kit.goods(it, 104)
+			var show := Preview.icon(it, 104, {"price": it.price, "money": with, "cb": _buy.bind(it, with)}, Kit.slot(2, "gear/lantern_robe", "", 104) if it.has("gear") else null)
 			show.position = Vector2(36, 12)
 			b.add_child(show)
 			b.add_child(Kit.fitted(Kit.text(it.name, Vector2(8, 120), Vector2(160, 28), 21, UI.GOLD, HORIZONTAL_ALIGNMENT_CENTER), 156))

@@ -48,3 +48,11 @@ Not tried on a real phone. The other 50 fighters still share big-skill stagings.
 Chapter 2, The Bell Under the Sea: ten stages in three new places, six new enemies with the Drowned Choir as the boss, its own painted map and story. Ryusen fights beside the team in 2-9 as a guest. A chart of all seven bells leads to each chapter; five are still to come and say so. Suzune's ledger (src/core/quests.gd, data/quests.json) holds 12 story goals, 6 errands with their own fights and talks, 10 lessons, 2 mastery goals, and goals for each day and week. A strip in the town and on the map always shows the next goal. EXP scrolls can be read to any fighter. When the team is too weak for a stage the map says where to get stronger. New games begin with 50,000 Gold.
 Tuned by simulation: with the story goals and most errands a team stays level with the enemies; three levels below, the boss is won about one time in three. Not tried on a real phone.
 0.9.2 was a one-off build for the owner of 0.9.1 that also put old saves aside once; that part is not in later versions.
+
+## 0.10.1
+
+- Info pages. Pressing the picture of a fighter, shards, companion, equipment or item opens a page with its picture, numbers, skills and what it is for. Works in the Black Market (cards, curtain and Point Shelf), the shop, the boss token shelf, the Daily Forge, Featured Week and the Festival stall. Where something is for sale the page has a Buy button; the rest of each card still buys as before.
+- Enemies can be looked at before a fight: Boss of the Day, map stages, tower floors, errands, Daily Forge, Featured Week, Rivals in the arena and the enemy formation on the team page. The numbers are the ones they will have in that fight.
+- Every enemy skill now has a description, written from its rules.
+- An LR fighter bought in the market stays on the shelf marked as sold; before, another one took the place at once.
+Not tried on a real phone.

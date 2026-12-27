@@ -3398,7 +3398,7 @@
  },
  "claw": {
   "name": "Claw",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3420,7 +3420,7 @@
  },
  "wail": {
   "name": "Forgetful Wail",
-  "desc": "",
+  "desc": "Deals 70% spiritual damage to the enemy front row. 60% chance of Attack Down for 2 turns.",
   "kind": "skill",
   "category": "debuff",
   "target": {
@@ -3449,7 +3449,7 @@
  },
  "cinder": {
   "name": "Cinder Touch",
-  "desc": "",
+  "desc": "Deals 85% spiritual damage to the weakest enemy. 40% chance of Burn for 2 turns.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3477,7 +3477,7 @@
  },
  "flare": {
   "name": "Flare Up",
-  "desc": "",
+  "desc": "Deals 90% spiritual damage to an enemy row. 60% chance of Burn for 2 turns.",
   "kind": "skill",
   "category": "row",
   "target": {
@@ -3507,7 +3507,7 @@
  },
  "hymn": {
   "name": "Hollow Hymn",
-  "desc": "",
+  "desc": "Heals the most wounded ally for 180% spiritual attack.",
   "kind": "skill",
   "category": "heal",
   "target": {
@@ -3529,7 +3529,7 @@
  },
  "hush": {
   "name": "Hush Now",
-  "desc": "",
+  "desc": "Deals 60% spiritual damage to the fastest enemy. 70% chance of Silenced for 2 turns.",
   "kind": "skill",
   "category": "control",
   "target": {
@@ -3559,7 +3559,7 @@
  },
  "mote": {
   "name": "Pale Mote",
-  "desc": "",
+  "desc": "Deals 75% spiritual damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3581,7 +3581,7 @@
  },
  "slam": {
   "name": "Slam",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3603,7 +3603,7 @@
  },
  "quake": {
   "name": "Quake",
-  "desc": "",
+  "desc": "Deals 85% physical damage to the enemy front row. 60% chance of Slow for 2 turns.",
   "kind": "skill",
   "category": "row",
   "target": {
@@ -3632,7 +3632,7 @@
  },
  "stoneskin": {
   "name": "Stone Skin",
-  "desc": "",
+  "desc": "Shields all allies for 10% of own health. Gives Taunt to self for 2 turns.",
   "kind": "skill",
   "category": "defence",
   "target": {
@@ -3661,7 +3661,7 @@
  },
  "ash_cut": {
   "name": "Ash Cut",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3683,7 +3683,7 @@
  },
  "ambush": {
   "name": "Ambush",
-  "desc": "",
+  "desc": "Deals 130% physical damage to an enemy support fighter. 50% chance of Rooted for 1 turn.",
   "kind": "skill",
   "category": "piercing",
   "target": {
@@ -3713,7 +3713,7 @@
  },
  "kuro_1": {
   "name": "Silent Draw",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy. 50% chance of Bleed for 2 turns.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3741,7 +3741,7 @@
  },
  "kuro_2": {
   "name": "Name Severed",
-  "desc": "",
+  "desc": "Deals 160% physical damage to the most wounded enemy.",
   "kind": "skill",
   "category": "piercing",
   "target": {
@@ -3766,7 +3766,7 @@
  },
  "kuro_3": {
   "name": "Moonless Guard",
-  "desc": "",
+  "desc": "Gives Counter to self for 2 turns. Gives Defence Up for 2 turns.",
   "kind": "skill",
   "category": "defence",
   "target": {
@@ -3796,7 +3796,7 @@
  },
  "kuro_4": {
   "name": "Eight Hundred Names",
-  "desc": "",
+  "desc": "Deals 120% spiritual damage to an enemy row. 50% chance of Silenced for 1 turn.",
   "kind": "skill",
   "category": "row",
   "target": {
@@ -3830,7 +3830,7 @@
  },
  "gong_1": {
   "name": "Iron Grasp",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3852,7 +3852,7 @@
  },
  "gong_2": {
   "name": "Hollow Ring",
-  "desc": "",
+  "desc": "Deals 60% spiritual damage to all enemies. 60% chance of Defence Down for 2 turns.",
   "kind": "skill",
   "category": "multi",
   "target": {
@@ -3882,7 +3882,7 @@
  },
  "gong_c": {
   "name": "Drawing Breath",
-  "desc": "",
+  "desc": "Gathers strength. Its strongest attack follows next.",
   "kind": "skill",
   "category": "special",
   "target": {
@@ -3906,7 +3906,7 @@
  },
  "gong_big": {
   "name": "The Last Toll",
-  "desc": "",
+  "desc": "Deals 210% spiritual damage to all enemies.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -3939,7 +3939,7 @@
  },
  "eel_1": {
   "name": "Glass Bite",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy. 35% chance of Bleed for 2 turns.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -3967,7 +3967,7 @@
  },
  "eel_2": {
   "name": "Straight Through",
-  "desc": "",
+  "desc": "Deals 105% physical damage to a whole line of enemies, front to back. 60% chance of Slow for 2 turns.",
   "kind": "skill",
   "category": "piercing",
   "target": {
@@ -3997,7 +3997,7 @@
  },
  "shell_1": {
   "name": "Hammer Claw",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -4019,7 +4019,7 @@
  },
  "shell_2": {
   "name": "Shrine Crush",
-  "desc": "",
+  "desc": "Deals 80% physical damage to the enemy front row. 60% chance of Defence Down for 2 turns.",
   "kind": "skill",
   "category": "row",
   "target": {
@@ -4048,7 +4048,7 @@
  },
  "shell_3": {
   "name": "Close the Doors",
-  "desc": "",
+  "desc": "Shields all allies for 9% of own health. Gives Taunt to self for 2 turns.",
   "kind": "skill",
   "category": "defence",
   "target": {
@@ -4077,7 +4077,7 @@
  },
  "lure_1": {
   "name": "Trailing Sting",
-  "desc": "",
+  "desc": "Deals 80% spiritual damage to the weakest enemy. 40% chance of Poison for 2 turns.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -4105,7 +4105,7 @@
  },
  "lure_2": {
   "name": "False Lantern",
-  "desc": "",
+  "desc": "Deals 65% spiritual damage to the enemy front row. 75% chance of Blinded for 2 turns.",
   "kind": "skill",
   "category": "control",
   "target": {
@@ -4134,7 +4134,7 @@
  },
  "hauler_1": {
   "name": "Oar Swing",
-  "desc": "",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -4156,7 +4156,7 @@
  },
  "hauler_2": {
   "name": "Cast the Net",
-  "desc": "",
+  "desc": "Deals 110% physical damage to the fastest enemy. 80% chance of Rooted for 2 turns. Inflicts Slow for 2 turns.",
   "kind": "skill",
   "category": "control",
   "target": {
@@ -4192,7 +4192,7 @@
  },
  "singer_1": {
   "name": "Cold Breath",
-  "desc": "",
+  "desc": "Deals 75% spiritual damage to the nearest enemy.",
   "kind": "basic",
   "category": "single",
   "target": {
@@ -4214,7 +4214,7 @@
  },
  "singer_2": {
   "name": "Drowned Lullaby",
-  "desc": "",
+  "desc": "Heals the most wounded ally for 150% spiritual attack.",
   "kind": "skill",
   "category": "heal",
   "target": {
@@ -4236,7 +4236,7 @@
  },
  "singer_3": {
   "name": "The Verse Without Names",
-  "desc": "",
+  "desc": "Deals 70% spiritual damage to an enemy support fighter. 70% chance of Silenced for 2 turns.",
   "kind": "skill",
   "category": "control",
   "target": {
@@ -4266,7 +4266,7 @@
  },
  "choir_1": {
   "name": "Many Hands",
-  "desc": "",
+  "desc": "Deals 80% physical damage to the enemy front row.",
   "kind": "basic",
   "category": "multi",
   "target": {
@@ -4288,7 +4288,7 @@
  },
  "choir_2": {
   "name": "Song of the Forgotten",
-  "desc": "",
+  "desc": "Deals 60% spiritual damage to all enemies. 55% chance of Attack Down for 2 turns.",
   "kind": "skill",
   "category": "multi",
   "target": {
@@ -4318,7 +4318,7 @@
  },
  "choir_c": {
   "name": "The Sea Draws Back",
-  "desc": "",
+  "desc": "Gathers strength. Its strongest attack follows next.",
   "kind": "skill",
   "category": "special",
   "target": {
@@ -4343,7 +4343,7 @@
  },
  "choir_big": {
   "name": "High Tide",
-  "desc": "",
+  "desc": "Deals 190% spiritual damage to all enemies. 60% chance of Slow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {

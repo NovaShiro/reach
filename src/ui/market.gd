@@ -149,7 +149,7 @@ func _hot() -> void:
 		var s := Kit.slot(5, "units/%s_face" % ids[i], "", 74, true)
 		s.position = Vector2(11, 19)
 		cloth.add_child(s)
-		var tag := Kit.button("Here now!" if here else "May visit", Vector2(5, 95), Vector2(86, 31), func(): _guest(ids[i]), "orange" if here else "red", 14)
+		var tag := Kit.button(("Yours" if Game.s.heroes.has(ids[i]) else "Here now!") if here else "May visit", Vector2(5, 95), Vector2(86, 31), func(): _guest(ids[i]), "orange" if here else "red", 14)
 		cloth.add_child(tag)
 	var h := Kit.img("hot", Vector2(48, 128), Vector2(112, 121))
 	body.add_child(h)
@@ -184,7 +184,10 @@ func _card(it: Dictionary, i: int, was: String, price: String, money: String, so
 		var f := Kit.img("flame", Vector2(-7, -7), Vector2(124, 124))
 		b.add_child(f)
 		glows.append(f)
-	var s := Kit.goods(it, 82)
+	var deal := {"price": int(it.points if money == "points" else it.price), "money": "points" if money == "points" else "gold", "sold": sold, "cb": cb}
+	if it.has("was"): deal.was = it.was
+	var s := Preview.icon(it, 82, deal)
+	s.name = "icon"
 	s.position = Vector2(13, 14)
 	b.add_child(s)
 	var r := Kit.rarity_of(it)
@@ -262,7 +265,11 @@ func _shut() -> void:
 	body.add_child(Kit.text("Kagero returns in %d day%s with new goods." % [Events.market_left(), "" if Events.market_left() == 1 else "s"], Vector2(48, 410), Vector2(664, 60), 24, Color("f0d8b0"), HORIZONTAL_ALIGNMENT_CENTER))
 	_say("We are closed.\nPlease queue anyway.")
 
-func _guest(id: String) -> void: Nav.go("ui/recruit", {"id": id, "from": "ui/market"})
+## An LR fighter from the curtain: for sale when they are here, otherwise only to read about.
+func _guest(id: String) -> void:
+	for o in Events.offers():
+		if o.get("god", "") == id: return Preview.goods(o, {"price": o.price, "was": o.was, "money": "gold", "sold": Events.offer_key(o) in Events.market().sold, "cb": _buy.bind(o)})
+	Preview.goods({"god": id, "note": "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(int(Db.events.god_price))})
 
 func _buy(o: Dictionary) -> void:
 	UI.confirm("Buy %s?" % o.name, "This costs %s Gold instead of %s. You have %s." % [UI.commas(int(o.price)), UI.commas(int(o.was)), UI.commas(int(Game.s.gold))], "Pay", func(): _done(Events.buy_offer(o), o.name, "A fine choice.\nNext in line!"))
@@ -286,7 +293,7 @@ func _help() -> void:
 	var o := UI.overlay(640)
 	var v: VBoxContainer = o.get_meta("body")
 	v.add_child(UI.center(UI.label("How the Black Market works", 28, UI.GOLD, true)))
-	for s in ["The market stays 5 days and comes about twice a month.", "Tap a card to buy it. Each card can be bought once until the goods change.", "Shards belong to the fighter on the card, and count on the Recruit page.", "The curtain shows LR fighters. A burning one is for sale right now; the others may appear later.", "Market points are lost when the market leaves, so spend them on the Point Shelf."]: v.add_child(UI.para("•  " + s, 19))
+	for s in ["The market stays 5 days and comes about twice a month.", "Tap a picture to read all about it. Tap the rest of the card to buy it.", "Each card can be bought once until the goods change.", "Shards belong to the fighter on the card, and count on the Recruit page.", "The curtain shows LR fighters. A burning one is for sale right now; the others may appear later.", "Market points are lost when the market leaves, so spend them on the Point Shelf."]: v.add_child(UI.para("•  " + s, 19))
 	v.add_child(UI.button("Close", func(): Nav.close(o), "dark", 20, Vector2(150, 54)))
 	Nav.open(o)
 

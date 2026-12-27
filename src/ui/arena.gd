@@ -22,6 +22,9 @@ func fill() -> void:
 		ids.erase(tm.leader)
 		var a := _p("units/%s_full" % tm.leader, x - 145, top - 268, 290, 290)
 		a.flip_h = true
+		var who := Kit.press(Vector2(180, 236), Vector2(x - 90, top - 236), _look.bind(place))
+		who.set_meta("word", "leader %d" % place)
+		page.add_child(who)
 		_t("%d" % place, x - 118, top + 18, 60, 36, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_LEFT, true)
 		Kit.fitted(_t(tm.name, x - 118 + 24 * str(place).length(), top + 16, 236 - 24 * str(place).length(), 17, Color("fff0dc"), HORIZONTAL_ALIGNMENT_RIGHT), 232 - 24 * str(place).length())
 		_t("%s  Lv %d" % [tm.style, Contests.team_lv(tm)], x - 58, top + 42, 176, 15, Color("d0c4d0"), HORIZONTAL_ALIGNMENT_RIGHT)
@@ -70,7 +73,11 @@ func _look(place: int) -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	for m in tm.team:
 		var c := UI.vbox(2)
-		c.add_child(UI.card(m[0], 100))
+		var i: int = h.get_child_count()
+		var face := UI.card(m[0], 100, "", func(): Preview.foes(Contests.arena_run(place).fights[0], i))
+		face.set_meta("word", "look %d" % i)
+		face.add_child(Preview.Badge.new(100))
+		c.add_child(face)
 		c.add_child(UI.center(UI.label(Db.unit_name(m[0]).get_slice(" ", 0), 17, UI.GOLD if m[0] == tm.leader else UI.TEXT)))
 		c.add_child(UI.center(UI.label("Lv %d" % int(m[1]), 16, UI.DIM)))
 		h.add_child(c)

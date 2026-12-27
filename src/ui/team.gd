@@ -346,7 +346,7 @@ func _enemy() -> void:
 	if args.run.fights.is_empty():
 		v.add_child(UI.para("Enemy teams change every fight and grow stronger.", 19))
 		return
-	v.add_child(UI.mini_field(args.run.fights[0].foes, 88))
+	v.add_child(UI.mini_field(args.run.fights[0].foes, 88, true, args.run.fights[0]))
 	if not args.run.fights[0].get("twist", {}).is_empty(): v.add_child(UI.para("Special rule: " + args.run.fights[0].twist.text, 19, UI.BAD))
 
 func _teamwork() -> void:

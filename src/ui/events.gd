@@ -196,16 +196,16 @@ func _forge() -> void:
 		_t(["The Small Fire", "The Great Fire"][i], x - 170, [146, 112][i], 340, 27, Color("ffe0b0"), HORIZONTAL_ALIGNMENT_CENTER, true)
 		_t("Lv %d" % int(run.lv), x - 170, [180, 148][i], 340, 19, Color("ffb080"), HORIZONTAL_ALIGNMENT_CENTER)
 		if done: continue
-		var f := UI.mini_field(run.fights[0].foes, 48)
+		var f := UI.mini_field(run.fights[0].foes, 48, true, run.fights[0])
 		page.add_child(f)
 		f.position = Vector2(x + [-298, 236][i], 270)
 		var y := 560.0
 		var goods := [{"dust": int(c.dust)}, {"coins": int(c.coins)}]
 		for g in goods.size():
-			var s := Kit.goods(goods[g], 72)
+			var s := Preview.icon(goods[g], 72)
 			s.position = Vector2(x - 122 + g * 82, y)
 			page.add_child(s)
-		var piece := Kit.slot(2, "gear/%s_weapon" % ["redsash", "ironoath"][i], "", 72)
+		var piece := Preview.icon({"name": "Forged piece", "gear": 1, "from": "Daily Forge"}, 72, {}, Kit.slot(2, "gear/%s_weapon" % ["redsash", "ironoath"][i], "", 72))
 		piece.position = Vector2(x + 42, y)
 		page.add_child(piece)
 		page.add_child(Kit.button("Prepare", Vector2(x - 105, 640), Vector2(210, 62), func(): Nav.go("ui/team", {"run": run}), "orange" if i == 0 else "red", 23))
@@ -225,6 +225,10 @@ func _boss() -> void:
 	page.add_child(rays)
 	var a := _p("units/%s_full" % id, 140, 30, 660, 600)
 	a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var look := Kit.press(Vector2(460, 500), Vector2(240, 110), Preview.foes.bind(Events.boss_run().fights[0]))
+	look.set_meta("word", "look boss")
+	page.add_child(look)
+	page.add_child(Kit.button("Boss Info", Vector2(134, 104), Vector2(150, 46), Preview.foes.bind(Events.boss_run().fights[0]), "dark", 20))
 	_t(Db.unit_name(id), 130, 6, 640, 46, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_LEFT, true)
 	_t("%s   Lv %d" % [d.title, int(Events.boss_run().lv)], 134, 66, 600, 20, Color("ffc8b0"))
 	_t("Boss of the Day", 860, 84, 640, 34, Color("ffd0b0"), HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -262,7 +266,7 @@ func _boss() -> void:
 		box.mouse_filter = MOUSE_FILTER_IGNORE
 		box.size = Vector2(150, 176)
 		b.add_child(box)
-		var g := Kit.goods(it, 82)
+		var g := Preview.icon(it, 82, {"price": it.tokens, "money": "tokens", "cb": func(): _say(Events.swap(it), "You got %s" % it.name)})
 		g.position = Vector2(34, 10)
 		b.add_child(g)
 		var nm := Kit.note(it.name.replace("the fighter you seek", Db.unit_name(Events.seek()).get_slice(" ", 0) if Events.seek() != "" else "a fighter"), Vector2(10, 94), 130, 14, Color("f0e4d8"))
@@ -288,6 +292,9 @@ func _featured() -> void:
 	var n := Events.featured_done()
 	var here := Game.in_team(id)
 	_stand(id, 640, 650, 520)
+	var look := Kit.press(Vector2(300, 420), Vector2(490, 140), Preview.goods.bind({"god": id}))
+	look.set_meta("word", "look star")
+	page.add_child(look)
 	_t("%s's Week" % Db.unit_name(id).get_slice(" ", 0), 360, 76, 560, 42, Color("ffe0a0"), HORIZONTAL_ALIGNMENT_CENTER, true)
 	for i in 10: # a garland of lanterns, one for each fight
 		var x := 170 + i * 104.0
@@ -310,14 +317,14 @@ func _featured() -> void:
 		return
 	var run := Events.featured_run(n + 1)
 	_t("Fight %d of 10   Lv %d" % [n + 1, int(run.lv)], 1190, 206, 356, 22, Color("fff0d8"), HORIZONTAL_ALIGNMENT_CENTER)
-	var f := UI.mini_field(run.fights[0].foes, 58)
+	var f := UI.mini_field(run.fights[0].foes, 58, true, run.fights[0])
 	page.add_child(f)
 	f.position = Vector2(1263, 246)
 	_t("Each win", 1210, 478, 110, 17, UI.DIM)
 	_t("Tenth win", 1430, 478, 110, 17, UI.DIM)
 	var goods := [{"for": id, "shards": int(c.shards)}, {"dust": int(c.dust)}]
 	for i in 2:
-		var s := Kit.goods(goods[i], 78)
+		var s := Preview.icon(goods[i], 78)
 		s.position = Vector2(1208 + i * 88, 506)
 		page.add_child(s)
 	_p("icons/ui_gold", 1434, 500, 62, 62)
@@ -367,7 +374,7 @@ func _fest() -> void:
 		var it: Dictionary = shop[i]
 		var at := Vector2(872 + (i % 3) * 226, 156 + (i / 3) * 246)
 		var left := int(it.max) - Contests.bought(it)
-		var c := Kit.goods(it, 92)
+		var c := Preview.icon(it, 92, {"price": it.price, "money": "fest_coins", "sold": left < 1, "cb": func(): _say(Contests.fest_buy(it), it.name)})
 		c.position = at + Vector2(61, 4)
 		page.add_child(c)
 		var l := _t(it.name, at.x - 4, at.y + 98, 222, 17, Color("fff0d8"), HORIZONTAL_ALIGNMENT_CENTER)

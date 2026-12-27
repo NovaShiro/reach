@@ -284,7 +284,7 @@ static func offers() -> Array:
 	r.seed = hash([int(m.part), int(m.extra), int(Game.s.day0)])
 	var off := 1.0 - float(data().market.off)
 	var out := []
-	var god: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5 and not Game.s.heroes.has(h))
+	var god: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5 and (not Game.s.heroes.has(h) or ("g%s" % h) in m.sold)) # someone just bought keeps their place, marked as sold
 	if r.randf() < float(data().market.god_chance) and not god.is_empty():
 		var id: String = god[r.randi() % god.size()]
 		out.append({"name": Db.unit_name(id), "god": id, "was": int(data().god_price), "price": int(float(data().god_price) * off)})

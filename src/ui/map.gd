@@ -79,7 +79,7 @@ func _info() -> void:
 	for q in Game.s.team: lv += int(Game.s.heroes[q.id].lv)
 	lv = int(round(float(lv) / Game.s.team.size()))
 	_t("%sEnemy Lv %d   Your team Lv %d" % ["Elite   " if elite else "", int(run.lv), lv], x, 138, w, 17, UI.GOOD if lv >= int(run.lv) * 0.8 else (UI.GOLD if lv >= int(run.lv) * 0.65 else UI.BAD))
-	var field := UI.mini_field(st.foes, 66)
+	var field := UI.mini_field(run.fights[0].foes, 66, true, run.fights[0])
 	field.position = Vector2(x + (w - 234) / 2, 172)
 	page.add_child(field)
 	var weak := UI.hbox(5)

@@ -65,10 +65,15 @@ func set_setting(k: String, v: Variant) -> void:
 	s.settings[k] = v
 
 # ---- heroes ----
-func add_hero(id: String) -> bool:
-	if s.heroes.has(id): return false
+## The level at which someone new would join today.
+func join_lv() -> int:
 	var lv := 1
 	for h in s.heroes.values(): lv = clampi(int(h.lv) - 1, lv, CAP[0])
+	return lv
+
+func add_hero(id: String) -> bool:
+	if s.heroes.has(id): return false
+	var lv := join_lv()
 	var sk := {}
 	for k in Db.heroes[id].skills: sk[k] = 1
 	s.heroes[id] = {"lv": lv, "exp": 0, "skills": sk, "gear": {}}

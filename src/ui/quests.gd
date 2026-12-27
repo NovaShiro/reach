@@ -120,7 +120,11 @@ func _entry(q: Dictionary) -> void:
 		_ink("Enemy Lv %d" % int(q.fight.lv), x, y + 76, 200, 17, FADED)
 		var i := 0
 		for f in q.fight.foes:
-			_p("units/%s_face" % f[0], x + 150 + i * 54, y + 72, 46, 46).self_modulate = Color(0.94, 0.9, 0.88)
+			var look := Kit.press(Vector2(50, 50), Vector2(x + 148 + i * 54, y + 70), Preview.foes.bind(q.fight, i))
+			look.set_meta("word", "look %d" % i)
+			page.add_child(look)
+			_p("units/%s_face" % f[0], 2, 2, 46, 46, look).self_modulate = Color(0.94, 0.9, 0.88)
+			look.add_child(Preview.Badge.new(50))
 			i += 1
 	y = 410.0
 	_ink("Reward", x, y, 200, 17, RED)

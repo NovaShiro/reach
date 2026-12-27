@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _info(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -874,6 +874,34 @@ func _events() -> void:
 	Events.shift = 0
 
 # 17
+## Everything that can be looked at before owning or fighting it has something to say.
+func _info() -> void:
+	for id in Db.enemies:
+		for k in Db.enemies[id].skills: ok(Db.skills[k].get("desc", "") != "", "%s: %s is explained" % [id, k])
+		for k in Db.enemies[id].passives: ok(Db.passives[k].get("desc", "") != "", "%s: %s is explained" % [id, k])
+	Events.shift = 0
+	Game.new_game(1)
+	var goods: Array = Db.events.market.points + Db.events.boss.swap + Db.festivals.shop + Db.events.shop.marks + Db.events.shop.gold + [{"god": Events.hot()[0]}, {"name": "Forged piece", "gear": 1, "from": "Daily Forge"}]
+	for p in Db.pets.list: goods.append({"pet": p, "name": p})
+	for s in Db.gear.sets: for sl in Db.gear.slots: goods.append({"set": s, "slot": sl, "name": s})
+	for h in Db.heroes: goods.append({"for": h, "shards": 10, "name": h})
+	for g in goods + Events.offers():
+		var p := Preview.new()
+		p.it = g
+		p.size = Vector2(1600, 720)
+		add_child(p)
+		ok(p.rows.get_child_count() > 0, "info page of %s" % str(g))
+		p.free()
+	for st in Db.stages:
+		var f: Dictionary = Game.story_run(st.id, false).fights[0]
+		for i in f.foes.size():
+			var p := Preview.new()
+			p.units = Game.foes(f)
+			p.at = i
+			add_child(p)
+			ok(p.units[i].id == f.foes[i][0] and p.rows.get_child_count() > 1, "%s: enemy %d has an info page" % [st.id, i])
+			p.free()
+
 func _quests() -> void:
 	Events.shift = 0
 	Game.new_game(1)
