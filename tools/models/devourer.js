@@ -2,7 +2,7 @@ import {BROOD} from './brood.js';
 // The Devourers: what eats the stars. The great one walks on its arms; its ribs are a cage, and behind them the light it swallowed still burns.
 // a = {lunge, open, down, hurt}, t = idle turn.
 export function devourer(o,G,a,t,H){
- const{T,V,L,put,loft,ring,tube,leaf,glowM,shade,mem,cv2,ctex,toon}=H,C=o.col,lunge=a.lunge||0,open=a.open||0,down=a.down||0,hurt=a.hurt||0,PI=Math.PI,S=Math.sin,K=Math.cos;
+ const{T,V,L,put,loft,ring,tube,leaf,glowM,shade,mem,cv2,ctex,toon,metalM,taper}=H,C=o.col,lunge=a.lunge||0,open=a.open||0,down=a.down||0,hurt=a.hurt||0,PI=Math.PI,S=Math.sin,K=Math.cos;
  const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647,sm=(x,p,q)=>{x=Math.max(0,Math.min(1,(x-p)/(q-p)));return x*x*(3-2*x)};
  // hide: black muscle in long strands, a cold sheen, stars showing through like holes in a curtain
  const hide=(n,ru,rv,st=1)=>mem(['dvh',n,ru,rv,st,C.h].join(),()=>{const[q,g]=cv2(1024,1024),R=rnd(n+3);g.fillStyle=C.h;g.fillRect(0,0,1024,1024);for(let i=0;i<150;i++){const x=R()*1024,y=R()*1024,l=120+R()*320,w=10+R()*26,b=(R()-.5)*70;for(const k of[-1024,0,1024]){g.fillStyle=i%3?shade(C.h,-.5):shade(C.h,.12,C.sheen);g.globalAlpha=i%3?.55:.55;g.beginPath();g.moveTo(x,y+k);g.quadraticCurveTo(x+b+w,y+k+l*.5,x+b*.3,y+k+l);g.quadraticCurveTo(x+b-w*.3,y+k+l*.5,x,y+k);g.fill()}}
@@ -24,7 +24,7 @@ export function devourer(o,G,a,t,H){
    if(ears){sp([V(q*.24,.24,-.10),V(q*.44,.48,-.24),V(q*.52,.78,-.52),V(q*.42,.90,-.86)],.11)}else sp([V(q*.22,.24,-.10),V(q*.44,.38,-.18),V(q*.60,.34,-.10)],.07);
    const J=new T.Group();J.position.set(q*.15,-.10,.08);J.rotation.set(.26+open*.60+lunge*.30,q*(.03+open*.28),0,'YXZ');J.updateMatrix();M.add(J);const c=new T.CatmullRomCurve3([V(q*.05,.02,-.06),V(q*.05,-.08,.14),V(0,-.10,.46),V(-q*.08,-.07,.82)]);put(J,loft([...Array(13)].map((_,i)=>{const u=i/12;return ring(c.getPoint(u),V(1,0,0),V(0,1,0),.05*(1-u*.45),.075*(1-u*.5),12)})),bone,.004/sc);for(let i=0;i<6;i++){const u=.22+i*.14,p=c.getPoint(u),l=[.12,.17,.12,.20,.15,.22][i];put(J,new T.ConeGeometry(.022+l*.05,l,7).translate(p.x,p.y+.05+l*.4,p.z),toon(C.tooth),.003/sc)}}
   add(new T.SphereGeometry(1,18,12).scale(.13,.05+open*.10,.30).translate(0,-.12-open*.05,.32),toon(C.gum),0);add(new T.SphereGeometry(1,14,10).scale(.07,.02+open*.08,.16).translate(0,-.12-open*.06,.40),glowM(C.g),0)};
- if(o.sub)return BROOD[o.sub]({T,V,L,G,C,put,loft,ring,leaf,limb,key,horn,claw,hide,bone,deep,skull,glowM,shade,toon,mem,cv2,ctex,rnd,lunge,open,down,hurt,t,PI,S,K});
+ if(o.sub)return BROOD[o.sub]({T,V,L,G,C,put,loft,ring,leaf,limb,key,horn,claw,hide,bone,deep,skull,glowM,shade,toon,metalM,taper,mem,cv2,ctex,rnd,lunge,open,down,hurt,t,PI,S,K});
  const br=S(t)*.035,dn=down,ln=lunge*.42-hurt*.32,sag=dn*1.05;
  // ---- trunk, from the haunches over the great shoulders to the neck
  const sh=V(0,2.62+br-sag*1.5,-.06+ln*.9),hp=V(0,1.12-dn*.55,-1.32+ln*.25),nk=V(0,2.78+br+open*.10-sag*1.85,.66+ln*1.25);

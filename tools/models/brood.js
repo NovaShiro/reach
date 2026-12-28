@@ -1,5 +1,6 @@
+import {TITANS} from './titans.js';
 // The lesser Devourers. They share the great one's hide, bone and swallowed light (see devourer.js, which hands over its tools as k).
-export const BROOD={
+export const BROOD={...TITANS,
  // Gnawer: a starved hound with a bare skull, two ribs' width of stolen light in its belly.
  gnawer(k){const{T,V,L,G,C,put,loft,ring,limb,key,horn,claw,hide,bone,deep,glowM,toon,lunge,open,down,hurt,t,PI,S,K}=k,br=S(t)*.018,ln=lunge*.55-hurt*.22,cr=down;
   const hp=V(0,.86-cr*.50,-.62+ln*.55),ch=V(0,1.02+br-cr*.62-lunge*.06,.10+ln),nk=V(0,1.22+br+open*.10-cr*.86-lunge*.10,.50+ln*1.12);
