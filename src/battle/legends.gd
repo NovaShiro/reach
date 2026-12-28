@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "choir_big", "toma_ux"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "choir_big", "toma_ux"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -22,6 +22,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"gouen_u": await _kingfall(b, v, at, f, wide)
 		"reiha_u": await _voyage(b, v, at, f, wide)
 		"bankoku_u": await _conquest(b, v, at, f, wide)
+		"amakaze_u": await _last_word(b, v, at, f, wide)
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
@@ -67,6 +68,7 @@ static func blink(b: Control, c: Color, a := 0.7, dur := 0.25) -> void:
 	r.size = Vector2(4000, 2000)
 	r.position = Vector2(-2000, -600)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.z_index = 1 # over a fighter who has been brought to the front, too
 	b.fx.add_child(r)
 	SpiritStrike.fade(r, dur)
 
@@ -2668,6 +2670,428 @@ static func _trampled(b: Control, x: UnitView, p: Vector2, c: Color) -> void:
 	light(b.fx, "blast", p, Vector2(330, 330), c, 0.3)
 	b.fx.burst("rock", x.home, Color(0.34, 0.25, 0.26), 7, 560, 0.7, 0.4, 1300, false, 40)
 	b.fx.burst("spark", p, WARGOLD, 16, 820, 0.8, 0.4, 900, true, 30)
+
+const EMBER := Color("ff7a1e") # her fire
+const EMBERGOLD := Color("ffd080")
+
+## The mouth of her musket and the way it points, at this moment.
+static func _muzzle(v: UnitView) -> Array:
+	var p := _point(v)
+	return [p, (p - _hand(v)).normalized()]
+
+## The flash of a shot: tongues of fire out of the mouth, a ring, and the smoke of black powder.
+static func _flash(b: Control, p: Vector2, way: Vector2, k: float) -> void:
+	var a := way.angle()
+	light(b.fx, "blast", p + way * 34 * k, Vector2(230, 230) * k, EMBER, 0.34)
+	for q in [[0.0, 1.7, 0.30], [0.42, 0.95, 0.20], [-0.42, 0.95, 0.20], [0.95, 0.6, 0.14], [-0.95, 0.6, 0.14]]:
+		var dir := Vector2.from_angle(a + float(q[0]))
+		var s: Sprite2D = b.fx.spr("flame", p + dir * 62 * k * float(q[1]), Color(1, 0.72, 0.34), Vector2(q[2], q[1]) * k * 0.5, Vector2(float(q[2]) * 0.3, float(q[1]) * 1.25) * k, 0.17, a + float(q[0]) + PI / 2)
+		s.create_tween().tween_property(s, "position", p + dir * 105 * k * float(q[1]), 0.17).set_ease(Tween.EASE_OUT)
+	b.fx.spr("glow", p, Color(1, 0.9, 0.7), b.fx.one(1.4 * k), b.fx.one(0.3), 0.14)
+	b.fx.burst("spark", p, EMBERGOLD, int(16 * k), 760 * k, 0.6, 0.3, 700, true, 10)
+	for i in int(6 * k):
+		var s: Sprite2D = b.fx.spr("smoke", p, Color(0.42, 0.34, 0.33, 0.55), Vector2(0.25, 0.25) * k, Vector2(0.9, 0.9) * k * randf_range(0.8, 1.2), randf_range(0.6, 1.0), randf() * TAU, 0.6, i * 0.015, false)
+		s.create_tween().tween_property(s, "position", p + way * randf_range(60, 190) * k + Vector2(randf_range(-26, 26), -randf_range(10, 80)) * k, 0.9).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+
+## The line a bullet leaves in the air. It is there at once, and burns out slowly.
+static func _tracer(b: Control, from: Vector2, to: Vector2, thick: float, fly: float, burn: float, host: Node = null) -> ColorRect:
+	var m := Vfx.shade("tracer", {"col": EMBER, "seed": randf(), "len": from.distance_to(to) / thick, "head": 0.0, "gone": 0.0})
+	var q := Vfx.quad(m, Vector2(10, thick))
+	aim(q, from, to, thick)
+	(host if host else b.fx).add_child(q)
+	var t := q.create_tween()
+	t.tween_method(func(k: float): m.set_shader_parameter("head", k * 1.02), 0.0, 1.0, maxf(fly, 0.01))
+	t.tween_method(func(k: float):
+		m.set_shader_parameter("gone", k)
+		m.set_shader_parameter("t", k * burn), 0.0, 1.0, burn)
+	t.tween_callback(q.queue_free)
+	return q
+
+## Turns her a little, so that the barrel really points at the place.
+static func _train(v: UnitView, to: Vector2, most: float) -> void:
+	var z := _muzzle(v)
+	var off := wrapf((to - (z[0] as Vector2)).angle() - (z[1] as Vector2).angle(), -PI, PI)
+	v.sprite.rotation = clampf(v.sprite.rotation + off, -most, most)
+
+## Dead Eye. She takes aim, everything in her goes still, and she fires once.
+static func dead_eye(b: Control, v: UnitView, x: UnitView) -> void:
+	var d := 1.0 if x.home.x >= v.home.x else -1.0
+	var fps := 17.0
+	var hit: float = v.swing("attack", fps)
+	v.sprite.trailing = false
+	v.z_index = 1 # nobody stands in front of her while she shoots
+	soon(b, hit + 0.75, func(): v.z_index = 0)
+	Sound.sfx("tick", 0.1, -3.0)
+	b.fx.dust(v.home, -d)
+	await b.wait(hit * 0.42)
+	if b.skipping: return
+	# aiming: the sights close on him
+	var spot := x.chest() + Vector2(0, -x.tall * 0.10)
+	for i in 2:
+		var s := b.fx.spr("ring", spot, Color(1.0, 0.36, 0.16), b.fx.one(1.5 - 0.5 * i), b.fx.one(0.28), hit * 0.55, 0, 0.8 - 1.6 * i) as Sprite2D
+		s.z_index = 1
+	for i in 4:
+		var way := Vector2.from_angle(i * PI / 2)
+		var s: Sprite2D = b.fx.spr("beam", spot + way * 120, Color(1.0, 0.45, 0.2), Vector2(0.34, 0.035), Vector2(0.16, 0.03), hit * 0.55, way.angle())
+		s.create_tween().tween_property(s, "position", spot + way * 34, hit * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var turn := v.sprite.create_tween()
+	turn.tween_method(func(_q: float): if not b.skipping: _train(v, spot, 0.16), 0.0, 1.0, hit * 0.5)
+	soon(b, hit * 0.30, func():
+		Sound.sfx("tick", 0.0)
+		Sound.hush(0.12))
+	soon(b, hit * 0.46, func():
+		if is_instance_valid(v): b.fx.spr("glow", _muzzle(v)[0], EMBER, b.fx.one(0.1), b.fx.one(0.7), hit * 0.14))
+	await b.wait(hit * 0.58)
+	if b.skipping: return
+	# the shot
+	turn.kill()
+	var z := _muzzle(v)
+	var from: Vector2 = z[0]
+	var way := (spot - from).normalized()
+	Sound.sfx("heavy")
+	Sound.sfx("crit")
+	Sound.sfx("land_fire", 0.05, -5.0)
+	b.shake(12)
+	_flash(b, from, way, 1.0)
+	var end := spot + way * 900.0
+	_tracer(b, from + way * 14, end, 54, 0.05, 0.85)
+	v.position = v.home # the kick runs through her and into the ground
+	var kick := v.create_tween()
+	kick.tween_property(v, "position:x", v.home.x - 26 * d, 0.06).set_ease(Tween.EASE_OUT)
+	kick.tween_property(v, "position:x", v.home.x, 0.30).set_trans(Tween.TRANS_SINE)
+	kick.parallel().tween_property(v.sprite, "rotation", 0.0, 0.26)
+	b.fx.dust(v.home, d)
+	await b.wait(0.045)
+	if b.skipping: return
+	# in at the front, out at the back
+	light(b.fx, "blast", spot, Vector2(250, 250), EMBER, 0.42)
+	b.fx.spr("rays", spot, Color(1, 0.8, 0.5), b.fx.one(0.3), b.fx.one(1.5), 0.2, randf())
+	for i in 11:
+		var a := way.angle() + randf_range(-0.30, 0.30)
+		var s: Sprite2D = b.fx.spr("beam", spot + way * 20, Color(1, randf_range(0.45, 0.8), 0.28), Vector2(0.3, 0.07), Vector2(randf_range(0.9, 1.9), 0.02), 0.26, a)
+		s.create_tween().tween_property(s, "position", spot + Vector2.from_angle(a) * randf_range(120, 330), 0.26).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	b.fx.burst("spark", spot + way * 30, EMBERGOLD, 24, 900, 0.7, 0.5, 900, true, 16)
+
+## The Last Word. She springs into the air over her own ground, takes aim at the middle of them, and everything that burns in her is drawn
+## down the barrel into one small round. The shot throws her back to where she stood. For a moment nothing happens.
+static func _last_word(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := EMBER
+	var d: float = b._dir
+	veil(b, Color("140406"), 0.42)
+	v._stop()
+	v.z_index = 1
+	v.sprite.frozen = 99.0 # the pictures are turned by hand from here
+	v.hud.modulate.a = 0.0
+	var own: Vector2 = v.sprite.scale
+	var show := func(i: int) -> void:
+		var n: int = int(v.sprite.sheet.an.cast[0]) + i
+		if v.sprite.anim != "cast": v.sprite.play("cast", 24.0, false)
+		if v.sprite.frame != n:
+			v.sprite.frame = n
+			v.sprite.queue_redraw()
+	var goal := f + Vector2(0, 4)
+	# ---- she sinks down, and her aura stands up round her
+	show.call(0)
+	b.cam(v.home.lerp(f, 0.36) + Vector2(0, -265), 0.90)
+	Sound.sfx("fire")
+	Sound.sfx("swing")
+	Vfx.energy(b.back, v.home + Vector2(0, 8), Vector2(430, 520), c, 0.62, 1.2, 1.1)
+	b.fx.burst("flame", v.home, Color(1, 0.45, 0.16, 0.8), 12, 300, 0.8, 0.5, -300, true, 90)
+	await b.wait(0.26)
+	if b.skipping: return
+	# ---- up
+	show.call(1)
+	Sound.sfx("wind")
+	Sound.sfx("heavy", 0.0, -4.0)
+	b.shake(12)
+	b.fx.dust(v.home, d)
+	b.fx.dust(v.home, -d)
+	SpiritStrike.shock(b, v.home, 520, c, 0.45)
+	b.fx.burst("rock", v.home, Color(0.34, 0.24, 0.24), 10, 520, 0.6, 0.45, 1200, false, 40)
+	var high := 262.0
+	var ahead := 118.0
+	var place := func(px: float, h: float) -> void:
+		v.position = Vector2(px, v.home.y)
+		v.sprite.position = Vector2(0, v.base_y - h)
+	var rise := 0.40
+	v.ghosting = true
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float):
+		var e := 1.0 - pow(1.0 - q, 2.4)
+		place.call(v.home.x + ahead * d * q, high * e)
+		if q > 0.62: show.call(2), 0.0, 1.0, rise)
+	await b.wait(rise)
+	if b.skipping: return
+	v.ghosting = false
+	# ---- she hangs there, aims, and loads
+	v.aura.visible = false # it is going into the gun
+	show.call(3)
+	place.call(v.home.x + ahead * d, high)
+	_train(v, goal, 0.5)
+	b.cam(v.position + Vector2(150 * d, -high - v.tall * 0.30), 1.5) # close to her while she loads
+	var load := 1.22
+	var body := func() -> Vector2: return v.transform * (v.sprite.position + Vector2(0, -v.tall * 0.5))
+	var hang := v.sprite.create_tween()
+	var tilt: float = v.sprite.rotation
+	hang.tween_method(func(q: float):
+		if b.skipping: return
+		v.sprite.position.y = v.base_y - high - 12.0 * sin(q * PI) - 5.0 * q
+		show.call(5 if q > 0.80 else 3 + int(q * 11.0) % 2)
+		v.sprite.rotation = tilt + (sin(q * 130.0) * 0.006 * q if q < 0.86 else 0.0), 0.0, 1.0, load + 0.16)
+	Sound.sfx("ult")
+	Sound.sfx("fire", 0.0, -4.0)
+	var mouth: Vector2 = _muzzle(v)[0]
+	var way: Vector2 = _muzzle(v)[1]
+	# her aura burns up round her one last time...
+	var cloak := light(b.ground, "energy", body.call() + Vector2(0, -50), Vector2(400, 470), c, load, {"strength": 1.15, "twist": 1.5})
+	b.ground.move_child(cloak, 0)
+	cloak.create_tween().tween_property(cloak, "scale", Vector2(0.45, 0.5), load).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# ...and runs off her into the barrel
+	var pull := light(b.fx, "inhale", mouth, Vector2(620, 620), c, load + 0.02, {"power": 0.0})
+	_glide(pull, "power", 0.0, 1.0, load * 0.45)
+	pull.create_tween().tween_property(pull, "scale", Vector2(0.42, 0.42), load * 0.4).set_delay(load * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for i in 13:
+		var a0 := i * 2.4
+		var r0 := randf_range(70, 135)
+		var up := randf_range(-95, 80)
+		var bend := randf_range(-95, 95)
+		var wait := 0.03 + i * load * 0.055
+		soon(b, wait, func():
+			var at: Vector2 = body.call()
+			_ribbon(b.fx if i % 2 else b.back, func(u: float):
+				var e := u * u * (3.0 - 2.0 * u)
+				var ring := Vector2(cos(a0 + u * 4.2) * r0, up + sin(a0 + u * 4.2) * r0 * 0.36) * (1.0 - e)
+				return at.lerp(mouth, e) + ring + way.orthogonal() * bend * sin(u * PI) * u, 42 - i, c if i % 3 else Color("ffb040"), 0.52, 0.0, 0.25))
+	for i in 5: # rings of light tighten on the mouth
+		soon(b, load * (0.16 + 0.155 * i), func():
+			var s: Sprite2D = b.fx.spr("ring", mouth, Color(1, 0.62, 0.26), b.fx.one(2.5 - 0.25 * i), b.fx.one(0.10), 0.24)
+			s.rotation = way.angle()
+			Sound.sfx("tick", 0.0, -6.0 + i))
+	# the barrel glows from the lock to the mouth
+	var grip := _hand(v)
+	var glow := Line2D.new()
+	glow.points = PackedVector2Array([grip.lerp(mouth, 0.16), mouth])
+	glow.width = 9
+	glow.default_color = Color(1.0, 0.42, 0.12, 0.0)
+	glow.material = CanvasItemMaterial.new()
+	glow.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	b.fx.add_child(glow)
+	var gt := glow.create_tween()
+	gt.tween_property(glow, "default_color", Color(1.0, 0.50, 0.16, 0.85), load * 0.9)
+	gt.tween_property(glow, "default_color", Color(1.0, 0.86, 0.55, 1.0), load * 0.1 + 0.14)
+	# the round: it grows at the mouth out of all that light, is pressed together, and slips in
+	var seed_ := light(b.fx, "star", mouth + way * 26, Vector2(120, 120), Color("ffe2c0"), load + 0.02)
+	seed_.scale = Vector2(0.1, 0.1)
+	var st := seed_.create_tween()
+	st.tween_property(seed_, "scale", Vector2(0.95, 0.95), load * 0.66).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	st.tween_property(seed_, "scale", Vector2(0.20, 0.20), load * 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	st.tween_property(seed_, "position", seed_.position - way * 60, load * 0.10)
+	st.parallel().tween_property(seed_, "scale", Vector2(0.02, 0.02), load * 0.10)
+	for i in 6: soon(b, load * i / 6.0, func(): b.shake(3 + i))
+	await b.wait(load)
+	if b.skipping: return
+	Sound.sfx("tick")
+	Sound.hush(0.14)
+	b.fx.spr("rays", mouth, Color(1, 0.86, 0.6), b.fx.one(0.9), b.fx.one(0.1), 0.13)
+	await b.wait(0.14)
+	if b.skipping: return
+	# ---- the shot
+	b.cam(v.home.lerp(f, 0.55) + Vector2(0, -255), 0.90)
+	hang.kill()
+	show.call(6)
+	glow.queue_free()
+	Sound.sfx("heavy")
+	Sound.sfx("crit")
+	Sound.sfx("land_thunder", 0.0, -3.0)
+	b.shake(20)
+	blink(b, Color(1, 0.75, 0.45), 0.20, 0.10)
+	_flash(b, mouth, way, 1.9)
+	var off := v.position.x
+	var from_h: float = v.base_y - v.sprite.position.y
+	var back_ := 0.46
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(q: float): # the kick carries her up, back, and down on her own ground
+		place.call(lerpf(off, v.home.x, 1.0 - pow(1.0 - q, 1.7)), from_h * (1.0 - q * q) + 4.0 * 46.0 * q * (1.0 - q))
+		v.sprite.rotation = tilt * (1.0 - q) - 0.30 * d * sin(q * PI)
+		if q > 0.34: show.call(7), 0.0, 1.0, back_)
+	v._mv.tween_callback(func():
+		if b.skipping: return
+		show.call(8)
+		v.sprite.rotation = 0.0
+		v.aura.visible = true
+		Sound.sfx("land_rock", 0.0, -9.0)
+		b.fx.dust(v.home, -d)
+		b.fx.dust(v.home, d)
+		b.shake(7))
+	# the round is small and heavy; her aura pours after it, wound round its path, and stays burning in the air
+	var fall := 0.36
+	var head := (goal - mouth).normalized()
+	var across := head.orthogonal()
+	_tracer(b, mouth, goal, 170, fall, 1.0, b.back)
+	_tracer(b, mouth, goal, 62, fall, 0.8)
+	for i in 6:
+		var turn := i * TAU / 6.0
+		var wide_ := 30.0 + 11.0 * (i % 3)
+		_ribbon(b.back if i % 2 else b.fx, func(u: float): return mouth.lerp(goal, u) + across * sin(u * 13.0 + turn) * wide_ * (1.0 - 0.75 * u) * smoothstep(0.0, 0.12, u), 58 - 6 * (i % 3), c if i % 3 else Color("e03018"), fall * 2.1, 0.012 * i, 0.3)
+	var round_ := light(b.fx, "star", mouth, Vector2(92, 92), Color("ffe2c0"), fall)
+	round_.create_tween().tween_property(round_, "position", goal - round_.size / 2, fall)
+	var gleam: Sprite2D = b.fx.spr("glow", mouth, Color(1, 0.86, 0.6), b.fx.one(1.3), b.fx.one(1.5), fall * 1.15)
+	gleam.create_tween().tween_property(gleam, "position", goal, fall)
+	var ray: Sprite2D = b.fx.spr("rays", mouth, Color(1, 0.7, 0.35), b.fx.one(0.5), b.fx.one(0.7), fall * 1.15, 0, 3.0)
+	ray.create_tween().tween_property(ray, "position", goal, fall)
+	for i in 14: # sparks of it hang along the way
+		var u := pow((i + 1) / 15.0, 0.6)
+		soon(b, fall * sqrt(u), func():
+			var p := mouth.lerp(goal, u)
+			b.fx.burst("flame", p, Color(1, 0.46, 0.16, 0.85), 5, 170, 0.8, 0.42, -120, true, 16)
+			b.fx.burst("spark", p, EMBERGOLD, 4, 260, 0.8, 0.28, 200, true, 12))
+	await b.wait(fall)
+	if b.skipping: return
+	# ---- it goes into the ground between them, and there is nothing
+	Sound.sfx("tick")
+	Sound.hush(0.42)
+	b.cam(f + Vector2(-30 * d, -285), 0.86)
+	b.fx.burst("rock", goal, Color(0.34, 0.24, 0.24), 8, 420, 0.5, 0.35, 1400, false, 12)
+	SpiritStrike.shock(b, goal, 240, c, 0.3)
+	var dark := ColorRect.new()
+	dark.color = Color(0.05, 0.01, 0.02, 0.0)
+	dark.size = Vector2(4000, 2000)
+	dark.position = Vector2(-2000, -600)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.back.add_child(dark)
+	b.back.move_child(dark, _veils(b))
+	dark.create_tween().tween_property(dark, "color:a", 0.62, 0.22)
+	var pit := light(b.fx, "inhale", goal + Vector2(0, -6), Vector2(wide + 420, wide + 420), c, 0.46, {"power": 0.0, "twist": 0.4})
+	pit.scale.y = 0.34
+	_glide(pit, "power", 0.0, 0.9, 0.3)
+	b.fx.spr("glow", goal, Color(1, 0.9, 0.7), b.fx.one(0.5), b.fx.one(1.3), 0.44)
+	for i in 8:
+		var a := i * TAU / 8 + 0.3
+		b.fx.spr("beam", goal + Vector2(cos(a) * 90, sin(a) * 26), Color(1, 0.5, 0.2, 0.8), Vector2(1.0, 0.03), Vector2(0.2, 0.05), 0.42, Vector2(cos(a), sin(a) * 0.3).angle(), 0, 0.02 * i)
+	for x: UnitView in foes: # it pulls at their feet
+		if x.dead: continue
+		x._stop()
+		x._mv = x.create_tween()
+		x._mv.tween_property(x, "position", x.home.lerp(goal, 0.10), 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.30)
+	if b.skipping: return
+	show.call(9)
+	await b.wait(0.14)
+	if b.skipping: return
+	# ---- the round opens. All that was packed into it stands up as a dome of light, and they are inside
+	show.call(10)
+	dark.create_tween().tween_property(dark, "color:a", 0.45, 0.2)
+	Sound.sfx("break")
+	Sound.sfx("land_fire")
+	Sound.sfx("land_thunder", 0.0, -3.0)
+	b.shake(30)
+	blink(b, Color(1, 0.92, 0.8), 0.85, 0.22)
+	var reach_ := clampf(wide * 0.5 + 175.0, 330.0, 400.0)
+	var box := reach_ * 2.0 / 0.80
+	var domes: Array[ColorRect] = []
+	for side in 2:
+		var q := light(b.fx if side else b.back, "warhead", goal, Vector2(box, box), c, 1.32, {"front": float(side), "size": 0.0, "seed": 0.3})
+		q.position = goal - Vector2(box / 2, box * 0.80)
+		var m: ShaderMaterial = q.material
+		var gt2 := q.create_tween()
+		gt2.tween_method(func(k: float): m.set_shader_parameter("size", k), 0.0, 0.93, 0.30).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		gt2.tween_method(func(k: float): # it swells and beats, harder and harder
+			m.set_shader_parameter("size", 0.93 + 0.07 * k + 0.014 * sin(k * k * 46.0))
+			m.set_shader_parameter("rage", k * k), 0.0, 1.0, 0.72)
+		gt2.tween_method(func(k: float): m.set_shader_parameter("size", k), 1.0, 0.015, 0.22).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
+		domes.append(q)
+	SpiritStrike.shock(b, goal, reach_ * 3.4, c, 0.7)
+	b.fx.burst("rock", goal, Color(0.32, 0.22, 0.22), 16, 900, 0.9, 0.7, 1300, false, 120)
+	for x: UnitView in foes: # black against the light, off their feet, unable to get out
+		if x.dead: continue
+		var high_ := randf_range(34, 78) * (0.25 if x.tall > 290.0 else 1.0)
+		var off_ := randf() * TAU
+		x._stop()
+		x.sprite.play("hurt", 3.0, false)
+		x.hud.modulate.a = 0.0
+		x.sprite.modulate = Color(0.10, 0.02, 0.03)
+		x._mv = x.create_tween()
+		x._mv.tween_method(func(q: float):
+			if x.dead or b.skipping: return
+			x.sprite.position = Vector2(sin(q * 150.0 + off_) * 3.5 * q, x.base_y - high_ * (1.0 - pow(1.0 - q, 3.0)))
+			x.position = x.home.lerp(goal, 0.10 + 0.05 * q)
+			x.sprite.rotation = 0.14 * sin(q * 5.0 + off_), 0.0, 1.0, 1.02)
+		x._mv.tween_property(x, "position", x.home.lerp(goal, 0.28), 0.22).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
+	for i in 9: # sparks leap off it, and pieces of the ground go up
+		soon(b, 0.18 + i * 0.09, func():
+			var a := randf_range(0.15, 0.85) * PI
+			var p := goal + Vector2(cos(a), -sin(a)) * reach_ * 0.97
+			b.fx.burst("rock", goal + Vector2(randf_range(-0.9, 0.9) * reach_, 6), Color(0.30, 0.17, 0.17), 3, 260, 0.8, 0.4, -260, true, 20)
+			b.fx.burst("spark", p, EMBERGOLD, 6, 420, 0.5, 0.4, 0, true, 14)
+			b.shake(8 + i * 1.5))
+	for i in 3: soon(b, 0.30 + i * 0.24, func(): Sound.sfx("fire", 0.1, -4.0 + i))
+	show.call(9)
+	await b.wait(1.02)
+	if b.skipping: return
+	# ---- it falls in on itself
+	Sound.sfx("wind")
+	Sound.hush(0.2)
+	b.cam(f + Vector2(-30 * d, -300), 0.88)
+	var last := light(b.back, "inhale", goal + Vector2(0, -20), Vector2(reach_, reach_) * 2.6, c, 0.24, {"power": 0.9, "twist": 0.5})
+	last.scale.y = 0.6
+	await b.wait(0.225)
+	if b.skipping: return
+	show.call(10)
+	b.fx.spr("glow", goal, Color.WHITE, b.fx.one(1.2), b.fx.one(0.2), 0.09)
+	await b.wait(0.07)
+	if b.skipping: return
+	# ---- and goes up, through the clouds
+	dark.create_tween().tween_property(dark, "color:a", 0.0, 1.3).set_delay(0.5)
+	soon(b, 1.85, func(): if is_instance_valid(dark): dark.queue_free())
+	Sound.sfx("break")
+	Sound.sfx("land_fire")
+	Sound.sfx("land_rock")
+	Sound.sfx("land_thunder")
+	Sound.sfx("bell", 0.0, -2.0)
+	b.shake(46)
+	blink(b, Color(1, 0.95, 0.85), 0.95, 0.34)
+	var girth := reach_ * 2.5
+	var tower := 1250.0
+	var lance := light(b.back, "skylance", goal, Vector2(girth, tower), c, 1.55, {"ratio": tower / girth})
+	lance.position = goal + Vector2(-girth / 2, -tower + 16)
+	light(b.fx, "nova", goal + Vector2(0, -60), Vector2(1100, 1100), c, 0.6)
+	SpiritStrike.shock(b, goal, reach_ * 4.4, c, 0.9)
+	soon(b, 0.08, func(): SpiritStrike.shock(b, goal, reach_ * 3.3, EMBERGOLD, 0.7, true))
+	Vfx.make(b.back, "fissure", goal + Vector2(0, 6), c, 2.4, d, 1.7)
+	for i in 4: # rings of torn air race up the column
+		soon(b, 0.05 + 0.09 * i, func():
+			var s: Sprite2D = b.fx.spr("ring", goal + Vector2(0, -60), Color(1, 0.76, 0.46, 0.9), Vector2(1.2, 0.26), Vector2(4.6 + i * 0.5, 0.95), 0.55)
+			s.create_tween().tween_property(s, "position:y", goal.y - 330.0 - 90.0 * i, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT))
+	b.fx.burst("rock", goal, Color(0.32, 0.22, 0.22), 26, 1100, 1.1, 0.8, 1300, false, 120)
+	b.fx.burst("spark", goal + Vector2(0, -60), EMBERGOLD, 60, 1500, 1.0, 0.55, 700, true, 120)
+	for i in 8: # embers of her aura come drifting down for a while
+		soon(b, 0.25 + i * 0.12, func(): b.fx.burst("glow", goal + Vector2(randf_range(-1.0, 1.0) * reach_, randf_range(-360, -90)), Color(1, 0.50, 0.18), 7, 70, 1.3, 0.10, 60, true, 130))
+	for x: UnitView in foes:
+		if x.dead: continue
+		var heavy: bool = str(x.u.rank) == "boss" or x.tall > 290.0
+		var out := signf(x.home.x - goal.x + 0.01 * d)
+		var h := randf_range(170, 235) * (0.3 if heavy else 1.0)
+		var lean := out * randf_range(0.5, 0.95) * (0.25 if heavy else 1.0)
+		x._stop()
+		x.position = x.home
+		x.sprite.modulate = x._tint()
+		x.sprite.play("hurt", 3.0, false)
+		x.flash()
+		x._mv = x.create_tween()
+		x._mv.tween_method(func(q: float):
+			if x.dead or b.skipping: return
+			x.sprite.position.y = x.base_y - 4.0 * h * q * (1.0 - q)
+			x.position.x = x.home.x + out * 44.0 * sin(q * PI)
+			x.sprite.rotation = lean * sin(q * PI), 0.0, 1.0, 0.78)
+		x._mv.tween_callback(func():
+			if not x.dead and not b.skipping: x.settle()
+			b.fx.dust(x.home, out)
+			Sound.sfx("fall", 0.1, -8.0))
+	soon(b, 0.95, func(): show.call(11))
+	soon(b, 1.5, func():
+		v.sprite.frozen = 0.0
+		v.z_index = 0)
+	await b.wait(0.16)
 
 ## How many veils lie at the bottom of the back layer: what is put after them is drawn over the scene only.
 static func _veils(b: Control) -> int:

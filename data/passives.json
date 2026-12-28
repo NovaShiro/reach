@@ -2098,5 +2098,52 @@
     ]
    }
   ]
+ },
+ "amakaze_p": {
+  "name": "Never Missed",
+  "desc": "+20% physical attack, +10 critical chance, +15 accuracy. Immune to Blind and Burn. Allies: +10% damage against enemies with Burn. Gains 8 Resonance when the team causes Burn.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.2,
+     "crit": 10,
+     "acc": 15
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "blind",
+     "burn"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "burn"
+     ]
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "burn"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 8,
+      "to": "self"
+     }
+    ]
+   }
+  ]
  }
 }

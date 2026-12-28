@@ -436,5 +436,39 @@
     "taken": -0.1
    }
   }
+ },
+ {
+  "id": "survivor",
+  "name": "The One Who Walked Away",
+  "needs": [
+   "amakaze",
+   "bankoku"
+  ],
+  "desc": "",
+  "each": {
+   "amakaze": {
+    "patk": 0.12
+   },
+   "bankoku": {
+    "taken": -0.1
+   }
+  }
+ },
+ {
+  "id": "wingbeat",
+  "name": "Fire on the Wing",
+  "needs": [
+   "amakaze",
+   "homurei"
+  ],
+  "desc": "",
+  "each": {
+   "amakaze": {
+    "patk": 0.12
+   },
+   "homurei": {
+    "satk": 0.12
+   }
+  }
  }
 ]

@@ -331,9 +331,9 @@ func _combos() -> void:
 	ok(DamageCalculator.tone(om.units[0], om.units[1]) == 1.0 and DamageCalculator.tone(om.units[0], om.units[2]) == 1.3 and DamageCalculator.tone(om.units[1], om.units[0]) == 1.0, "Omni finds every weak point and has no stronger element")
 	ok(Db.fits("omni", ["gale"]) and Db.fits("gale", ["gale"]) and not Db.fits("tide", ["gale"]), "Omni gets every element's bonuses")
 	Game.new_game(2)
-	for h in ["gouen", "reiha", "bankoku", "ryusen", "hagane"]: Game.add_hero(h)
+	for h in ["gouen", "reiha", "bankoku", "amakaze", "ryusen", "hagane"]: Game.add_hero(h)
 	print("power: reiha %d hagane %d | gouen %d ryusen %d" % [Game.power("reiha"), Game.power("hagane"), Game.power("gouen"), Game.power("ryusen")])
-	ok(Game.power("reiha") > Game.power("hagane") * 1.1 and Game.power("gouen") > Game.power("ryusen") * 1.1 and Game.power("bankoku") > Game.power("ryusen") * 1.1, "Omni fighters are stronger than the other LRs")
+	ok(Game.power("reiha") > Game.power("hagane") * 1.1 and Game.power("gouen") > Game.power("ryusen") * 1.1 and Game.power("bankoku") > Game.power("ryusen") * 1.1 and Game.power("amakaze") > Game.power("ryusen") * 1.1, "Omni fighters are stronger than the other LRs")
 	ok(FormationManager.bonds(Db.synergies, [{"id": "a", "row": 0, "tone": "ember"}, {"id": "b", "row": 0, "tone": "ember"}, {"id": "c", "row": 0, "tone": "ember"}]).any(func(s): return s.id == "choir"), "three of one tone bond")
 	ok(Synergy.score("homurei", "toma") > Synergy.score("homurei", "shiori") and Synergy.score("toma", "homurei") == Synergy.score("homurei", "toma"), "adviser knows the fire pair")
 	for id in Db.heroes: if int(Db.heroes[id].rarity) > 1: ok(Synergy.partners(id, Db.heroes.keys()).size() >= 3, id + " has partners")
@@ -689,7 +689,7 @@ func _marks() -> void:
 	Game.s.gold = 0
 	ok(Game.buy_item(Db.events.shop.gold[0], "gold").has("error"), "no gold, no sale")
 	ok(not items.any(func(i): return i.has("god") or i.has("shards")), "Bellmarks never buy fighters")
-	ok(Game.for_sale().size() + 6 == 63, "everyone else is for sale, %d" % Game.for_sale().size())
+	ok(Game.for_sale().size() + 6 == 64, "everyone else is for sale, %d" % Game.for_sale().size())
 	for i in 40:
 		var w: Dictionary = Game.fight(Game.survival_run(), i)
 		ok(w.foes.size() >= 2 and w.foes.size() <= 5, "survival fight %d" % i)

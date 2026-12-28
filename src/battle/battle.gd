@@ -554,6 +554,9 @@ func _begin_action(h: Dictionary) -> void:
 	if s.get("sig", "") == "sky_piercer" and not foes.is_empty():
 		await Legends.pierce(self, v, views[foes[0]])
 		return
+	if s.get("sig", "") == "dead_eye" and not foes.is_empty():
+		await Legends.dead_eye(self, v, views[foes[0]])
+		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
 	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir"] and (s.get("move", false) or (_big and _multi)):
@@ -882,6 +885,7 @@ func _end_action(pause := true) -> void:
 	Vfx.gain = 1.0
 	if _actor == null: return
 	if _skill.get("sig", "") in ["fire_wheel", "voyage", "conquest"] and _moved: await wait(0.4) # he stands in the blow for a moment
+	if _skill.get("sig", "") == "last_word": await wait(0.95) # the cloud is worth a look
 	var v := _actor
 	if v == null: return
 	_actor = null
@@ -893,6 +897,9 @@ func _end_action(pause := true) -> void:
 	elif v.sprite.anim in ["attack", "attack2", "cast"]: _settle_later(v)
 	if skipping: # dust and light that would still be fading
 		for host in [back, fx]: for x in host.get_children(): x.queue_free()
+		for x: UnitView in views: # and nobody may stay frozen or in mid-air
+			x.sprite.frozen = 0.0
+			if not x.dead: x.settle()
 	_moved = false
 	_effect = ""
 	cam_reset()

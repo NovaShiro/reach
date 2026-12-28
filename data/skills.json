@@ -4678,5 +4678,70 @@
   "cost": 100,
   "sfx": "heavy",
   "sig": "conquest"
+ },
+ "amakaze_1": {
+  "name": "Dead Eye",
+  "desc": "Deals 100% physical damage to the weakest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "burst",
+  "move": false,
+  "sfx": "fire",
+  "sig": "dead_eye"
+ },
+ "amakaze_u": {
+  "name": "The Last Word",
+  "desc": "Deals 240% physical damage to all enemies. Inflicts Burn for 2 turns. 70% chance of Defence Down (25%) for 2 turns. Gives 40 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.4,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 70,
+    "pct": 0.25
+   },
+   {
+    "do": "energy",
+    "amount": 40,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "burst",
+  "move": false,
+  "cost": 100,
+  "sfx": "fire",
+  "sig": "last_word"
  }
 }

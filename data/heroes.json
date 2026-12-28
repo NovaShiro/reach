@@ -2469,5 +2469,48 @@
    0.473
   ],
   "hue": "#ff4a2c"
+ },
+ "amakaze": {
+  "name": "Amakaze",
+  "title": "Who Never Missed",
+  "tone": "omni",
+  "role": "Falcon Hunter",
+  "rarity": 5,
+  "stats": {
+   "hp": 1322,
+   "patk": 262,
+   "satk": 118,
+   "pdef": 118,
+   "sdef": 114,
+   "spd": 118,
+   "crit": 20,
+   "critdmg": 170,
+   "acc": 15,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "amakaze_1",
+   "amakaze_u"
+  ],
+  "bio": "She has fired one shot for every hunt of her life, and has never had to load a second. Her falcon only comes back when it is over.",
+  "lines": [
+   "Hold still. You will not feel it.",
+   "I brought one round. It is enough."
+  ],
+  "class": "assault",
+  "passives": [
+   "amakaze_p"
+  ],
+  "ai": [
+   {
+    "use": "amakaze_u"
+   }
+  ],
+  "face": [
+   0.429,
+   0.248
+  ],
+  "hue": "#ff8a2c"
  }
 }

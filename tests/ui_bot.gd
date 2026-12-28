@@ -1116,7 +1116,7 @@ func skips() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else ["bankoku_u"] if OS.get_environment("STAGE") == "k" else Legends.ALL.slice(9, 11):
+	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else ["bankoku_u"] if OS.get_environment("STAGE") == "k" else ["amakaze_u"] if OS.get_environment("STAGE") == "m" else Legends.ALL.slice(9, 11):
 		var id: String = x.trim_suffix("_ux").trim_suffix("_u")
 		var run := Game.story_run("1-7")
 		var side := 0 if id == "toma" else 1 # his last form is the player's own
@@ -1127,7 +1127,7 @@ func skips() -> void:
 		await w(0.5)
 		var src: UnitView = b.views.filter(func(v): return v.u.id == id and v.u.side == side)[0]
 		var tg: Array = b.views.filter(func(v): return v.u.side == 1 - side).map(func(v): return v.u.idx)
-		for part in [0.35, 0.9, 1.7, 2.7] if x != "bankoku_u" else [0.9, 1.4, 1.9, 2.4, 3.1]:
+		for part in [0.35, 0.9, 1.7, 2.7] if not x in ["bankoku_u", "amakaze_u"] else [0.9, 1.4, 1.9, 2.4, 3.1]:
 			b.skipping = false
 			b.set_meta("done", false)
 			_cast(b, src, x, tg)
@@ -1494,9 +1494,13 @@ func omni() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for id in ["gouen", "reiha", "bankoku"]: Game.add_hero(id)
+	for id in ["gouen", "reiha", "bankoku", "amakaze"]: Game.add_hero(id)
 	Game.s.heroes.bankoku.reborn = int(OS.get_environment("STAGE")) if OS.get_environment("STAGE") != "" else 0
+	Game.s.heroes.amakaze.reborn = Game.s.heroes.bankoku.reborn
 	Game.recommend()
+	await Nav.go("ui/fighter", {"id": "amakaze"})
+	await w(0.8)
+	await shot("o1_amakaze" + OS.get_environment("STAGE"))
 	await Nav.go("ui/fighter", {"id": "reiha"})
 	await w(0.8)
 	await shot("o1_reiha")
