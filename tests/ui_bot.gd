@@ -727,7 +727,9 @@ func pages() -> void:
 	await press("Boss of the Day")
 	await w(0.3)
 	await shot("85_boss")
-	await press("swap 1")
+	await press("swap 1") # opens what it is, with the swap button in it
+	await shot("85b_swap")
+	await press("Swap", Nav.overlays.back())
 	check("swapped", int(Game.s.tokens) == 4)
 	Game.s.featured = {"week": Events.week(), "n": 4}
 	await press("Featured Week")
@@ -901,7 +903,7 @@ func road() -> void:
 	await w(0.4)
 	await shot("d0_map")
 	await press("Show Elite")
-	await press("1-5")
+	await press("2-5")
 	await shot("d1_elite")
 	Game.s.cleared = {"1-1": 3, "1-2": 2}
 	await Nav.go("ui/map")

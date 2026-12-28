@@ -82,14 +82,14 @@ func _info() -> void:
 	var field := UI.mini_field(run.fights[0].foes, 66, true, run.fights[0])
 	field.position = Vector2(x + (w - 234) / 2, 172)
 	page.add_child(field)
-	var weak := UI.hbox(5)
+	var weak := UI.hbox(3)
 	weak.add_child(UI.label("Weak to", 18, UI.DIM))
 	var ws := {}
 	for f in st.foes: for k in Db.enemies[f[0]].weak: ws[k] = 1
-	for k in ws: weak.add_child(UI.pic("icons/tone_" + k, Vector2(30, 30)))
+	for k in ws: weak.add_child(UI.pic("icons/tone_" + k, Vector2(26, 26)))
 	weak.position = Vector2(x, 412)
 	page.add_child(weak)
-	if st.has("objective"): _t("Goal: defeat the leader", x + 150, 416, w - 150, 16, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
+	if st.has("objective"): _t("Defeat the leader", x + 180, 416, w - 180, 16, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Game.rewards(run, "S")
 	_n("%s: %d coins, %d EXP%s" % ["First win" if r.first else "Rewards", r.coins, r.exp, ", an item" if r.drop >= 1.0 else ""], x, 454, w, 17)
 	var more := ""
