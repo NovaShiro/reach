@@ -18,6 +18,7 @@ var aura: ColorRect
 var _aura: ShaderMaterial
 var storm: Array = [] # lightning behind and in front of the body
 var _calm := 1.0 # it sinks away while its owner acts, so the move itself can be seen
+var ceiling := 0.0 # the highest line of the battlefield that this screen shows
 var _own := 1.0 # the size the picture is shown at
 var flare := 0.0 # extra aura while powering up, fades by itself
 var _power := 0.0
@@ -64,8 +65,8 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 		hud.add_child(res)
 	var l := UI.label(("Lv%d " % u.lv) + str(u.name), 15, Color.WHITE, false, 5)
 	UI.center(l)
-	l.position = Vector2(-90, -23)
-	l.size.x = 180
+	l.position = Vector2(-190, -23)
+	l.size.x = 380
 	hud.add_child(l)
 	icons = Node2D.new()
 	icons.position = Vector2(-w / 2, 20)
@@ -89,6 +90,10 @@ func place(p: Vector2, sc: float) -> void:
 	var wraith: bool = u.look in ["hushling", "emberling", "chanter"]
 	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.look == "gong" else 1.0) * sprite.fit()
 	if beast: s = sc * u.scale * 220.18 / float(sprite.sheet.ppm)
+	if beast and rooted() and sprite.sheet.has("fr"): # the greatest of them fill the picture, but keep their heads in it
+		var high := 1.0
+		for i in int(sprite.sheet.an.idle[1]): high = maxf(high, -float(sprite.sheet.fr[int(sprite.sheet.an.idle[0]) + i][5]))
+		s = minf(s, (p.y - ceiling - 4.0) / high)
 	sprite.scale = Vector2(s, s)
 	_own = s
 	base_y = 34.0 if u.look == "gong" else 0.0
@@ -103,8 +108,8 @@ func _process(d: float) -> void:
 		if _ghost_t <= 0.0:
 			_ghost_t = 0.024
 			sprite.ghost(sprite.trail_color)
-	var p := position + Vector2({"devourer": 210, "prisoner": 128}.get(u.look, 0), -tall - 34) # clear of its face
-	hud.position = Vector2(p.x, maxf(p.y, 92.0))
+	if u.rank == "boss": hud.position = position + Vector2(0, 40) # at its feet: nothing may cover that face
+	else: hud.position = Vector2(position.x, maxf(position.y - tall - 34, 92.0))
 	hud.visible = dead or modulate.a > 0.05
 
 	flare = move_toward(flare, 0.0, d * 0.9)

@@ -943,7 +943,7 @@
   "severin": {
    "name": "Severin",
    "tone": "dawn",
-   "scale": 1.05,
+   "scale": 1.4,
    "class": "vanguard",
    "stats": {
     "hp": 3300,
@@ -2567,7 +2567,7 @@
   "warden": {
    "name": "The Lamp Carrier",
    "tone": "dusk",
-   "scale": 1.12,
+   "scale": 1.5,
    "class": "vanguard",
    "stats": {
     "hp": 3900,
@@ -2714,7 +2714,7 @@
   "judge": {
    "name": "The Judge of the Dead",
    "tone": "dusk",
-   "scale": 1.12,
+   "scale": 1.5,
    "class": "vanguard",
    "stats": {
     "hp": 4700,
@@ -2952,7 +2952,7 @@
   "goldcaptain": {
    "name": "Captain Aldric",
    "tone": "dawn",
-   "scale": 1.12,
+   "scale": 1.5,
    "class": "vanguard",
    "stats": {
     "hp": 4300,
@@ -3104,7 +3104,7 @@
   "orderking": {
    "name": "King Osric of Aurelion",
    "tone": "dawn",
-   "scale": 1.18,
+   "scale": 1.6,
    "class": "vanguard",
    "stats": {
     "hp": 5200,
@@ -3501,7 +3501,7 @@
   "hunter": {
    "name": "Varr, Hunter of the Last Dragon",
    "tone": "ember",
-   "scale": 1.12,
+   "scale": 1.5,
    "class": "vanguard",
    "stats": {
     "hp": 4600,
@@ -3580,7 +3580,7 @@
   "ashcommander": {
    "name": "Commander Skarn",
    "tone": "ember",
-   "scale": 1.12,
+   "scale": 1.55,
    "class": "vanguard",
    "stats": {
     "hp": 5000,
@@ -3740,7 +3740,7 @@
   "dragonfather": {
    "name": "Vorgath, Draeven's Father",
    "tone": "ember",
-   "scale": 1.12,
+   "scale": 1.55,
    "class": "vanguard",
    "stats": {
     "hp": 5300,
@@ -3896,7 +3896,7 @@
   "champion": {
    "name": "Tethis, Champion of the Queen",
    "tone": "tide",
-   "scale": 1.12,
+   "scale": 1.5,
    "class": "vanguard",
    "stats": {
     "hp": 4900,
@@ -3975,7 +3975,7 @@
   "deeplantern": {
    "name": "The Lantern of the Deep",
    "tone": "tide",
-   "scale": 1.7,
+   "scale": 1.25,
    "class": "vanguard",
    "stats": {
     "hp": 4900,
@@ -4205,7 +4205,7 @@
   "lastangel": {
    "name": "The Angel Who Never Surrendered",
    "tone": "dawn",
-   "scale": 1.05,
+   "scale": 1.45,
    "class": "vanguard",
    "stats": {
     "hp": 5000,
@@ -4423,7 +4423,7 @@
   "second": {
    "name": "Ysolde, Second of the Order",
    "tone": "dawn",
-   "scale": 1.08,
+   "scale": 1.4,
    "class": "vanguard",
    "stats": {
     "hp": 4900,
@@ -4502,7 +4502,7 @@
   "inquisitor": {
    "name": "High Inquisitor Malachar",
    "tone": "dawn",
-   "scale": 1.12,
+   "scale": 1.5,
    "class": "assault",
    "stats": {
     "hp": 5000,
@@ -4581,7 +4581,7 @@
   "namekeeper": {
    "name": "The Keeper of Erased Names",
    "tone": "dusk",
-   "scale": 1.1,
+   "scale": 1.5,
    "class": "assault",
    "stats": {
     "hp": 4900,
@@ -4744,7 +4744,7 @@
   "mapmaker": {
    "name": "The Mapmaker Who Stayed",
    "tone": "stone",
-   "scale": 1.1,
+   "scale": 1.5,
    "class": "assault",
    "stats": {
     "hp": 5000,

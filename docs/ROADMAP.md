@@ -80,5 +80,13 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.16.0
+Every boss of the map made anew (except Kael, Azrael and Vaelthar, who can join the player, and the two shadows of heroes).
+- 18 creatures carved from nothing (`tools/sculpt`): each its own body, its own horror, its own way of moving.
+- 14 people changed by what they took: carved skulls, horns, open ribs and extra hands worn over their own bodies. Severin and Ysolde keep their own faces in the story, because they come back to it.
+- The Gnawer and the Lightmoth were carved anew to match.
+- Great bosses keep their heads inside the picture on every screen shape; the names of bosses stand at their feet, clear of their faces; human bosses stand a head and more above the heroes.
+Not yet tried on a real phone.
+
 ## 0.15.0
 Chapters 2 to 10: 360 new stages on 36 battlefields and 36 roads, 36 map bosses, 99 enemies in all, 71 fighters. Kael, Draeven, Elyndra, Azrael and Vaelthar join during the story. The last battle ends in a choice, and both endings can be seen. Twelve new big skills made for one person or boss each; 21 other bosses use the shared skill pieces. Reincarnated fighters win back levels they already had four times faster. Balance of all ten chapters is measured by simulation only, not by people playing. Never tried on a real phone.

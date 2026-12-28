@@ -97,7 +97,9 @@ func _ready() -> void:
 	for c in core.start_cards: _add_view(c)
 	resized.connect(func():
 		_layout()
-		for v in views: v.place(spot(v.u), scale_of(v.u)))
+		for v in views:
+			v.ceiling = LOW - size.y / _base
+			v.place(spot(v.u), scale_of(v.u)))
 	_hud()
 	if not args.has("demo"): _run()
 
@@ -117,6 +119,7 @@ func scale_of(u: Dictionary) -> float: return 0.5 * DEPTH[int(u.slot)]
 func _add_view(c: Dictionary) -> UnitView:
 	var v := UnitView.new(c, bars)
 	ground.add_child(v)
+	v.ceiling = LOW - size.y / _base
 	v.place(spot(c), scale_of(c))
 	views.append(v)
 	if int(c.s.hp) <= 0: # fell in an earlier fight of this run

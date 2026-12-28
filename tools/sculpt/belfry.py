@@ -1,0 +1,55 @@
+"""The Bell That Walks: a village hid in its own bell tower. Something heard the bell, and put the tower on."""
+from kit import *
+B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 1.2, 0)); chest = B.joint('chest', waist, (0, 2.0, 0)); roof = B.joint('head', chest, (0, 3.35, -.55)); bell = B.joint('bell', chest, (0, 4.0, .05)); jaw = B.joint('jaw', bell, (0, 3.35, .15)); R = np.random.default_rng(12); PM = (-1, 1)
+W = lambda y: .98 - .085 * y # the tower narrows
+# the tower: four walls of old stone, leaning, split by what is inside
+row = 0; y = .95
+while y < 3.10:
+    h = R.uniform(.20, .27); w = W(y)
+    for f in range(4):
+        n = V(*((0, 0, 1), (1, 0, 0), (0, 0, -1), (-1, 0, 0))[f]); s = V(n[2], 0, -n[0]); x = -w - (row % 2) * .12
+        while x < w:
+            l = R.uniform(.26, .42); c = x + l / 2; hole = f == 0 and (c / .56) ** 2 + ((y + h / 2 - 1.72) / .62) ** 2 < 1 or abs(c) < .15 and f != 2 and 2.42 < y + h / 2 < 2.98
+            if not hole and abs(c) < w + .05: B.box(s * c + n * (w - .05) + V(.05 * math.sin(y * 2), y + h / 2, 0), (l / 2 + .010, h / 2 + .010, .13 + R.uniform(-.02, .035)) if f % 2 == 0 else (.13 + R.uniform(-.02, .035), h / 2 + .010, l / 2 + .010), tuple(R.normal(0, .035, 3)), rnd=.045, k=.010, mat=STONE, tex=8, bone=waist if y < 1.6 else chest)
+            x += l
+    y += h; row += 1
+B.box((0, 2.05, -.05), (.66, 1.0, .62), rnd=.1, mat=VOID, tex=0, bone=chest)
+for f, n in ((0, V(0, 0, 1)), (1, V(1, 0, 0)), (3, V(-1, 0, 0))): # windows with something looking out
+    s = V(n[2], 0, -n[0]); c = n * (W(2.7) - .03) + V(0, 2.70, 0)
+    eye(B, c - n * .02, n, .135, lid=FLESH, bone=chest); [B.box(c + s * q * .20 + n * .10, (.05, .34, .05), rnd=.02, mat=WOOD, tex=10, bone=chest) for q in PM]; B.curve([c + s * -.22 + V(0, .30, 0) + n * .10, c + V(0, .44, 0) + n * .14, c + s * .22 + V(0, .30, 0) + n * .10], lambda u: .055, 8, mat=STONE, tex=8, bone=chest)
+# the wound in the wall: where it got in, and what it looks out of
+z0 = W(1.7) + .02; B.ell((0, 1.72, z0 - .30), (.52, .58, .28), mat=FLESH, tex=1, bone=chest, k=.03); B.ell((0, 1.72, z0 - .02), (.40, .46, .28), op=1, mat=FLESH, tex=1, bone=chest, k=.04)
+eye(B, (0, 1.78, z0 - .22), (0, .1, 1), .215, lid=FLESH, bone=chest); [eye(B, (math.sin(a) * .31, 1.74 + math.cos(a) * .36, z0 - .16), (math.sin(a) * .3, 0, 1), .060 + .025 * (i % 2), lid=FLESH, bone=chest) for i, a in enumerate((.7, 1.5, 2.4, 3.6, 4.6, 5.6))]
+for i in range(16): a = i / 16 * 2 * math.pi; s, c = math.sin(a), math.cos(a); l = .34 + .18 * (i % 2); p = V(s * .55, 1.72 + c * .61, z0 - .02); B.curve([p, p + V(-s * l * .4, -c * l * .4, .16), p + V(-s * l * .95, -c * l * .95, .10)], horn(.058, .6), 9, mat=BONE if i % 3 else HORN, tex=3, bone=chest)
+# the belfry is a mouth: the rail is the lower jaw, the roof is the upper, and the bell is what it speaks with
+for f in range(4):
+    n = V(*((0, 0, 1), (1, 0, 0), (0, 0, -1), (-1, 0, 0))[f]); s = V(n[2], 0, -n[0]); B.box(n * .84 + V(0, 3.16, 0), (.98, .09, .14) if f % 2 == 0 else (.14, .09, .98), rnd=.03, mat=STONE, tex=8, bone=chest)
+    for i in range(7): x = (i - 3) * .255; l = (.40 + .20 * (i % 2)) * (.45 if abs(i - 3) < 3 else 1); p = s * x + n * .86 + V(0, 3.20, 0); B.curve([p, p + n * .09 + V(0, l * .5, 0), p + V(0, l, 0) - n * .03], horn(.070, .6), 8, mat=BONE, tex=3, bone=chest)
+    for i in range(8): x = (i - 3.5) * .27; l = (.40 + .22 * ((i + 1) % 2)) * (.55 if abs(i - 3.5) < 2.6 else 1); p = s * x + n * 1.06 + V(0, 4.32, 0); B.curve([p, p + n * .06 - V(0, l * .5, 0), p - V(0, l, 0) - n * .06], horn(.068, .6), 8, mat=BONE, tex=3, bone=roof)
+for sx in PM: # what holds the roof on is not wood any more
+    for sz in PM: P = B.curve([(sx * .72, 3.16, sz * .72), (sx * .80, 3.55, sz * .80), (sx * .74, 3.95, sz * .74), (sx * .84, 4.36, sz * .84)], lambda u: .085 + .02 * math.sin(u * 12), 14, mat=FLESH, tex=1, bones=lambda u: chest if u < .5 else roof); spike(B, P[7], (sx, .2, sz), .22, .04, bone=chest)
+B.bone = roof; B.box((0, 4.40, 0), (1.14, .07, 1.14), rnd=.03, mat=WOOD, tex=10)
+for k in range(9): # scales, that were tiles
+    u = k / 9; w = 1.20 * (1 - u) ** 1.35 + .07; y = 4.42 + 1.50 * u; m = max(2, int(w / .125))
+    for f in range(4):
+        n = V(*((0, 0, 1), (1, 0, 0), (0, 0, -1), (-1, 0, 0))[f]); s = V(n[2], 0, -n[0]); up = U(V(0, 1.0, 0) - n * (.95 - .55 * u)); X, Y, Z = s, up, np.cross(s, up)
+        for i in range(m): x = (i + .5) / m * 2 - 1; B.box(s * x * w + n * w * .97 + V(0, y + R.uniform(-.012, .012), 0), (w / m * .98, .125, .028), axes=[X, Y, Z], rnd=.02, mat=C1, tex=4, k=.008) if R.random() > .06 else spike(B, s * x * w + n * w * .95 + V(0, y, 0), n + V(0, .5, 0), .30, .05)
+B.fib((0, 4.4, 0), (0, 5.4, 0), .75, .10, k=.02, mat=VOID)
+for sx in PM:
+    for sz in PM: B.curve([(sx * 1.10, 4.44, sz * 1.10), (sx * 1.50, 4.52, sz * 1.42), (sx * 1.72, 4.86, sz * 1.50), (sx * 1.58, 5.26, sz * 1.36)], horn(.135, .85), 16, mat=HORN, tex=2, k=.03)
+B.curve([(0, 5.75, 0), (.03, 6.15, -.04), (-.04, 6.50, .06)], horn(.085, .7), 9, mat=IRON, tex=4); back_spines(B, [(0, 5.7, -.12), (0, 5.0, -.50), (0, 4.5, -1.08)], 5, .5, .06, bone=roof, lean=(0, .5, -1))
+# the bell has a face. It was cast with one; it did not use to move
+B.bone = bell; P = [(4.24, .10), (4.16, .26), (3.98, .32), (3.72, .37), (3.50, .47), (3.40, .52)]; [B.fib((0, a, .05), (0, b, .05), ra, rb, mat=GOLD, tex=4, k=.02) for (a, ra), (b, rb) in zip(P, P[1:])]; B.tor((0, 3.40, .05), .50, .055, (0, 1, 0), mat=GOLD, tex=4); B.tor((0, 3.98, .05), .33, .026, (0, 1, 0), mat=GOLD, tex=0); B.fib((0, 4.2, .05), (0, 4.42, .05), .05, .05, mat=IRON)
+for e in PM: B.ell((e * .145, 3.86, .37), (.085, .060, .11), (0, 0, e * .35), op=1, k=.015, mat=TAR, tex=0); B.ell((e * .140, 3.855, .33), (.050, .032, .05), (0, 0, e * .35), mat=EYE, tex=0, k=.003); B.fib((e * .03, 3.90, .40), (e * .27, 4.02, .32), .032, .024, mat=GOLD, tex=4, k=.02)
+B.ell((0, 3.56, .47), (.24, .10, .16), op=1, k=.02, mat=TAR, tex=0)
+for i in range(7): x = (i - 3) * .066; B.curve([(x, 3.65, .47 - abs(x) * .3), (x, 3.52, .50 - abs(x) * .3)], horn(.026, .6), 5, mat=TOOTH, tex=0)
+B.bone = jaw; B.curve([(0, 3.45, .05), (.02, 3.20, .30), (-.02, 3.12, .72), (.05, 2.98, 1.06), (.02, 2.70, 1.16)], lambda u: .115 * (1 - u) ** .5 + .018, 18, mat=FLESH, tex=5, k=.03)
+# what wears it
+B.bone = waist; B.ell((0, 1.05, 0), (.88, .42, .86), k=.12, mat=SKIN)
+for i in range(18): a = i * 2.4; r = .55 + .30 * ((i * 3) % 5) / 5; B.curve([(math.sin(a) * r, 1.0, math.cos(a) * r), (math.sin(a) * r * 1.1, .62, math.cos(a) * r * 1.1), (math.sin(a) * r * .8 + .06, .30 - .14 * (i % 2), math.cos(a) * r * .9)], lambda u: .060 * (1 - u) + .008, 9, mat=FLESH, tex=5)
+for e, s in ((-1, 'r'), (1, 'l')):
+    z = .22 if e < 0 else 0; arm(B, s, waist, (e * .82, 1.28, .52), (e * 1.52, 1.72, .72 + z * .4), (e * 1.34, .42, 1.30 + z), (e * .02, -.12, 1), e, (.26, .20, .14), 1.65, thorns=3, curl=.7, spread=.34)
+    for i, (x, zz, h) in enumerate(((1.70, .38, 1.85), (1.82, -.42, 2.05), (1.45, -1.20, 1.75))):
+        j = B.joint(f'leg{i}_{s}', root, (e * .72, 1.15, zz * .55)); B.bone = j; K = [(e * .66, 1.12, zz * .55), (e * x * .72, h, zz * .95), (e * x * 1.02, h * .60, zz * 1.25), (e * x * 1.08, .02, zz * 1.42)]; limb(B, K, (.19, .135, .095, .03), [j] * 3, thorns=2, n=5); spike(B, K[1], (e * .3, 1, 0), .50, .075); eye(B, lerp(V(*K[0]), V(*K[1]), .6) + V(0, .02, .15), (e * .4, .2, 1), .055, bone=j)
+for i in range(7): a = (i - 3) / 3 * 1.1; p = V(math.sin(a) * W(3) * 1.0, 1.05, math.cos(a) * W(3) * 1.02); B.curve([p, p + V(math.sin(a) * .22, .12, math.cos(a) * .24), p + V(math.sin(a) * .20, .46, math.cos(a) * .20)], horn(.075, .7), 9, mat=HORN, tex=2, bone=waist)
+if __name__ == '__main__': make(B, 'belfry', {STONE: ('#38363e', '#0c0a10', '#84808c', .2, '#1c2420', .7), C1: ('#262a3a', '#08080e', '#6c7490', .7, '#1c2a24', .6), SKIN: ('#17131f', '#040308', '#5a5074', .6, None, 0), GOLD: ('#7c5c28', '#241404', '#ecc878', .95, '#24382c', .55)}, (0, 1.75, 1.0), 1.7, {SKIN: (4.4, .055, 1), STONE: (3, .02, .8)})

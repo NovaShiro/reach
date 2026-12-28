@@ -36,7 +36,7 @@ def warden():
         a = (i - 4) / 4 * 1.35; s, c = math.sin(a), math.cos(a); p = HC + V(s * .36, .18 + c * .32, -.06); l = (.20, .34, .26, .42, .50, .36, .44, .22, .30)[i]; q = p + V(s * .06, l, -.02); B.fib(p - V(0, .06, 0), q, .055, .046, mat=PAPER, tex=0, k=.02); B.tor(p, .068, .018, (0, 1, 0), mat=IRON); [B.curve([q + V(math.sin(j * 2) * .044, .0, math.cos(j * 2) * .044), q + V(math.sin(j * 2) * .055, -l * (.35 + .1 * j), math.cos(j * 2) * .055)], lambda u: .016, 4, mat=PAPER, tex=0, k=.012) for j in range(4)]; B.curve([q, q + V(.012, .07, 0), q + V(-.006, .15, 0)], horn(.034, .6, .003), 6, mat=GLOW, tex=0, k=.004)
     wound(3.02, 3.58, .20, .38)
     for e in PM: # the hands that hold him to his post
-        for y, w in ((3.86, .92), (3.42, .78)): p = V(e * .30, y, .32); P = [(e * .16, y - .10, -.50), (e * .52, y + .14, -.42), (e * .66, y + .10, -.06), (e * .56, y + .03, .24), p]; B.curve(P, lambda u: .068 - .026 * u + .012 * math.sin(u * 9), 16, mat=PALE, tex=1, bone=chest); B.ell(P[2], (.075,) * 3, mat=BONE, tex=3, bone=chest, k=.03); hand(B, p, (-e * .75, -.35, .5), -e, w * .62, chest, [chest] * 5, nail=HORN, mat=PALE, curl=.9, spread=.22)
+        for y, w in ((3.86, .92), (3.42, .78)): p = V(e * .30, y, .32); P = [(e * .30, y - .30, -.20), (e * .47, y - .10, -.02), (e * .50, y + .06, .16), (e * .42, y + .06, .30), p]; B.curve(P, lambda u: .068 - .026 * u + .012 * math.sin(u * 9), 16, mat=PALE, tex=1, bone=chest); hand(B, p, (-e * .75, -.35, .5), -e, w * .62, chest, [chest] * 5, nail=HORN, mat=PALE, curl=.9, spread=.22)
     small((0, 2.75, .40), (0, 0, 1), .13, hips); [small((e * .26, 2.66, .36), (e * .5, 0, 1), .10, hips) for e in PM]
     bracers(PALE, 1, 4, .22)
     return {PAPER: ('#8c7c5c', '#382818', '#e4d4a8', .4, None, 0)}
@@ -167,11 +167,11 @@ def mapmaker():
         for i in range(8): a = i * .8; p = V(e * (.40 + .05 * (i % 3)), 3.76, .22 - .07 * i); B.curve([p, p + V(e * .22, .18, .02), p + V(e * (.38 + .04 * i), .08 + .26 * math.sin(i * 2), .05), p + V(e * (.52 + .05 * i), .30 + .30 * math.sin(i * 2), .10)], horn(.055, .7), 12, mat=C1, tex=5, bone=chest)
     bracers(C1, 5, 5, .28, C2); return {C1: ('#544c44', '#181410', '#a49c90', .2, None, 0), C2: ('#847c70', '#2c2820', '#d8d0c4', .4, None, 0), VOID: ('#040308', '#020204', '#1c1a2c', .8, None, 0), GOLD: ('#6c6454', '#201c14', '#d4ccb8', .95, None, 0)}
 def severin():
-    """Her oath said she would not lower her blade. It did not say whose blade, or how many."""
+    """His oath said he would not lower his blade. It did not say whose blade, or how many."""
     Sk(1.16, (0, -.03, 0), snout=.28, w=.98, fang=1.1, gape=.40, brow=1.3, eyes=((.112, .040, .20, 1.25),), teeth=8, mat=IRON, tex=4, nose=False); B.bone = head
     B.box(HC + V(0, .16, .26), (.028, .24, .05), (-.3, 0, 0), rnd=.01, mat=GOLD, tex=4); B.ell(HC + V(0, .04, -.10), (.285, .34, .31), k=.03, mat=IRON, tex=4)
     for e in PM: horn_([HC + V(e * .20, .12, -.02), HC + V(e * .44, .34, -.22), HC + V(e * .50, .74, -.26), HC + V(e * .34, 1.08, -.04)], .095, head); [B.quad(HC + V(e * .22, .02 - .07 * i, -.06), HC + V(e * .22, -.05 - .07 * i, -.06), HC + V(e * (.58 - .05 * i), .10 - .16 * i, -.44), HC + V(e * (.66 - .05 * i), .24 - .16 * i, -.50), th=.014, mat=IRON, tex=4) for i in range(3)]
-    for i in range(10): # every sword that was ever broken against her
+    for i in range(10): # every sword that was ever broken against him
         e = 1 if i % 2 else -1; j = i // 2; b = B.joint(f'x_{i}', chest, (e * .14, 3.5 - .06 * j, -.36)); d = U(V(e * (.35 + .42 * j), 1.15 - .42 * j, -.22)); o = V(e * .14, 3.5 - .06 * j, -.38); l = 1.35 - .10 * j; x, y, z = basis(d); s = U(np.cross(d, (0, 0, 1))); B.fib(o, o + d * .34, .026, .026, mat=C1, tex=1, bone=b); B.curve([o + d * .34 - s * .16, o + d * .36, o + d * .34 + s * .16], lambda u: .030, 5, mat=GOLD, tex=4, bone=b); B.ell(o - d * .02, (.045,) * 3, mat=GOLD, tex=0, bone=b)
         for k in range(6): a, c = k / 6, (k + 1) / 6; W = lambda t: .062 * (1 - t ** 4) * (1 + .12 * math.sin(t * 30 + i)) + .003; [B.quad(o + d * (.36 + l * a) + s * q * W(a), o + d * (.36 + l * c) + s * q * W(c), o + d * (.36 + l * c), o + d * (.36 + l * a), th=.012, mat=PLATE, tex=4, bone=b, k=.006) for q in PM]; B.fib(o + d * (.36 + l * a), o + d * (.36 + l * c), .015, .012, mat=GLOW if k < 4 else PLATE, tex=0, bone=b, k=.003)
     wound(3.04, 3.46, .16, .36, IRON); shoulders(IRON, 4, 5, .21, .46, IRON); bracers(IRON, 4, 4, .28, IRON)
