@@ -73,3 +73,9 @@ Toma has three looks: a plain travelling outfit, the bell knight's armour after 
 A new element, Omni, and four new fighters who join Gouen in it: Reiha, Captain of the Last Voyage; Bankoku, the glaive on his armoured horse; Amakaze, Who Shot Down Tomorrow; Hoshimi, Who Sews What Must Be. Omni counts as every element for bonuses and finds every weak point, and its fighters are stronger than the other LRs. Each has three looks and two skills with a choreography of its own in src/battle/legends.gd. New rule: Sewn Together shares a part of every hit between the enemies on the thread.
 In the phone copy pictures are saved at slightly stronger compression (sheets 0.81, others 0.86) so that the file stays under the size that can be sent in a chat.
 Not yet tried on a real phone.
+
+## 0.14.0
+The game is now The Last Divinity (called Bellwarden before; the package id and key are unchanged, so it installs over the old one). A new story in ten planned chapters replaces the old one: docs/STORY_PLAN.md. Chapter 1, The Awakening, is complete: 40 stages on four roads (Greyhaven at Dusk, Greyhaven Burning, The High Pass, The Star Shrine), each with its own battlefield, map and boss, written by tools/story/chapter1.py. Stage 1-10 cannot be won, and is not meant to be. New: Seraphine (SSR, joins at 1-11), the Great Devourer, Gnawers, Lightmoths, the Bell That Walks and the Order's Oathguards, Cantors and Severin. Their skills are staged in src/battle/awaken.gd. 300 Gold for each map's boss. Eleven story goals and six errands rewritten, biographies moved to the new lands.
+Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next beast per battle for the first four, 3% for beasts 5 to 8, 1% for the ninth.
+Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
+Not yet tried on a real phone.

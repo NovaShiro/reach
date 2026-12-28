@@ -11,7 +11,7 @@ func _init(w := 330.0) -> void:
 	ic.position = Vector2(12, 9)
 	add_child(ic)
 	var top := "Story complete" if q.is_empty() else str(q.name)
-	var low := "More bells are coming. See today's goals" if q.is_empty() else ("Reward ready: tap to take it" if ready_ else "%s  (%d of %d)" % ([Quests.goal(q)] + Quests.progress(q)))
+	var low := "The next chapter is being written. See today's goals" if q.is_empty() else ("Reward ready: tap to take it" if ready_ else "%s  (%d of %d)" % ([Quests.goal(q)] + Quests.progress(q)))
 	add_child(Kit.fitted(Kit.text(top, Vector2(64, 5), Vector2(w - 78, 28), 19, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), true, 4), w - 80))
 	add_child(Kit.fitted(Kit.text(low, Vector2(64, 32), Vector2(w - 78, 24), 16, UI.GOOD if ready_ else UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false, 4), w - 80))
 	if ready_ or Quests.waiting(): add_child(Dot.new(Vector2(w - 8, 8)))

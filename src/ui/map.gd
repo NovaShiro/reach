@@ -106,7 +106,7 @@ func _info() -> void:
 	page.add_child(weak)
 	if st.has("objective"): _t("Defeat the leader" if st.objective.type == "leader" else "Survive if you can", x + 180, 416, w - 180, 16, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Game.rewards(run, "S")
-	_n("%s: %d coins, %d EXP%s" % ["First win" if r.first else "Rewards", r.coins, r.exp, ", an item" if r.drop >= 1.0 else ""], x, 454, w, 17)
+	Kit.fitted(_t("%s: %s coins, %s EXP%s" % ["First win" if r.first else "Rewards", UI.commas(r.coins), UI.commas(r.exp), ", item" if r.drop >= 1.0 else ""], x, 454, w, 17), w)
 	var more := ""
 	if st.has("join") and not Game.s.heroes.has(st.join): more = "%s will join you" % Db.unit_name(st.join)
 	elif st.has("guest") and not elite: more = "%s fights beside you" % Db.unit_name(st.guest.id)

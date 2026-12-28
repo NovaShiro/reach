@@ -135,7 +135,7 @@ func menus2() -> void:
 	await w(0.5)
 	Game.new_game(0)
 	grow(10)
-	for x in ["1-1", "1-2", "1-3", "1-4", "1-5"]: Game.s.cleared[x] = 3
+	for x in Db.stages.slice(0, 14): Game.s.cleared[x.id] = 3
 	for i in 6: Game.add_set_item("wayfarer", 5)
 	Game.s.gold = 6000
 	await Nav.go("ui/town")
@@ -275,7 +275,7 @@ func trials() -> void:
 	await shot("33_survival")
 	check("best wave kept", int(Game.s.best_wave) == 2)
 	Game.s.team = [{"id": "suzune", "col": 0, "lane": 1}]
-	await Nav.go("battle/battle", {"run": Game.story_run("1-8")})
+	await Nav.go("battle/battle", {"run": Game.story_run("1-20")})
 	await w(0.8)
 	await press("Skip")
 	await until_result()
@@ -368,6 +368,7 @@ func chapter1() -> void:
 		check("road %d opens" % (i + 1), Nav.screen.road == i)
 		await shot("c1_road%d" % (i + 1))
 	Game.s.cleared = {}
+	Game.s.seen = {}
 	for x in Db.stages.slice(0, 9): Game.s.cleared[x.id] = 3
 	var gold := int(Game.s.gold)
 	await Nav.go("battle/battle", {"run": Game.story_run("1-10"), "seed": 5})
@@ -591,9 +592,9 @@ func spirit() -> void:
 	Game.s.settings.speed = 1
 	Spirits.own()
 	var id := OS.get_environment("STAGE")
-	Game.s.blades[id] = {"lv": 10, "exp": 0}
+	Game.s.blades[id] = {"lv": 10, "pct": 100}
 	Game.s.blade = id
-	var run := Game.story_run("1-8")
+	var run := Game.story_run("1-20")
 	if OS.get_environment("MANY") != "": run = {"mode": "training", "id": "", "name": "", "bg": "courtyard", "music": "battle", "lv": 30, "fights": [{"lv": 30, "foes": [["cairn", 2, 1], ["blade", 1, 0], ["emberling", 1, 2], ["chanter", 0, 0], ["hushling", 0, 2]]}]}.merged(run)
 	await Nav.go("battle/battle", {"run": run, "seed": 5})
 	RenderingServer.render_loop_enabled = true
@@ -617,7 +618,7 @@ func blades() -> void:
 	await w(2.4)
 	await shot("blades_locked")
 	check("a sleeping blade cannot be carried", find("Carry This Blade") == null)
-	Game.s.blades["mizuhane"] = {"lv": 4, "exp": 40}
+	Game.s.blades["mizuhane"] = {"lv": 4, "pct": 34}
 	Nav.screen.fill()
 	await press("Mizuhane")
 	await w(2.4)
@@ -633,7 +634,7 @@ func blades() -> void:
 	while Nav.screen.get("over") != true: await w(0.5)
 	await w(3.0)
 	await shot("blades_result")
-	check("the blade learned", int(Game.s.blades.mizuhane.exp) != 40)
+	check("stories do not teach the blade", int(Game.s.blades.mizuhane.pct) == 34)
 	get_tree().quit()
 
 ## A form not reached yet, tried in practice from the reincarnation page: nothing may change.
@@ -908,7 +909,7 @@ func arena2() -> void:
 func maze() -> void:
 	await _contest()
 	await Nav.go("ui/events", {"tab": "login"})
-	await press("Hush Maze")
+	await press("Moon Maze")
 	await w(0.5)
 	await shot("b1_maze")
 	# walk to the gate, fighting what is in the way
@@ -972,7 +973,7 @@ func road() -> void:
 	await w(0.4)
 	await shot("d0_map")
 	await press("Show Elite")
-	await press("2-5")
+	await press("1-35")
 	await shot("d1_elite")
 	Game.s.cleared = {"1-1": 3, "1-2": 2}
 	await Nav.go("ui/map")
@@ -1274,31 +1275,32 @@ func quests() -> void:
 		await press("Quests")
 		await w(0.4)
 		await shot("q02_ledger")
-		for i in 4: await press("Take Reward")
-		check("chapter 1 is settled", Quests.claimed(Quests.by_id("m1_4")) and Quests.current().id == "m2_1")
+		for i in 12: if Quests.ready(Quests.current()): await press("Take Reward")
+		check("the story goals are settled in order", Quests.claimed(Quests.by_id("m1_4")) and Quests.claimed(Quests.by_id("m1_7")))
 		await shot("q03_next")
 		for k in ["Errands", "Lessons", "Today", "This Week"]:
 			await press(k)
 			await shot("q04_" + k.replace(" ", ""))
 		await press("Story")
-		await press("Low Water")
+		Game.s.quests = {}
+		Game.s.cleared = {}
+		await Nav.go("ui/quests", {"id": "m1_1"})
 		await press("Show Me")
 		await w(0.6)
-		check("leads to the stage", Nav.screen.sel == "2-1")
-		await shot("q05_map2")
-		await press("All Bells")
+		check("leads to the stage", Nav.screen.sel == "1-1")
+		await press("All Lands")
 		await w(0.9)
 		await shot("q06_chart")
-		await press("bell 3")
-		await press("bell 1")
+		await press("land 3")
+		await press("land 1")
 		await w(0.4)
 		check("chapter 1 opens", Nav.screen.ch == 1)
 		await shot("q07_map1")
-		await Nav.go("ui/map", {"ch": 2})
+		await Nav.go("ui/map", {"ch": 1})
 		await w(0.4)
 		await press("tracker")
 		await w(0.3)
-		check("the strip opens the ledger", Nav.screen.id == "m2_1")
+		check("the strip opens the ledger", Nav.screen.id == "m1_1")
 	else:
 		var lv := int(Game.s.heroes.toma.lv)
 		await Nav.go("ui/fighter", {"id": "toma"})
@@ -1309,10 +1311,9 @@ func quests() -> void:
 		check("scrolls raise a level", int(Game.s.heroes.toma.lv) > lv and int(Game.s.scrolls[0]) == 0)
 		await press("Close")
 		await shot("q11_fighter")
-		for x in Db.chapter(2).stages.slice(0, 9): Game.s.cleared[x.id] = 3
 		grow(24)
 		for h in Game.s.heroes: Game.best_gear(h)
-		await Nav.go("ui/quests", {"id": "s2_1"})
+		await Nav.go("ui/quests", {"id": "s1_1"})
 		await w(0.4)
 		await shot("q12_errand")
 		await press("Begin")
@@ -1321,21 +1322,23 @@ func quests() -> void:
 		await skip_talk()
 		await w(1.0)
 		await press("Skip")
-		while not Game.s.side.has("s2_1") and not over(): await w(0.2)
+		while not Game.s.side.has("s1_1") and not over(): await w(0.2)
 		await w(1.5)
 		await skip_talk()
 		await until_result()
 		await shot("q14_won")
-		check("the errand is done", Game.s.side.has("s2_1"))
+		check("the errand is done", Game.s.side.has("s1_1"))
 		await press("Continue")
 		await w(0.5)
 		await press("Take Reward")
-		check("and paid", Quests.claimed(Quests.by_id("s2_1")))
-		await Nav.go("ui/quests", {"id": "s2_3"})
+		check("and paid", Quests.claimed(Quests.by_id("s1_1")))
+		await Nav.go("ui/quests", {"id": "s1_4"})
 		await press("Prepare")
 		await w(0.4)
 		await shot("q15_prepare")
-		await Nav.go("battle/battle", {"run": Game.story_run("2-9"), "seed": 5})
+		var asked := Game.story_run("1-39")
+		asked.fights[0].guest = {"id": "ryusen", "lv": 20}
+		await Nav.go("battle/battle", {"run": asked, "seed": 5})
 		await w(1.2)
 		await skip_talk()
 		await w(0.6)
@@ -1477,7 +1480,7 @@ func _info_c() -> void:
 	await shot("i_arenateam")
 	await _look("look 1", "arena")
 	await _shut()
-	await Nav.go("ui/team", {"run": Game.story_run("2-7", false)})
+	await Nav.go("ui/team", {"run": Game.story_run("1-27", false)})
 	await w(0.5)
 	print("BOT DONE")
 
