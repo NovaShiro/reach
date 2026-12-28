@@ -55,6 +55,8 @@ ST.admiral=vary(ST.heavy,{idle:{hy:-.04,rot:{spine:[-.03,-.20,.02],chest:[-.05,-
 // Amakaze: feet planted wide, the musket level at her hip, both hands on it, her face lifted to the enemy. gp: where the wrist of the
 // stock is, from the shoulder: ahead, up, to the near side.
 ST.marksman=vary(ST.heavy,{idle:{hy:-.14,rot:{spine:[-.04,-.22,.02],chest:[-.05,-.12,0],neck:[.02,.16,0],head:[.03,.22,-.04],gp:[.10,-.29,.13]},v:{lu:[.66,-1,.42],ll:[.22,-1,-.10],ru:[-.62,-1,-.20],rl:[-.34,-1,-.42],ra:[-.6,-.9,.1],rf:[.3,.1,1],w:[.62,.07,.78],la:[.4,-.6,.7],lf:[-.2,.2,1]},two:.335,sway:.16,wind:.85,wface:[0,-1,0]}});
+// Hoshimi: upright and very still, both hands before her with the threads between them, her blindfolded face a little bowed.
+ST.weaver=vary(ST.staff,{idle:{hy:-.01,rot:{spine:[-.03,-.16,.02],chest:[-.03,-.08,0],neck:[.04,.10,0],head:[.06,.10,-.05]},v:{lu:[.12,-1,.16],ll:[.05,-1,-.06],ru:[-.15,-1,-.02],rl:[-.06,-1,-.14],ra:[-.46,-.92,.40],rf:[.16,.42,.90],w:[0,1,0],la:[.42,-.86,.62],lf:[.02,.40,1]},two:0,sway:.06,wind:.46}});
 // Bankoku: broad and unhurried, the halberd held out at his side with its foot on the ground, chin up.
 ST.warlord=vary(ST.heavy,{idle:{hy:-.13,rot:{spine:[.02,-.22,0],chest:[-.04,-.10,0],neck:[.02,.14,0],head:[.06,.16,0]},v:{lu:[.44,-1,.56],ll:[.10,-1,-.26],ru:[-.56,-1,-.26],rl:[-.20,-1,-.44],ra:[-.88,-.60,.02],rf:[-.74,.28,.62],w:[-.10,1,-.04],la:[.86,-.72,-.22],lf:[-.62,-.50,.52]},two:0,sway:.16,wind:.62,exp:{angry:.28},wface:[.8,0,.6]}});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
