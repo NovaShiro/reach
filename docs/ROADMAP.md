@@ -80,6 +80,12 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.17.0
+- Boss attacks remade. Each of the 21 bosses that shared one recipe has its own great blow, made of its own body or weapon (`src/battle/bosses.gd`).
+- Everything thrown, dropped or pushed out of the ground is carved like the bosses (`tools/sculpt/props.py`, `tools/sculpt/props.mjs`): rocks, broken ground, weapons, bell, claws, jaws, roots, sea arms, bone, glass, gravestones.
+- The ordinary skills of the bosses use a small piece of the same.
+- Bosses move in 24 steps per attack instead of 10 to 16. `rate` in `sheets.json` keeps all timing as it was.
+
 ## 0.16.0
 Every boss of the map made anew (except Kael, Azrael and Vaelthar, who can join the player, and the two shadows of heroes).
 - 18 creatures carved from nothing (`tools/sculpt`): each its own body, its own horror, its own way of moving.

@@ -44,6 +44,10 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"pageeater_big": await Later.pages(b, v, at, f, wide)
 		"seer_big": await Later.no_tomorrow(b, v, at, f, wide)
 		"first_big": await Later.quietly(b, v, at, f, wide)
+	unveil(b)
+
+## The air clears after a great skill, and nothing half-finished stays behind if it was skipped.
+static func unveil(b: Control) -> void:
 	for x in b.get_tree().get_nodes_in_group("veil"):
 		x.remove_from_group("veil")
 		var t: Tween = x.create_tween()

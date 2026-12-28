@@ -183,7 +183,7 @@ func leap_home() -> void:
 
 ## Starts a swing part-way in, so combos flow. Returns the time until the blade lands.
 func swing(anim: String, fps := 38.0, from := 0) -> float:
-	if sprite.sheet.an[anim if sprite.sheet.an.has(anim) else "attack"][1] < 15: fps *= 0.8
+	if sprite.length(anim if sprite.sheet.an.has(anim) else "attack") < 15: fps *= 0.8
 	sprite.play(anim, fps, false, from)
 	sprite.trailing = true
 	ghosting = false

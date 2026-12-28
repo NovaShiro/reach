@@ -55,31 +55,9 @@ const PLAN := {
 	"ringo_u": {"c": "ff9ab0", "bless": "lotus", "k": 0.42},
 	"mayu_u": {"c": "70d0ff", "bless": "wave", "k": 0.4},
 	"tamae_u": {"c": "a0e080", "bless": "lotus", "k": 0.46},
-	# the great blows of the bosses after chapter 1
-	"warden_big": {"c": "9fd0ff", "cross": "volley", "piece2": "fx/flame", "n": 9, "great": "burst", "burst": "dark"},
-	"judge_big": {"c": "8a78d0", "cross": "rings", "great": "swing", "piece": "hammer", "k": 0.9, "burst": "rock", "soil": true},
-	"harvester_big": {"c": "ffc860", "cross": "cuts", "n": 3, "great": "swing", "piece": "scythe", "k": 0.95, "burst": "slash_big", "soil": true},
-	"goldcaptain_big": {"c": "ffe0a0", "cross": "cuts", "n": 2, "great": "swing", "piece": "axe", "k": 0.66, "burst": "spark", "soil": true},
-	"failed_big": {"c": "a8e8ff", "cross": "volley", "piece2": "fx/shard", "n": 22, "great": "rise", "piece": "crystal", "k": 0.85, "burst": "ice", "shatter": true},
-	"orderking_big": {"c": "ffe690", "great": "rain", "piece2": "grand/lance", "n": 16, "k2": 0.3, "burst": "spark", "sky": true},
-	"rootgate_big": {"c": "8ab860", "cross": "rift", "great": "rise", "piece": "rock_b", "k": 0.75, "burst": "rock", "soil": true},
-	"guardian_big": {"c": "80e0a8", "cross": "volley", "piece2": "fx/petal", "n": 26, "k2": 0.5, "great": "tornado", "k": 1.1, "burst": "slash_big"},
-	"hunter_big": {"c": "ff9050", "cross": "cuts", "n": 2, "great": "rain", "piece2": "grand/lance", "k2": 0.26, "burst": "slash_big"},
-	"ashcommander_big": {"c": "ff6a30", "cross": "cuts", "n": 2, "great": "swing", "piece": "axe", "k": 0.95, "burst": "fire_pillar", "soil": true},
-	"forgedragon_big": {"c": "ff5a1c", "cross": "volley", "piece2": "fx/flame", "n": 14, "great": "fireworks", "burst": "fire_pillar", "soil": true},
-	"swallower_big": {"c": "3a90d0", "great": "wave", "k": 0.7, "burst": "ice", "soil": true},
-	"champion_big": {"c": "60c8ff", "cross": "cuts", "n": 3, "great": "wave", "k": 0.5, "burst": "ice"},
-	"deeplantern_big": {"c": "90ffe0", "cross": "mirrors", "great": "burst", "burst": "spark"},
-	"colossus_big": {"c": "ffb070", "cross": "rift", "great": "fall", "piece": "colossus", "k": 0.6, "burst": "fire_pillar", "soil": true},
-	"lastangel_big": {"c": "ffe8c0", "cross": "volley", "piece2": "grand/feather", "n": 14, "k2": 0.3, "great": "burst", "burst": "spark"},
-	"second_big": {"c": "ffe8b8", "cross": "cuts", "n": 5, "great": "swing", "piece": "lance", "k": 0.7, "burst": "spark"},
-	"inquisitor_big": {"c": "ff7040", "cross": "rings", "great": "fall", "piece": "bell", "k": 0.85, "burst": "fire_pillar", "soil": true},
-	"namekeeper_big": {"c": "9a80c8", "cross": "volley", "piece2": "grand/page", "n": 24, "k2": 0.2, "great": "burst", "burst": "dark"},
-	"mapmaker_big": {"c": "e8e0f0", "cross": "threads", "n": 16, "great": "rise", "piece": "mountain", "k": 0.5, "burst": "spark", "shatter": true},
-	"lastwall_big": {"c": "d8d0e0", "cross": "rift", "great": "fall", "piece": "rock_c", "k": 0.85, "burst": "rock", "soil": true},
 }
 
-static func has(id: String) -> bool: return id == "shirotae_u" or PLAN.has(id) or Legends.has(id)
+static func has(id: String) -> bool: return id == "shirotae_u" or PLAN.has(id) or Legends.has(id) or Bosses.has(id)
 static func blesses(id: String) -> bool: return id == "senrei_u" or PLAN.has(id) and PLAN[id].has("bless")
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -87,6 +65,9 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 	Vfx.gain = 0.55
 	if Legends.has(id):
 		await Legends.play(b, id, v, at)
+		return
+	if Bosses.has(id):
+		await Bosses.play(b, id, v, at)
 		return
 	match id:
 		"shirotae_u":

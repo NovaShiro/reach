@@ -351,11 +351,11 @@ static func seven(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float)
 		if b.skipping: return
 		var x: UnitView = foes[(i * 3) % foes.size()]
 		var p := x.home + Vector2(randf_range(-80, 80), randf_range(-14, 22))
-		var s := Legends.put(b.fx if p.y > x.home.y else b.back, ["lance", "blade", "scythe", "axe", "hammer", "lance", "blade"][i], p + Vector2(-190 * d, -760), Vector2.ONE * (0.27 if i in [3, 4] else 0.4))
-		s.rotation = 0.2 * d
+		var s := Legends.put(b.fx if p.y > x.home.y else b.back, ["b_lance", "b_sword", "b_scythe", "b_axe", "b_hammer", "b_lance", "b_sword"][i], p + Vector2(-190 * d, -760), Vector2.ONE * [0.42, 0.3, 0.34, 0.34, 0.36, 0.42, 0.3][i])
+		s.rotation = 0.2 * d + (PI if i in [3, 4] else 0.0) # the heavy ones come down head first
 		var steel := ShaderMaterial.new() # dark steel with only a breath of each god's colour
 		steel.shader = load("res://src/battle/shaders/wash.gdshader")
-		for k in [["sat", 0.0], ["val", 0.8], ["tint", SEVEN[i]], ["amount", 0.45]]: steel.set_shader_parameter(k[0], k[1])
+		for k in [["sat", 0.3], ["val", 0.9], ["tint", SEVEN[i]], ["amount", 0.45]]: steel.set_shader_parameter(k[0], k[1])
 		s.material = steel
 		var t := s.create_tween()
 		t.tween_property(s, "position", p + Vector2(0, -130), 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

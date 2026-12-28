@@ -644,6 +644,7 @@ func _strike(targets: Array) -> void:
 	for i in targets:
 		if not _skill.has("sig") or views[i].u.side == _actor.u.side: fx.hit(_effect, views[i].chest(), views[i].home, _dir, _tone)
 		if _skill.kind != "basic": _signature(views[i], targets.size())
+	if _skill.kind == "skill" and not _big and _actor: Bosses.small(self, _actor, targets.map(func(i): return views[i]))
 	if _big: shake(18)
 	elif _skill.kind == "skill" and _skill.anim == "attack": shake(9)
 

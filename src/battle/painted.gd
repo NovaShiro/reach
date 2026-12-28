@@ -9,6 +9,8 @@ var texture: Texture2D:
 
 var offset := Vector2.ZERO
 
+func _init() -> void: texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # no grain when it is drawn small
+
 func _draw() -> void:
 	var s := texture.get_size() / SHARP
 	draw_texture_rect(texture, Rect2(offset - s / 2.0, s), false)

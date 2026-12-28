@@ -50,11 +50,16 @@ func play(a: String, fps := 9.0, loop := true, from := 0) -> void:
 	anim = a
 	_start = int(sheet.an[a][0])
 	_count = int(sheet.an[a][1])
-	_fps = fps
+	var fine := rate(a) # everyone speaks of moves in their plain frames; the great bosses have more, finer ones
+	_fps = fps * fine
 	_loop = loop
-	_t = from
-	frame = _start + mini(from, _count - 1)
+	_t = from * fine
+	frame = _start + mini(int(_t), _count - 1)
 	queue_redraw()
+
+func rate(a: String) -> float: return float(sheet.get("rate", {}).get(a, 1.0))
+## How many plain frames a move has.
+func length(a: String) -> int: return roundi((int(sheet.an[a][1]) - 1) / rate(a)) + 1
 
 ## The frame on which this move lands.
 func hit_frame(a: String) -> int: return int(sheet.hit[a])
