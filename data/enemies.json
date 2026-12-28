@@ -627,6 +627,53 @@
      "use": "choir_2"
     }
    ]
+  },
+  "devourer": {
+   "name": "The Great Devourer",
+   "tone": "dusk",
+   "scale": 1.3,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5000,
+    "patk": 160,
+    "satk": 160,
+    "pdef": 118,
+    "sdef": 118,
+    "spd": 92,
+    "crit": 5,
+    "acc": 12,
+    "eva": 0,
+    "res": 45,
+    "critdmg": 150
+   },
+   "skills": [
+    "devourer_1",
+    "devourer_2",
+    "devourer_c",
+    "devourer_big"
+   ],
+   "passives": [
+    "chorus"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "actions": 2,
+   "ai": [
+    {
+     "use": "choir_big"
+    },
+    {
+     "use": "choir_c",
+     "if": {
+      "round_min": 3
+     }
+    },
+    {
+     "use": "choir_2"
+    }
+   ]
   }
  }
 }

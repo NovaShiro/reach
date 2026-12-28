@@ -4821,5 +4821,176 @@
   "cost": 100,
   "sfx": "light",
   "sig": "final_stitch"
+ },
+ "devourer_1": {
+  "name": "Rending Claw",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false
+ },
+ "devourer_2": {
+  "name": "Swallow the Light",
+  "desc": "Deals 60% spiritual damage to all enemies. 55% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 55
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3,
+  "sig": "toll"
+ },
+ "devourer_c": {
+  "name": "It Draws Breath",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "devourer_big": {
+  "name": "Starless Night",
+  "desc": "Deals 190% spiritual damage to all enemies. 60% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "seraphine_1": {
+  "name": "Oathless Blade",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "seraphine_u": {
+  "name": "Judgement Withdrawn",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.4,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 1,
+    "chance": 35
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "move": false,
+  "cost": 100,
+  "sfx": "spark",
+  "desc": "Deals 140% spiritual damage to all enemies. 35% chance of Bewildered for 1 turn. Gives 20 Resonance to all allies."
  }
 }

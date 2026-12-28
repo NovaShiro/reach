@@ -562,7 +562,7 @@ func _begin_action(h: Dictionary) -> void:
 		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
-	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir"] and (s.get("move", false) or (_big and _multi)):
+	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir", "devourer"] and (s.get("move", false) or (_big and _multi)):
 		_prelude(v, foes)
 		_moved = true
 		var to := _reach(v, foes if s.get("move", false) else [foes[0]])

@@ -2555,5 +2555,42 @@
    0.3
   ],
   "hue": "#ffc860"
+ },
+ "seraphine": {
+  "name": "Seraphine",
+  "title": "The Exiled Saint",
+  "tone": "dawn",
+  "role": "Guardian",
+  "rarity": 3,
+  "stats": {
+   "hp": 980,
+   "patk": 172,
+   "satk": 90,
+   "pdef": 92,
+   "sdef": 84,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 10
+  },
+  "skills": [
+   "seraphine_1",
+   "seraphine_u"
+  ],
+  "bio": "Once a commander of the Celestial Order, she refused to destroy a city and was branded a traitor.",
+  "lines": [
+   "I kept my oath. They changed the words."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "suiren_p"
+  ],
+  "ai": [
+   {
+    "use": "seraphine_u"
+   }
+  ]
  }
 }

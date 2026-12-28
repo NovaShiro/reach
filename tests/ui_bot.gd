@@ -349,6 +349,35 @@ func film() -> void:
 			if OS.get_environment("REC") == "" and not blind: get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
 			f += 1
 	get_tree().quit()
+## The look of a new land: STAGE=background, FOE=its monster, HERO=a fighter who stands in front. Saves a few moments of a real battle.
+func look() -> void:
+	wipe()
+	await get_tree().process_frame
+	Game.new_game(0)
+	grow(13)
+	var hero := OS.get_environment("HERO")
+	if hero != "":
+		Game.add_hero(hero)
+		for t in Game.s.team: if int(t.col) == FormationManager.CLASS_ROW[Db.heroes[hero]["class"]] and not Game.in_team(hero): t.id = hero
+	var run := Game.story_run("1-7")
+	run.bg = OS.get_environment("STAGE")
+	run.fights = [{"foes": [[OS.get_environment("FOE"), 1, 1, "boss", 13]], "lv": 13}]
+	await Nav.go("battle/battle", {"run": run, "seed": 5, "demo": true})
+	while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
+	Nav.screen.ui.visible = true
+	var b: Control = Nav.screen
+	var foe: UnitView = b.views.filter(func(v): return v.u.side == 1)[0]
+	await w(1.0)
+	await shot("look_0")
+	var own: UnitView = b.views.filter(func(v): return v.u.id == hero or hero == "" and v.u.side == 0)[0]
+	for m in [[foe, "attack", 0.35], [foe, "cast", 0.45], [own, "attack", 0.45]]:
+		m[0].sprite.play(m[1], 14.0)
+		await w(m[2])
+		await shot("look_%s_%s" % [m[0].u.id, m[1]])
+		await w(0.8)
+		m[0].idle()
+	print("BOT DONE")
+	get_tree().quit()
 ## Five gods in one team, from an old save, in a real battle and on the formation screen.
 func gods() -> void:
 	wipe()

@@ -1,6 +1,6 @@
 # The Last Divinity: overhaul plan
 
-Waiting for the director: hero (Toma?), game name, story Gold, reading of the beast percentages, art references.
+Decided by the director: Toma is the hero; the game is renamed The Last Divinity (package id stays); 300 Gold per map boss; beast percentages are progress to the next beast. Art follows the story text and the existing style of the game; no separate references.
 
 ## 1. The Awakening (Greyhaven)
 Small and frightening. You are nobody, and you lose. Joins: Seraphine.
