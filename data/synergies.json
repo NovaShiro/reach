@@ -470,5 +470,39 @@
     "satk": 0.12
    }
   }
+ },
+ {
+  "id": "written",
+  "name": "Written in the Stars",
+  "needs": [
+   "hoshimi",
+   "kanenari"
+  ],
+  "desc": "",
+  "each": {
+   "hoshimi": {
+    "satk": 0.12
+   },
+   "kanenari": {
+    "taken": -0.1
+   }
+  }
+ },
+ {
+  "id": "stitch",
+  "name": "A Stitch in Time",
+  "needs": [
+   "hoshimi",
+   "shijima"
+  ],
+  "desc": "",
+  "each": {
+   "hoshimi": {
+    "satk": 0.12
+   },
+   "shijima": {
+    "satk": 0.12
+   }
+  }
  }
 ]

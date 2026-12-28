@@ -2512,5 +2512,48 @@
    0.248
   ],
   "hue": "#ff8a2c"
+ },
+ "hoshimi": {
+  "name": "Hoshimi",
+  "title": "Who Sews What Must Be",
+  "tone": "omni",
+  "role": "Weaver of Fate",
+  "rarity": 5,
+  "stats": {
+   "hp": 1240,
+   "patk": 112,
+   "satk": 252,
+   "pdef": 108,
+   "sdef": 128,
+   "spd": 112,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 15,
+   "eva": 5,
+   "res": 20
+  },
+  "skills": [
+   "hoshimi_1",
+   "hoshimi_u"
+  ],
+  "bio": "She covered her eyes the day she saw how everything ends. Since then she has only trusted the thread, and the thread has never lied to her.",
+  "lines": [
+   "Your threads crossed long ago. I only pull.",
+   "Shh. This is the last stitch."
+  ],
+  "class": "support",
+  "passives": [
+   "hoshimi_p"
+  ],
+  "ai": [
+   {
+    "use": "hoshimi_u"
+   }
+  ],
+  "face": [
+   0.5,
+   0.3
+  ],
+  "hue": "#ffc860"
  }
 }

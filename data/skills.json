@@ -4743,5 +4743,83 @@
   "cost": 100,
   "sfx": "fire",
   "sig": "last_word"
+ },
+ "hoshimi_1": {
+  "name": "Red Thread",
+  "desc": "Deals 75% spiritual damage to the 2 weakest enemies. Inflicts Sewn Together for 2 turns.",
+  "kind": "basic",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "multi",
+   "count": 2,
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "sewn",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "attack",
+  "fx": "burst",
+  "move": false,
+  "sfx": "light",
+  "sig": "red_thread"
+ },
+ "hoshimi_u": {
+  "name": "The Final Stitch",
+  "desc": "Deals 220% spiritual damage to all enemies. Sets off Sewn Together on them for 70% damage per stack. 70% chance of Attack Down (25%) for 2 turns. Gives 15 Resonance to all other allies. Gives 30 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.2,
+    "type": "spirit"
+   },
+   {
+    "do": "burst",
+    "id": "sewn",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 70,
+    "pct": 0.25
+   },
+   {
+    "do": "energy",
+    "amount": 15,
+    "to": "others"
+   },
+   {
+    "do": "energy",
+    "amount": 30,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "burst",
+  "move": false,
+  "cost": 100,
+  "sfx": "light",
+  "sig": "final_stitch"
  }
 }

@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "choir_big", "toma_ux"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -23,6 +23,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"reiha_u": await _voyage(b, v, at, f, wide)
 		"bankoku_u": await _conquest(b, v, at, f, wide)
 		"amakaze_u": await _last_word(b, v, at, f, wide)
+		"hoshimi_u": await _final_stitch(b, v, at, f, wide)
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
@@ -3137,6 +3138,787 @@ static func _last_word(b: Control, v: UnitView, foes: Array, f: Vector2, wide: f
 		v.sprite.frozen = 0.0
 		v.z_index = 0)
 	await b.wait(0.16)
+
+# ---- Hoshimi: Red Thread, The Final Stitch ----
+const FATE := Color("ff3448") # the red thread
+const STARGOLD := Color("ffc24a") # the threads of the loom
+
+## A thread of light. Lay it with _lay(), or give it any points.
+static func _strand(host: Node, c: Color, thick := 26.0) -> Line2D:
+	var l := Line2D.new()
+	l.width = thick
+	l.texture = Db.tex("fx/spark")
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	l.material = Vfx.shade("thread", {"col": c, "seed": randf(), "len": 20.0})
+	host.add_child(l)
+	return l
+
+static func _dial(l: CanvasItem, k: String, x: float) -> void: (l.material as ShaderMaterial).set_shader_parameter(k, x)
+
+## The thread burns away from the place where it was cut.
+static func _sever(l: Line2D, at: float, dur := 0.4) -> void:
+	if not is_instance_valid(l): return
+	_dial(l, "cut", at)
+	var t := l.create_tween()
+	t.tween_method(func(k: float): _dial(l, "gone", k), 0.01, 1.0, dur)
+	t.tween_callback(l.queue_free)
+
+## Pain runs down the thread from one fighter to another who is sewn to them.
+static func tug(b: Control, from: UnitView, to: UnitView) -> void:
+	if b.skipping or from == to: return
+	var l := _strand(b.fx, FATE, 30.0)
+	_lay(l, from.chest(), to.chest(), 26.0, 5.0, randf() * TAU)
+	_dial(l, "heat", 1.0)
+	var t := l.create_tween()
+	t.tween_method(func(k: float): _dial(l, "head", k), 0.0, 1.0, 0.09)
+	t.tween_method(func(k: float): _dial(l, "tail", k), 0.0, 1.02, 0.22)
+	t.tween_callback(l.queue_free)
+
+## Where a picture of hers has the needle's eye and tip (or, once it has left, her near and far hand).
+static func _mark(v: UnitView, anim: String, i: int, far := false) -> Vector2:
+	var q: Array = v.sprite.sheet.tip[int(v.sprite.sheet.an[anim][0]) + i]
+	var o := 2 if far else 0
+	return v.transform * (v.sprite.transform * Vector2(q[o] * (-1.0 if v.sprite.flip else 1.0), q[o + 1]))
+
+## Her needle as a thing of its own. Its middle is the origin, its tip to the right. Placed where the picture has it.
+static func _needle(b: Control, v: UnitView, host: Node) -> Node2D:
+	var n := Node2D.new()
+	host.add_child(n)
+	var pic := put(n, "hoshimi_needle" + ("_3" if str(v.u.look).ends_with("_3") else ""), Vector2.ZERO)
+	pic.offset = Vector2(90.0 / Painted.SHARP, 0)
+	pic.scale = Vector2.ONE * v.tall / 1.78 / 312.5
+	n.set_meta("k", pic.scale.x)
+	return n
+
+const EYE := 417.0 / Painted.SHARP # from the middle back to the eye of the needle, and on to its tip
+const TIP := 512.0 / Painted.SHARP
+
+static func _eye(n: Node2D) -> Vector2: return n.position - Vector2.from_angle(n.rotation) * EYE * float(n.get_meta("k")) * n.scale.x
+
+## Puts the needle where the picture shows it.
+static func _match(n: Node2D, eye: Vector2, tip: Vector2) -> void:
+	var k: float = n.get_meta("k")
+	n.rotation = (tip - eye).angle()
+	n.scale = Vector2.ONE * eye.distance_to(tip) / ((EYE + TIP) * k)
+	n.position = eye.lerp(tip, EYE / (EYE + TIP))
+
+static func _turner(v: UnitView, anim: String) -> Callable: # her pictures are turned by hand
+	return func(i: int) -> void:
+		var n: int = int(v.sprite.sheet.an[anim][0]) + i
+		if v.sprite.anim != anim: v.sprite.play(anim, 24.0, false)
+		if v.sprite.frame != n:
+			v.sprite.frame = n
+			v.sprite.queue_redraw()
+
+## The needle comes home and takes its place behind her again. quick: seconds.
+static func _homecoming(b: Control, v: UnitView, n: Node2D, last: Callable, dur: float) -> void:
+	var from := n.position
+	var turn := n.rotation
+	var size := n.scale.x
+	var eye := _mark(v, "idle", 0)
+	var tip := _mark(v, "idle", 0, true)
+	var goal := eye.lerp(tip, EYE / (EYE + TIP))
+	var small := eye.distance_to(tip) / ((EYE + TIP) * float(n.get_meta("k")))
+	var d := 1.0 if goal.x < from.x else -1.0
+	var rest := (tip - eye).angle()
+	var spin := fposmod(rest - turn, TAU) if d < 0.0 else -fposmod(turn - rest, TAU)
+	var trail := _strand(b.back, STARGOLD, 22.0)
+	var t := n.create_tween()
+	var at := func(q: float) -> void:
+		n.position = from.lerp(goal, q) + Vector2(0, -210.0 * 4.0 * q * (1.0 - q) * 0.5)
+		n.rotation = turn + spin * smoothstep(0.0, 1.0, q)
+		n.scale = Vector2.ONE * lerpf(size, small, q)
+	t.tween_method(func(q: float):
+		var was := PackedVector2Array()
+		for i in 17:
+			at.call(maxf(q - 0.32 * (16 - i) / 16.0, 0.0))
+			was.append(_eye(n))
+		if is_instance_valid(trail):
+			trail.points = was
+			trail.modulate.a = 1.0 - smoothstep(0.6, 1.0, q), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_callback(func():
+		if is_instance_valid(trail): trail.queue_free()
+		n.queue_free()
+		if b.skipping: return
+		b.fx.spr("rays", goal, Color(1, 0.86, 0.55, 0.8), b.fx.one(0.2), b.fx.one(0.7), 0.2, randf())
+		Sound.sfx("tick", 0.0, -4.0)
+		last.call())
+
+static func _at_rest(v: UnitView, anim: String) -> void: # she breathes again, unless something has happened to her meanwhile
+	if v.sprite.anim == anim and not v.dead:
+		v.sprite.frozen = 0.0
+		v.idle()
+	v.z_index = 0
+
+## Red Thread. The needle swings up over her and flies: through one enemy, round, and through another. Then she takes the thread in both hands and pulls.
+static func red_thread(b: Control, v: UnitView, foes: Array) -> void:
+	var list: Array = foes.filter(func(x: UnitView): return not x.dead)
+	if list.is_empty(): list = foes
+	list.sort_custom(func(p, q): return absf(p.home.x - v.home.x) < absf(q.home.x - v.home.x))
+	var one: UnitView = list[0]
+	var two: UnitView = list[-1]
+	var alone := one == two
+	var d := 1.0 if one.home.x >= v.home.x else -1.0
+	v._stop()
+	v.z_index = 1
+	v.sprite.frozen = 99.0
+	var show := _turner(v, "attack")
+	Sound.sfx("wind", 0.0, -5.0)
+	var i := 0
+	for wait in [0.055, 0.055, 0.05, 0.05, 0.10]: # up over her head, and it takes aim
+		show.call(i)
+		if i == 3:
+			Sound.sfx("tick")
+			b.fx.spr("rays", _point(v), Color(1, 0.5, 0.5), b.fx.one(0.1), b.fx.one(0.7), 0.16, randf())
+		i += 1
+		await b.wait(wait)
+		if b.skipping: return
+	# ---- it flies
+	var eye := _hand(v)
+	var tip := _point(v)
+	var n := _needle(b, v, b.fx)
+	n.z_index = 1
+	_match(n, eye, tip)
+	var start := n.position
+	var small := n.scale.x
+	show.call(5)
+	Sound.sfx("swing")
+	Sound.sfx("slash")
+	b.fx.dust(v.home, d)
+	light(b.fx, "blast", start, Vector2(170, 170), FATE, 0.3)
+	var a := one.chest() + Vector2(0, -one.tall * 0.04)
+	var c := two.chest() + Vector2(0, -two.tall * 0.02)
+	var road := Curve2D.new()
+	road.bake_interval = 6.0
+	road.add_point(start, Vector2.ZERO, Vector2.from_angle(n.rotation) * 170.0)
+	if alone: # through him, into the ground behind, up again, and through him once more
+		road.add_point(a, Vector2(-120 * d, -34), Vector2(100 * d, 30))
+		road.add_point(one.home + Vector2(150 * d, 6), Vector2(-20 * d, -80), Vector2(-30 * d, 100))
+		road.add_point(one.home + Vector2(-110 * d, 6), Vector2(40 * d, 70), Vector2(-40 * d, -110))
+		road.add_point(a + Vector2(0, -16), Vector2(-90 * d, -90), Vector2(110 * d, 70))
+		road.add_point(a + Vector2(210 * d, -60), Vector2(-60 * d, 30), Vector2.ZERO)
+	else:
+		var out := (c - a)
+		var low := 1.0 if out.y >= 0.0 else -1.0
+		road.add_point(a, Vector2(-130 * d, -20), Vector2(150 * d, 14))
+		road.add_point(a + Vector2(230 * d, -40 * low) + out * 0.35, Vector2(-40 * d, 60 * low), Vector2(50 * d, -95 * low))
+		road.add_point(c, Vector2(150 * d, -40 * low), Vector2(-150 * d, 40 * low))
+		road.add_point(c + Vector2(-190 * d, 36 * low), Vector2(60 * d, 30 * low), Vector2(-70 * d, -40))
+		road.add_point(a.lerp(c, 0.5) + Vector2(20 * d, -maxf(one.tall, two.tall) * 0.5 - 170), Vector2(-150 * d, 60), Vector2.ZERO)
+	var far := road.get_baked_length()
+	var at_a := road.get_closest_offset(a)
+	var at_c := far * 0.62
+	var best := INF
+	for q in 60: # the second enemy, wherever the road goes through him
+		var o := lerpf(at_a + 120.0, far - 60.0, q / 59.0)
+		var gap := road.sample_baked(o).distance_to(c if not alone else a + Vector2(0, -16))
+		if gap < best:
+			best = gap
+			at_c = o
+	var red := _strand(b.fx, FATE, 30.0)
+	b.fx.move_child(red, n.get_index())
+	_dial(red, "thin", 0.13)
+	var hand := func() -> Vector2: return _hand(v)
+	var fly := 0.36 if not alone else 0.40
+	var sewn := func(x: UnitView, p: Vector2, way: Vector2, loud: float) -> void: # in at one side, out at the other
+		Sound.sfx("crit", 0.1, loud)
+		Sound.sfx("bell", 0.2, -8.0)
+		b.shake(7)
+		light(b.fx, "blast", p, Vector2(190, 190), FATE, 0.32)
+		b.fx.spr("ring", p, Color(1, 0.55, 0.55), Vector2(0.08, 0.30), Vector2(0.40, 1.35), 0.24, way.angle())
+		b.fx.burst("spark", p, Color("ffb0a8"), 12, 620, 0.5, 0.36, 500, true, 14)
+		for k in 6:
+			var s: Sprite2D = b.fx.spr("beam", p + way * 16, Color(1, 0.45, 0.45), Vector2(0.25, 0.06), Vector2(randf_range(0.6, 1.2), 0.02), 0.22, way.angle() + randf_range(-0.3, 0.3))
+			s.create_tween().tween_property(s, "position", p + way.rotated(randf_range(-0.3, 0.3)) * randf_range(80, 190), 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		if x.dead: return
+		x._stop()
+		x.sprite.play("hurt", 4.0, false)
+		x.sprite.frozen = 3.0
+		x.flash()
+		x.position = x.home + Vector2(way.x * 9.0, 0)
+	var passed := [false, false]
+	var go := n.create_tween()
+	go.tween_method(func(k: float):
+		if b.skipping: return
+		var o := far * k
+		n.position = road.sample_baked(o)
+		n.rotation = (road.sample_baked(minf(o + 10.0, far)) - road.sample_baked(maxf(o - 10.0, 0.0))).angle()
+		n.scale = Vector2.ONE * lerpf(small, 0.92, minf(k * 5.0, 1.0))
+		if not passed[0] and o >= at_a:
+			passed[0] = true
+			sewn.call(one, a, Vector2.from_angle(n.rotation), -2.0)
+		if not passed[1] and o >= at_c:
+			passed[1] = true
+			sewn.call(two, road.sample_baked(at_c), Vector2.from_angle(n.rotation), 0.0)
+		show.call(6 if k < 0.3 else 7 if k < 0.55 else 8)
+		var pts := PackedVector2Array([hand.call()])
+		var back := maxf(o - EYE * float(n.get_meta("k")) * n.scale.x, 1.0)
+		var many := 64
+		for q in many + 1: pts.append(road.sample_baked(back * q / many) + (Vector2(0, 5.0 * sin(q * 0.9 - k * 26.0)) if q > 4 and q < many - 4 else Vector2.ZERO))
+		red.points = pts
+		_dial(red, "len", maxf(o, 60.0) / 30.0), 0.0, 1.0, fly).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await b.wait(fly)
+	if b.skipping: return
+	# ---- she closes both hands on it: the slack runs out of the thread
+	show.call(9)
+	Sound.sfx("tick")
+	var loose := red.points.duplicate()
+	var idx_a := clampi(roundi((at_a / far) * 64.0) + 1, 2, 60)
+	var idx_c := clampi(roundi((at_c / far) * 64.0) + 1, idx_a + 2, 63)
+	var body := func(x: UnitView, dy: float) -> Vector2: return x.position + x.sprite.position + Vector2(0, dy - x.tall * 0.54).rotated(x.sprite.rotation)
+	var tight := func(k: float, hum: float, phase: float) -> void: # k: 0 as it flew, 1 straight from hand to enemy to enemy to needle
+		var pa: Vector2 = body.call(one, 0.0)
+		var pc: Vector2 = body.call(two, 0.0 if not alone else 14.0)
+		var ends := [hand.call(), pa, pc, _eye(n)]
+		var stops := [0, idx_a, idx_c, 65]
+		var pts := PackedVector2Array()
+		for q in 66:
+			var g := 0 if q < idx_a else (1 if q < idx_c else 2)
+			var u: float = float(q - stops[g]) / maxf(stops[g + 1] - stops[g], 1)
+			var from: Vector2 = ends[g]
+			var to: Vector2 = ends[g + 1]
+			var p := from.lerp(to, u) + (to - from).normalized().orthogonal() * hum * sin(u * PI) * sin(u * 9.0 + phase)
+			pts.append((loose[mini(q, loose.size() - 1)] as Vector2).lerp(p, k))
+		red.points = pts
+	var draw := red.create_tween()
+	draw.tween_method(func(k: float):
+		if b.skipping: return
+		tight.call(k, 7.0 * k, k * 30.0)
+		_dial(red, "heat", k), 0.0, 1.0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.15)
+	if b.skipping: return
+	# ---- and pulls
+	Sound.sfx("heavy", 0.0, -3.0)
+	Sound.sfx("swing")
+	Sound.sfx("blades", 0.0, -6.0)
+	b.fx.dust(v.home, -d)
+	b.shake(6)
+	var bulk := func(x: UnitView) -> bool: return str(x.u.rank) == "boss" or x.tall > 290.0
+	var pull := 0.15
+	var meet := one.home.lerp(two.home, 0.5)
+	if bulk.call(one) and not bulk.call(two): meet = one.home.lerp(two.home, 0.18)
+	elif bulk.call(two) and not bulk.call(one): meet = one.home.lerp(two.home, 0.82)
+	var gap := 0.0 if alone else clampf((one.tall + two.tall) * 0.085, 26.0, 60.0)
+	var side := 1.0 if two.home.x > one.home.x else -1.0
+	var starts := {one: one.position, two: two.position}
+	for x: UnitView in ([one] if alone else [one, two]):
+		if x.dead: continue
+		x.pulled = true
+		x.z_index = 1
+	var haul_ := v.create_tween()
+	haul_.tween_method(func(k: float):
+		if b.skipping: return
+		show.call(10 if k < 0.45 else 11)
+		if alone:
+			var h := (18.0 if bulk.call(one) else 74.0) * sin(minf(k * 1.25, 1.0) * PI)
+			one.position = (starts[one] as Vector2) + Vector2(-34 * d * k, 0)
+			one.sprite.position = Vector2(0, one.base_y - h)
+			one.sprite.rotation = -d * (0.10 if bulk.call(one) else 0.95) * smoothstep(0.3, 1.0, k)
+		else:
+			for x: UnitView in [one, two]:
+				if x.dead: continue
+				var goal := meet + Vector2(gap * side * (-1.0 if x == one else 1.0), 0)
+				x.position = (starts[x] as Vector2).lerp(goal, k)
+				x.sprite.position = Vector2(0, x.base_y - (8.0 if bulk.call(x) else 46.0) * sin(k * PI * 0.8))
+				x.sprite.rotation = (0.05 if bulk.call(x) else 0.30) * side * (1.0 if x == one else -1.0) * k
+		tight.call(1.0, 3.0, k * 40.0), 0.0, 1.0, pull).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await b.wait(pull)
+	if b.skipping: return
+	# ---- they meet
+	show.call(12)
+	var hit: Vector2 = one.position + Vector2(0, -24) if alone else (body.call(one, 0.0) as Vector2).lerp(body.call(two, 0.0), 0.5)
+	Sound.sfx("heavy")
+	Sound.sfx("land_rock", 0.0, -4.0)
+	Sound.sfx("bell", 0.0, -3.0)
+	b.shake(16)
+	light(b.fx, "nova", hit, Vector2(380, 380), FATE, 0.42)
+	light(b.fx, "blast", hit, Vector2(330, 330), Color("ff6a5a"), 0.45)
+	b.fx.spr("rays", hit, Color(1, 0.85, 0.75), b.fx.one(0.3), b.fx.one(1.7), 0.22, randf())
+	b.fx.burst("spark", hit, Color("ffc0a8"), 26, 820, 0.7, 0.45, 900, true, 24)
+	SpiritStrike.shock(b, (one.position if alone else meet) + Vector2(0, 4), 360, FATE, 0.42)
+	for x: UnitView in ([one] if alone else [one, two]):
+		if x.dead: continue
+		x.sprite.frozen = 0.0
+		x.sprite.position = Vector2(0, x.base_y)
+		x.sprite.rotation = 0.0
+	if alone:
+		b.fx.dust(one.position, d)
+		b.fx.dust(one.position, -d)
+		b.fx.burst("rock", one.position, Color(0.32, 0.26, 0.30), 8, 420, 0.6, 0.4, 1200, false, 30)
+	_sever(red, 0.72, 0.42)
+	soon(b, 0.20, func(): show.call(13))
+	soon(b, 0.30, func(): show.call(14))
+	_homecoming(b, v, n, func(): _at_rest(v, "attack"), 0.46)
+
+## The Final Stitch. She sends her needle up into the night, and it draws the loom there. Threads come down and take hold of everybody. She plays
+## them: left, right, high into the sky, all into one knot. Then a pair of shears, one cut, and the needle comes down after them.
+static func _final_stitch(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
+	var c := STARGOLD
+	var d: float = b._dir
+	veil(b, Color("0a0620"), 0.66)
+	v._stop()
+	v.z_index = 1
+	v.sprite.frozen = 99.0
+	v.hud.modulate.a = 0.0
+	var show := _turner(v, "cast")
+	var alive: Array = foes.filter(func(x: UnitView): return not x.dead)
+	if alive.is_empty(): alive = foes
+	alive.sort_custom(func(p, q): return p.home.x < q.home.x)
+	var goal := f + Vector2(0, 6)
+	const R := 262.0 # the loom
+	var hub := goal + Vector2(0, -505)
+	var mine := str(v.u.look).ends_with("_3") # in her last form she wears it on her back
+	# ---- she gathers the threads
+	show.call(0)
+	b.cam(v.home.lerp(f, 0.42) + Vector2(0, -300), 0.86)
+	Sound.sfx("wind", 0.0, -3.0)
+	Sound.sfx("light", 0.0, -6.0)
+	Vfx.energy(b.back, v.home + Vector2(0, 8), Vector2(420, 480), c, 0.55, 0.8, 0.8)
+	for i in 5: # loose light runs in to her
+		var a0 := i * TAU / 5.0
+		_ribbon(b.fx if i % 2 else b.back, func(u: float): return v.home + Vector2(0, -v.tall * 0.45) + Vector2(cos(a0 + u * 3.0) * 210.0, sin(a0 + u * 3.0) * 90.0 - 40.0 * u) * (1.0 - u), 20, c, 0.34, i * 0.02, 0.1)
+	await b.wait(0.30)
+	if b.skipping: return
+	# ---- up
+	var n := _needle(b, v, b.fx)
+	n.z_index = 1
+	_match(n, _hand(v), _point(v))
+	var start := n.position
+	var turn0 := n.rotation
+	var small := n.scale.x
+	show.call(1)
+	Sound.sfx("swing")
+	Sound.sfx("ult", 0.0, -4.0)
+	b.shake(8)
+	b.fx.dust(v.home, d)
+	b.fx.dust(v.home, -d)
+	SpiritStrike.shock(b, v.home, 420, c, 0.4)
+	var loom := Sprite2D.new()
+	loom.texture = Db.tex("grand/hoshimi_loom")
+	loom.material = Vfx.shade("loom", {"show": 0.0, "turn": 0.0})
+	var full := R / 819.0
+	loom.position = hub
+	loom.scale = Vector2.ONE * full
+	b.back.add_child(loom)
+	var halo := Node2D.new() # a piece of deeper night behind it, with stars
+	halo.position = hub
+	b.back.add_child(halo)
+	for i in 26:
+		var g := Sprite2D.new()
+		g.texture = Db.tex("fx/glow" if i == 0 else "fx/spark")
+		g.material = glow_()
+		if i == 0:
+			g.modulate = Color("5a3cc8")
+			g.scale = Vector2.ONE * R * 2.7 / g.texture.get_width()
+		else:
+			g.position = Vector2.from_angle(randf() * TAU) * sqrt(randf()) * R * 0.74
+			g.modulate = Color(0.86, 0.84, 1.0, randf_range(0.35, 0.9))
+			g.scale = Vector2.ONE * randf_range(0.10, 0.26)
+		halo.add_child(g)
+	halo.modulate.a = 0.0
+	b.back.move_child(halo, loom.get_index())
+	halo.create_tween().tween_property(halo, "modulate:a", 0.45, 0.9)
+	var spin := loom.create_tween()
+	spin.tween_property(loom, "rotation", 1.9 * d, 9.0)
+	var gold := _strand(b.fx, c, 26.0)
+	b.fx.move_child(gold, n.get_index())
+	var hand := func() -> Vector2: return _point(v)
+	var top := hub + Vector2(0, -R)
+	var climb := 0.34
+	var ring_ := 0.50
+	if mine: # it leaves her back and grows into the sky
+		_dial(loom, "show", 1.0)
+		var from := v.home + Vector2(-60 * d, -v.tall * 1.05)
+		var gt := loom.create_tween()
+		gt.tween_method(func(k: float):
+			loom.position = from.lerp(hub, k) + Vector2(0, -60 * sin(k * PI))
+			loom.scale = Vector2.ONE * lerpf(0.70 * v.tall / 1.78 / 819.0, full, k), 0.0, 1.0, climb + ring_ * 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	var road := Curve2D.new()
+	road.add_point(start, Vector2.ZERO, Vector2(-30 * d, -160))
+	road.add_point(top, Vector2(-250 * d, 0), Vector2.ZERO)
+	var far := road.get_baked_length()
+	var up := n.create_tween()
+	up.tween_method(func(k: float):
+		if b.skipping: return
+		var o := far * k
+		n.position = road.sample_baked(o)
+		var way := (road.sample_baked(minf(o + 10.0, far)) - road.sample_baked(maxf(o - 10.0, 0.0))).angle()
+		n.rotation = lerp_angle(turn0, way, minf(k * 3.0, 1.0))
+		n.scale = Vector2.ONE * lerpf(small, 0.8, k)
+		if k > 0.4: show.call(2)
+		var pts := PackedVector2Array([hand.call()])
+		for q in 25: pts.append(road.sample_baked(o * q / 24.0))
+		gold.points = pts, 0.0, 1.0, climb).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	up.tween_method(func(k: float): # once round: where it has been, there is the rim
+		if b.skipping: return
+		var a := -PI / 2 + TAU * k * d
+		n.position = hub + Vector2.from_angle(a) * R
+		n.rotation = a + PI / 2 * d
+		if not mine: _dial(loom, "show", k)
+		_dial(loom, "turn", -loom.rotation / TAU if d > 0 else 0.0)
+		_lay(gold, hand.call(), _eye(n), 60.0 * (1.0 - k), 8.0, k * 20.0), 0.0, 1.0, ring_).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if d < 0 and not mine: loom.scale.x *= -1.0
+	soon(b, climb, func(): Sound.sfx("blades", 0.0, -3.0))
+	for i in 12: soon(b, climb + ring_ * (0.08 + i * 0.075), func(): # each sign on the rim lights up as the needle goes by
+		b.fx.spr("glow", n.position, Color(1, 0.86, 0.5), b.fx.one(0.3), b.fx.one(1.3), 0.26)
+		Sound.sfx("tick", 0.0, -8.0 + i * 0.5))
+	b.cam(goal + Vector2(-70 * d, -330), 0.72)
+	await b.wait(climb + ring_)
+	if b.skipping: return
+	_dial(loom, "show", 1.0)
+	_dial(loom, "awake", 1.0)
+	Sound.sfx("bell", 0.0, -1.0)
+	light(b.fx, "nova", hub, Vector2(R, R) * 2.9, c, 0.5)
+	b.shake(9)
+	# the needle waits over it, tip down
+	var wait_at := hub + Vector2(0, -R - 120)
+	var park := n.create_tween()
+	var pr := n.rotation
+	park.tween_method(func(k: float):
+		n.position = top.lerp(wait_at, k)
+		n.rotation = lerpf(pr, pr + fposmod(PI / 2 - pr, TAU), k), 0.0, 1.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	gold.queue_free()
+	# ---- the threads come down
+	show.call(3)
+	var st := {} # where everybody hangs: p on the ground, h over it, r turned
+	for x: UnitView in alive: st[x] = {"p": x.home, "h": 0.0, "r": 0.0}
+	var bulk := func(x: UnitView) -> bool: return str(x.u.rank) == "boss" or x.tall > 290.0
+	var strings: Array = [] # [line, enemy, place on the loom, place on the body, from when]
+	for i in alive.size():
+		for k in (3 if alive.size() > 1 else 5):
+			var l := _strand(b.fx if k == 1 else b.back, c, 24.0)
+			_dial(l, "head", 0.0)
+			strings.append([l, alive[i], (i + 0.5) / alive.size() * 0.8 + 0.1 + (k - 1) * 0.035, Vector2([-26, 4, 30, -40, 44][k], [-0.60, -0.84, -0.62, -0.30, -0.34][k])])
+	var cords: Array = []
+	for k in 4: # and from the loom to her fingers
+		var l := _strand(b.fx, c, 20.0)
+		_dial(l, "head", 0.0)
+		cords.append([l, 0.56 + k * 0.05 if d < 0 else 0.44 - k * 0.05, k % 2])
+	var tension := [0.0]
+	var phase := [0.0]
+	var spot_on := func(u: float) -> Vector2: return hub + Vector2(cos(PI * (1.0 - u)) * R * 0.97, sin(PI * (1.0 - u)) * R * 0.80)
+	var where := func(x: UnitView, o: Vector2) -> Vector2: return x.position + x.sprite.position + Vector2(o.x * x.tall / 210.0, o.y * x.tall).rotated(x.sprite.rotation)
+	var knot := [0.0] # 1: all the threads run through one place over them
+	var over := hub + Vector2(0, -R * 0.30)
+	var tick := func(_q: float) -> void:
+		if b.skipping: return
+		phase[0] += 0.7
+		for x: UnitView in alive:
+			if x.dead: continue
+			var s: Dictionary = st[x]
+			var mid := Vector2(0, -x.tall * 0.5)
+			x.position = s.p
+			x.sprite.rotation = s.r
+			x.sprite.position = Vector2(0, x.base_y - float(s.h)) + mid - mid.rotated(s.r)
+		for q in strings:
+			var from: Vector2 = spot_on.call(q[2])
+			from = from.lerp(over, knot[0])
+			_lay(q[0], from, where.call(q[1], q[3]), 14.0 * (1.0 - tension[0]), 2.0 + 5.0 * (1.0 - tension[0]), phase[0] + q[2] * 20.0)
+			_dial(q[0], "heat", tension[0])
+		for q in cords:
+			var from: Vector2 = spot_on.call(q[1])
+			_lay(q[0], from.lerp(over, knot[0]), _point(v) if q[2] else _hand(v), 30.0 * (1.0 - tension[0]), 6.0, phase[0] * 0.8 + q[1] * 30.0)
+			_dial(q[0], "heat", tension[0] * 0.6)
+	var rig := Node2D.new()
+	b.fx.add_child(rig)
+	rig.create_tween().tween_method(tick, 0.0, 1.0, 60.0)
+	tick.call(0.0)
+	var drop := 0.20
+	for i in strings.size() + cords.size():
+		var l: Line2D = strings[i][0] if i < strings.size() else cords[i - strings.size()][0]
+		var t := l.create_tween()
+		t.tween_interval(0.012 * i)
+		t.tween_method(func(k: float): _dial(l, "head", k), 0.0, 1.0, drop).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	Sound.sfx("light")
+	Sound.sfx("wind", 0.0, -4.0)
+	b.cam(goal + Vector2(-60 * d, -300), 0.76)
+	await b.wait(drop + 0.012 * strings.size() * 0.5)
+	if b.skipping: return
+	var move := func(x: UnitView, p: Vector2, h: float, r: float, dur: float, arc_ := 0.0, trans := Tween.TRANS_CUBIC, ease_ := Tween.EASE_IN) -> void:
+		var s: Dictionary = st[x]
+		var was: Dictionary = s.duplicate()
+		var t := rig.create_tween()
+		t.tween_method(func(k: float):
+			s.p = (was.p as Vector2).lerp(p, k)
+			s.h = lerpf(was.h, h, k) + arc_ * sin(k * PI)
+			s.r = lerpf(was.r, r, k), 0.0, 1.0, dur).set_trans(trans).set_ease(ease_)
+	for x: UnitView in alive: # caught: off their feet, like puppets
+		if x.dead: continue
+		x._stop()
+		x.pulled = true
+		x.hud.modulate.a = 0.0
+		x.sprite.play("hurt", 4.0, false)
+		x.sprite.frozen = 99.0
+		x.flash()
+		b.fx.spr("ring", x.chest(), Color(1, 0.85, 0.5), b.fx.one(1.2), b.fx.one(0.2), 0.18)
+		move.call(x, x.home, 20.0 if bulk.call(x) else 58.0, randf_range(-0.12, 0.12), 0.22, 0.0, Tween.TRANS_BACK, Tween.EASE_OUT)
+	Sound.sfx("tick")
+	Sound.sfx("crit", 0.0, -5.0)
+	b.shake(10)
+	rig.create_tween().tween_method(func(k: float): tension[0] = k, 0.0, 0.75, 0.2)
+	await b.wait(0.30)
+	if b.skipping: return
+	# ---- she plays them. Two by two they are thrown into one another: to the left with one partner, to the right with the next
+	var count := alive.size()
+	var chord := func(notes: float) -> void: # the strings sing
+		Sound.sfx("blades", 0.0, notes)
+		Sound.sfx("bell", 0.25, notes - 5.0)
+	var crash := func(p: Vector2, k: float) -> void:
+		light(b.fx, "blast", p, Vector2(290, 290) * k, c, 0.4)
+		light(b.fx, "nova", p, Vector2(260, 260) * k, Color("ffe0a0"), 0.3)
+		b.fx.spr("rays", p, Color(1, 0.95, 0.8), b.fx.one(0.2), b.fx.one(1.2 * k), 0.2, randf())
+		b.fx.burst("spark", p, Color("ffe2a0"), int(16 * k), 760, 0.6, 0.4, 700, true, 20)
+	for beat in 2:
+		show.call(4 + beat)
+		chord.call(-2.0 + beat)
+		Sound.sfx("swing")
+		var lean := -d if beat == 0 else d
+		b.cam(goal + Vector2(-60 * d + 46 * lean, -300), 0.80)
+		var time := 0.24 if beat == 0 else 0.27
+		var groups: Array = []
+		var order: Array = alive.duplicate()
+		if beat == 1 and count > 2: order.push_back(order.pop_front())
+		while not order.is_empty():
+			var g: Array = [order.pop_front()]
+			if not order.is_empty(): g.append(order.pop_front())
+			if order.size() == 1: g.append(order.pop_front())
+			groups.append(g)
+		for g: Array in groups:
+			var m := Vector2.ZERO
+			for x: UnitView in g: m += x.home / g.size()
+			m += Vector2(lean * 70.0, 0)
+			var h := 120.0 if beat == 0 else 165.0
+			for i in g.size():
+				var x: UnitView = g[i]
+				var off := (i - (g.size() - 1) / 2.0) * 58.0
+				var heavy: bool = bulk.call(x)
+				move.call(x, x.home.lerp(m, 0.25) if heavy else m + Vector2(off, 0), h * (0.35 if heavy else 1.0), lean * (0.10 if heavy else 0.55) * (1.0 if i % 2 else -1.0), time, 40.0 if g.size() > 1 else 0.0)
+			var spot: Vector2 = m + Vector2(0, -h - 105.0)
+			soon(b, time, func():
+				if g.size() > 1: crash.call(spot, 1.0)
+				else: # nobody to be thrown into: the ground will do
+					crash.call(g[0].home + Vector2(lean * 70, -30), 1.0)
+					b.fx.dust(g[0].home + Vector2(lean * 70, 0), lean))
+			if g.size() == 1: move.call(g[0], g[0].home + Vector2(lean * 70, 0), 0.0, lean * (0.12 if bulk.call(g[0]) else 0.9), time, 130.0)
+		soon(b, time, func():
+			Sound.sfx("heavy", 0.1, -1.0)
+			Sound.sfx("crit", 0.1, -4.0)
+			b.shake(17))
+		await b.wait(time + 0.07)
+		if b.skipping: return
+	# ---- up, all of them, round and round in front of the loom
+	show.call(6)
+	chord.call(1.0)
+	Sound.sfx("wind")
+	Sound.sfx("ult", 0.0, -6.0)
+	b.cam(hub + Vector2(-60 * d, 120), 0.80)
+	var lift_ := 0.62
+	for i in count:
+		var x: UnitView = alive[i]
+		if x.dead: continue
+		var s: Dictionary = st[x]
+		var was: Dictionary = s.duplicate()
+		var heavy: bool = bulk.call(x)
+		var a0 := PI * (1.0 - (i + 0.5) / count)
+		var rad := (150.0 if count > 1 else 70.0)
+		var t := rig.create_tween()
+		t.tween_method(func(k: float):
+			var e := 1.0 - pow(1.0 - k, 2.2)
+			var a := a0 + d * TAU * 0.95 * k * k * (3.0 - 2.0 * k)
+			var goal_ := hub + Vector2(cos(a) * rad, sin(a) * rad * 0.72) # where the middle of the body should be
+			var ground_ := Vector2(goal_.x, x.home.y)
+			s.p = (was.p as Vector2).lerp(ground_, e)
+			s.h = lerpf(was.h, (x.home.y - x.tall * 0.5 - goal_.y) * (0.55 if heavy else 1.0), e)
+			s.r = float(was.r) + d * (0.4 if heavy else TAU) * k, 0.0, 1.0, lift_)
+	var web := halo.create_tween()
+	web.tween_property(halo, "modulate:a", 0.75, lift_)
+	rig.create_tween().tween_method(func(k: float): tension[0] = k, 0.75, 1.0, lift_)
+	await b.wait(lift_)
+	if b.skipping: return
+	# ---- into one knot
+	show.call(7)
+	chord.call(2.0)
+	b.cam(hub + Vector2(-40 * d, 90), 0.92)
+	for i in count:
+		var x: UnitView = alive[i]
+		if x.dead: continue
+		var a := i * TAU / count
+		var body := hub + Vector2(0, 52) + Vector2(cos(a), sin(a) * 0.7) * (34.0 if count > 1 else 0.0)
+		var heavy: bool = bulk.call(x)
+		move.call(x, Vector2(body.x, x.home.y), (x.home.y - x.tall * 0.5 - body.y) * (0.62 if heavy else 1.0), float(st[x].r) + d * (0.1 if heavy else 0.5) * (1 if i % 2 else -1), 0.17)
+	rig.create_tween().tween_method(func(k: float): knot[0] = k, 0.0, 1.0, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.17)
+	if b.skipping: return
+	var heart := hub + Vector2(0, 52)
+	crash.call(heart, 1.8)
+	Sound.sfx("heavy")
+	Sound.sfx("land_thunder", 0.0, -6.0)
+	b.shake(22)
+	var bonds: Array = [] # thread winds round and round them
+	for i in 6:
+		var tilt := -0.6 + i * 0.24
+		var l := _strand(b.fx, c, 26.0)
+		var pts := PackedVector2Array()
+		for q in 41:
+			var a := q / 40.0 * TAU * 1.5 + i
+			pts.append(heart + Vector2(cos(a) * 118.0, sin(a) * 30.0).rotated(tilt) + Vector2(0, (i - 2.5) * 26.0))
+		l.points = pts
+		_dial(l, "heat", 0.8)
+		_dial(l, "head", 0.0)
+		l.create_tween().tween_method(func(k: float): _dial(l, "head", k), 0.0, 1.0, 0.16).set_delay(i * 0.02)
+		bonds.append(l)
+	await b.wait(0.24)
+	if b.skipping: return
+	# ---- one hand holds them all. It goes quiet. The shears open
+	show.call(8)
+	Sound.hush(0.42)
+	Sound.sfx("tick")
+	var held := (_hand(v) + _point(v)) / 2.0
+	var line := (held - over).normalized()
+	var cut_at := over.lerp(held, 0.44) # between the knot and her hand: everything hangs on this one place
+	var shears := Node2D.new()
+	var up_ := Vector2(line.y, -line.x) * (1.0 if line.x < 0 else -1.0) # they come from below, straight across the threads
+	if up_.y > 0: up_ = -up_
+	var ready_ := cut_at - up_ * 205.0
+	shears.position = ready_ - up_ * 90.0
+	shears.rotation = up_.angle()
+	shears.scale = Vector2.ONE * 0.80
+	shears.modulate = Color(1.25, 1.15, 1.0, 0.0)
+	shears.z_index = 1
+	b.fx.add_child(shears)
+	var jaws: Array = []
+	for i in 2:
+		var j := Node2D.new()
+		j.scale.y = 1.0 if i else -1.0
+		shears.add_child(j)
+		var pic := put(j, "hoshimi_shear", Vector2.ZERO)
+		pic.offset = Vector2(84, 56) / Painted.SHARP # turned on its pin
+		jaws.append(j)
+	var gape := func(a: float) -> void:
+		jaws[0].rotation = a
+		jaws[1].rotation = -a
+	gape.call(0.04)
+	var ot := shears.create_tween()
+	ot.tween_property(shears, "modulate:a", 1.0, 0.10)
+	ot.parallel().tween_property(shears, "position", ready_, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	ot.parallel().tween_method(gape, 0.04, 0.46, 0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	b.fx.spr("glow", cut_at, Color(1, 0.86, 0.55, 0.7), b.fx.one(0.6), b.fx.one(3.2), 0.4)
+	b.cam(cut_at.lerp(hub, 0.30) + Vector2(0, 40), 0.98)
+	await b.wait(0.46)
+	if b.skipping: return
+	# ---- snip
+	show.call(9)
+	var close := shears.create_tween()
+	close.tween_method(gape, 0.46, -0.02, 0.05)
+	await b.wait(0.05)
+	if b.skipping: return
+	Sound.sfx("crit")
+	Sound.sfx("slash")
+	Sound.sfx("break")
+	b.shake(26)
+	blink(b, Color(1, 0.97, 0.90), 0.55, 0.16)
+	b.fx.spr("beam", cut_at, Color(1, 0.94, 0.78), Vector2(6, 0.5), Vector2(22, 0.04), 0.22, up_.angle())
+	b.fx.spr("rays", cut_at, Color(1, 0.94, 0.78), b.fx.one(0.3), b.fx.one(1.5), 0.2, randf())
+	b.fx.burst("shard", cut_at, Color("ffe6b0"), 20, 900, 0.6, 0.4, 600, true, 20)
+	for q in strings: _sever(q[0], 0.0, 0.34)
+	for q in cords: _sever(q[0], 0.44, 0.45)
+	for l in bonds: _sever(l, randf(), 0.22)
+	rig.queue_free()
+	var fold := shears.create_tween()
+	fold.tween_property(shears, "modulate:a", 0.0, 0.24).set_delay(0.10)
+	fold.tween_callback(shears.queue_free)
+	_glide_mat(loom, "broken", 0.0, 1.0, 0.85, 0.04)
+	halo.create_tween().tween_property(halo, "modulate:a", 0.0, 0.5)
+	for i in 10: # pieces of the loom
+		var a := i * TAU / 10.0
+		b.fx.burst("spark", hub + Vector2.from_angle(a) * R, Color("ffcf70"), 5, 240, 0.9, 0.4, 500, true, 24)
+	await b.wait(0.13) # nothing holds them any more, and for a moment they do not know it
+	if b.skipping: return
+	# ---- down, and the needle after them
+	show.call(10)
+	Sound.sfx("fall", 0.0, 0.0)
+	Sound.sfx("wind", 0.0, -2.0)
+	b.cam(goal + Vector2(-60 * d, -190), 0.92)
+	var down := 0.24
+	for i in count:
+		var x: UnitView = alive[i]
+		if x.dead: continue
+		var s: Dictionary = st[x]
+		var was: Dictionary = s.duplicate()
+		var land := goal.lerp(x.home, 0.62)
+		x.ghosting = true
+		x._mv = x.create_tween()
+		x._mv.tween_method(func(k: float):
+			if b.skipping or x.dead: return
+			var mid := Vector2(0, -x.tall * 0.5)
+			var r := lerpf(was.r, snappedf(float(was.r), TAU) + 1.1 * (1 if i % 2 else -1) * (0.1 if bulk.call(x) else 1.0), k)
+			x.position = (was.p as Vector2).lerp(land, k)
+			x.sprite.rotation = r
+			x.sprite.position = Vector2(0, x.base_y - float(was.h) * (1.0 - k)) + mid - mid.rotated(r), 0.0, 1.0, down).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var stuck := goal + Vector2(0, -TIP * float(n.get_meta("k")) * 1.5 + 26)
+	var tail := _strand(b.back, c, 60.0)
+	var fall := n.create_tween()
+	fall.tween_method(func(k: float):
+		n.position = wait_at.lerp(stuck, k)
+		n.rotation = PI / 2
+		n.scale = Vector2.ONE * lerpf(0.8, 1.5, k)
+		tail.points = PackedVector2Array([wait_at + Vector2(0, -260), wait_at.lerp(n.position, 0.5), n.position])
+		_dial(tail, "heat", 1.0), 0.0, 1.0, down).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await b.wait(down)
+	if b.skipping: return
+	# ---- the last stitch
+	Sound.sfx("land_rock")
+	Sound.sfx("land_thunder")
+	Sound.sfx("heavy")
+	Sound.sfx("bell", 0.0, 0.0)
+	b.shake(44)
+	blink(b, Color(1, 0.92, 0.74), 0.62, 0.26)
+	light(b.fx, "nova", goal + Vector2(0, -60), Vector2(1050, 1050), c, 0.6)
+	light(b.fx, "blast", goal + Vector2(0, -40), Vector2(620, 620), c, 0.6)
+	SpiritStrike.shock(b, goal, wide * 1.3 + 760, c, 0.8)
+	Vfx.make(b.back, "fissure", goal, c, 1.5, d, 2.2)
+	var pillar := light(b.back, "skylance", goal, Vector2(330, 980), c, 0.95, {"ratio": 980.0 / 330.0})
+	pillar.position = goal + Vector2(-165, -980 + 30)
+	b.fx.burst("rock", goal, Color(0.30, 0.26, 0.34), 20, 900, 1.0, 0.6, 1300, false, 70)
+	b.fx.burst("spark", goal, Color("ffe0a0"), 40, 1200, 1.0, 0.5, 900, true, 50)
+	_sever(tail, 0.2, 0.4)
+	# seams run out over the ground from the needle, stitch by stitch, and close in a star
+	for i in 8:
+		var a := i * TAU / 8.0 + 0.2
+		var reach := (wide * 0.5 + 210.0) * (1.0 if i % 2 else 0.66)
+		var seam := _strand(b.back, c, 40.0)
+		_dial(seam, "heat", 1.0)
+		_dial(seam, "head", 0.0)
+		var pts := PackedVector2Array()
+		for q in 15: pts.append(goal + Vector2(cos(a), sin(a) * 0.36) * reach * q / 14.0 + Vector2(0, (6.0 if q % 2 else -6.0) * (1.0 if q > 0 and q < 14 else 0.0)))
+		seam.points = pts
+		var t := seam.create_tween()
+		t.tween_method(func(k: float): _dial(seam, "head", k), 0.0, 1.0, 0.16)
+		t.tween_interval(0.5)
+		t.tween_callback(func(): _sever(seam, 1.0, 0.7))
+	for x: UnitView in alive:
+		if x.dead: continue
+		x._stop()
+		x.sprite.frozen = 0.0
+		x.position = goal.lerp(x.home, 0.62)
+		b.fx.dust(x.position, 1.0)
+		b.fx.dust(x.position, -1.0)
+	for i in 7: # what is left of the loom comes down as slow sparks
+		soon(b, 0.15 + i * 0.13, func(): b.fx.burst("glow", hub + Vector2(randf_range(-1, 1) * R, randf_range(-0.6, 0.9) * R), Color(1, 0.78, 0.36), 6, 60, 1.5, 0.09, 120, true, 110))
+	soon(b, 0.42, func(): show.call(11))
+	soon(b, 0.62, func():
+		show.call(12)
+		if not is_instance_valid(n): return
+		Sound.sfx("blades", 0.0, -8.0)
+		b.fx.burst("spark", goal + Vector2(0, -20), Color("ffe0a0"), 10, 420, 0.5, 0.36, 700, true, 16)
+		_homecoming(b, v, n, func(): _at_rest(v, "cast"), 0.52))
+	await b.wait(0.05)
+
+static func _glide_mat(q: CanvasItem, k: String, from: float, to: float, dur: float, wait := 0.0) -> void:
+	var t := q.create_tween()
+	if wait > 0.0: t.tween_interval(wait)
+	t.tween_method(func(x: float): _dial(q, k, x), from, to, dur)
 
 ## How many veils lie at the bottom of the back layer: what is put after them is drawn over the scene only.
 static func _veils(b: Control) -> int:

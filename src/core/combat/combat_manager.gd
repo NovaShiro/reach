@@ -210,7 +210,9 @@ func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool,
 		var chip := 1
 		if int(e.get("hits", 1)) == 1: chip += (1 if r.tone > 1.0 else 0) + int(e.get("resolve", 0)) + int(CharacterStats.mod(self, u, "resolve"))
 		t.resolve = maxi(0, t.resolve - chip)
+	var tied := t.has("sewn")
 	hurt(u, t, r.amount, {"crit": r.crit, "weak": r.tone > 1.0, "strong": r.tone < 1.0, "type": e.type})
+	if tied: _down_the_thread(u, t, r.amount, e.type)
 	if t.alive():
 		energy(t, 8)
 		if t.max_resolve > 0 and t.resolve <= 0 and not t.broken:
@@ -228,6 +230,13 @@ func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool,
 			emit("counter", {"src": t.idx, "dst": u.idx})
 			var c := DamageCalculator.expected(self, t, u, {"type": "phys", "coef": db.statuses.counter.counter})
 			hurt(t, u, maxi(1, int(c)), {"type": "phys"})
+
+## Fighters who are Sewn Together share the pain: a part of every hit is split between the others on the thread.
+func _down_the_thread(u: Combatant, t: Combatant, amount: int, type: String) -> void:
+	var rest := living(t.side).filter(func(x): return x != t and x.has("sewn"))
+	if rest.is_empty(): return
+	var each := maxi(1, int(amount * float(db.statuses.sewn.share) / rest.size()))
+	for x in rest: if x.alive(): hurt(u, x, each, {"type": type, "sewn": t.idx})
 
 func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
 	var left := amount

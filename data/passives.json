@@ -2145,5 +2145,51 @@
     ]
    }
   ]
+ },
+ "hoshimi_p": {
+  "name": "What Must Be",
+  "desc": "+20% spiritual attack, +10 critical chance. Immune to Silence and Bewilder. Allies: +10% damage against enemies with Sewn Together. Gains 8 Resonance when the team causes Sewn Together.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "satk": 0.2,
+     "crit": 10
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence",
+     "chaos"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "sewn"
+     ]
+    }
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "sewn"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 8,
+      "to": "self"
+     }
+    ]
+   }
+  ]
  }
 }

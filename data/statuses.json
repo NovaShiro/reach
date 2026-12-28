@@ -257,5 +257,14 @@
   "mods": {
    "healed": -0.3
   }
+ },
+ "sewn": {
+  "name": "Sewn Together",
+  "desc": "Takes 10% more damage. 30% of every hit also runs down the thread and is shared among the others who are Sewn Together.",
+  "kind": "debuff",
+  "mods": {
+   "taken": 0.1
+  },
+  "share": 0.3
  }
 }

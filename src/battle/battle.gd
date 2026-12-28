@@ -554,6 +554,9 @@ func _begin_action(h: Dictionary) -> void:
 	if s.get("sig", "") == "sky_piercer" and not foes.is_empty():
 		await Legends.pierce(self, v, views[foes[0]])
 		return
+	if s.get("sig", "") == "red_thread" and not foes.is_empty():
+		await Legends.red_thread(self, v, foes.map(func(i): return views[i]))
+		return
 	if s.get("sig", "") == "dead_eye" and not foes.is_empty():
 		await Legends.dead_eye(self, v, views[foes[0]])
 		return
@@ -885,7 +888,7 @@ func _end_action(pause := true) -> void:
 	Vfx.gain = 1.0
 	if _actor == null: return
 	if _skill.get("sig", "") in ["fire_wheel", "voyage", "conquest"] and _moved: await wait(0.4) # he stands in the blow for a moment
-	if _skill.get("sig", "") == "last_word": await wait(0.95) # the cloud is worth a look
+	if _skill.get("sig", "") in ["last_word", "final_stitch"]: await wait(0.95) # what it leaves behind is worth a look
 	var v := _actor
 	if v == null: return
 	_actor = null
@@ -911,7 +914,7 @@ func _end_action(pause := true) -> void:
 func _settle_later(v: UnitView) -> void:
 	var t := v.create_tween()
 	t.tween_interval(0.16)
-	t.tween_callback(func(): if v.sprite.anim in ["attack", "attack2", "cast"] and v != _actor: v.idle())
+	t.tween_callback(func(): if v.sprite.anim in ["attack", "attack2", "cast"] and v != _actor and v.sprite.frozen < 50.0: v.idle())
 
 func cam(focus: Vector2, zoom: float) -> void:
 	if not _big: return # the picture only moves for big skills
@@ -948,7 +951,7 @@ func _play(ev: Array) -> void:
 		if not e.has("dst"): continue
 		var v := views[e.dst]
 		var fang: bool = _skill.get("sig", "") == "black_fang" and _effect != ""
-		if (e.t == "dmg" or e.t == "miss" and fang) and not e.has("dot") and not e.has("burst") and _effect != "" and (hit.has(e.dst) or (_multi and not hit.is_empty())):
+		if (e.t == "dmg" or e.t == "miss" and fang) and not e.has("dot") and not e.has("burst") and not e.has("sewn") and _effect != "" and (hit.has(e.dst) or (_multi and not hit.is_empty())):
 			hit.clear()
 			await _next_swing(v)
 			if skipping: return
@@ -957,6 +960,11 @@ func _play(ev: Array) -> void:
 		if e.t != "sync": any = true
 		match e.t:
 			"dmg":
+				if e.has("sewn"): # pain that ran down the thread
+					_pop(v, str(e.amt), Color("ff7a86"), 26)
+					v.flash()
+					Legends.tug(self, views[e.sewn], v)
+					continue
 				hit[e.dst] = 1
 				if e.has("burst"): # an effect set off by a teammate's follow-up
 					_pop(v, "%s!" % Db.statuses[e.burst].name, Color("ffd24a"), 30, -26)
