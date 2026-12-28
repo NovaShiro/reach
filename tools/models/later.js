@@ -54,3 +54,6 @@ starwave:dv('starwave',6.6,2.2,{h:'#100e20',sheen:'#8878d0',bn:'#8c88a0',g:'#b0a
 first:dv('first',6.8,2.55,{h:'#c0bcc8',sheen:'#ffffff',bn:'#d8d4d8',g:'#d8c8ff',g2:'#ffffff',e:'#ffffff',rim:'#c8c0e8',m:'#a8a4b0',m2:'#1a1824',t:'#b8a878'}),
 deeplantern:{kind:'lure',span:3.4,cy:1.38,col:{a:'#1c3050',b:'#5c7c9c',t:'#a0a0a8',f:'#3c2c5c',g:'#8cd8ff',l:'#fff0c0',d:'#2c0c18'}}
 })}
+
+// She held the gate with Seraphine once. She still does, alone.
+{const o=CAST.oathguard,s=CAST.seraphine;CAST.second={...o,name:'Ysolde',st:'sword',hair:'#5c3c34',hairS:'#241418',eye:'#a8d4ff',weapon:{...s.weapon,trim:'#a89458',grip:'#1c2440',glow:'#b8dcff',brand:'#a8d4ff',fx:{r:2,m:'sun',g:'#b8dcff'}},lux:{...o.lux,acc:'#a89458'},saint:{...s.saint,clean:1,helm:0,plate:'#787e98',iron:'#343850',cloth:'#38446c',lining:'#5c1c28',under:'#141622',burn:'#141622',brand:'#a8d4ff',light:'#c0e0ff',wings:0}}}
