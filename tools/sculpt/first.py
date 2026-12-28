@@ -23,11 +23,11 @@ for e in (-1, 1):
 for i in range(7): B.ell((.03 * (-1) ** i, 2.82 - .115 * i, .13), (.050,) * 3, mat=(C2, C3, C4, C5, C6, C7, EYE)[i], tex=0, k=.003); B.tor((.03 * (-1) ** i, 2.82 - .115 * i, .13), .056, .012, (0, 0, 1), mat=GOLD, tex=0)
 # head: no face at all, until it opens
 B.bone = neck; B.fib((0, 3.02, -.04), (0, 3.45, .08), .105, .085, k=.05, mat=PALE); [B.fib((e * .10, 3.06, .02), (e * .05, 3.42, .12), .028, .022, k=.012, mat=PALE) for e in (-1, 1)]
-hc = V(0, 3.66, .16); B.bone = head; B.ell(hc - V(0, 0, .06), (.165, .27, .19), k=.03, mat=FLESH, tex=1); B.ell(hc + V(0, 0, .06), (.085, .23, .12), mat=GLOW, tex=0, k=.004)
+hc = V(0, 3.66, .16); B.bone = head; B.ell(hc - V(0, 0, .06), (.165, .27, .19), k=.03, mat=FLESH, tex=1); B.ell(hc + V(0, 0, .03), (.10, .25, .10), mat=FLESH, tex=0, k=.004)
 for k in range(7): a = k * .9; eye(B, hc + V(.075 * math.sin(a * 2.1), .22 - .073 * k, .13), (0, 0, 1), .034 + .012 * (k % 2), lid=FLESH, bone=head)
 for e, b in ((-1, jr), (1, jl)):
-    shell(B, hc, (.215, .345, .27), lambda u, v: u * e > .10 + .05 * math.sin(v * 11) and abs(v) < .97, th=.020, bone=b, nu=36, nv=36, span=(1.75, 1.45))
-    for i in range(11): v = (i - 5) / 5 * 1.02; y = .345 * math.sin(v); z = .27 * math.cos(v); l = .10 * math.cos(v * .9) * (1.3 if i % 2 else .8); B.curve([hc + V(e * .045, y, z * .97), hc + V(e * -.005 * 0 - e * l * .35, y - .005, z * .98), hc + V(-e * l * .8, y - .01, z * .86)], horn(.017, .6, .003), 5, mat=TOOTH, tex=0, bone=b, k=.006)
+    shell(B, hc, (.215, .345, .27), lambda u, v: u * e > .27 * math.cos(v * 1.45) + .05 + .035 * math.sin(v * 11) and abs(v) < .97, th=.020, bone=b, nu=36, nv=36, span=(1.75, 1.45))
+    for i in range(11): v = (i - 5) / 5 * 1.02; y = .345 * math.sin(v); z = .27 * math.cos(v); l = .10 * math.cos(v * .9) * (1.3 if i % 2 else .8); w = .215 * math.sin(1.75 * (.27 * math.cos(v * 1.45) + .07)) * math.cos(v); y += .012 * e; B.curve([hc + V(e * (w + .02), y, z * .90), hc + V(e * w * .6, y - .005, z * .98), hc + V(e * max(.014, w * (.12 if i % 2 else .4)), y - .012, z * .95)], horn(.019, .6, .003), 5, mat=TOOTH, tex=0, bone=b, k=.006)
 for i in range(13): # a crown grown out of the skull
     a = (i - 6) / 6 * 1.55; s, c = math.sin(a), math.cos(a); l = .62 + .42 * math.cos(a) + .14 * (i % 2); p = hc + V(s * .17, c * .27, -.08); B.curve([p, p + V(s * l * .55, c * l * .45 + .10, -.14), p + V(s * l * .85, c * l + .16, -.02)], horn(.044, .8), 13, mat=HORN if i % 2 else GOLD, tex=2 if i % 2 else 0, bone=head)
 for i in range(18): a = (i - 8.5) / 8.5 * 1.9; s, c = math.sin(a), math.cos(a); p = hc + V(s * .16, .10 + .10 * c, -.14); B.curve([p, p + V(s * .22, -.30, -.16), p + V(s * .34, -1.0, -.22), p + V(s * .42 + .06 * math.sin(i * 2), -1.75 - .3 * R.random(), -.12)], lambda u: .034 * (1 - u) + .006, 16, mat=C1, tex=5, bone=head if i % 2 else neck)

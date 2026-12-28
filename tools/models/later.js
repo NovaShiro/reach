@@ -57,3 +57,20 @@ deeplantern:{kind:'sculpt',sub:'deeplantern',span:5.6,cy:1.75,top:3.4,far:1.5,he
 
 // She held the gate with Seraphine once. She still does, alone.
 {const o=CAST.oathguard,s=CAST.seraphine;CAST.second={...o,name:'Ysolde',st:'sword',hair:'#5c3c34',hairS:'#241418',eye:'#a8d4ff',weapon:{...s.weapon,trim:'#a89458',grip:'#1c2440',glow:'#b8dcff',brand:'#a8d4ff',fx:{r:2,m:'sun',g:'#b8dcff'}},lux:{...o.lux,acc:'#a89458'},saint:{...s.saint,clean:1,helm:0,plate:'#787e98',iron:'#343850',cloth:'#38446c',lining:'#5c1c28',under:'#141622',burn:'#141622',brand:'#a8d4ff',light:'#c0e0ff',wings:0}}}
+// what the power made of them: carved pieces (tools/sculpt/human.py) worn over the body, and the clothes that had to give way
+{const G={
+warden:[{g:'#ffb050',g2:'#fff0c8',e:'#ffd070',rim:'#7080a0'},{head:['hood']}],
+judge:[{g:'#5cd8b0',g2:'#ecfff8',e:'#b0ffe4',rim:'#6c94a0'},{head:['mitre']}],
+goldcaptain:[{g:'#ffa030',g2:'#fff0b8',e:'#ffdc70',rim:'#b89870'},{head:[]}],
+orderking:[{g:'#ffc850',g2:'#fffbe0',e:'#fff0b0',rim:'#c8b080'},{head:[],beard:0}],
+hunter:[{g:'#ff7a30',g2:'#ffe0a8',e:'#ffa850',rim:'#8c6c5c'},{head:[]}],
+ashcommander:[{g:'#ff5a1c',g2:'#ffdc90',e:'#ffa040',rim:'#90604c'},{head:[]}],
+dragonfather:[{g:'#ff7a28',g2:'#ffe4a0',e:'#ffc050',rim:'#9c7c6c'},{head:[],beard:0,wild:0,hair:0}],
+champion:[{g:'#40d8c0',g2:'#e0fff8',e:'#c8fff0',rim:'#60a8b0'},{head:[]}],
+lastangel:[{g:'#ffc850',g2:'#fffbe8',e:'#ffe090',rim:'#b8b4d0'},{head:[]}],
+inquisitor:[{g:'#ff5a3c',g2:'#ffe4c8',e:'#ff9a6c',rim:'#b07c80'},{head:['mitre']}],
+namekeeper:[{g:'#9c88ff',g2:'#f4f0ff',e:'#d8ccff',rim:'#8c88b8'},{head:['hood']}],
+mapmaker:[{g:'#c8c0b4',g2:'#ffffff',e:'#f8f4ec',rim:'#a0a0a8'},{head:['hat'],beard:0,hair:0}],
+severin:[{g:'#ff4a34',g2:'#ffd8c0',e:'#ff7a58',rim:'#8c94c8'}],
+second:[{g:'#5ca0ff',g2:'#ecf6ff',e:'#b8e0ff',rim:'#90a4d8'}]};
+for(const[k,[col,v]]of Object.entries(G)){const c=CAST[k],o=c.vest||c.saint;Object.assign(c,{graft:{sub:'x_'+k,col,size:c.fem?.94:1},...(k==='second'?{}:{hide:'Face|HAIR|Hair|Eye|EYE',skin:{dragonfather:'#6c5c64',champion:'#4c7c84',ashcommander:'#5c4c4c',goldcaptain:'#a07c40',orderking:'#a8884c',inquisitor:'#8c6464'}[k]||'#7c7480'})});if(c.vest)c.vest={...c.vest,...v};if(k==='severin')c.saint={...c.saint,helm:0}}}

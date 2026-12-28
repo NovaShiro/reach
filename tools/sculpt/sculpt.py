@@ -1,7 +1,7 @@
 """Carves the great creatures as one dense body instead of putting them together from tubes.
 A creature is a list of shapes (muscle fibres, bones, horns, iron) that flow into each other, with grooves, pits and strands cut into the surface.
 The result is a mesh whose every point knows its paint, how deep it lies in a fold, and which bones move it. tools/models/sculpted.js poses and draws it."""
-import math, struct, sys, os, json
+import math, struct, sys, os, json, re
 import numpy as np
 from numba import njit, prange
 OUT = os.path.dirname(os.path.abspath(__file__)) + '/../models/'
@@ -226,6 +226,17 @@ def study(P, g, lo, h, v, nb):
             k = int(np.argmax(bw)); J[q, i] = k; W[q, i] = bw[k]; bw[k] = 0
         s = W[q].sum() + 1e-9; W[q] /= s
     return nor, ao, mat, J, W
+def near(bones):
+    """Which bones may share skin. Parts that only touch at rest (a claw against a leg, one wheel inside another) must come apart when they move."""
+    n = len(bones); par = [b['parent'] for b in bones]; nm = [b['name'] for b in bones]; at = np.array([b['at'] for b in bones], float); N = np.eye(n, dtype=bool); limb = lambda s: re.match(r'(fo|ha|f\d)_', s); arm = lambda s: re.match(r'(up|fo|ha|f\d)_', s)
+    for a in range(n):
+        p, k = par[a], 1
+        while p >= 0 and k <= 2:
+            if not (limb(nm[a]) and not arm(nm[p])) and not (k > 1 and nm[a].startswith(('up_', 'ring'))): N[a, p] = N[p, a] = True
+            p = par[p]; k += 1
+        for b in range(n):
+            if par[a] == par[b] and np.linalg.norm(at[a] - at[b]) < .25 and not nm[a].startswith(('ring', 'jaw_')): N[a, b] = N[b, a] = True
+    return N
 def build(body, name, paint, h=.0115, pad=.12):
     from skimage.measure import marching_cubes
     P = np.array(body.p); lo, hi = V(9, 9, 9), V(-9, -9, -9)
@@ -235,7 +246,9 @@ def build(body, name, paint, h=.0115, pad=.12):
             for e in c: lo = np.minimum(lo, e - q); hi = np.maximum(hi, e + q)
     lo -= pad; hi += pad; n = [int(x) for x in np.ceil((hi - lo) / h)]; print(name, len(P), 'shapes', n, flush=True)
     g = fill(P, lo, h, *n); v, f, _, _ = marching_cubes(g, 0.0); v = v * h + lo; f = f[:, ::-1] if False else f
-    nor, ao, mat, J, W = study(P, g, lo, h, v, len(body.bones)); col, extra = paint(v, nor, ao, mat, P)  # col 0..1 rgb; extra: glow, shine, sway
+    nor, ao, mat, J, W = study(P, g, lo, h, v, len(body.bones)); N = near(body.bones); J = J.astype(int); D = J[np.arange(len(v)), W.argmax(1)]; W = W * N[D[:, None], J]; W = W / W.sum(1, keepdims=True)
+    f = f[N[D[f[:, 0]], D[f[:, 1]]] & N[D[f[:, 1]], D[f[:, 2]]] & N[D[f[:, 0]], D[f[:, 2]]]]
+    col, extra = paint(v, nor, ao, mat, P)  # col 0..1 rgb; extra: glow, shine, sway
     with open(OUT + name + '.sculpt', 'wb') as o:
         o.write(struct.pack('<II', len(v), len(f))); o.write(v.astype('<f4').tobytes()); o.write((nor * 127).astype('i1').tobytes()); o.write((np.clip(col, 0, 1) * 255).astype('u1').tobytes()); o.write((np.clip(np.concatenate([extra, ao[:, :2]], 1), 0, 1) * 255).astype('u1').tobytes()); q = 8 * len(v) + 0
         o.write(J.astype('u1').tobytes()); o.write(np.round(W * 255).astype('u1').tobytes()); o.write(f.astype('<u4').tobytes())
