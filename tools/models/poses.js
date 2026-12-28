@@ -52,9 +52,9 @@ ST.wings=vary(ST.sword,{idle:{hy:-.05,rot:{spine:[.02,-.06,0],chest:[-.02,-.04,0
 ST.twin=vary(ST.sword,{idle:{hy:-.09,rot:{spine:[.12,-.30,0],head:[-.04,.26,0]},v:{lu:[.22,-1,.56],ru:[-.32,-1,-.28],rl:[-.14,-1,-.60],ra:[-.78,-.86,-.10],rf:[-.42,-.42,.72],w:[-.80,-.30,.52],la:[.42,-.82,.52],lf:[-.10,.10,1],wl:[.16,.86,.46]},two:0}});
 // Reiha: tall and still, one hand on the anchor that stands beside her, the other on her hip.
 ST.admiral=vary(ST.heavy,{idle:{hy:-.04,rot:{spine:[-.03,-.20,.02],chest:[-.05,-.08,0],neck:[.02,.14,0],head:[.02,.16,-.03]},v:{lu:[.26,-1,.46],ll:[.06,-1,-.10],ru:[-.30,-1,-.16],rl:[-.16,-1,-.34],ra:[-.42,-.86,.42],rf:[.10,.52,.80],w:[-.16,.60,-.78],la:[.62,-1,.16],lf:[.12,-.46,.90]},two:0,sway:.10,wind:.55,wface:[0,.7,.7]}});
-// Amakaze: side on to the enemy, weight low, the stock in her shoulder and both hands on the rifle. gp: where the grip is, from the
-// shoulder: ahead, up, to the near side.
-ST.marksman=vary(ST.heavy,{idle:{hy:-.15,rot:{spine:[.10,-.36,0],chest:[.04,-.18,0],neck:[.02,.24,0],head:[.05,.24,-.12],gp:[.235,-.108,.045]},v:{lu:[.62,-1,.52],ll:[.16,-1,-.22],ru:[-.50,-1,-.34],rl:[-.22,-1,-.62],ra:[-.6,-.9,.1],rf:[.3,.1,1],w:[.34,-.13,.93],la:[.4,-.6,.7],lf:[-.2,.2,1]},two:.315,sway:.20,wind:.85,wface:[0,-1,0]}});
+// Amakaze: feet planted wide, the musket level at her hip, both hands on it, her face lifted to the enemy. gp: where the wrist of the
+// stock is, from the shoulder: ahead, up, to the near side.
+ST.marksman=vary(ST.heavy,{idle:{hy:-.14,rot:{spine:[-.04,-.22,.02],chest:[-.05,-.12,0],neck:[.02,.16,0],head:[.03,.22,-.04],gp:[.10,-.29,.13]},v:{lu:[.66,-1,.42],ll:[.22,-1,-.10],ru:[-.62,-1,-.20],rl:[-.34,-1,-.42],ra:[-.6,-.9,.1],rf:[.3,.1,1],w:[.62,.07,.78],la:[.4,-.6,.7],lf:[-.2,.2,1]},two:.335,sway:.16,wind:.85,wface:[0,-1,0]}});
 // Bankoku: broad and unhurried, the halberd held out at his side with its foot on the ground, chin up.
 ST.warlord=vary(ST.heavy,{idle:{hy:-.13,rot:{spine:[.02,-.22,0],chest:[-.04,-.10,0],neck:[.02,.14,0],head:[.06,.16,0]},v:{lu:[.44,-1,.56],ll:[.10,-1,-.26],ru:[-.56,-1,-.26],rl:[-.20,-1,-.44],ra:[-.88,-.60,.02],rf:[-.74,.28,.62],w:[-.10,1,-.04],la:[.86,-.72,-.22],lf:[-.62,-.50,.52]},two:0,sway:.16,wind:.62,exp:{angry:.28},wface:[.8,0,.6]}});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
