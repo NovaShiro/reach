@@ -6,7 +6,7 @@ import numpy as np
 from numba import njit, prange
 OUT = os.path.dirname(os.path.abspath(__file__)) + '/../models/'
 N = 32  # numbers per shape
-SKIN, BONE, IRON, GLOW, FLESH, HORN, TAR, TOOTH, GOLD, WOOD = range(10)
+SKIN, BONE, IRON, GLOW, FLESH, HORN, TAR, TOOTH, GOLD, WOOD, STONE, PLATE, CLOTH, PAPER, LEAF, PALE, C1, C2, C3, C4, C5, C6, C7, VOID, EYE = range(25)
 
 class Body:
     def __init__(s): s.p, s.bones, s.bone, s.seed = [], [], 0, 0
@@ -20,9 +20,17 @@ class Body:
         if n is None: n = [0, 0, 1]
         n = np.array(n, float); n /= np.linalg.norm(n); r[10:13] = n; r[13] = f; r[19] = s0; r[20] = s0 + np.linalg.norm(b - a) if s1 is None else s1; return r
     def ell(s, c, rad, rot=(0, 0, 0), k=.03, op=0, mat=SKIN, bone=None, tex=1):
-        r = s._row(1, k, op, mat, bone, tex); r[1:4] = c; r[4:7] = rad; x, y, z = rot; X = np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]); Y = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]); Z = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]]); r[22:31] = (Z @ Y @ X).T.ravel(); return r
+        r = s._row(1, k, op, mat, bone, 1 if tex == 10 else tex); r[1:4] = c; r[4:7] = rad; x, y, z = rot; X = np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]); Y = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]]); Z = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]]); r[22:31] = (Z @ Y @ X).T.ravel(); return r
     def tor(s, c, R, q, n=(0, 1, 0), tall=1.0, k=.006, op=0, mat=IRON, bone=None, tex=4):
         r = s._row(2, k, op, mat, bone, tex); r[1:4] = c; r[4], r[5], r[6] = R, q, tall; n = np.array(n, float); r[10:13] = n / np.linalg.norm(n); return r
+    def tri(s, a, b, c, th=.02, k=.008, op=0, mat=CLOTH, bone=None, tex=6):
+        r = s._row(3, k, op, mat, bone, tex); r[1:4] = a; r[4:7] = b; r[22:25] = c; r[7] = th; return r
+    def quad(s, a, b, c, d, **o): s.tri(a, b, c, **o); s.tri(a, c, d, **o)
+    def box(s, c, half, rot=(0, 0, 0), rnd=.02, k=.008, op=0, mat=STONE, bone=None, tex=8, axes=None):
+        r = s.ell(c, half, rot, k, op, mat, bone, tex); r[0] = 4; r[7] = min(rnd, min(half) * .9)
+        if axes is not None: r[22:31] = np.array(axes).ravel()
+        return r
+    def at(s, pos, fwd=(0, 0, 1), up=(0, 1, 0), size=1.0, flip=False): return Frame(s, pos, fwd, up, size, flip)
     def curve(s, pts, rad, seg=14, bones=None, **o):
         """A tapering bow through points; rad(u) is its thickness."""
         P = spline(pts, seg); l = 0
@@ -32,6 +40,22 @@ class Body:
             s.fib(P[i], P[i + 1], rad(u), rad(v), k=kk if i == 0 else min(kk, .012), s0=l, s1=l + d, bone=bones(u) if bones else o.get('bone'), **{q: w for q, w in o.items() if q != 'bone'}); l += d
         for r in s.p[n0:]: r[31] = l
         return P
+
+class Frame:
+    """Everything made inside is turned toward fwd, scaled and set down at pos."""
+    def __init__(s, b, pos, fwd, up, size, flip):
+        z = np.array(fwd, float); z /= np.linalg.norm(z); x = np.cross(np.array(up, float), z); x /= np.linalg.norm(x); y = np.cross(z, x); s.R = np.array([-x if flip else x, y, z]).T; s.b, s.p, s.k = b, np.array(pos, float), size
+    def __enter__(s): s.n, s.j = len(s.b.p), len(s.b.bones); return s
+    def pt(s, q): return s.p + s.R @ (np.array(q, float) * s.k)
+    def __exit__(s, *a):
+        for r in s.b.p[s.n:]:
+            r[1:4] = s.pt(r[1:4]); r[14] *= s.k
+            if r[0] in (0, 3): r[4:7] = s.pt(r[4:7])
+            else: r[4:7] *= s.k if r[0] != 2 else np.array([s.k, s.k, 1])
+            r[10:13] = s.R @ r[10:13]; r[7:10] *= s.k; r[19:21] *= s.k; r[31] *= s.k
+            if r[0] == 3: r[22:25] = s.pt(r[22:25])
+            elif r[0] in (1, 4): r[22:31] = (r[22:31].reshape(3, 3) @ s.R.T).ravel()
+        for j in s.b.bones[s.j:]: j['at'] = [float(x) for x in s.pt(j['at'])]
 
 def spline(pts, seg):
     p = [np.array(x, float) for x in pts]; p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]; n = len(p) - 3; out = []
@@ -86,6 +110,22 @@ def one(r, x, y, z):
         px, py, pz = x - r[1], y - r[2], z - r[3]; a = (r[22] * px + r[23] * py + r[24] * pz) / r[4]; b = (r[25] * px + r[26] * py + r[27] * pz) / r[5]; c = (r[28] * px + r[29] * py + r[30] * pz) / r[6]
         k0 = math.sqrt(a * a + b * b + c * c); k1 = math.sqrt((a / r[4]) ** 2 + (b / r[5]) ** 2 + (c / r[6]) ** 2) + 1e-9
         return k0 * (k0 - 1) / k1 if k0 > .02 else -min(r[4], r[5], r[6])
+    if ty == 3:
+        ax, ay, az = r[1], r[2], r[3]; bx, by, bz = r[4], r[5], r[6]; cx, cy, cz = r[22], r[23], r[24]
+        ux, uy, uz = bx - ax, by - ay, bz - az; vx, vy, vz = cx - ax, cy - ay, cz - az; wx, wy, wz = x - ax, y - ay, z - az
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx; nn = nx * nx + ny * ny + nz * nz + 1e-14
+        g = ((uy * wz - uz * wy) * nx + (uz * wx - ux * wz) * ny + (ux * wy - uy * wx) * nz) / nn; b_ = ((wy * vz - wz * vy) * nx + (wz * vx - wx * vz) * ny + (wx * vy - wy * vx) * nz) / nn
+        if nn > 1e-10 and g >= 0 and b_ >= 0 and g + b_ <= 1: return abs(wx * nx + wy * ny + wz * nz) / math.sqrt(nn) - r[7]
+        d2 = 1e9
+        for q in range(3):
+            if q == 0: ox, oy, oz, ex, ey, ez = ax, ay, az, ux, uy, uz
+            elif q == 1: ox, oy, oz, ex, ey, ez = ax, ay, az, vx, vy, vz
+            else: ox, oy, oz, ex, ey, ez = bx, by, bz, cx - bx, cy - by, cz - bz
+            fx, fy, fz = x - ox, y - oy, z - oz; t = (fx * ex + fy * ey + fz * ez) / (ex * ex + ey * ey + ez * ez + 1e-14); t = min(1.0, max(0.0, t)); d2 = min(d2, (fx - ex * t) ** 2 + (fy - ey * t) ** 2 + (fz - ez * t) ** 2)
+        return math.sqrt(d2) - r[7]
+    if ty == 4:
+        px, py, pz = x - r[1], y - r[2], z - r[3]; q = r[7]; a = abs(r[22] * px + r[23] * py + r[24] * pz) - r[4] + q; b = abs(r[25] * px + r[26] * py + r[27] * pz) - r[5] + q; c = abs(r[28] * px + r[29] * py + r[30] * pz) - r[6] + q
+        return math.sqrt(max(a, 0.0) ** 2 + max(b, 0.0) ** 2 + max(c, 0.0) ** 2) + min(max(a, b, c), 0.0) - q
     px, py, pz = x - r[1], y - r[2], z - r[3]; h = px * r[10] + py * r[11] + pz * r[12]; q = math.sqrt(max(0.0, px * px + py * py + pz * pz - h * h)) - r[4]
     return math.sqrt(q * q + (h / r[6]) ** 2) - r[5]
 @njit(cache=True, fastmath=True)
@@ -124,6 +164,13 @@ def carve(P, who, x, y, z):
         return .007 * noise(x * 16, y * 16, z * 16) - .006 * max(0.0, noise(x * 34 + 4, y * 34, z * 34) - .2)
     if tex == 7: # claw: smooth, with a few long splits
         return -.004 * (1 - abs(noise(x * 34 + sd, y * 7, z * 34))) ** 6
+    if tex == 8: # stone: chipped, split
+        c = cells(x * 4.6 + sd, y * 4.6, z * 4.6); return .030 * fbm(x * 4.5 + sd, y * 4.5, z * 4.5, 2) - .018 * max(0.0, 1 - c * 14) - .012 * max(0.0, noise(x * 11 + sd, y * 11, z * 11) - .1) + .007 * fbm(x * 13, y * 13, z * 13, 3)
+    if tex == 11: # scales
+        c = cells(x * 13, y * 13, z * 13); return .010 * min(1.0, c * 2.4) - .010
+    if tex == 10 and r[0] == 0: # bark
+        bx, by, bz = r[4] - r[1], r[5] - r[2], r[6] - r[3]; l = math.sqrt(bx * bx + by * by + bz * bz) + 1e-9; bx /= l; by /= l; bz /= l; px, py, pz = x - r[1], y - r[2], z - r[3]; t = (px * bx + py * by + pz * bz) * .84
+        qx, qy, qz = px - bx * t, py - by * t, pz - bz * t; return -.024 * (1 - abs(noise(qx * 15 + sd, qy * 15, qz * 15))) ** 4 - .010 * (1 - abs(noise(qx * 34 + sd, qy * 34, qz * 34))) ** 3
     if tex == 6: return .012 * fbm(x * 14, y * 14, z * 14, 3)
     return 0.0
 @njit(cache=True, parallel=True, fastmath=True)
@@ -168,12 +215,12 @@ def study(P, g, lo, h, v, nb):
         for i in range(m):
             e = one(P[i], x, y, z)
             if e < .30: idx[c0] = i; c0 += 1
-        d, w0 = field(P, idx, c0, x, y, z); w0 = max(0, w0); hard = P[w0, 18] in (2., 3., 4., 6., 7.) or P[w0, 16] == 3
+        d, w0 = field(P, idx, c0, x, y, z); w0 = max(0, w0); hard = P[w0, 18] in (0., 2., 3., 4., 6., 7., 8., 11.) or P[w0, 16] in (3., 24.)
         if hard: bw[int(P[w0, 17])] = 1
         else:
             for ii in range(c0):
                 i = idx[ii]
-                if P[i, 15] == 0 and P[i, 18] in (1., 5.): e = max(0.0, one(P[i], x, y, z)); bw[int(P[i, 17])] += math.exp(-e * 26) * (.3 + min(1.0, 12 * (P[i, 7] if P[i, 0] == 0 else P[i, 5])))
+                if P[i, 15] == 0 and P[i, 18] in (1., 5., 10.): e = max(0.0, one(P[i], x, y, z)); bw[int(P[i, 17])] += math.exp(-e * 26) * (.3 + min(1.0, 12 * (P[i, 7] if P[i, 0] == 0 else P[i, 5])))
         mat[q, 0] = int(P[w0, 16]); mat[q, 1] = w0; al[q] = P[w0, 19]
         for i in range(4):
             k = int(np.argmax(bw)); J[q, i] = k; W[q, i] = bw[k]; bw[k] = 0
@@ -184,7 +231,7 @@ def build(body, name, paint, h=.0115, pad=.12):
     P = np.array(body.p); lo, hi = V(9, 9, 9), V(-9, -9, -9)
     for r in P:
         if r[15]: continue
-        for c, q in (((r[1:4], r[4:7]), max(r[7], r[8]) + r[9]),) if r[0] == 0 else (((r[1:4],), max(r[4:7])),) if r[0] == 1 else (((r[1:4],), r[4] + r[5] * 2),):
+        for c, q in (((r[1:4], r[4:7]), max(r[7], r[8]) + r[9]),) if r[0] == 0 else (((r[1:4], r[4:7], r[22:25]), r[7]),) if r[0] == 3 else (((r[1:4],), max(r[4:7]) * 1.5),) if r[0] in (1, 4) else (((r[1:4],), r[4] + r[5] * 2),):
             for e in c: lo = np.minimum(lo, e - q); hi = np.maximum(hi, e + q)
     lo -= pad; hi += pad; n = [int(x) for x in np.ceil((hi - lo) / h)]; print(name, len(P), 'shapes', n, flush=True)
     g = fill(P, lo, h, *n); v, f, _, _ = marching_cubes(g, 0.0); v = v * h + lo; f = f[:, ::-1] if False else f

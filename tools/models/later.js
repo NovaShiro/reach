@@ -37,22 +37,22 @@ foe('lastangel',{st:'godpole',lift:.26,fem:1,model:'Sendagaya_Shibu',hair:'#8c86
 
 {const dv=(sub,span,cy,col)=>({kind:'devourer',sub,span,cy,col:{a:'#1c1826',b:'#1c1826',h:'#1b1726',sheen:'#7c74b0',bn:'#988c80',tooth:'#d8cebc',gum:'#4a1a2c',g:'#9a8cff',g2:'#ffc48a',e:'#ff7a3a',rim:'#8a7ce0',m:'#5c5648',m2:'#2c2a2c',t:'#a08a54',...col}});
 Object.assign(MON,{
-pageeater:dv('pageeater',5.4,1.95,{g:'#8cb8ff',g2:'#ffe0a8',e:'#ffb050',bn:'#a89c80',h:'#1a1822'}),
-harvester:dv('harvester',5.0,1.75,{m:'#8a7440',m2:'#3a3024',t:'#b89c58',g:'#ffe088',g2:'#fff0c0',e:'#fff0b0',rim:'#c0a870',bn:'#b0a078'}),
-failed:dv('failed',3.9,1.42,{h:'#4a4048',sheen:'#a088a0',g:'#ffe8a0',g2:'#ffffff',e:'#fff0b0',bn:'#9c8c84',m:'#6c6458',t:'#a08a54',rim:'#c0a8b0'}),
-rootgate:dv('rootgate',5.4,1.95,{h:'#3c3024',sheen:'#8c7850',bn:'#7c6c50',g:'#b8f090',g2:'#f0f0a0',e:'#d0f080',rim:'#88a068',m:'#3c5a34',m2:'#5c7440',t:'#8c8444'}),
-guardian:dv('guardian',5.6,2.0,{h:'#2c3830',sheen:'#8ca880',bn:'#948468',g:'#c080ff',g2:'#f0c0ff',e:'#d890ff',rim:'#7c9c88',m:'#3a5a3c',m2:'#5c7848',t:'#8c8850'}),
-seer:dv('seer',5.6,2.0,{h:'#1c1c34',sheen:'#8088d0',bn:'#908c98',g:'#7cc0ff',g2:'#e8d8ff',e:'#a8d8ff',rim:'#7c88e0'}),
-forgedragon:dv('forgedragon',6.2,2.1,{m:'#38343c',m2:'#1c1a20',t:'#8c6c40',g:'#ff7a2c',g2:'#ffc870',e:'#ffb040',bn:'#8c8070',rim:'#a06850'}),
-swallower:dv('swallower',6.0,1.75,{h:'#1c3440',sheen:'#6ca0a8',bn:'#94988c',g:'#6ce0d0',g2:'#c8fff0',e:'#ffb060',rim:'#5c98a8',m:'#4a3a2e',m2:'#2c2420',t:'#8c8468'}),
+pageeater:{kind:'sculpt',sub:'pageeater',span:5.4,cy:1.95,top:3.95,far:1.7,heart:['chest',[0,1.75,.1]],col:{g:'#5c8cff',g2:'#e0ecff',e:'#ffa83c',rim:'#7c74a8'}},
+harvester:{kind:'sculpt',sub:'harvester',span:5.6,cy:2.1,top:4.3,far:1.6,heart:['chest',[0,1.9,0]],col:{g:'#ff9a2c',g2:'#ffe8b0',e:'#ffcf60',rim:'#8c7c94'}},
+failed:{kind:'sculpt',sub:'failed',span:3.7,cy:1.4,top:2.65,far:1.0,heart:['chest',[.02,1.6,.25]],col:{g:'#ffd060',g2:'#fffae0',e:'#fff0b0',rim:'#a08cb0'}},
+rootgate:{kind:'sculpt',sub:'rootgate',span:6.2,cy:2.4,top:4.7,far:1.6,heart:['head',[0,2.2,.35]],col:{g:'#7cd84c',g2:'#f0ffc0',e:'#d8ff70',rim:'#6c8460'}},
+guardian:{kind:'sculpt',sub:'guardian',span:6.4,cy:2.45,top:4.6,far:2.0,heart:['chest',[0,2,-.1]],col:{g:'#a45cff',g2:'#ecd4ff',e:'#e0a0ff',rim:'#6c8c78'}},
+seer:{kind:'sculpt',sub:'seer',span:6.0,cy:2.25,top:4.4,far:1.8,heart:['chest',[0,2.5,.45]],col:{g:'#4c9cff',g2:'#f0f4ff',e:'#a8e0ff',rim:'#6c74c4'}},
+forgedragon:{kind:'sculpt',sub:'forgedragon',span:6.6,cy:2.45,top:4.9,far:3.2,heart:['chest',[0,2,.75]],col:{g:'#ff6a1e',g2:'#ffd890',e:'#ffb040',rim:'#a4604c'}},
+swallower:{kind:'sculpt',sub:'swallower',span:6.4,cy:1.95,top:4.1,far:2.2,heart:['head',[0,1.3,.1]],col:{g:'#3cd8c0',g2:'#d8fff4',e:'#ffa040',rim:'#4c8c9c'}},
 prisoner:{kind:'sculpt',sub:'prisoner',span:6.4,cy:2.42,top:4.5,col:{g:'#4f93ff',g2:'#dcefff',rim:'#5f7cc8'}},
-colossus:dv('colossus',5.8,2.15,{m:'#6c6860',m2:'#34323a',t:'#94824c',g:'#ff8c4c',g2:'#ffe0a0',e:'#ffa860',rim:'#9890a8',bn:'#9c9484'}),
-schism:dv('schism',6.2,2.3,{h:'#201c30',sheen:'#8880b8',bn:'#c0b8b0',g:'#d8d0ff',g2:'#ffffff',e:'#ffffff',rim:'#a098d0',m:'#7c7888',t:'#a89460'}),
-authority:dv('authority',6.0,2.3,{m:'#a89458',m2:'#5c4c34',t:'#c8ac60',bn:'#c8c0b4',g:'#fff0b0',g2:'#ffffff',e:'#ffe8a0',rim:'#c8c0d8',h:'#c0b8c0',sheen:'#ffffff'}),
-lastwall:dv('lastwall',5.8,2.1,{m:'#4c4c54',m2:'#1c1c22',t:'#8c8c94',g:'#e8e8ff',g2:'#ffffff',e:'#f0f0ff',rim:'#a0a0b0',bn:'#a0a0a4'}),
-starwave:dv('starwave',6.6,2.2,{h:'#100e20',sheen:'#8878d0',bn:'#8c88a0',g:'#b0a0ff',g2:'#fff0e0',e:'#ffd0a0',rim:'#8878e0'}),
-first:dv('first',6.8,2.55,{h:'#c0bcc8',sheen:'#ffffff',bn:'#d8d4d8',g:'#d8c8ff',g2:'#ffffff',e:'#ffffff',rim:'#c8c0e8',m:'#a8a4b0',m2:'#1a1824',t:'#b8a878'}),
-deeplantern:{kind:'lure',span:3.4,cy:1.38,col:{a:'#1c3050',b:'#5c7c9c',t:'#a0a0a8',f:'#3c2c5c',g:'#8cd8ff',l:'#fff0c0',d:'#2c0c18'}}
+colossus:{kind:'sculpt',sub:'colossus',span:6.4,cy:2.45,top:4.6,far:2.2,heart:['chest',[0,2.65,.6]],col:{g:'#ff6a20',g2:'#ffe4a8',e:'#ffb050',rim:'#8c7c94'}},
+schism:{kind:'sculpt',sub:'schism',span:6.6,cy:2.35,top:4.6,far:1.9,heart:['chest',[0,1.95,.35]],col:{g:'#a890ff',g2:'#ffffff',e:'#ffffff',rim:'#8478c0'}},
+authority:{kind:'sculpt',sub:'authority',span:6.2,cy:2.4,top:4.4,far:1.7,heart:['head',[.15,2.6,.7]],col:{g:'#ffc860',g2:'#fffbe8',e:'#ffd878',rim:'#a898c0'}},
+lastwall:{kind:'sculpt',sub:'lastwall',span:6.4,cy:2.4,top:4.6,far:1.0,heart:['waist',[0,1.35,.35]],col:{g:'#9cb8ff',g2:'#ffffff',e:'#e8f0ff',rim:'#8488a4'}},
+starwave:{kind:'sculpt',sub:'starwave',span:6.4,cy:2.0,top:4.0,far:2.0,heart:['chest',[0,1.2,.55]],col:{g:'#8c78ff',g2:'#f4ecff',e:'#ffb068',rim:'#7c70d0'}},
+first:{kind:'sculpt',sub:'first',span:6.6,cy:2.4,top:4.9,far:1.5,heart:['chest',[0,2.5,.4]],col:{g:'#b89cff',g2:'#ffffff',e:'#f4ecff',rim:'#a898d0'}},
+deeplantern:{kind:'sculpt',sub:'deeplantern',span:5.6,cy:1.75,top:3.4,far:1.5,heart:['head',[0,1.45,.1]],col:{g:'#4cb8ff',g2:'#f0fcff',e:'#ffe08c',rim:'#5c98c8'}},
 })}
 
 // She held the gate with Seraphine once. She still does, alone.
