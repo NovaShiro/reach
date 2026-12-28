@@ -744,50 +744,134 @@ static func heard(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	_strike(b, foes, f, c, "land_light", 360)
 
 # ---- The Colossus: The Blow That Made the Glass ----
-## The same blow as then. The sword comes down out of the sky, the sand under it runs like water, and stands up as glass.
+## The statue walks in. It cuts across them, cuts back and throws them off their feet, lifts everything it has and brings it down.
+## Where the blade went in, the ground runs like glass, and stands up around them. Then it tears the sword out again.
+## All of it follows the pictures of its body (big.js): the times below are the moments of that movement.
 static func glass(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var c := Color("ffa04a")
 	var d: float = b._dir
-	_begin(b, v, f, Color("0a0402"), 0.7, "attack", 9.0, 0.92)
-	Sound.sfx("roar", 0.0, -2.0)
-	var k := clampf(w / 900.0, 0.68, 0.9)
-	var grip := Vector2(f.x - (w * 0.5 + 150) * d, f.y - 60)
-	var s := Grand.put(b.fx, "b_slab", v.home + Vector2(130 * d, -v.tall * 0.5), Vector2(k, k) * 0.4)
-	s.offset = Vector2(0, 500) # it turns about its hilt; the point is far away
-	s.rotation = PI + 0.5 * d
-	s.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	var t := s.create_tween()
-	t.tween_property(s, "modulate:a", 1.0, 0.2)
-	t.parallel().tween_property(s, "position", grip, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT) # it grows out of its hand
-	t.parallel().tween_property(s, "scale", Vector2(k, k), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(s, "rotation", PI - 0.32 * d, 0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_property(s, "rotation", PI + 1.48 * d, 0.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	t.tween_interval(0.42)
-	t.tween_property(s, "modulate", Color(2, 1.2, 0.7, 0), 0.22)
-	t.tween_callback(s.queue_free)
-	await b.wait(0.62)
+	var one := v.sprite.scale.y * float(v.sprite.sheet.ppm) # what one measure of its body is on the field
+	var stand := Vector2(f.x - (w * 0.5 + one * 0.95) * d, lerpf(v.home.y, f.y + 40, 0.6))
+	if (stand.x - v.home.x) * d < 0.0: stand.x = v.home.x
+	var path := stand - v.home
+	Legends.veil(b, Color("0a0402"), 0.5)
+	b.cam(f.lerp(v.home, 0.42) + Vector2(0, -190), 0.95)
+	v._stop()
+	v.pulled = true
+	b._moved = true # so it goes home afterwards
+	v.sprite.trail_color = Color(1.0, 0.52, 0.18)
+	v.sprite.play("big", 24.0, false)
+	Sound.sfx("roar", 0.0, -5.0)
+	b.fx.gather(v.home + Vector2(20 * d, -v.tall * 0.55), v.home, c, 0.34)
+	# two strides, each with its whole weight
+	var walk := v.create_tween()
+	v._mv = walk
+	walk.tween_interval(0.36)
+	walk.tween_property(v, "position", v.home + path * 0.45, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	walk.tween_interval(0.04)
+	walk.tween_property(v, "position", stand, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for q in [[0.64, v.home + path * 0.45, 9.0], [0.94, stand, 13.0]]:
+		Legends.soon(b, q[0], func():
+			Sound.sfx("heavy", 0.0, -6.0)
+			b.shake(q[2])
+			_break(b, q[1] + Vector2(46 * d, 6), 190.0, 3)
+			Grand.dust(b, q[1] + Vector2(40 * d, 8), 230.0, 3, 0.3, Color(0.7, 0.62, 0.58), 0.8)
+			for x: UnitView in foes: Legends.lift(x, 10, 0.05, 0.0, 0.1)) # the floor jumps under them
+	await b.wait(0.95)
 	if b.skipping: return
+	# across: whoever stands nearest is caught first
+	v.sprite.trailing = true
+	Sound.sfx("wind", 0.0, 2.0)
+	b.cam(f.lerp(stand, 0.3) + Vector2(0, -150), 1.03)
+	var line := _lined(foes, d)
+	for i in line.size():
+		Legends.soon(b, 0.10 + i * 0.025, func():
+			var x: UnitView = line[i]
+			_cut(b, x, c, 0.22 * d)
+			_nudge(x, Vector2(54 * d, 0), 0.1, 0.24))
+	Legends.soon(b, 0.12, func():
+		Sound.sfx("crit")
+		b.shake(12))
+	await b.wait(0.45)
+	if b.skipping: return
+	# back and up: it takes them off the ground with it
+	Sound.sfx("wind", 0.0, 4.0)
+	for i in line.size():
+		Legends.soon(b, 0.07 + i * 0.02, func():
+			var x: UnitView = line[line.size() - 1 - i]
+			_cut(b, x, c, -0.9 * d)
+			Legends.lift(x, 116 + 22 * (i % 3), 0.34, 0.27 - i * 0.02, 0.09)
+			var t := x.sprite.create_tween() # thrown backwards, not carried
+			t.tween_property(x.sprite, "rotation", -0.42 * d * (-1.0 if x.sprite.scale.x < 0 else 1.0), 0.34).set_ease(Tween.EASE_OUT)
+			t.tween_interval(0.27)
+			t.tween_property(x.sprite, "rotation", 0.0, 0.1))
+	Legends.soon(b, 0.1, func():
+		Sound.sfx("crit")
+		b.shake(14))
+	await b.wait(0.3)
+	if b.skipping: return
+	v.sprite.trailing = false
+	# everything it has: the furnace opens, and the light runs up the arm into the blade
+	b.cam(f.lerp(stand, 0.5) + Vector2(0, -290), 0.94)
+	var own: Vector2 = v.sprite.scale # it draws back to lift, and looms as it falls: head and blade stay in the picture
+	var loom := v.sprite.create_tween()
+	loom.tween_property(v.sprite, "scale", own * 0.84, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	loom.tween_interval(0.1)
+	loom.tween_property(v.sprite, "scale", own * 1.04, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	loom.tween_property(v.sprite, "scale", own, 0.4)
+	Sound.sfx("roar", 0.0, 0.0)
+	var high := stand + Vector2(-10 * d, -one * 5.4)
+	for i in 26:
+		var from := stand + Vector2(randf_range(-150, 150), randf_range(-60, 10))
+		var s: Sprite2D = b.fx.spr("spark", from, Color(1.0, 0.62, 0.25), b.fx.one(0.35), b.fx.one(0.7), 0.42, 0, 0, i * 0.012)
+		s.create_tween().tween_property(s, "position", high + Vector2(randf_range(-70, 70), randf_range(-40, 40)), 0.42 + i * 0.012).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.4)
+	if b.skipping: return
+	v.sprite.trailing = true
+	await b.wait(0.11)
+	if b.skipping: return
+	# down
+	Sound.sfx("heavy", 0.0, 4.0)
 	Sound.sfx("wind", 0.0, 3.0)
-	await b.wait(0.14)
-	if b.skipping: return
-	Sound.sfx("heavy", 0.0, 3.0)
-	b.shake(26)
-	Legends.light(b.back, "flood", f + Vector2(0, 12), Vector2(w * 1.5, w * 0.5), c, 1.5, {"source": Vector2(0.5, 0.5)})
-	SpiritStrike.shock(b, f, w * 1.6, c, 0.8)
-	Grand.dust(b, f, w * 1.5, 6, 0.44, Color(0.75, 0.6, 0.5), 1.0)
+	b.shake(30)
+	b.cam(f + Vector2(0, -150), 1.0)
+	var bite := Vector2(f.x - w * 0.16 * d, f.y + 26)
+	Legends.light(b.back, "flood", f + Vector2(0, 14), Vector2(w * 1.6, w * 0.52), c, 1.25, {"source": Vector2(0.5 - 0.16 * d, 0.5)})
+	SpiritStrike.shock(b, bite, w * 1.7, c, 0.7)
+	Grand.dust(b, bite, w * 1.5, 7, 0.46, Color(0.75, 0.6, 0.5), 1.0)
+	_break(b, bite, 360.0, 6)
 	for x: UnitView in foes:
 		x.flash()
-		Later._press(x, 0.82, 0.06)
-	await b.wait(0.2)
+		Legends.soon(b, 0.05, func(): Later._press(x, 0.68, 0.06))
+	await b.wait(0.14)
 	if b.skipping: return
+	v.sprite.trailing = false
+	# the glass runs away from the blade, row by row
+	for i in 9:
+		var u := i / 8.0
+		var near := i % 2 == 0
+		var p := Vector2(f.x + (u * 1.12 - 0.5) * w * d, f.y + (44 if near else -34) + 10 * (i % 3))
+		rise(b, "b_crystal", p, [0.15, 0.21, 0.26, 0.19, 0.28, 0.23, 0.30, 0.21, 0.25][i], 0.13, 0.34 - i * 0.018, {"near": near, "flip": i % 3 == 1, "lean": 0.16 * d * (u - 0.3), "tint": Color(1.1, 0.8, 0.6), "burst": true, "wait": i * 0.03})
 	Sound.sfx("ice")
-	for i in foes.size() + 2: # and stands up as glass
-		var p: Vector2 = foes[i].home + Vector2(0, -8) if i < foes.size() else f + Vector2((-0.44 if i == foes.size() else 0.44) * w, 34)
-		rise(b, "b_crystal", p, 0.34 + 0.08 * (i % 2), 0.16, 0.3, {"near": i >= foes.size(), "flip": i % 2 == 1, "tint": Color(1.1, 0.8, 0.6), "burst": true, "wait": i * 0.025})
-	await b.wait(0.46)
+	await b.wait(0.33)
 	if b.skipping: return
-	for x: UnitView in foes: b.fx.burst("shard", x.chest(), Color("ffd0a0"), 14, 720, 0.8, 0.5, 900, true, 60)
+	Sound.sfx("ice", 0.0, -7.0) # it turns the blade in the wound
+	b.shake(8)
+	await b.wait(0.13)
+	if b.skipping: return
+	v.sprite.trailing = true
+	Legends.soon(b, 0.25, func(): v.sprite.trailing = false)
+	for x: UnitView in foes:
+		b.fx.burst("shard", x.chest() + Vector2(0, 40), Color("ffd0a0"), 18, 860, 0.9, 0.7, 1000, true, 70)
+		_nudge(x, Vector2(34 * d, 0), 0.1, 0.34)
 	_strike(b, foes, f, c, "land_ice", 400)
+
+## The line a great blade leaves on one of them.
+static func _cut(b: Control, x: UnitView, c: Color, tilt: float) -> void:
+	x.flash()
+	var q := Legends.light(b.fx, "slash", x.chest(), Vector2(330, 120), c, 0.3)
+	q.rotation = tilt
+	b.fx.burst("spark", x.chest(), c.lightened(0.3), 9, 640, 0.6, 0.4, 700, true, 40)
 
 # ---- The Last Angel: Heaven, One Last Time ----
 ## It opens its wings all the way, as it used to. Every feather leaves, turns its point towards them, waits, and goes.

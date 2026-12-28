@@ -23,6 +23,7 @@ var _own := 1.0 # the size the picture is shown at
 var flare := 0.0 # extra aura while powering up, fades by itself
 var _power := 0.0
 var ghosting := false
+var _burns := true # an aura stands behind it
 var base_y := 0.0
 var pulled := false # dragged out of their place; they come back by themselves
 var _mv: Tween
@@ -100,7 +101,8 @@ func place(p: Vector2, sc: float) -> void:
 	sprite.position.y = base_y
 	tall = float(sprite.sheet.py) * s if wraith or beast or u.look in ["gong", "cairn"] else 1.78 * float(sprite.sheet.ppm) * s
 	aura.size = Vector2(maxf(150.0, tall * 0.92), tall * 1.45)
-	aura.visible = (not beast or u.look in ["eel", "shell", "lure", "choir"]) # it burns inside its own ribs
+	_burns = not beast or u.look in ["eel", "shell", "lure", "choir"]
+	aura.visible = _burns # it burns inside its own ribs
 
 func _process(d: float) -> void:
 	if ghosting:
@@ -151,7 +153,7 @@ func _stop() -> void:
 	ghosting = false
 	sprite.position = Vector2(0, base_y)
 	sprite.rotation = 0.0
-	aura.visible = true
+	aura.visible = _burns
 	sprite.scale = Vector2(_own, _own) # face the enemy again after striking from behind
 	hud.modulate.a = 1.0
 
@@ -175,6 +177,12 @@ func dash_to(p: Vector2) -> float:
 func leap_home() -> void:
 	sprite.trailing = false
 	sprite.frozen = 0.0
+	if sprite.anim == "big": # a great boss walks back in its own time; the way back is part of its blow
+		var rest := sprite.left()
+		if rest > 0.12:
+			move_to(home, rest, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+			_mv.chain().tween_callback(idle)
+			return
 	if position.distance_to(home) < 4: idle(); return
 	move_to(home, 0.3, Tween.TRANS_SINE, Tween.EASE_OUT, 46.0)
 	sprite.play("leap", 9.0, false)

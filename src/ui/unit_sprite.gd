@@ -23,6 +23,8 @@ var _loop := true
 var _start := 0
 var _count := 1
 var _trail: Node2D
+var _cut := "tip" # what the sheet calls the blade
+var _life := TRAIL
 var _pts: Array = [] # [inner, tip, age]
 
 func _init(id: String, kind := "sheet") -> void:
@@ -36,7 +38,9 @@ func _init(id: String, kind := "sheet") -> void:
 	var form := id.get_slice("_", 0)
 	god = kind == "sheet" and (int(Db.heroes.get(form, {}).get("rarity", 0)) == 5 or id.ends_with("_3") or id in ["vaelthar", "vaelthar_2", "lastangel"])
 	small = kind == "sheet" and sheet.has("tip") and not god
-	if sheet.has("tip"):
+	_cut = "edge" if sheet.has("edge") else "tip"
+	if sheet.has("edge"): _life = 0.24 # a great blade leaves more behind it
+	if sheet.has("tip") or sheet.has("edge"):
 		_trail = Node2D.new()
 		var m := CanvasItemMaterial.new()
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -61,6 +65,9 @@ func rate(a: String) -> float: return float(sheet.get("rate", {}).get(a, 1.0))
 ## How many plain frames a move has.
 func length(a: String) -> int: return roundi((int(sheet.an[a][1]) - 1) / rate(a)) + 1
 
+## Seconds until this move has played to its end.
+func left() -> float: return maxf(0.0, (_count - 1 - _t) / _fps)
+
 ## The frame on which this move lands.
 func hit_frame(a: String) -> int: return int(sheet.hit[a])
 
@@ -81,9 +88,9 @@ func _process(dt: float) -> void:
 func _age_trail(dt: float, was: float) -> void:
 	if _pts.is_empty() and not trailing: return
 	for p in _pts: p[2] += dt
-	while not _pts.is_empty() and _pts[0][2] > TRAIL: _pts.pop_front()
+	while not _pts.is_empty() and _pts[0][2] > _life: _pts.pop_front()
 	if trailing and not _loop:
-		var n := 6
+		var n := 6 if _cut == "tip" else 12
 		for k in range(1, n + 1):
 			var at := lerpf(was, _t, float(k) / n)
 			if at < _count - 1: _pts.append([_blade(at, 0), _blade(at, 2), dt * (1.0 - float(k) / n)])
@@ -94,16 +101,39 @@ func _blade(at: float, o: int) -> Vector2:
 	var i := int(at)
 	var p := []
 	for k in range(-1, 3):
-		var q: Array = sheet.tip[_start + clampi(i + k, 0, _count - 1)]
+		var q: Array = sheet[_cut][_start + clampi(i + k, 0, _count - 1)]
 		p.append(Vector2(q[o], q[o + 1]))
 	return (p[1] as Vector2).cubic_interpolate(p[2], p[0], p[3], at - i)
 
-func _draw_trail() -> void:
+## The wake of a great blade: a white-hot line just behind the edge, fire after it, nothing hard at the rim.
+const WAKE := [[-0.04, 0.0, 0.0], [0.05, 1.0, 1.0], [0.18, 1.0, 0.45], [0.5, 0.62, 0.0], [1.0, 0.0, 0.0]] # [how far in, strength, how white]
+func _draw_wake() -> void:
 	for i in range(1, _pts.size()):
 		var a: Array = _pts[i - 1]
 		var b: Array = _pts[i]
-		var ka := 1.0 - float(a[2]) / TRAIL
-		var kb := 1.0 - float(b[2]) / TRAIL
+		var ka := 1.0 - float(a[2]) / _life
+		var kb := 1.0 - float(b[2]) / _life
+		if ka <= 0.0 or kb <= 0.0: continue
+		var wa := (a[0] as Vector2).lerp(a[1], 1.0 - ka * 0.9) - (a[1] as Vector2) # it narrows toward its end
+		var wb := (b[0] as Vector2).lerp(b[1], 1.0 - kb * 0.9) - (b[1] as Vector2)
+		for q in WAKE.size() - 1:
+			var p0: Array = WAKE[q]
+			var p1: Array = WAKE[q + 1]
+			var cs := []
+			for r in [[p0, ka], [p0, kb], [p1, kb], [p1, ka]]:
+				var hot := trail_color.lerp(Color(1.0, 0.95, 0.82), float(r[0][2]) * float(r[1]))
+				cs.append(Color(hot, float(r[0][1]) * pow(float(r[1]), 1.3)))
+			var v := [(a[1] as Vector2) + wa * float(p0[0]), (b[1] as Vector2) + wb * float(p0[0]), (b[1] as Vector2) + wb * float(p1[0]), (a[1] as Vector2) + wa * float(p1[0])]
+			_trail.draw_primitive([v[0], v[1], v[2]], [cs[0], cs[1], cs[2]], [])
+			_trail.draw_primitive([v[0], v[2], v[3]], [cs[0], cs[2], cs[3]], [])
+
+func _draw_trail() -> void:
+	if _cut == "edge": return _draw_wake()
+	for i in range(1, _pts.size()):
+		var a: Array = _pts[i - 1]
+		var b: Array = _pts[i]
+		var ka := 1.0 - float(a[2]) / _life
+		var kb := 1.0 - float(b[2]) / _life
 		if ka <= 0 or (a[1] as Vector2).distance_squared_to(b[1]) < 4.0: continue
 		var ca := Color(trail_color, 0.8 * ka)
 		var cb := Color(trail_color, 0.8 * kb)
