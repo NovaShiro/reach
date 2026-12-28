@@ -2674,6 +2674,11 @@ static func _trampled(b: Control, x: UnitView, p: Vector2, c: Color) -> void:
 const EMBER := Color("ff7a1e") # her fire
 const EMBERGOLD := Color("ffd080")
 
+static func glow_() -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return m
+
 ## The mouth of her musket and the way it points, at this moment.
 static func _muzzle(v: UnitView) -> Array:
 	var p := _point(v)
@@ -2773,7 +2778,8 @@ static func dead_eye(b: Control, v: UnitView, x: UnitView) -> void:
 	b.fx.burst("spark", spot + way * 30, EMBERGOLD, 24, 900, 0.7, 0.5, 900, true, 16)
 
 ## The Last Word. She springs into the air over her own ground, takes aim at the middle of them, and everything that burns in her is drawn
-## down the barrel into one small round. The shot throws her back to where she stood. For a moment nothing happens.
+## down the barrel into one small round. The shot throws her back to where she stood. The round splits, and every piece finds somebody, goes
+## through him and on into the floor: five pins, between which her seal draws itself. Then it goes off, with everybody in it.
 static func _last_word(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
 	var c := EMBER
 	var d: float = b._dir
@@ -2896,7 +2902,6 @@ static func _last_word(b: Control, v: UnitView, foes: Array, f: Vector2, wide: f
 	await b.wait(0.14)
 	if b.skipping: return
 	# ---- the shot
-	b.cam(v.home.lerp(f, 0.55) + Vector2(0, -255), 0.90)
 	hang.kill()
 	show.call(6)
 	glow.queue_free()
@@ -2923,154 +2928,194 @@ static func _last_word(b: Control, v: UnitView, foes: Array, f: Vector2, wide: f
 		b.fx.dust(v.home, -d)
 		b.fx.dust(v.home, d)
 		b.shake(7))
-	# the round is small and heavy; her aura pours after it, wound round its path, and stays burning in the air
-	var fall := 0.36
-	var head := (goal - mouth).normalized()
-	var across := head.orthogonal()
-	_tracer(b, mouth, goal, 170, fall, 1.0, b.back)
-	_tracer(b, mouth, goal, 62, fall, 0.8)
-	for i in 6:
-		var turn := i * TAU / 6.0
-		var wide_ := 30.0 + 11.0 * (i % 3)
-		_ribbon(b.back if i % 2 else b.fx, func(u: float): return mouth.lerp(goal, u) + across * sin(u * 13.0 + turn) * wide_ * (1.0 - 0.75 * u) * smoothstep(0.0, 0.12, u), 58 - 6 * (i % 3), c if i % 3 else Color("e03018"), fall * 2.1, 0.012 * i, 0.3)
-	var round_ := light(b.fx, "star", mouth, Vector2(92, 92), Color("ffe2c0"), fall)
-	round_.create_tween().tween_property(round_, "position", goal - round_.size / 2, fall)
-	var gleam: Sprite2D = b.fx.spr("glow", mouth, Color(1, 0.86, 0.6), b.fx.one(1.3), b.fx.one(1.5), fall * 1.15)
-	gleam.create_tween().tween_property(gleam, "position", goal, fall)
-	var ray: Sprite2D = b.fx.spr("rays", mouth, Color(1, 0.7, 0.35), b.fx.one(0.5), b.fx.one(0.7), fall * 1.15, 0, 3.0)
-	ray.create_tween().tween_property(ray, "position", goal, fall)
-	for i in 14: # sparks of it hang along the way
-		var u := pow((i + 1) / 15.0, 0.6)
-		soon(b, fall * sqrt(u), func():
-			var p := mouth.lerp(goal, u)
-			b.fx.burst("flame", p, Color(1, 0.46, 0.16, 0.85), 5, 170, 0.8, 0.42, -120, true, 16)
-			b.fx.burst("spark", p, EMBERGOLD, 4, 260, 0.8, 0.28, 200, true, 12))
-	await b.wait(fall)
+	# ---- the round leaves the barrel, and cracks open
+	var split := mouth + way * 150.0
+	_tracer(b, mouth, split, 80, 0.05, 0.5)
+	b.cam(f + Vector2(-110 * d, -285), 0.86)
+	await b.wait(0.06)
 	if b.skipping: return
-	# ---- it goes into the ground between them, and there is nothing
-	Sound.sfx("tick")
-	Sound.hush(0.42)
-	b.cam(f + Vector2(-30 * d, -285), 0.86)
-	b.fx.burst("rock", goal, Color(0.34, 0.24, 0.24), 8, 420, 0.5, 0.35, 1400, false, 12)
-	SpiritStrike.shock(b, goal, 240, c, 0.3)
-	var dark := ColorRect.new()
-	dark.color = Color(0.05, 0.01, 0.02, 0.0)
-	dark.size = Vector2(4000, 2000)
-	dark.position = Vector2(-2000, -600)
-	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.back.add_child(dark)
-	b.back.move_child(dark, _veils(b))
-	dark.create_tween().tween_property(dark, "color:a", 0.62, 0.22)
-	var pit := light(b.fx, "inhale", goal + Vector2(0, -6), Vector2(wide + 420, wide + 420), c, 0.46, {"power": 0.0, "twist": 0.4})
-	pit.scale.y = 0.34
-	_glide(pit, "power", 0.0, 0.9, 0.3)
-	b.fx.spr("glow", goal, Color(1, 0.9, 0.7), b.fx.one(0.5), b.fx.one(1.3), 0.44)
-	for i in 8:
-		var a := i * TAU / 8 + 0.3
-		b.fx.spr("beam", goal + Vector2(cos(a) * 90, sin(a) * 26), Color(1, 0.5, 0.2, 0.8), Vector2(1.0, 0.03), Vector2(0.2, 0.05), 0.42, Vector2(cos(a), sin(a) * 0.3).angle(), 0, 0.02 * i)
-	for x: UnitView in foes: # it pulls at their feet
-		if x.dead: continue
-		x._stop()
-		x._mv = x.create_tween()
-		x._mv.tween_property(x, "position", x.home.lerp(goal, 0.10), 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await b.wait(0.30)
-	if b.skipping: return
-	show.call(9)
-	await b.wait(0.14)
-	if b.skipping: return
-	# ---- the round opens. All that was packed into it stands up as a dome of light, and they are inside
-	show.call(10)
-	dark.create_tween().tween_property(dark, "color:a", 0.45, 0.2)
 	Sound.sfx("break")
-	Sound.sfx("land_fire")
-	Sound.sfx("land_thunder", 0.0, -3.0)
-	b.shake(30)
-	blink(b, Color(1, 0.92, 0.8), 0.85, 0.22)
-	var reach_ := clampf(wide * 0.5 + 175.0, 330.0, 400.0)
-	var box := reach_ * 2.0 / 0.80
-	var domes: Array[ColorRect] = []
-	for side in 2:
-		var q := light(b.fx if side else b.back, "warhead", goal, Vector2(box, box), c, 1.32, {"front": float(side), "size": 0.0, "seed": 0.3})
-		q.position = goal - Vector2(box / 2, box * 0.80)
-		var m: ShaderMaterial = q.material
-		var gt2 := q.create_tween()
-		gt2.tween_method(func(k: float): m.set_shader_parameter("size", k), 0.0, 0.93, 0.30).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		gt2.tween_method(func(k: float): # it swells and beats, harder and harder
-			m.set_shader_parameter("size", 0.93 + 0.07 * k + 0.014 * sin(k * k * 46.0))
-			m.set_shader_parameter("rage", k * k), 0.0, 1.0, 0.72)
-		gt2.tween_method(func(k: float): m.set_shader_parameter("size", k), 1.0, 0.015, 0.22).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
-		domes.append(q)
-	SpiritStrike.shock(b, goal, reach_ * 3.4, c, 0.7)
-	b.fx.burst("rock", goal, Color(0.32, 0.22, 0.22), 16, 900, 0.9, 0.7, 1300, false, 120)
-	for x: UnitView in foes: # black against the light, off their feet, unable to get out
-		if x.dead: continue
-		var high_ := randf_range(34, 78) * (0.25 if x.tall > 290.0 else 1.0)
-		var off_ := randf() * TAU
-		x._stop()
-		x.sprite.play("hurt", 3.0, false)
-		x.hud.modulate.a = 0.0
-		x.sprite.modulate = Color(0.10, 0.02, 0.03)
-		x._mv = x.create_tween()
-		x._mv.tween_method(func(q: float):
-			if x.dead or b.skipping: return
-			x.sprite.position = Vector2(sin(q * 150.0 + off_) * 3.5 * q, x.base_y - high_ * (1.0 - pow(1.0 - q, 3.0)))
-			x.position = x.home.lerp(goal, 0.10 + 0.05 * q)
-			x.sprite.rotation = 0.14 * sin(q * 5.0 + off_), 0.0, 1.0, 1.02)
-		x._mv.tween_property(x, "position", x.home.lerp(goal, 0.28), 0.22).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
-	for i in 9: # sparks leap off it, and pieces of the ground go up
-		soon(b, 0.18 + i * 0.09, func():
-			var a := randf_range(0.15, 0.85) * PI
-			var p := goal + Vector2(cos(a), -sin(a)) * reach_ * 0.97
-			b.fx.burst("rock", goal + Vector2(randf_range(-0.9, 0.9) * reach_, 6), Color(0.30, 0.17, 0.17), 3, 260, 0.8, 0.4, -260, true, 20)
-			b.fx.burst("spark", p, EMBERGOLD, 6, 420, 0.5, 0.4, 0, true, 14)
-			b.shake(8 + i * 1.5))
-	for i in 3: soon(b, 0.30 + i * 0.24, func(): Sound.sfx("fire", 0.1, -4.0 + i))
-	show.call(9)
-	await b.wait(1.02)
+	Sound.sfx("light", 0.0, -4.0)
+	light(b.fx, "nova", split, Vector2(430, 430), c, 0.42)
+	b.fx.burst("shard", split, EMBERGOLD, 12, 620, 0.5, 0.35, 300, true, 8)
+	var alive: Array = foes.filter(func(x: UnitView): return not x.dead)
+	if alive.is_empty(): alive = foes
+	var many := 5
+	var fan := 0.34 # they spread out over the enemies...
+	var hang_ := 0.13 # ...hold still, each with its eye on somebody...
+	var dive := 0.13 # ...and strike
+	# five pieces: the five pins of her seal
+	var arm := clampf(wide * 0.5 + 130.0, 245.0, 350.0)
+	const FLAT := 0.40
+	var pins: Array[Vector2] = []
+	for k in 5: pins.append(goal + Vector2.from_angle(-PI / 2 + k * TAU / 5.0) * arm * Vector2(1, FLAT))
+	var seal := light(b.back, "crest", goal, Vector2(arm, arm * FLAT) * 2.0 * 1.12 / 0.80, c, 3.4)
+	var holes: Array[Vector2] = pins.duplicate()
+	var needles: Array[Sprite2D] = []
+	holes.sort_custom(func(p, q): return p.x < q.x) # everybody gets the pin on his side, so the paths do not tangle
+	alive.sort_custom(func(p, q): return p.home.x < q.home.x)
+	for i in many:
+		var x: UnitView = alive[mini(i * alive.size() / 5, alive.size() - 1)] # against fewer enemies the pieces share them
+		var again: int = i - ceili(alive.find(x) * 5.0 / alive.size())
+		var spot := x.chest() + Vector2(12.0 * again * (1 if i % 2 else -1), 26.0 - 16.0 * again if again > 0 else 0.0)
+		var fall_ := Vector2((0.62 + 0.25 * again) * d, 1.0).normalized()
+		var hole := holes[i]
+		var top := spot - fall_ * (250.0 + 30.0 * (i % 3))
+		var side := lerpf(-1.0, 1.0, float(i) / maxf(many - 1, 1))
+		var road := Curve2D.new()
+		var gap := split.distance_to(top)
+		road.add_point(split, Vector2.ZERO, way.rotated((side * 0.75 - 0.62) * d) * minf(210.0, gap * 0.5))
+		road.add_point(top, Vector2(-minf(125.0, gap * 0.4) * d, -16), Vector2(42 * d, 8))
+		road.add_point(spot, -fall_ * 110.0, fall_ * 95.0) # through him
+		road.add_point(hole, Vector2(0, -120)) # and down into its place
+		var far := road.get_baked_length()
+		var turn_ := road.get_closest_offset(top) / far
+		var body_ := road.get_closest_offset(spot) / far
+		var line := Line2D.new() # its trail: her aura, burning behind it all the way
+		line.width = 104
+		line.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		line.texture = Db.tex("fx/spark")
+		line.points = road.get_baked_points()
+		var m := Vfx.shade("tracer", {"col": c, "seed": randf(), "len": far / 104.0, "head": 0.0, "gone": 0.0})
+		line.material = m
+		b.fx.add_child(line)
+		var bit := Node2D.new() # the fragment itself
+		for q in [["glow", Color(1, 0.55, 0.22, 0.9), Vector2(0.85, 0.55)], ["beam", Color(1, 0.86, 0.55), Vector2(0.42, 0.16)], ["glow", Color.WHITE, Vector2(0.34, 0.14)]]:
+			var e := Sprite2D.new()
+			e.texture = Db.tex("fx/" + q[0])
+			e.modulate = q[1]
+			e.scale = q[2] / b.fx.SHARP
+			e.material = glow_()
+			bit.add_child(e)
+		b.fx.add_child(bit)
+		var late := 0.028 * i
+		var go := func(k: float) -> void:
+			var at := far * k
+			bit.position = road.sample_baked(at)
+			bit.rotation = (road.sample_baked(minf(at + 4.0, far)) - road.sample_baked(maxf(at - 4.0, 0.0))).angle()
+			m.set_shader_parameter("head", k * 1.012)
+			m.set_shader_parameter("t", k * 0.8)
+		go.call(0.0)
+		var fly := bit.create_tween()
+		fly.tween_method(go, 0.0, turn_ * 0.97, fan).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		fly.tween_method(go, turn_ * 0.97, turn_, hang_ + late)
+		fly.tween_method(go, turn_, 1.0, dive).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fly.tween_callback(bit.queue_free)
+		var burn := line.create_tween()
+		burn.tween_method(func(k: float): m.set_shader_parameter("gone", k * 0.32), 0.0, 1.0, fan + hang_ + late + dive)
+		burn.tween_method(func(k: float):
+			m.set_shader_parameter("gone", k)
+			m.set_shader_parameter("t", 0.8 + k), 0.32, 1.0, 0.62)
+		burn.tween_callback(line.queue_free)
+		soon(b, fan + late * 0.5, func(): # a glint as it finds him
+			b.fx.spr("rays", top, Color(1, 0.85, 0.6), b.fx.one(0.12), b.fx.one(0.5), 0.14, randf())
+			Sound.sfx("tick", 0.1, -5.0))
+		soon(b, fan + hang_ + late + dive * sqrt((body_ - turn_) / (1.0 - turn_)), func(): # in at the front, out at the back
+			Sound.sfx("crit", 0.12, -3.0)
+			b.shake(14)
+			var ring := b.fx.spr("ring", spot, Color(1, 0.82, 0.55), Vector2(0.10, 0.34), Vector2(0.55, 1.75), 0.26, fall_.angle()) as Sprite2D
+			ring.create_tween().tween_property(ring, "position", spot + fall_ * 40.0, 0.26)
+			b.fx.spr("glow", spot, Color(1, 0.94, 0.82), b.fx.one(0.9), b.fx.one(0.25), 0.62)
+			for n in 7:
+				var a := fall_.angle() + randf_range(-0.34, 0.34)
+				var s: Sprite2D = b.fx.spr("beam", spot + fall_ * 16, Color(1, randf_range(0.42, 0.8), 0.28), Vector2(0.25, 0.07), Vector2(randf_range(0.7, 1.4), 0.02), 0.24, a)
+				s.create_tween().tween_property(s, "position", spot + Vector2.from_angle(a) * randf_range(100, 230), 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			if x.dead or again > 0: return
+			x._stop()
+			x.sprite.play("hurt", 3.0, false)
+			x.hud.modulate.a = 0.0
+			x.sprite.modulate = Color(1.25, 0.46, 0.34) # lit red by what went through him
+			x._mv = x.create_tween()
+			x._mv.tween_property(x, "position", x.home + Vector2(20 * d, 0), 0.07).set_ease(Tween.EASE_OUT)
+			x._mv.tween_method(func(q: float): if not b.skipping: x.sprite.position.x = sin(q * 60.0) * 2.6 * q, 0.0, 1.0, 1.2))
+		soon(b, fan + hang_ + late + dive, func(): # and into the ground behind him, which breaks
+			Sound.sfx("land_rock", 0.1, -4.0)
+			Vfx.make(b.back, "fissure", hole, c, 0.55, d, 1.9)
+			for q in [["beam", Color(1, 0.80, 0.45), Vector2(0.95, 0.42), -78.0], ["glow", Color(1, 0.55, 0.22, 0.9), Vector2(0.8, 0.8), -14.0]]: # it stays there, a pin of light
+				var e := Sprite2D.new()
+				e.texture = Db.tex("fx/" + q[0])
+				e.modulate = q[1]
+				e.scale = q[2] / b.fx.SHARP
+				e.rotation = PI / 2 if q[0] == "beam" else 0.0
+				e.material = glow_()
+				e.position = hole + Vector2(0, q[3])
+				b.back.add_child(e)
+				needles.append(e)
+			SpiritStrike.shock(b, hole, 230, c, 0.35)
+			b.fx.burst("rock", hole, Color(0.32, 0.22, 0.22), 9, 460, 0.7, 0.42, 1300, false, 16)
+			b.fx.burst("spark", hole, EMBERGOLD, 12, 620, 0.6, 0.36, 900, true, 10)
+			b.fx.dust(hole, d))
+	Sound.sfx("wind", 0.0, -3.0)
+	soon(b, fan + hang_, func(): Sound.sfx("swing"))
+	await b.wait(fan)
 	if b.skipping: return
-	# ---- it falls in on itself
-	Sound.sfx("wind")
-	Sound.hush(0.2)
-	b.cam(f + Vector2(-30 * d, -300), 0.88)
-	var last := light(b.back, "inhale", goal + Vector2(0, -20), Vector2(reach_, reach_) * 2.6, c, 0.24, {"power": 0.9, "twist": 0.5})
-	last.scale.y = 0.6
-	await b.wait(0.225)
+	show.call(9)
+	await b.wait(hang_ + dive + 0.028 * many)
+	if b.skipping: return
+	# ---- the pins are set. Light runs from one to the next, and the seal closes round them
+	Sound.sfx("light")
+	Sound.sfx("blades", 0.0, -5.0)
+	b.cam(f + Vector2(-30 * d, -235), 0.98)
+	_glide(seal, "draw", 0.0, 1.0, 0.62)
+	soon(b, 0.34, func():
+		Sound.sfx("bell", 0.0, -5.0)
+		b.shake(9))
+	for hole in holes: b.fx.spr("ring", hole, Color(1, 0.72, 0.4), Vector2(0.2, 0.08), Vector2(1.2, 0.46), 0.3)
+	await b.wait(0.66)
+	if b.skipping: return
+	# ---- nobody can move. It burns brighter, and brighter
+	Sound.sfx("ult", 0.0, -5.0)
+	Sound.hush(0.30)
+	_glide(seal, "heat", 0.0, 1.0, 0.36)
+	for n in 3: b.fx.spr("ring", goal, Color(1, 0.62, 0.28, 0.8), Vector2(5.0, 5.0 * FLAT), Vector2(0.6, 0.6 * FLAT), 0.2, 0, 0, 0.08 * n)
+	for i in 4: soon(b, i * 0.09, func(): b.shake(4 + i * 3))
+	b.cam(f + Vector2(-30 * d, -290), 0.88)
+	await b.wait(0.36)
 	if b.skipping: return
 	show.call(10)
-	b.fx.spr("glow", goal, Color.WHITE, b.fx.one(1.2), b.fx.one(0.2), 0.09)
-	await b.wait(0.07)
-	if b.skipping: return
-	# ---- and goes up, through the clouds
-	dark.create_tween().tween_property(dark, "color:a", 0.0, 1.3).set_delay(0.5)
-	soon(b, 1.85, func(): if is_instance_valid(dark): dark.queue_free())
+	# ---- then everything she put into that round comes back up
+	_glide(seal, "fade", 1.0, 0.0, 0.9, 0.5)
+	for e in needles: if is_instance_valid(e): e.queue_free()
+	var huge := arm * 2.3 # the heart of it
+	var mast := light(b.back, "skylance", goal, Vector2(huge, 1080), c, 1.35, {"ratio": 1080.0 / huge})
+	mast.position = goal + Vector2(-huge / 2, -1080 + 40)
+	light(b.fx, "nova", goal + Vector2(0, -70), Vector2(1000, 1000), c, 0.55)
 	Sound.sfx("break")
 	Sound.sfx("land_fire")
 	Sound.sfx("land_rock")
 	Sound.sfx("land_thunder")
 	Sound.sfx("bell", 0.0, -2.0)
-	b.shake(46)
-	blink(b, Color(1, 0.95, 0.85), 0.95, 0.34)
-	var girth := reach_ * 2.5
-	var tower := 1250.0
-	var lance := light(b.back, "skylance", goal, Vector2(girth, tower), c, 1.55, {"ratio": tower / girth})
-	lance.position = goal + Vector2(-girth / 2, -tower + 16)
-	light(b.fx, "nova", goal + Vector2(0, -60), Vector2(1100, 1100), c, 0.6)
-	SpiritStrike.shock(b, goal, reach_ * 4.4, c, 0.9)
-	soon(b, 0.08, func(): SpiritStrike.shock(b, goal, reach_ * 3.3, EMBERGOLD, 0.7, true))
-	Vfx.make(b.back, "fissure", goal + Vector2(0, 6), c, 2.4, d, 1.7)
-	for i in 4: # rings of torn air race up the column
-		soon(b, 0.05 + 0.09 * i, func():
-			var s: Sprite2D = b.fx.spr("ring", goal + Vector2(0, -60), Color(1, 0.76, 0.46, 0.9), Vector2(1.2, 0.26), Vector2(4.6 + i * 0.5, 0.95), 0.55)
-			s.create_tween().tween_property(s, "position:y", goal.y - 330.0 - 90.0 * i, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT))
-	b.fx.burst("rock", goal, Color(0.32, 0.22, 0.22), 26, 1100, 1.1, 0.8, 1300, false, 120)
-	b.fx.burst("spark", goal + Vector2(0, -60), EMBERGOLD, 60, 1500, 1.0, 0.55, 700, true, 120)
-	for i in 8: # embers of her aura come drifting down for a while
-		soon(b, 0.25 + i * 0.12, func(): b.fx.burst("glow", goal + Vector2(randf_range(-1.0, 1.0) * reach_, randf_range(-360, -90)), Color(1, 0.50, 0.18), 7, 70, 1.3, 0.10, 60, true, 130))
+	b.shake(44)
+	blink(b, Color(1, 0.93, 0.80), 0.72, 0.26)
+	SpiritStrike.shock(b, goal, wide * 1.3 + 800, c, 0.8)
+	for i in holes.size():
+		var hole: Vector2 = holes[i]
+		var first := false
+		soon(b, 0.03 * i, func():
+			var fat := 330.0 if first else 220.0
+			var tower := (760.0 if first else 500.0) * randf_range(0.88, 1.1)
+			var lance := light(b.back, "skylance", hole, Vector2(fat, tower), c, 1.05, {"ratio": tower / fat})
+			lance.position = hole + Vector2(-fat / 2, -tower + 12)
+			lance.pivot_offset = Vector2(fat / 2, tower - 12)
+			lance.rotation = randf_range(-0.05, 0.05) + 0.10 * (hole.x - goal.x) / 300.0
+			var ph := 470.0 * randf_range(0.9, 1.15)
+			var pl := light(b.back, "plume", hole, Vector2(300, ph), c, 2.5, {"ratio": ph / 300.0, "lean": randf_range(-0.2, 0.2)})
+			pl.position = hole + Vector2(-150, -ph + 12)
+			pl.modulate.a = 0.0
+			pl.create_tween().tween_property(pl, "modulate:a", 1.0, 0.3).set_delay(0.22)
+			b.back.move_child(pl, lance.get_index())
+			light(b.fx, "blast", hole + Vector2(0, -30), Vector2(260, 260) if first else Vector2(180, 180), c, 0.55)
+			b.fx.burst("rock", hole, Color(0.32, 0.22, 0.22), 10, 900, 1.0, 0.65, 1300, false, 40)
+			b.fx.burst("spark", hole, EMBERGOLD, 18, 1200, 0.9, 0.45, 800, true, 30)
+			SpiritStrike.shock(b, hole, 420, EMBERGOLD, 0.5))
+	for i in 8: # embers drift over the field for a while
+		soon(b, 0.25 + i * 0.12, func(): b.fx.burst("glow", goal + Vector2(randf_range(-0.6, 0.6) * (wide + 300), randf_range(-360, -90)), Color(1, 0.50, 0.18), 7, 70, 1.3, 0.10, 60, true, 130))
 	for x: UnitView in foes:
 		if x.dead: continue
 		var heavy: bool = str(x.u.rank) == "boss" or x.tall > 290.0
-		var out := signf(x.home.x - goal.x + 0.01 * d)
-		var h := randf_range(170, 235) * (0.3 if heavy else 1.0)
+		var out := -d # it went off behind them
+		var h := randf_range(150, 215) * (0.3 if heavy else 1.0)
 		var lean := out * randf_range(0.5, 0.95) * (0.25 if heavy else 1.0)
 		x._stop()
 		x.position = x.home

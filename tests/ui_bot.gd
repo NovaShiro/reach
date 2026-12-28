@@ -328,6 +328,7 @@ func film() -> void:
 	for id in OS.get_environment("MOVES").split(","):
 		var s: Dictionary = Db.skills[id]
 		var tg: Array = [foes[0]] if s.target.shape in ["one", "random"] else foes.slice(0, 5)
+		if OS.get_environment("ONLY") != "": tg = foes.slice(0, int(OS.get_environment("ONLY"))) # a big skill against few
 		if s.target.pick == "rear": tg = [foes.reduce(func(m, i): return i if int(b.views[i].u.row) > int(b.views[m].u.row) else m, foes[0])]
 		if OS.get_environment("CHAOS") != "": tg = [b.views.filter(func(v): return v.u.side == src.u.side and v != src)[0].u.idx]
 		if s.target.side == "ally": tg = b.views.filter(func(v): return v.u.side == src.u.side).map(func(v): return v.u.idx).slice(0, 1 if s.target.shape == "one" else 5)
@@ -1127,7 +1128,7 @@ func skips() -> void:
 		await w(0.5)
 		var src: UnitView = b.views.filter(func(v): return v.u.id == id and v.u.side == side)[0]
 		var tg: Array = b.views.filter(func(v): return v.u.side == 1 - side).map(func(v): return v.u.idx)
-		for part in [0.35, 0.9, 1.7, 2.7] if not x in ["bankoku_u", "amakaze_u"] else [0.9, 1.4, 1.9, 2.4, 3.1]:
+		for part in [0.35, 0.9, 1.7, 2.7] if not x in ["bankoku_u", "amakaze_u"] else [0.9, 1.4, 1.9, 2.4, 3.1] if x == "bankoku_u" else [0.9, 1.7, 2.3, 2.7, 3.2, 3.8, 4.3]:
 			b.skipping = false
 			b.set_meta("done", false)
 			_cast(b, src, x, tg)
