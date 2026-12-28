@@ -52,24 +52,23 @@ ST.wings=vary(ST.sword,{idle:{hy:-.05,rot:{spine:[.02,-.06,0],chest:[-.02,-.04,0
 ST.twin=vary(ST.sword,{idle:{hy:-.09,rot:{spine:[.12,-.30,0],head:[-.04,.26,0]},v:{lu:[.22,-1,.56],ru:[-.32,-1,-.28],rl:[-.14,-1,-.60],ra:[-.78,-.86,-.10],rf:[-.42,-.42,.72],w:[-.80,-.30,.52],la:[.42,-.82,.52],lf:[-.10,.10,1],wl:[.16,.86,.46]},two:0}});
 // Reiha: tall and still, one hand on the anchor that stands beside her, the other on her hip.
 ST.admiral=vary(ST.heavy,{idle:{hy:-.04,rot:{spine:[-.03,-.20,.02],chest:[-.05,-.08,0],neck:[.02,.14,0],head:[.02,.16,-.03]},v:{lu:[.26,-1,.46],ll:[.06,-1,-.10],ru:[-.30,-1,-.16],rl:[-.16,-1,-.34],ra:[-.42,-.86,.42],rf:[.10,.52,.80],w:[-.16,.60,-.78],la:[.62,-1,.16],lf:[.12,-.46,.90]},two:0,sway:.10,wind:.55,wface:[0,.7,.7]}});
-// Amakaze: the stock on her hip and the long barrel up before her, one hand at the brim of her hat.
-ST.marksman=vary(ST.heavy,{idle:{hy:-.05,rot:{spine:[-.02,-.16,.02],chest:[-.04,-.08,0],neck:[.03,.12,0],head:[.06,.12,-.02]},v:{lu:[.24,-1,.40],ll:[.05,-1,-.10],ru:[-.30,-1,-.18],rl:[-.16,-1,-.36],ra:[-.74,-.92,.16],rf:[-.14,-.10,1],w:[.06,.60,.80],la:[.86,-.02,.34],lf:[-.66,.90,.22]},two:0,sway:.14,wind:.62,wface:[0,-1,.2]}});
-// In her last form that hand is the falcon's perch.
-ST.falconer=vary(ST.marksman,{idle:{rot:{head:[.0,.10,-.02]},v:{la:[.66,-.02,.78],lf:[.14,.46,.88],w:[.06,.50,.86]}}});
+// Amakaze: side on to the enemy, weight low, the stock in her shoulder and both hands on the rifle. gp: where the grip is, from the
+// shoulder: ahead, up, to the near side.
+ST.marksman=vary(ST.heavy,{idle:{hy:-.15,rot:{spine:[.10,-.36,0],chest:[.04,-.18,0],neck:[.02,.24,0],head:[.05,.24,-.12],gp:[.235,-.108,.045]},v:{lu:[.62,-1,.52],ll:[.16,-1,-.22],ru:[-.50,-1,-.34],rl:[-.22,-1,-.62],ra:[-.6,-.9,.1],rf:[.3,.1,1],w:[.34,-.13,.93],la:[.4,-.6,.7],lf:[-.2,.2,1]},two:.315,sway:.20,wind:.85,wface:[0,-1,0]}});
 // Bankoku: broad and unhurried, the halberd held out at his side with its foot on the ground, chin up.
 ST.warlord=vary(ST.heavy,{idle:{hy:-.13,rot:{spine:[.02,-.22,0],chest:[-.04,-.10,0],neck:[.02,.14,0],head:[.06,.16,0]},v:{lu:[.44,-1,.56],ll:[.10,-1,-.26],ru:[-.56,-1,-.26],rl:[-.20,-1,-.44],ra:[-.88,-.60,.02],rf:[-.74,.28,.62],w:[-.10,1,-.04],la:[.86,-.72,-.22],lf:[-.62,-.50,.52]},two:0,sway:.16,wind:.62,exp:{angry:.28},wface:[.8,0,.6]}});
 const hurt=st=>mk({hy:-.06,sp:[-.28,-.1,0],ch:[-.1,0,0],he:[-.22,0,0],...LG.back,ra:[-.7,-.7,.1],rf:[-.3,-.2,.9],w:ST[st].idle.v.w,la:[.7,-.6,.2],lf:[.3,-.1,.9],exp:pain,sway:-.12,wind:-.5});
 const kneel=mk({hy:-.5,sp:[.42,0,0],ch:[.2,0,0],ne:[.2,0,0],he:[.25,0,0],...LG.kneel,ra:[-.35,-1,.5],rf:[0,-1,.5],w:[.3,-.45,1],la:[.3,-1,.5],lf:[-.2,-.8,.7],exp:{blink:1,sad:.5},sway:.05,wind:0});
 const lp=(a,b,t)=>a+(b-a)*t,la3=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t)),nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
-function mixP(a,b,t){const o={hy:lp(a.hy,b.hy,t),rot:{},v:{},two:t<.5?a.two:b.two,sway:lp(a.sway,b.sway,t),wind:lp(a.wind,b.wind,t),exp:t<.5?a.exp:b.exp,wface:a.wmix&&a.wface&&b.wface?la3(a.wface,b.wface,t):a.wface||b.wface,wmix:a.wmix};for(const k in a.rot)o.rot[k]=la3(a.rot[k],b.rot[k]||a.rot[k],t);for(const k of['fR','fL'])if(!a.rot[k]&&b.rot[k]){o.rot[k]=b.rot[k]}if(!a.v.wl&&b.v.wl)o.v.wl=b.v.wl;for(const k in a.v)o.v[k]=la3(nz(a.v[k]),nz(b.v[k]||a.v[k]),t);return o}
-function fin(p){const{fR,fL,...rot}=p.rot;return{hy:p.hy,rot,fR,fL,two:p.two,wdir:p.v.w,wl:p.v.wl,wface:p.wface,aim:[["leftUpperLeg",D,p.v.lu],["leftLowerLeg",D,p.v.ll],["rightUpperLeg",D,p.v.ru],["rightLowerLeg",D,p.v.rl],["rightUpperArm",RA,p.v.ra],["rightLowerArm",RA,p.v.rf],["leftUpperArm",LA,p.v.la],["leftLowerArm",LA,p.v.lf]]}}
+function mixP(a,b,t){const o={hy:lp(a.hy,b.hy,t),rot:{},v:{},two:t<.5?a.two:b.two,sway:lp(a.sway,b.sway,t),wind:lp(a.wind,b.wind,t),exp:t<.5?a.exp:b.exp,wface:a.wmix&&a.wface&&b.wface?la3(a.wface,b.wface,t):a.wface||b.wface,wmix:a.wmix};for(const k in a.rot)o.rot[k]=la3(a.rot[k],b.rot[k]||a.rot[k],t);for(const k of['fR','fL','gp'])if(!a.rot[k]&&b.rot[k]){o.rot[k]=b.rot[k]}if(!a.v.wl&&b.v.wl)o.v.wl=b.v.wl;for(const k in a.v)o.v[k]=la3(nz(a.v[k]),nz(b.v[k]||a.v[k]),t);return o}
+function fin(p){const{fR,fL,gp,...rot}=p.rot;return{hy:p.hy,rot,fR,fL,gp,two:p.two,wdir:p.v.w,wl:p.v.wl,wface:p.wface,aim:[["leftUpperLeg",D,p.v.lu],["leftLowerLeg",D,p.v.ll],["rightUpperLeg",D,p.v.ru],["rightLowerLeg",D,p.v.rl],["rightUpperArm",RA,p.v.ra],["rightLowerArm",RA,p.v.rf],["leftUpperArm",LA,p.v.la],["leftLowerArm",LA,p.v.lf]]}}
 const COUNT={idle:12,attack:16,attack2:13,dash:4,leap:3,cast:13,hurt:6,defeat:8,victory:8},MCOUNT={idle:12,attack:14,cast:10,hurt:6,defeat:8,victory:6};
 function br(p,t,a=1){const s=Math.sin(t*6.283),c=Math.cos(t*6.283);return{...p,hy:p.hy+s*.010*a,sway:p.sway+c*.045,wind:p.wind+.12*s,rot:{...p.rot,chest:[p.rot.chest[0]-s*.025,p.rot.chest[1],0],head:[p.rot.head[0]+s*.015,...p.rot.head.slice(1)]},v:{...p.v,ra:[p.v.ra[0],p.v.ra[1],p.v.ra[2]+s*.025],w:[p.v.w[0],p.v.w[1]+s*.03,p.v.w[2]]}}}
 // Keyframed motion. A track is [time, pose, easing into it]. Cloth follows the body a little late.
 const EZ={lin:t=>t,in:t=>t*t,out:t=>1-(1-t)*(1-t)*(1-t),io:t=>t*t*(3-2*t)};
 function track(K,t){let i=1;while(i<K.length-1&&t>K[i][0])i++;const A=K[i-1],B=K[i],u=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0])));return mixP(A[1],B[1],EZ[B[2]||'io'](u))}
 function lag(K,t,d=.07){const p=track(K,t),q=track(K,Math.max(0,t-d));return{...p,sway:q.sway,wind:q.wind}}
-const V2=(p,o)=>{const q={...p,rot:{...p.rot},v:{...p.v}};for(const k in o){if(k==='wl'||k in q.v)q.v[k]=o[k];else if(k==='fR'||k==='fL'||k in q.rot)q.rot[k]=o[k];else q[k]=o[k]}return q};
+const V2=(p,o)=>{const q={...p,rot:{...p.rot},v:{...p.v}};for(const k in o){if(k==='wl'||k in q.v)q.v[k]=o[k];else if(k==='fR'||k==='fL'||k==='gp'||k in q.rot)q.rot[k]=o[k];else q[k]=o[k]}return q};
 const MOVES={};
 function moves(st){if(MOVES[st])return MOVES[st];const S=ST[st],I=S.idle,W=S.wind,H=S.hit,sf=st==='staff';
  const coil=V2(W,{hy:W.hy-.035,spine:[W.rot.spine[0]-.03,W.rot.spine[1]-.12,0],sway:.0,wind:.1});
