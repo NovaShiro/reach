@@ -117,6 +117,29 @@ const OWN := {
 	"prisoner": ["b_claw", "rise", 0.44, "7098d0"], "colossus": ["b_slab", "drop", 0.42, "ffffff"], "lastangel": ["b_feather", "across", 0.62, "ffffff"], "schism": ["b_axe", "drop", 0.42, "c8b0ff"],
 	"second": ["b_sword", "drop", 0.32, "c0d4ff"], "inquisitor": ["b_bell", "drop", 0.26, "c8b0a0"], "namekeeper": ["b_tomb", "rise", 0.34, "c0b8ff"], "mapmaker": ["b_crystal", "rise", 0.28, "ffe0b0"],
 	"lastwall": ["b_wallpiece", "rise", 0.36, "ffffff"], "devourer": ["b_claw", "rise", 0.46, "8068c0"], "belfry": ["b_bell", "drop", 0.26, "b0a0c0"]}
+## What a boss throws instead of plain light: a piece of itself, burning in its own colour. Returns the flight time.
+static func throw(b: Control, v: UnitView, from: Vector2, to: Vector2) -> float:
+	var o: Array = OWN[v.u.look]
+	var n: String = {"b_harpoon": "b_harpoon", "b_feather": "b_feather", "b_spire": "b_shard", "b_scythe": "b_shard", "b_claw": "b_shard", "b_root": "b_shard", "b_tentacle": "b_shard"}.get(o[0], "b_skullhead")
+	var head: bool = n == "b_skullhead"
+	var d := signf(to.x - from.x)
+	var dur := clampf(from.distance_to(to) / 1900.0, 0.14, 0.36)
+	var c: Color = b._tone
+	var mid := from.lerp(to, 0.5) + Vector2(0, randf_range(-130, -30))
+	var path := func(u: float) -> Vector2: return from.lerp(mid, u).lerp(mid.lerp(to, u), u)
+	Legends._ribbon(b.fx, path, 40, c, dur + 0.25, 0.0, 0.5)
+	var s := Grand.put(b.fx, n, from, Vector2(-d if head else 1.0, 1.0) * 0.1)
+	s.modulate = Color(o[3]).lightened(0.15)
+	var t := s.create_tween()
+	t.tween_method(func(u: float):
+		var ahead: Vector2 = path.call(minf(1.0, u + 0.03)) - path.call(maxf(0.0, u - 0.03))
+		s.rotation = clampf(ahead.angle() if d > 0 else wrapf(ahead.angle() - PI, -PI, PI), -0.7, 0.7) if head else ahead.angle()
+		s.position = path.call(u)
+		s.scale = Vector2(-d if head else 1.0, 1.0) * lerpf(0.1, 0.26 if head else 0.44, minf(1.0, u * 2.0)), 0.0, 1.0, dur)
+	t.tween_property(s, "modulate:a", 0.0, 0.06)
+	t.tween_callback(s.queue_free)
+	return dur
+
 static func small(b: Control, v: UnitView, foes: Array) -> void:
 	if not OWN.has(v.u.look): return
 	var o: Array = OWN[v.u.look]
@@ -125,7 +148,10 @@ static func small(b: Control, v: UnitView, foes: Array) -> void:
 	for x: UnitView in foes:
 		if x.u.side == v.u.side: continue
 		match o[1]:
-			"rise": rise(b, o[0], x.home + Vector2(18 * d, -12), o[2], 0.1, 0.34, {"tint": tint, "flip": d > 0})
+			"rise":
+				if o[0] in ["b_root", "b_claw", "b_tentacle"]: # they close in from both sides
+					for q in 2: rise(b, o[0], x.home + Vector2([-66, 62][q], [18, -14][q]), o[2] * [0.72, 0.9][q], 0.1, 0.4, {"tint": tint.lightened(0.1), "near": q == 0, "flip": q == 1, "lean": [0.2, -0.2][q]})
+				else: rise(b, o[0], x.home + Vector2(18 * d, -12), o[2], 0.1, 0.34, {"tint": tint, "flip": d > 0})
 			"drop":
 				var head: bool = o[0] in ["b_hammer", "b_axe"] # these fall head first
 				var high: float = Db.tex("grand/" + o[0]).get_size().y / Painted.SHARP * o[2]
@@ -243,12 +269,12 @@ static func harvest(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 		if b.skipping: return
 		var way: float = b._dir * (1.0 if i == 0 else -1.0)
 		var y := f.y + (30 if i == 0 else -14)
-		var s := Grand.put(b.fx if i == 0 else b.back, "b_scythe", Vector2(f.x - way * (w * 0.5 + 330), y - 40), Vector2(-0.64 * way, 0.64))
+		var s := Grand.put(b.fx if i == 0 else b.back, "b_scythe", Vector2(f.x - way * (w * 0.32 + 190), y - 30), Vector2(-0.64 * way, 0.64))
 		s.offset = Vector2(-60, -330)
-		s.rotation = -1.2 * way
+		s.rotation = -0.1 * way
 		var t := s.create_tween().set_parallel()
-		t.tween_property(s, "position:x", f.x + way * (w * 0.5 + 120), 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		t.tween_property(s, "rotation", 0.5 * way, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(s, "position:x", f.x + way * (w * 0.1), 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		t.tween_property(s, "rotation", 1.62 * way, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		t.tween_property(s, "modulate", Color(1.7, 1.5, 1.2, 0.0), 0.16).set_delay(0.33)
 		t.chain().tween_callback(s.queue_free)
 		for q in 4: # the air it leaves behind
@@ -258,8 +284,8 @@ static func harvest(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 			var e := g.create_tween().set_parallel()
 			var late := 0.03 + q * 0.026
 			e.tween_property(g, "modulate:a", 0.3 - q * 0.06, 0.06).set_delay(late)
-			e.tween_property(g, "position:x", f.x + way * (w * 0.5 + 120), 0.36).from(s.position.x).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(late)
-			e.tween_property(g, "rotation", 0.5 * way, 0.36).from(-1.2 * way).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(late)
+			e.tween_property(g, "position:x", f.x + way * (w * 0.1), 0.36).from(s.position.x).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(late)
+			e.tween_property(g, "rotation", 1.62 * way, 0.36).from(-0.1 * way).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(late)
 			e.tween_property(g, "modulate:a", 0.0, 0.1).set_delay(late + 0.3)
 			e.chain().tween_callback(g.queue_free)
 		Sound.sfx("slash", 0.0, 2.0)
@@ -300,7 +326,7 @@ static func ranks(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 		var end := i >= n - 4
 		for q in 3:
 			var p := Vector2(x + (q - 1.0) * 26 * d, f.y - 60 + q * 52 + 4)
-			var s := rise(b, "b_lance", p, (0.62 if end else 0.46) * randf_range(0.94, 1.06), 0.1, 0.62 if end else 0.14, {"near": p.y > f.y + 12, "lean": PI + 0.16 * d, "tint": Color(1.25, 1.1, 0.75), "deep": 0.06, "burst": end})
+			var s := rise(b, "b_lance", p, (0.62 if end else 0.46) * randf_range(0.94, 1.06), 0.1, 0.62 if end else 0.14, {"near": p.y > f.y + 12, "lean": PI + 0.16 * d, "tint": Color(1.1, 1.05, 0.95), "deep": 0.06, "burst": end})
 			s.z_index = q
 		Sound.sfx("block", 0.1, -8.0)
 		b.shake(6 + i)
@@ -432,13 +458,13 @@ static func stampede(b: Control, v: UnitView, foes: Array, f: Vector2, w: float)
 	for i in 5:
 		if b.skipping: return
 		var lane: float = [6, -58, 44, -26, 20][i]
-		var e := Legends.double(b, v, v.home + Vector2(-40 * d, lane), Color(0.7, 0.62, 1.5, 0.0) if i < 4 else Color(1.1, 1.0, 1.5, 0.0))
+		var e := Legends.double(b, v, v.home + Vector2(-40 * d, lane), Color(1.25, 1.15, 2.2, 0.0) if i < 4 else Color(1.5, 1.4, 2.0, 0.0))
 		e.scale *= [0.7, 0.66, 0.8, 0.72, 1.05][i]
 		e.z_index = 1 if lane > 0 else 0
 		e.play("attack", 17.0, false, 3)
 		var run := 0.62 if i < 4 else 0.5
 		var t := e.create_tween().set_parallel()
-		t.tween_property(e, "modulate:a", 0.72 if i < 4 else 0.95, 0.12)
+		t.tween_property(e, "modulate:a", 0.85 if i < 4 else 1.0, 0.12)
 		t.tween_property(e, "position:x", far, run).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		var y0 := e.position.y
 		t.tween_method(func(u: float): # three leaps
@@ -827,7 +853,6 @@ static func oath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 		v.z_index = 1
 		Sound.sfx("slash", 0.12, -2.0)
 		v.sprite.play("attack" if i % 2 == 0 else "attack2", 44.0, false, 5)
-		v.sprite.trailing = true
 		var up := i % 2 == 0
 		var turn := (-0.5 if up else 0.45) * d
 		Legends.soon(b, 0.09, func():
@@ -952,17 +977,18 @@ static func scale(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	for x: UnitView in foes:
 		x._stop()
 		var own: Vector2 = x.sprite.scale
+		x.aura.visible = false
 		var t := x.sprite.create_tween()
 		t.tween_property(x.sprite, "scale", own * 0.42, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		t.tween_interval(0.86)
 		t.tween_property(x.sprite, "scale", own, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_callback(func(): x.aura.visible = true)
 		b.fx.spr("ring", x.home, Color(1, 0.9, 0.7, 0.9), Vector2(1.8, 0.6), Vector2(0.2, 0.07), 0.4)
-	var e := Legends.double(b, v, f + Vector2(-(w * 0.5 + 60) * d, 10), Color(0.6, 0.55, 0.62, 0.0)) # the hand that holds the pen
+	var e := Legends.double(b, v, f + Vector2(-(w * 0.5 + 60) * d, 70), Color(0.6, 0.55, 0.62, 0.0)) # the hand that holds the pen
 	e.scale *= 1.75
-	e.z_index = -1
 	e.play("attack", 13.0, false, 0)
 	var t := e.create_tween()
-	t.tween_property(e, "modulate", Color(0.86, 0.8, 0.84, 1.0), 0.25)
+	t.tween_property(e, "modulate", Color(1.0, 0.95, 0.98, 1.0), 0.25)
 	t.tween_interval(0.66)
 	t.tween_property(e, "modulate:a", 0.0, 0.3)
 	t.tween_callback(e.queue_free)

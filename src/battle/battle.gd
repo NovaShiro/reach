@@ -627,6 +627,7 @@ func _begin_action(h: Dictionary) -> void:
 func _send(from: Vector2, i: int, k: float) -> float:
 	if _skill.get("sig", "") == "rend": return 0.0 # the claws are already there
 	if _skill.get("sig", "") in ["foxfire", "hush", "moonfall"]: k *= 0.5 # their real effect blooms on the target
+	if _actor and Bosses.OWN.has(_actor.u.look) and views[i].u.side != _actor.u.side and _effect in ["dark", "ice", "spark", "rock"]: return Bosses.throw(self, _actor, from, views[i].chest())
 	if _skill.get("sig", "") != "charm_storm": return fx.shoot(_effect, from, views[i].chest(), _tone, k)
 	var flock := Vfx.make(fx, "charms", _actor.home + Vector2(50 * _dir, 0), Color("9a5cff"), 0.5, _dir, 0.42)
 	flock.create_tween().tween_property(flock, "position", views[i].home, 0.24)

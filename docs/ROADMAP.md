@@ -85,6 +85,9 @@ Not yet tried on a real phone.
 - Everything thrown, dropped or pushed out of the ground is carved like the bosses (`tools/sculpt/props.py`, `tools/sculpt/props.mjs`): rocks, broken ground, weapons, bell, claws, jaws, roots, sea arms, bone, glass, gravestones.
 - The ordinary skills of the bosses use a small piece of the same.
 - Bosses move in 24 steps per attack instead of 10 to 16. `rate` in `sheets.json` keeps all timing as it was.
+- The Page Eater's pages, the Authority's wheels and the clock of the Eater of Futures were flat drawings; they are carved now.
+- What a boss throws in its ordinary skills is a real piece with a trail, not a plain light.
+Not yet tried on a real phone.
 
 ## 0.16.0
 Every boss of the map made anew (except Kael, Azrael and Vaelthar, who can join the player, and the two shadows of heroes).

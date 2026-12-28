@@ -142,6 +142,65 @@ def icicle(B):
     for i, (x, l, r, a) in enumerate(((0, 1.9, .26, .0), (-.24, 1.15, .17, .3), (.26, .95, .16, -.34), (.08, .6, .13, -.1))):
         d = U(V(-math.sin(a), math.cos(a), .06 * i)); p = V(x, .05, .06 * i)
         gem(B, p - d * .1, d * l * 1.1, r, i * 1.3 + .3)
+def polar(a, r, z=0.0): return V(math.sin(a) * r, 2.2 + math.cos(a) * r, z)
+@prop
+def halo(B):
+    """The Authority's great wheel: a thorned crown of gold, set with eyes that do not close."""
+    c = (0, 2.2, 0); B.tor(c, 1.25, .11, (0, 0, 1), mat=GOLD, tex=4); B.tor((0, 2.2, .05), 1.42, .035, (0, 0, 1), mat=GOLD, tex=4); B.tor((0, 2.2, .05), 1.06, .030, (0, 0, 1), mat=GOLD, tex=4)
+    for i in range(48): a = i / 48 * 6.283; B.ell(polar(a, 1.25, .11), (.028, .028, .028), mat=PALE if i % 2 else GOLD, tex=0)
+    for i in range(24):
+        a = i / 24 * 6.283; big = i % 2 == 0; long = i % 4 == 0; o = polar(a, 1) - V(0, 2.2, 0); s = V(o[1], -o[0], 0); l = .78 if long else .52 if big else .26
+        if big: blade(B, [polar(a, 1.36), polar(a, 1.36 + l * .5), polar(a, 1.36 + l)], [polar(a, 1.36) + s * .11, polar(a, 1.36 + l * .4) + s * .15, polar(a, 1.36 + l)], th=.05, mat=GOLD); blade(B, [polar(a, 1.36), polar(a, 1.36 + l * .5), polar(a, 1.36 + l)], [polar(a, 1.36) - s * .11, polar(a, 1.36 + l * .4) - s * .15, polar(a, 1.36 + l)], th=.05, mat=GOLD); B.fib(polar(a, 1.34, .05), polar(a, 1.36 + l * .8, .04), .032, .006, mat=GLOW, tex=0)
+        else: spike(B, polar(a, 1.40), o, l, .055, bend=s * .12, mat=HORN)
+        if big: eye(B, polar(a, 1.25, .10), (0, 0, 1), .115 if long else .085, lid=GOLD)
+        else: spike(B, polar(a, 1.05), -o, .20, .035, mat=TOOTH, tex=0)
+@prop
+def iris(B):
+    """The wheel inside the wheel: one eye, wide open, ringed with teeth and small wings of gold."""
+    B.tor((0, 2.2, 0), .86, .10, (0, 0, 1), mat=GOLD, tex=4); B.tor((0, 2.2, .06), .66, .06, (0, 0, 1), mat=FLESH, tex=1); eye(B, (0, 2.2, -.05), (0, 0, 1), .52, lid=FLESH, slit=True)
+    for i in range(20): a = i / 20 * 6.283; o = polar(a, 1) - V(0, 2.2, 0); spike(B, polar(a, .74, .08), -o * .8 + V(0, 0, .45), .24, .045, mat=TOOTH, tex=0)
+    for i in range(16):
+        a = i / 16 * 6.283; o = polar(a, 1) - V(0, 2.2, 0); s = V(o[1], -o[0], 0)
+l = .66 if i % 2 == 0 else .40; [spike(B, polar(a, .92) + s * e * .03, o + s * e * .10, l, .085, bend=s * .16, mat=GOLD, tex=2) for e in (-1, 1)]; B.fib(polar(a, .94, .07), polar(a, .92 + l * .6, .04), .016, .004, mat=GLOW, tex=0)
+    for i in range(32): B.ell(polar(i / 32 * 6.283, .86, .10), (.026,) * 3, mat=PALE, tex=0)
+@prop
+def dialface(B):
+    """The clock that has run out: iron and bone, a skull where each hour was, and the last crack through all of it."""
+    R = np.random.default_rng(12); B.tor((0, 2.2, 0), 1.78, .12, (0, 0, 1), mat=IRON, tex=4); B.tor((0, 2.2, .09), 1.64, .035, (0, 0, 1), mat=GOLD, tex=4); B.tor((0, 2.2, .09), 1.92, .035, (0, 0, 1), mat=GOLD, tex=4); B.tor((0, 2.2, 0), 1.02, .05, (0, 0, 1), mat=GOLD, tex=4); B.tor((0, 2.2, 0), .52, .06, (0, 0, 1), mat=IRON, tex=4)
+    for i in range(60):
+        a = i / 60 * 6.283; o = polar(a, 1) - V(0, 2.2, 0)
+        if i % 5: B.fib(polar(a, 1.50), polar(a, 1.60), .016, .016, mat=PALE, tex=0)
+    for i in range(12):
+        a = i / 12 * 6.283; o = polar(a, 1) - V(0, 2.2, 0); s = V(o[1], -o[0], 0); spike(B, polar(a, 1.88), o, .40 if i % 3 == 0 else .24, .075, bend=s * .10, mat=HORN)
+        skull(B, polar(a, 1.78, .12), (0, -.08, 1), .92 if i % 3 == 0 else .66, 0, 0, snout=.20, gape=.10, tongue=False, fang=.8)
+        n = (3, 1, 2, 3, 2, 1, 2, 3, 4, 2, 1, 2)[i]
+        for j in range(n): t = (j - (n - 1) / 2) * .085; B.fib(polar(a, 1.12) + s * t, polar(a, 1.44) + s * t, .024, .024, mat=PALE, tex=2)
+        for r in (1.12, 1.44): B.fib(polar(a, r) - s * (.05 + n * .045), polar(a, r) + s * (.05 + n * .045), .016, .016, mat=GOLD, tex=0)
+        B.curve([polar(a, .56), polar(a + .16, .78), polar(a, 1.0)], lambda u: .035, 10, mat=BONE, tex=2); B.curve([polar(a, .56), polar(a - .16, .78), polar(a, 1.0)], lambda u: .035, 10, mat=BONE, tex=2)
+    for i in range(18): a = i / 18 * 6.283; B.box(polar(a, .60), (.045, .06, .05), (0, 0, -a), rnd=.01, mat=IRON, tex=4)
+    eye(B, (0, 2.2, -.02), (0, 0, 1), .36, lid=IRON)
+@prop
+def dialbone(B):
+    """The hand that counts: one long finger of bone, with a nail like a spear."""
+    y = 0.0
+    for l, r in ((.62, .10), (.56, .085), (.48, .070)): B.fib((0, y, 0), (0, y + l, 0), r * .75, r * .62, mat=BONE, tex=2); B.ell((0, y, 0), (r * 1.35, r * 1.15, r * 1.3), mat=BONE, tex=2); y += l
+    B.ell((0, y, 0), (.09, .08, .09), mat=BONE, tex=2)
+    spike(B, (0, y, 0), (0, 1, 0), 1.0, .13, mat=IRON, tex=2, seg=14); [spike(B, (e * .05, y + .06, 0), (e * .55, 1, 0), .34, .06, bend=(0, .1, 0), mat=IRON, tex=2) for e in (-1, 1)]
+    for e in (-1, 1): B.curve([(0, .1, .06), (e * .15, .6, .06), (e * .02, 1.15, .06), (e * .09, 1.66, .05)], lambda u: .016, 18, mat=GOLD, tex=0)
+    B.fib((0, y + .10, .11), (0, y + .72, .05), .022, .005, mat=GLOW, tex=0); B.tor((0, 0, 0), .19, .045, (0, 0, 1), mat=GOLD, tex=4); spike(B, (0, -.18, 0), (0, -1, 0), .30, .06, mat=HORN)
+@prop
+def page(B):
+    """A leaf torn out of a book: curled, ragged on one side, still written on."""
+    R = np.random.default_rng(2); n, m = 14, 16; rag_ = R.uniform(-.09, .05, m + 1)
+    def at(u, v): # u across, v up, both -1..1
+        x = u * .72; z = .34 * u * u + .16 * math.sin(v * 2.2 + u) - .20 * max(0, v - .45) ** 1.4 * 4 * (.5 + u * .5); return V(x + .10 * v, 1 + v * .95 + .07 * u * u, z)
+    g = [[at(-1 + 2 * i / n + (rag_[j] if i == 0 else 0), -1 + 2 * j / m) for i in range(n + 1)] for j in range(m + 1)]
+    for j in range(m):
+        for i in range(n): B.quad(g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i], th=.012, k=.012, mat=PALE, tex=0)
+    for l in range(13):
+        v = .74 - l * .118; a = -.72
+        while a < .70: w = R.uniform(.10, .30); e = min(.74, a + w); B.curve([at(a, v) + V(0, 0, .016), at((a + e) / 2, v + .008) + V(0, 0, .016), at(e, v) + V(0, 0, .016)], lambda u: .014, 5, mat=TAR, tex=0, k=.002); a = e + .06
+    B.curve([at(-.70, .86) + V(0, 0, .02), at(-.45, .90) + V(0, 0, .02), at(-.1, .86) + V(0, 0, .02)], lambda u: .026, 8, mat=GLOW, tex=0, k=.002)
 @prop
 def feather(B):
     """A blade of a wing, quill to the left."""
@@ -202,8 +261,8 @@ def harpoon(B):
     B.curve([(1.35, 1, .07), (1.8, 1, .08), (2.3, 1, .05)], lambda u: .022, 10, op=1, k=.015, mat=GLOW, tex=0)
     rag(B, (.70, .97, .04), (-.15, .62, .1), .17, seed=4); rag(B, (.62, .98, .04), (-.35, .80, .1), .13, seed=9)
     skull(B, (1.12, 1.03, .06), (.3, 0, 1), .42, 0, 0, snout=.2, gape=.1, tongue=False, crown=False)
-PAL = {'icicle': {C2: ('#7c9cc0', '#1c2a4c', '#f0fbff', 1.0, None, 0)}, 'bell': {GOLD: ('#5c4524', '#120b06', '#c09656', .7, '#24443c', .75)}, 'slab': {IRON: ('#2a2422', '#080606', '#8c6a58', 1.0, '#5a2a14', .5)}, 'crystal': {C2: ('#5a7ca0', '#101a34', '#e4f6ff', 1.0, None, 0)}, 'tentacle': {SKIN: ('#16283c', '#040a14', '#5484a4', .8, None, 0)}, 'jaw_top': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'jaw_low': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'feather': {PALE: ('#8c8690', '#28222c', '#f0ecf4', .5, None, 0)}, 'crater': {STONE: ('#46424a', '#100e14', '#9c949c', .15, '#2a2630', .6)}}
+PAL = {'dialbone': {IRON: ('#322c48', '#0c0a18', '#c8bcf4', 1.0, None, 0)}, 'dialface': {IRON: ('#322c48', '#0c0a18', '#a89cd8', 1.0, None, 0)}, 'page': {PALE: ('#8e7e62', '#2c2218', '#e8dcc0', .3, '#5a4630', .7)}, 'lance': {IRON: ('#646a7c', '#12141c', '#e6ecff', 1.0, None, 0)}, 'icicle': {C2: ('#7c9cc0', '#1c2a4c', '#f0fbff', 1.0, None, 0)}, 'bell': {GOLD: ('#5c4524', '#120b06', '#c09656', .7, '#24443c', .75)}, 'slab': {IRON: ('#2a2422', '#080606', '#8c6a58', 1.0, '#5a2a14', .5)}, 'crystal': {C2: ('#5a7ca0', '#101a34', '#e4f6ff', 1.0, None, 0)}, 'tentacle': {SKIN: ('#16283c', '#040a14', '#5484a4', .8, None, 0)}, 'jaw_top': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'jaw_low': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'feather': {PALE: ('#8c8690', '#28222c', '#f0ecf4', .5, None, 0)}, 'crater': {STONE: ('#46424a', '#100e14', '#9c949c', .15, '#2a2630', .6)}}
 VEINS = {'slab': {IRON: (3.0, .035, .9)}, 'crystal': {C2: (3.6, .035, .5)}, 'claw': {SKIN: (4.4, .055, 1)}, 'crater': {STONE: (2.0, .04, .9)}, 'rock_a': {}, 'rock_b': {}, 'rock_c': {}}
-SIZE = {'crater': .016, 'lance': .011, 'wallpiece': .016, 'jaw_top': .016, 'jaw_low': .016, 'claw': .014, 'tentacle': .013, 'root': .013, 'scythe': .014, 'bell': .015, 'hammer': .013, 'axe': .013}
+SIZE = {'halo': .015, 'iris': .012, 'dialface': .015, 'crater': .016, 'lance': .011, 'wallpiece': .016, 'jaw_top': .016, 'jaw_low': .016, 'claw': .014, 'tentacle': .013, 'root': .013, 'scythe': .014, 'bell': .015, 'hammer': .013, 'axe': .013}
 if __name__ == '__main__':
     n = sys.argv[1]; h = float(sys.argv[2]) if len(sys.argv) > 2 else SIZE.get(n, .011); del sys.argv[1:]; B = Body(); B.joint('root', -1, (0, 0, 0)); P[n](B); make(B, 'p_' + n, PAL.get(n), (0, 1.2 if n != 'crater' else 0, .4), 3.0 if n != 'crater' else 2.0, VEINS.get(n, {}), h=h)

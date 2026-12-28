@@ -387,15 +387,15 @@ static func wheels(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 	v.sprite.play("cast", 7.0, false)
 	Sound.sfx("light")
 	for i in 3:
-		var s := Legends.put(b.back, ["sunwheel", "halo_a", "halo_b"][i], hub, Vector2(0.1, 0.05))
-		s.modulate = Color(1.3, 1.15, 0.85, 0.0)
-		var k: float = [0.9, 0.66, 0.42][i]
+		var s := Legends.put(b.back, ["b_halo", "b_halo", "b_iris"][i], hub, Vector2(0.1, 0.05))
+		s.modulate = Color(0.95, 0.88, 0.8, 0.0)
+		var k: float = [0.52, 0.34, 0.24][i]
 		s.rotation = [2.2, -2.9, 3.6][i]
 		var t := s.create_tween()
-		t.tween_property(s, "modulate:a", 0.9, 0.2).set_delay(i * 0.12)
-		t.parallel().tween_property(s, "scale", Vector2(k, k * 0.42), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * 0.12)
+		t.tween_property(s, "modulate:a", 1.0, 0.2).set_delay(i * 0.12)
+		t.parallel().tween_property(s, "scale", Vector2(k, k * [0.42, 0.55, 0.8][i]), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * 0.12)
 		t.parallel().tween_property(s, "rotation", 0.0, 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-		t.tween_property(s, "modulate", Color(2.6, 2.4, 2.0, 1), 0.1)
+		t.tween_property(s, "modulate", Color(1.8, 1.6, 1.3, 1), 0.1)
 		t.tween_interval(0.35)
 		t.tween_property(s, "modulate:a", 0.0, 0.4)
 		t.tween_callback(s.queue_free)
@@ -497,8 +497,8 @@ static func pages(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float)
 	for i in 64:
 		var x: UnitView = foes[i % foes.size()]
 		Legends.soon(b, i * 0.012, func():
-			var p := Legends.put(b.fx if i % 2 else b.back, "page", v.home + Vector2(120 * d, -v.tall * 0.55), Vector2(randf_range(0.6, 1.0), 1.0) * randf_range(0.17, 0.28))
-			p.modulate = Color(0.82, 0.78, 0.76)
+			var p := Legends.put(b.fx if i % 2 else b.back, "b_page", v.home + Vector2(120 * d, -v.tall * 0.55), Vector2(randf_range(0.6, 1.0), 1.0) * randf_range(0.15, 0.25))
+			p.modulate = Color(0.9, 0.86, 0.84)
 			var a0 := randf() * TAU
 			var h := randf_range(0.05, 1.1) * x.tall
 			var from := p.position
@@ -549,13 +549,14 @@ static func no_tomorrow(b: Control, v: UnitView, foes: Array, f: Vector2, wide: 
 	b.cam(f.lerp(v.home, 0.25) + Vector2(0, -210), 0.94)
 	v.sprite.play("cast", 7.0, false)
 	Sound.sfx("dark")
-	var face := Legends.put(b.back, "clock", hub, Vector2.ONE * 0.2)
-	var hand := Legends.put(b.back, "dialhand", hub, Vector2.ONE * 0.3)
-	var k := clampf(wide / 620.0, 0.8, 1.05)
+	var face := Legends.put(b.back, "b_dialface", hub, Vector2.ONE * 0.16)
+	var hand := Legends.put(b.back, "b_dialbone", hub, Vector2.ONE * 0.16)
+	hand.offset = Vector2(0, -310) # it turns on its knuckle, not on its middle
+	var k := clampf(wide / 620.0, 0.8, 1.05) * 0.42
 	for s in [face, hand]:
-		s.modulate = Color(0.85, 0.7, 1.25, 0.0)
+		s.modulate = Color(0.92, 0.86, 1.0, 0.0)
 		var t: Tween = s.create_tween()
-		t.tween_property(s, "modulate:a", 0.85, 0.25)
+		t.tween_property(s, "modulate:a", 1.0, 0.25)
 		t.parallel().tween_property(s, "scale", Vector2.ONE * k, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var turn := hand.create_tween()
 	turn.tween_property(hand, "rotation", TAU * 4.0, 1.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -569,7 +570,7 @@ static func no_tomorrow(b: Control, v: UnitView, foes: Array, f: Vector2, wide: 
 	if b.skipping: return
 	Sound.sfx("heavy")
 	for s in [face, hand]:
-		s.modulate = Color(2.6, 2.3, 3.0, 1)
+		s.modulate = Color(1.7, 1.5, 2.2, 1)
 		s.create_tween().tween_property(s, "modulate:a", 0.0, 0.45)
 		s.create_tween().tween_callback(s.queue_free).set_delay(0.5)
 	b.fx.burst("shard", hub, Color("e0ccff"), 50, 760, 1.1, 0.9, 800, false, 180, false)
