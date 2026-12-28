@@ -1,0 +1,52 @@
+{"chapters":[
+{"n":1,"name":"The Awakening","land":"Greyhaven","join":"Seraphine","feel":"Small and frightening. You are nobody, and you lose.","maps":[
+["Greyhaven at dusk","Stars are missing over a quiet village. Odd things take the livestock, and a wounded stranger, Seraphine, collapses at the gate.","The Great Devourer. You cannot win this one: it kills you, and the voice speaks."],
+["Greyhaven burning","You wake healed. The Great Devourer is gone. You and Seraphine lead the last villagers out through the fires.","A Devourer that wears the village bell tower as a shell"],
+["The high pass","Out of the only home you know. Seraphine tells you who hunts her: the Celestial Order she once commanded.","An Order hunter sent to bring her back"],
+["The star shrine","A ruin older than any kingdom answers to your blood. It has a carving of seven figures, with room for an eighth.","The Great Devourer again. This time you win, and it names what you carry: the Origin Fragment."]]},
+{"n":2,"name":"The Hollow Blade","land":"Nocthar, the Eternal Dusk","join":"Kael","feel":"A ghost story. Nobody screams, people are simply gone.","maps":[
+["The fog moor","On the road into Nocthar, travellers remember a settlement that no map shows any more.","The moor's lamp carrier, who leads people nowhere"],
+["The empty settlement","Tables are laid and fires still warm, but there is not one person. Someone is following you.","Kael. He tests you, then lowers his blade: he has met your power before."],
+["City of the remembering dead","The dead of Nocthar keep their memories. They tell of an earlier carrier, centuries ago, who did not survive.","The judge of the dead, who will not let the living leave with that story"],
+["The hall of records","The page about the settlement is being eaten off the paper while you read it. The Fragment has appeared before, and each time a place vanished.","The Page Eater, a Devourer that feeds on memory"]]},
+{"n":3,"name":"The Kingdom of False Peace","land":"Aurelion, Kingdom of Dawn","join":"Draeven","feel":"Bright and beautiful on top, and wrong underneath.","maps":[
+["The golden fields","A kingdom without beggars, soldiers or crime. Nobody will say where the gifted children go.","The harvest guard, a machine run on ancient energy"],
+["The white city","You are guests of honour, and you are being watched. Kael finds the door that is not on the plans.","The captain of the royal guard"],
+["The laboratories below","People with unusual abilities sit in glass cells, and a man in chains has bitten through three of them: Draeven.","A failed experiment that was once a person"],
+["The Hall of Order","Aurelion stands on the remains of a Divinity, and its rulers have been draining it to make their peace.","The King of Aurelion, filled with borrowed Order"]]},
+{"n":4,"name":"The Forgotten Oracle","land":"Sylvaris, the Living Wilds","join":"Elyndra","feel":"Dreamlike. The forest talks, and it is worried.","maps":[
+["The whispering edge","The forest lets you in because someone told it you were coming. She was wrong about the day, and she has never been wrong.","The gatekeeper of roots"],
+["The canopy city","The people of Sylvaris speak with the souls of nature. One by one, those souls have stopped answering.","A great guardian beast driven mad by the silence"],
+["The pool of futures","Elyndra shows you every future she can see. They all end on the same day, and you are standing in each of them.","You, as you are in one of those futures"],
+["The dead grove","Here time has already run out. She tells you that the Fragment is older than the Divine Schism, and joins you because she no longer knows what comes next.","The Devourer that eats futures"]]},
+{"n":5,"name":"The Last Dragonblood","land":"Drakmor, the Ashen Empire","join":"","feel":"War, heat and grief. This is Draeven's chapter.","maps":[
+["The ash plains","The empire is on the march, and Draeven's face is on every wanted post.","The hunters of the last dragon"],
+["The bone fortress","It is built out of the ribs of his ancestors. The orders for their death were signed by someone who knew every hiding place.","The fortress commander"],
+["The war foundries","Weapons are being grown from dragon hearts, with the same ancient energy as in Aurelion. Someone supplied both.","The Forged Dragon"],
+["The crater of the last dragon","Draeven's father is alive. He gave up his people because he believed it would keep something worse asleep.","Draeven's father"]]},
+{"n":6,"name":"The Drowned Kingdom","land":"Abyssia","join":"","feel":"Slow, dark and heavy. The deeper you go, the more it knows you.","maps":[
+["The storm coast","The sea has pulled back for miles, as if it were breathing in.","A ship swallower washed up in the shallows"],
+["The coral city","Abyssia has guarded one door for thousands of years. Six of its seven seals are already broken.","The queen's champion, who will not let you near the door"],
+["The trench","There is no light. Something below speaks in the voice you heard when you died.","The lantern of the deep"],
+["The prison beneath the ocean","The last seal breaks. What comes out looks at you, and is glad to see you.","The Prisoner, which knows your name"]]},
+{"n":7,"name":"The Fallen Divinity","land":"The battlefield of the Schism","join":"Azrael","feel":"Vast and silent. You walk through a war of gods that never got cleaned up.","maps":[
+["The sea of glass","Sand melted by a single blow, a thousand years long. A man walks across it without leaving footprints.","A weapon of the war that is still following its last order"],
+["The fallen sky","Pieces of heaven lie where they landed. Azrael tells you his side: he tried to stop the war and lost everything for it.","The angel that never surrendered"],
+["The temple of Destruction","He offers to end the Fragment, and you with it, quickly and without pain. He means it kindly.","Azrael"],
+["Memory of the Schism","He shows you the war itself. Seven Divinities fight, and behind them stands something that all of them were afraid of.","The memory of all seven at war. Afterwards Azrael walks with you."]]},
+{"n":8,"name":"The Seven Empty Thrones","land":"Elysium, the Shattered Heavens","join":"","feel":"Cold marble and polite lies. This is Seraphine's chapter.","maps":[
+["The cloud gate","Seraphine comes home as a traitor, and the soldiers she trained are waiting at the gate.","Her former second in command"],
+["The floating city","The people here believe that the Divinities still watch over them. Those in charge know better.","The high inquisitor"],
+["The sealed library","The true history was kept and hidden. The order to burn Seraphine's settlement was given to protect it.","The keeper of erased names"],
+["The hall of seven thrones","Seven thrones, all empty. Five Divinities have a grave here and Azrael walks beside you. The seventh was never buried: Vaelthar is alive.","The Celestial Authority"]]},
+{"n":9,"name":"The First Betrayer","land":"The Nameless Expanse","join":"","feel":"The world is running out. Colour, sound and distance stop working.","maps":[
+["The edge of the map","No one has drawn this land, because everyone who saw it was made to forget it.","The mapmaker who stayed"],
+["The white desert","There are footprints in front of you. They are your own.","The echoes of earlier carriers"],
+["The first ruins","Here stand buildings from before the seven Divinities, with nobody in them, because there was no such thing as somebody.","The last wall of the prison"],
+["Vaelthar's prison","He is calm, tired and right about almost everything. The seven were pieces of something older, and you are the piece that is missing.","Vaelthar"]]},
+{"n":10,"name":"Beyond Creation","land":"The First Existence","join":"Vaelthar, for the final battles","feel":"Everything you have seen comes back, and is taken apart.","maps":[
+["Greyhaven, unmade","Home again, just as it was, with no faces. This is what a world without choices looks like.","The Great Devourer, now only a part of something larger"],
+["The sky without stars","The lands fall one after another, and everyone you helped along the way holds the line.","The wave that eats the stars"],
+["Inside the First Existence","It is not evil. It wants its missing piece to come home and does not understand why you would not want to.","Your companions, as it would have them: perfect and empty"],
+["The beginning","Vaelthar sees that destroying the world was never the only answer. The last word is yours.","The First Existence. Then you choose."]]}
+]}

@@ -68,3 +68,8 @@ Not tried on a real phone.
 
 ## 0.12.0
 Toma has three looks: a plain travelling outfit, the bell knight's armour after the first reincarnation, and two swords with wings of fire after the second. His last form has greater skills: Black Ember Fangs (two ranged slashes of black fire, each at whoever has the lowest health) and Wheel of the Last Bell (a step back, one high leap of three turns wrapped in the black fire of both swords, and a blow on landing that strikes every enemy). A reincarnated fighter starts again at level 1; skills, stars and equipment stay, and what is found or joins goes by the highest level ever reached. Every weapon is redrawn. New Inventory page. Yorunagi's two skills are new. Forms that are not reached yet can be tried in a practice fight from the Reincarnation page. The camera only moves for big skills. Not yet tried on a real phone.
+
+## 0.13.0
+A new element, Omni, and four new fighters who join Gouen in it: Reiha, Captain of the Last Voyage; Bankoku, the glaive on his armoured horse; Amakaze, Who Shot Down Tomorrow; Hoshimi, Who Sews What Must Be. Omni counts as every element for bonuses and finds every weak point, and its fighters are stronger than the other LRs. Each has three looks and two skills with a choreography of its own in src/battle/legends.gd. New rule: Sewn Together shares a part of every hit between the enemies on the thread.
+In the phone copy pictures are saved at slightly stronger compression (sheets 0.81, others 0.86) so that the file stays under the size that can be sent in a chat.
+Not yet tried on a real phone.

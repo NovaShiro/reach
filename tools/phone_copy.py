@@ -32,7 +32,7 @@ def one(f):
     t = open(f + '.import').read()
     if (sized(f) or not f.endswith('_sheet.webp')) and f.split('/')[1] not in KEEP:
         t = re.sub(r'compress/mode=\d', 'compress/mode=1', t)
-        t = re.sub(r'compress/lossy_quality=\S+', 'compress/lossy_quality=' + ('0.84' if sized(f) else '0.9'), t)
+        t = re.sub(r'compress/lossy_quality=\S+', 'compress/lossy_quality=' + ('0.81' if sized(f) else '0.86'), t)
         if sized(f): t = re.sub(r'mipmaps/generate=\w+', 'mipmaps/generate=false', t) # already the size they are shown at
     if os.path.exists(o + '.import') and re.findall(r'^(?:compress|mipmaps).*', open(o + '.import').read(), re.M) == re.findall(r'^(?:compress|mipmaps).*', t, re.M): return
     open(o + '.import', 'w').write(t)

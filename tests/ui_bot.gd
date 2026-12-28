@@ -145,7 +145,7 @@ func menus2() -> void:
 	await press("Call ")
 	await press("Yes")
 	await w(0.4)
-	check("a god is called", Game.s.heroes.has("asahiko") and int(Game.s.gold) == 0)
+	check("a god is called", Game.s.heroes.has("amakaze") and int(Game.s.gold) == 0)
 	await skip_talk()
 	await press("Open Fighter")
 	await w(0.5)
