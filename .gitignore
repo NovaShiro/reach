@@ -3,3 +3,5 @@ build/
 keys/
 node_modules/
 tools/models/char.bundle.js
+tools/models/*.sculpt
+__pycache__/

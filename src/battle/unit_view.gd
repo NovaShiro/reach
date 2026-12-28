@@ -103,7 +103,7 @@ func _process(d: float) -> void:
 		if _ghost_t <= 0.0:
 			_ghost_t = 0.024
 			sprite.ghost(sprite.trail_color)
-	var p := position + Vector2(210 if u.look == "devourer" else 0, -tall - 34) # clear of its face
+	var p := position + Vector2({"devourer": 210, "prisoner": 128}.get(u.look, 0), -tall - 34) # clear of its face
 	hud.position = Vector2(p.x, maxf(p.y, 92.0))
 	hud.visible = dead or modulate.a > 0.05
 

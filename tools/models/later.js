@@ -45,7 +45,7 @@ guardian:dv('guardian',5.6,2.0,{h:'#2c3830',sheen:'#8ca880',bn:'#948468',g:'#c08
 seer:dv('seer',5.6,2.0,{h:'#1c1c34',sheen:'#8088d0',bn:'#908c98',g:'#7cc0ff',g2:'#e8d8ff',e:'#a8d8ff',rim:'#7c88e0'}),
 forgedragon:dv('forgedragon',6.2,2.1,{m:'#38343c',m2:'#1c1a20',t:'#8c6c40',g:'#ff7a2c',g2:'#ffc870',e:'#ffb040',bn:'#8c8070',rim:'#a06850'}),
 swallower:dv('swallower',6.0,1.75,{h:'#1c3440',sheen:'#6ca0a8',bn:'#94988c',g:'#6ce0d0',g2:'#c8fff0',e:'#ffb060',rim:'#5c98a8',m:'#4a3a2e',m2:'#2c2420',t:'#8c8468'}),
-prisoner:dv('prisoner',6.0,2.25,{h:'#14182c',sheen:'#6078c0',bn:'#8c94a8',g:'#5c90ff',g2:'#c8e0ff',e:'#c8e8ff',rim:'#6080d0',m:'#54606c',m2:'#262c38',t:'#8c8460'}),
+prisoner:{kind:'sculpt',sub:'prisoner',span:6.4,cy:2.42,top:4.5,col:{g:'#4f93ff',g2:'#dcefff',rim:'#5f7cc8'}},
 colossus:dv('colossus',5.8,2.15,{m:'#6c6860',m2:'#34323a',t:'#94824c',g:'#ff8c4c',g2:'#ffe0a0',e:'#ffa860',rim:'#9890a8',bn:'#9c9484'}),
 schism:dv('schism',6.2,2.3,{h:'#201c30',sheen:'#8880b8',bn:'#c0b8b0',g:'#d8d0ff',g2:'#ffffff',e:'#ffffff',rim:'#a098d0',m:'#7c7888',t:'#a89460'}),
 authority:dv('authority',6.0,2.3,{m:'#a89458',m2:'#5c4c34',t:'#c8ac60',bn:'#c8c0b4',g:'#fff0b0',g2:'#ffffff',e:'#ffe8a0',rim:'#c8c0d8',h:'#c0b8c0',sheen:'#ffffff'}),
