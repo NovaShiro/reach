@@ -60,7 +60,7 @@ def describe(a):
     x = '. '.join(out) + '.'
     if a.get('limit'): x += f" Once per battle." if a['limit'] == 1 else f" {a['limit']} times per battle."
     return re.sub(r'\bto self\b', 'to self', x)
-MOD = {'hp': 'health', 'spd': 'Speed', 'crit': 'critical chance', 'critdmg': 'critical damage', 'acc': 'accuracy', 'eva': 'evasion', 'res': 'resistance', 'heal': 'healing done', 'healed': 'healing received', 'deal': 'damage', 'taken': 'damage taken', 'ignore': 'defence ignored', 'energy_gain': 'Resonance gain', 'dot_taken': 'damage from Burn, Bleed and Poison', 'burn_taken': 'damage from Burn', 'energy': 'Resonance each turn', 'lifesteal': 'of damage dealt returned as health'}
+MOD = {'taken_phys': 'physical damage taken', 'hp': 'health', 'spd': 'Speed', 'crit': 'critical chance', 'critdmg': 'critical damage', 'acc': 'accuracy', 'eva': 'evasion', 'res': 'resistance', 'heal': 'healing done', 'healed': 'healing received', 'deal': 'damage', 'taken': 'damage taken', 'ignore': 'defence ignored', 'energy_gain': 'Resonance gain', 'dot_taken': 'damage from Burn, Bleed and Poison', 'burn_taken': 'damage from Burn', 'energy': 'Resonance each turn', 'lifesteal': 'of damage dealt returned as health'}
 NOUN = {'blind': 'Blind', 'stun': 'Stun', 'freeze': 'Freeze', 'silence': 'Silence', 'chaos': 'Bewilder'}
 def mods(m):
     m = dict(m); out = []
@@ -76,6 +76,7 @@ def passive(p):
         if w == 'always':
             if x['mods'].keys() == {'regen'}: out.append(f"Allies recover {round(x['mods']['regen']*100)}% health each turn"); continue
             sc = x['scope']; c = x.get('if', {}); t = mods(x['mods'])
+            if 'self_hp_above' in c: t += f" above {round(c['self_hp_above']*100)}% health"
             if 'self_hp_below' in c: t += f" below {round(c['self_hp_below']*100)}% health"
             if 'target_has' in c: t = t.replace('+15% of damage dealt returned as health', 'recovers 15% of damage dealt') + f" against enemies with {' or '.join(NOUN.get(s, ST[s]['name']) for s in c['target_has'])}"
             if 'self_has' in c: t += f" while they have {names(c['self_has'])}"
@@ -90,6 +91,7 @@ def passive(p):
             elif e['to'] == 'self': out.append(f"When hit, {x['chance']}% chance to gain {n} for {d}")
             else: out.append(f"When hit, {x['chance']}% chance of {n} on the attacker for {d}")
         elif w == 'on_inflict': out.append(('Gains' if e.get('to') == 'self' else f"Gives the {ROW[int(e['to'][3])]} row") + f" {e['amount']} Resonance when the team causes {names(x['on'])}")
+        elif w == 'turn': out.append(f"Recovers {e['pct']:g}% health each turn")
         elif w == 'rise': out.append(f"Once per battle, returns from defeat with {x['pct']}% health")
         elif w == 'immune': out.append('Immune to ' + ' and '.join(NOUN.get(s, ST[s]['name']) for s in x['to']))
         else: raise SystemExit('No words for ' + w)
@@ -97,6 +99,9 @@ def passive(p):
 if __name__ == '__main__':
     for h in H.values():
         for k in h['passives']: P[k]['desc'] = passive(P[k])
+    for h in E.values():
+        for k in h['passives']:
+            if P[k].get('desc', '') == '': P[k]['desc'] = passive(P[k])
     json.dump(P, open('passives.json', 'w'), ensure_ascii=False, indent=1)
     for h in H.values():
         for k in h['skills'] + list(h.get('awake', {}).values()): S[k]['desc'] = describe(S[k])

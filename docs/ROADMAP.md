@@ -3,7 +3,7 @@
 - [x] Stage 2 First playable: title, town, story, formation, battle, rewards, Chapter 1 (8 stages, 2 bosses)
 - [x] Automatic combat system: rows, initiative, targeting, effects, passives, bonds, AI, log, ranks
 - [ ] Stage 3 RPG systems: done: equipment and sets, enhancing, elite, dungeons, survival, training, Trial Tower, Arena, Hush Maze, festivals, shops, Gold and events, stars, Formation, spirit blades, companions, reincarnation. To do: outfits, titles, achievements
-- [ ] Stage 4 World: done: chapter 2. To do: chapters 3-7, new locations, enemies, bosses and fighters
+- [ ] Stage 4 World: done: all ten chapters, 400 stages, both endings. To do: changes after the first look
 - [ ] Stage 5 Polish: more animation, tutorials, difficulty tuning, performance on real phones
 - [ ] Stage 6 Delivery: store-ready AAB, store key, final checks
 
@@ -79,3 +79,6 @@ The game is now The Last Divinity (called Bellwarden before; the package id and 
 Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next beast per battle for the first four, 3% for beasts 5 to 8, 1% for the ninth.
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
+
+## 0.15.0
+Chapters 2 to 10: 360 new stages on 36 battlefields and 36 roads, 36 map bosses, 99 enemies in all, 71 fighters. Kael, Draeven, Elyndra, Azrael and Vaelthar join during the story. The last battle ends in a choice, and both endings can be seen. Twelve new big skills made for one person or boss each; 21 other bosses use the shared skill pieces. Reincarnated fighters win back levels they already had four times faster. Balance of all ten chapters is measured by simulation only, not by people playing. Never tried on a real phone.

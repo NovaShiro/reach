@@ -97,11 +97,20 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 	Sound.sfx("wind")
 	Legends.light(b.fx, "inhale", mouth, Vector2(620, 620), Color("ff9a50"), 0.95, {"power": 0.85})
 	Vfx.make(b.back, "fissure", v.home + Vector2(0, 6), c, 1.3, d, 1.8)
-	var old := Legends.put(b.back, "dragon", v.home + Vector2(-150 * d, -250), Vector2(0.5 * d, 0.5))
-	old.modulate = Color(1.3, 0.62, 0.34, 0.0)
+	var old := UnitSprite.new("forgedragon") # the shape his people had, made of nothing but fire
+	var fire := ShaderMaterial.new()
+	fire.shader = load("res://src/battle/shaders/wash.gdshader")
+	for k in [["sat", 0.0], ["val", 1.7], ["tint", Color("ff5a14")], ["amount", 0.92]]: fire.set_shader_parameter(k[0], k[1])
+	old.material = fire
+	old.flip = d > 0
+	old.position = v.home + Vector2(-96 * d, 14)
+	old.scale = Vector2.ONE * v._own * 1.0 * 220.0 / float(old.sheet.ppm)
+	old.modulate = Color(1, 1, 1, 0)
+	b.back.add_child(old)
+	old.play("idle", 10.0)
 	var t := old.create_tween()
-	t.tween_property(old, "modulate:a", 0.8, 0.5)
-	t.parallel().tween_property(old, "scale", Vector2(0.86 * d, 0.86), 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(old, "modulate:a", 0.62, 0.5)
+	t.parallel().tween_property(old, "scale", old.scale * 1.18, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	for i in 5: Legends.soon(b, i * 0.14, func(): Vfx.energy(b.back, v.home + Vector2(-60 * d + randf_range(-70, 70), 8), Vector2(200, 380 + i * 40), c, 0.8, 1.2, 0.8))
 	for x: UnitView in foes: # the wind pulls at them
 		x._stop()
@@ -113,11 +122,12 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 	Sound.sfx("fire")
 	b.shake(14)
 	v.sprite.play("cast", 20.0, false, 6)
-	var stop := Vector2(f.x + (wide * 0.5 + 330) * d, f.y - 60)
+	old.play("attack", 20.0, false, 2)
+	var stop := Vector2(f.x + (wide * 0.5 + 760) * d, f.y - 30)
 	var pour := 0.95
 	for i in 2:
-		var q := Legends.light(b.back if i == 0 else b.fx, "stream", f, Vector2(10, 10), c if i == 0 else Color("ffa040"), pour, {"solid": 0.95 if i == 0 else 0.42, "spread": 0.9, "white": 0.35})
-		Legends.aim(q, mouth, stop, 560 if i == 0 else 320)
+		var q := Legends.light(b.back if i == 0 else b.fx, "stream", f, Vector2(10, 10), c if i == 0 else Color("ffa040"), pour, {"solid": 0.9 if i == 0 else 0.4, "spread": 0.12, "white": 0.35})
+		Legends.aim(q, mouth, stop, 620 if i == 0 else 360)
 	t = old.create_tween()
 	t.tween_property(old, "position", old.position + Vector2(120 * d, 30), 0.16).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.5)
@@ -341,9 +351,12 @@ static func seven(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float)
 		if b.skipping: return
 		var x: UnitView = foes[(i * 3) % foes.size()]
 		var p := x.home + Vector2(randf_range(-80, 80), randf_range(-14, 22))
-		var s := Legends.put(b.fx if p.y > x.home.y else b.back, ["lance", "blade", "scythe", "axe", "hammer", "lance", "blade"][i], p + Vector2(-190 * d, -760), Vector2.ONE * 0.4)
+		var s := Legends.put(b.fx if p.y > x.home.y else b.back, ["lance", "blade", "scythe", "axe", "hammer", "lance", "blade"][i], p + Vector2(-190 * d, -760), Vector2.ONE * (0.27 if i in [3, 4] else 0.4))
 		s.rotation = 0.2 * d
-		s.modulate = SEVEN[i] * 1.35
+		var steel := ShaderMaterial.new() # dark steel with only a breath of each god's colour
+		steel.shader = load("res://src/battle/shaders/wash.gdshader")
+		for k in [["sat", 0.0], ["val", 0.8], ["tint", SEVEN[i]], ["amount", 0.45]]: steel.set_shader_parameter(k[0], k[1])
+		s.material = steel
 		var t := s.create_tween()
 		t.tween_property(s, "position", p + Vector2(0, -130), 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		Legends.soon(b, 0.15, func():
@@ -452,8 +465,8 @@ static func star_tide(b: Control, v: UnitView, foes: Array, f: Vector2, wide: fl
 		var t := q.create_tween()
 		t.tween_method(func(u: float):
 			m.set_shader_parameter("t", u * way)
-			m.set_shader_parameter("high", smoothstep(0.0, 0.5, u))
-			m.set_shader_parameter("curl", smoothstep(0.45, 1.0, u))
+			m.set_shader_parameter("high", smoothstep(-0.1, 0.55, u))
+			m.set_shader_parameter("curl", smoothstep(0.0, 0.7, u) * 1.5)
 			q.position = Vector2(lerpf(a, f.x + 120 * d, u * u) - q.size.x / 2, f.y + 46 - q.size.y), 0.0, 1.0, way)
 		t.tween_property(q, "modulate:a", 0.0, 0.4)
 		t.tween_callback(q.queue_free)
@@ -465,7 +478,7 @@ static func star_tide(b: Control, v: UnitView, foes: Array, f: Vector2, wide: fl
 	await b.wait(way)
 	if b.skipping: return
 	Sound.sfx("heavy")
-	Sound.sfx("wave")
+	Sound.sfx("ice")
 	for x: UnitView in foes:
 		Legends.splash(b, x.home + Vector2(0, 14), 0.4, 0.5)
 		b.fx.burst("spark", x.chest(), Color("dfe4ff"), 18, 700, 0.9, 0.7, 700, true, 50)
@@ -484,8 +497,8 @@ static func pages(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float)
 	for i in 64:
 		var x: UnitView = foes[i % foes.size()]
 		Legends.soon(b, i * 0.012, func():
-			var p := Legends.put(b.fx if i % 2 else b.back, "slip", v.home + Vector2(120 * d, -v.tall * 0.55), Vector2.ONE * randf_range(0.12, 0.2))
-			p.modulate = Color(0.86, 0.8, 0.7)
+			var p := Legends.put(b.fx if i % 2 else b.back, "page", v.home + Vector2(120 * d, -v.tall * 0.55), Vector2(randf_range(0.6, 1.0), 1.0) * randf_range(0.17, 0.28))
+			p.modulate = Color(0.82, 0.78, 0.76)
 			var a0 := randf() * TAU
 			var h := randf_range(0.05, 1.1) * x.tall
 			var from := p.position

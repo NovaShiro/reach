@@ -969,7 +969,7 @@ func fest() -> void:
 
 func road() -> void:
 	await _contest()
-	await Nav.go("ui/map")
+	await Nav.go("ui/map", {"id": "1-36"})
 	await w(0.4)
 	await shot("d0_map")
 	await press("Show Elite")
@@ -1189,8 +1189,8 @@ func skips() -> void:
 	await w(0.4)
 	Game.new_game(0)
 	grow(13)
-	for x in Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else ["bankoku_u"] if OS.get_environment("STAGE") == "k" else ["amakaze_u"] if OS.get_environment("STAGE") == "m" else ["hoshimi_u"] if OS.get_environment("STAGE") == "h" else Legends.ALL.slice(9, 11):
-		var id: String = x.trim_suffix("_ux").trim_suffix("_u")
+	for x in Array(OS.get_environment("SKILLS").split(",")) if OS.get_environment("SKILLS") != "" else Legends.ALL.slice(0, 4) if OS.get_environment("STAGE") == "a" else Legends.ALL.slice(4, 7) if OS.get_environment("STAGE") == "b" else Legends.ALL.slice(7, 9) if OS.get_environment("STAGE") == "c" else ["toma_ux"] if OS.get_environment("STAGE") == "e" else ["reiha_u"] if OS.get_environment("STAGE") == "r" else ["bankoku_u"] if OS.get_environment("STAGE") == "k" else ["amakaze_u"] if OS.get_environment("STAGE") == "m" else ["hoshimi_u"] if OS.get_environment("STAGE") == "h" else Legends.ALL.slice(9, 11):
+		var id: String = x.trim_suffix("_ux").trim_suffix("_u").trim_suffix("_big")
 		var run := Game.story_run("1-7")
 		var side := 0 if id == "toma" else 1 # his last form is the player's own
 		if side == 0: Game.s.heroes.toma.reborn = 2
@@ -1210,7 +1210,12 @@ func skips() -> void:
 			var t := 0.0
 			while not b.get_meta("done") and t < 6.0: await w(0.1); t += 0.1
 			await w(2.0 if late else 0.15)
-			var dim: bool = b.views.any(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05 or not v.sprite.visible or absf(v.sprite.rotation) > 0.05)) or b.ground.get_children().any(func(q): return not q is UnitView and not q.is_queued_for_deletion())
+			var dirty := func() -> bool: return b.views.any(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05 or not v.sprite.visible or absf(v.sprite.rotation) > 0.05)) or b.ground.get_children().any(func(q): return not q is UnitView and not q.is_queued_for_deletion())
+			var dim: bool = dirty.call()
+			if dim or b.back.get_child_count() > 0: # the move may have ended by itself in the same moment as the tap: then its dust settles as always, within two seconds
+				print("BOT settling %s %.1f %d " % [id, part, b.back.get_child_count()], b.views.filter(func(v): return not v.dead and (v.modulate.a < 0.99 or v.sprite.frozen > 0.05 or not v.sprite.visible or absf(v.sprite.rotation) > 0.05)).map(func(v): return [v.u.id, v.modulate.a, v.sprite.frozen, v.sprite.visible, v.sprite.rotation]), b.ground.get_children().filter(func(q): return not q is UnitView))
+				await w(2.0)
+				dim = dirty.call()
 			var left: int = b.back.get_child_count()
 			check("%s skipped at %.1f: ends, everyone visible, field clear (%d)" % [id, part, left], b.get_meta("done") and not dim and left == 0 and (Nav._mood.get_shader_parameter("mute") == null or Nav._mood.get_shader_parameter("mute") < 0.01))
 	print("BOT DONE")
@@ -1587,4 +1592,91 @@ func omni() -> void:
 	await w(0.5)
 	await shot("o2_team")
 	print("BOT DONE")
+	get_tree().quit()
+
+## Every sort of battle of one chapter as it stands at the start: STAGE is the chapter.
+func gallery() -> void:
+	wipe()
+	await get_tree().process_frame
+	Game.new_game(0)
+	grow(60)
+	for id in ["5", "10", "15", "20", "26", "30", "36", "40"]:
+		RenderingServer.render_loop_enabled = false
+		var run := Game.story_run("%s-%s" % [OS.get_environment("STAGE"), id])
+		run.erase("pre")
+		await Nav.go("battle/battle", {"run": run, "seed": 5, "demo": true})
+		while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
+		await w(1.2)
+		RenderingServer.render_loop_enabled = true
+		for i in 4: await RenderingServer.frame_post_draw
+		await shot("g%s_%s" % [OS.get_environment("STAGE").lpad(2, "0"), id])
+	get_tree().quit()
+## The maps and some talking scenes of chapters 2 to 10, and the choice at the very end. STAGE: maps, talk or end.
+func pages_new() -> void:
+	wipe()
+	await get_tree().process_frame
+	Game.new_game(0)
+	grow(60)
+	for st in Db.stages: Game.s.cleared[st.id] = 3
+	match OS.get_environment("STAGE"):
+		"maps":
+			for c in range(2, 11):
+				await Nav.go("ui/map", {"ch": c, "id": "%d-%d" % [c, 10 * (c % 4) + 6]})
+				await w(0.7)
+				await shot("map%02d" % c)
+		"talk":
+			var seen := {}
+			for st in Db.stages:
+				if int(st.chapter) < 2: continue
+				for k in ["pre", "post"]:
+					for line in st.get(k, []):
+						if line.size() < 2 or seen.has(line[0]): continue
+						seen[line[0]] = 1
+						var d := Dialogue.new([line])
+						Nav.open(d)
+						await w(0.35)
+						await shot("say_%s" % str(line[0]).validate_filename())
+						Nav.close(d)
+		"more":
+			for id in ["kael", "draeven", "elyndra", "azrael", "vaelthar"]:
+				if not Game.s.heroes.has(id): Game.add_hero(id)
+				await Nav.go("ui/fighter", {"id": id})
+				await w(0.6)
+				await shot("m_%s" % id)
+			await Nav.go("ui/rebirth", {"id": "azrael"})
+			await w(0.6)
+			await shot("m_z_rebirth")
+			for a in ["ui/world", "ui/quests", "ui/recruit", "ui/town"]:
+				await Nav.go(a)
+				await w(0.7)
+				await shot("m_z_%s" % a.get_file())
+		var e:
+			for st in Db.stages: Game.s.cleared.erase("10-40")
+			var run := Game.story_run("10-40")
+			run.fights[0].boost = 0.02 # only the ending is looked at
+			await Nav.go("battle/battle", {"run": run, "seed": 5})
+			await w(1.0)
+			for i in 60: # through the talk before
+				if Nav.overlays.is_empty(): break
+				if Nav.overlays.back() is Dialogue: Nav.close(Nav.overlays.back())
+				await w(0.2)
+			await press("Skip")
+			for i in 400:
+				await w(0.1)
+				if not Nav.overlays.is_empty():
+					if Nav.overlays.back() is Choice: break
+					if Nav.overlays.back() is Dialogue: Nav.close(Nav.overlays.back())
+			await w(2.2)
+			await shot("end_%s_choice" % e)
+			await press("choice stay" if e == "end" else "choice return")
+			await w(1.0)
+			await shot("end_%s_a" % e)
+			for i in 40:
+				await w(0.3)
+				if Nav.overlays.is_empty() or not Nav.overlays.back() is Dialogue: break
+				(Nav.overlays.back() as Dialogue)._next()
+				if i == 4: await shot("end_%s_b" % e)
+			await w(2.5)
+			await shot("end_%s_c" % e)
+			print("BOT endings %s cleared %s" % [Game.s.get("endings", []), Game.s.cleared.has("10-40")])
 	get_tree().quit()

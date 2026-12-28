@@ -2311,7 +2311,7 @@
  },
  "ancient": {
   "name": "Older Than Fear",
-  "desc": "",
+  "desc": "Immune to Stun and Freeze. +5 resistance.",
   "parts": [
    {
     "when": "immune",
@@ -2331,7 +2331,7 @@
  },
  "faceless": {
   "name": "Nobody at All",
-  "desc": "",
+  "desc": "+10 evasion above 50% health.",
   "parts": [
    {
     "when": "always",
@@ -2347,7 +2347,7 @@
  },
  "fogborn": {
   "name": "Made of Fog",
-  "desc": "",
+  "desc": "-12% physical damage taken.",
   "parts": [
    {
     "when": "always",
@@ -2360,7 +2360,7 @@
  },
  "clockwork": {
   "name": "Never Switched Off",
-  "desc": "",
+  "desc": "Immune to Bleed and Poison. +10% physical defence.",
   "parts": [
    {
     "when": "immune",
@@ -2380,7 +2380,7 @@
  },
  "grown": {
   "name": "Bark and Root",
-  "desc": "",
+  "desc": "-15% damage taken above 50% health.",
   "parts": [
    {
     "when": "always",
@@ -2396,7 +2396,7 @@
  },
  "war_drill": {
   "name": "Marching Order",
-  "desc": "",
+  "desc": "+8% physical attack.",
   "parts": [
    {
     "when": "always",
@@ -2409,7 +2409,7 @@
  },
  "still_burning": {
   "name": "Still Burning",
-  "desc": "",
+  "desc": "Immune to Burn. When hit, 25% chance of Burn on the attacker for 2 turns.",
   "parts": [
    {
     "when": "immune",
@@ -2434,7 +2434,7 @@
  },
  "unwritten": {
   "name": "Never Written Down",
-  "desc": "",
+  "desc": "Immune to Marked and Blind. +6 evasion.",
   "parts": [
    {
     "when": "immune",
@@ -2454,7 +2454,7 @@
  },
  "light_of_order": {
   "name": "Borrowed Order",
-  "desc": "",
+  "desc": "+8% defence. Immune to Silence.",
   "parts": [
    {
     "when": "always",
@@ -2474,7 +2474,7 @@
  },
  "bottomless": {
   "name": "Bottomless",
-  "desc": "",
+  "desc": "Recovers 1.5% health each turn. Immune to Stun and Freeze.",
   "parts": [
    {
     "when": "turn",
@@ -2635,7 +2635,7 @@
  },
  "azrael_p": {
   "name": "What Is Left of Destruction",
-  "desc": "+22% physical attack, +15% defence ignored. Enemies: -15% healing received. Immune to Withered and Stun. +12 critical chance.",
+  "desc": "+22% physical attack, +15% defence ignored. Enemies: -15% healing received. Immune to Withered and Stun. +12 critical chance above 50% health.",
   "parts": [
    {
     "when": "always",

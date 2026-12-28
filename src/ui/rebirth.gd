@@ -113,7 +113,7 @@ func _ask() -> void:
 		Nav.toast(why, true)
 		return
 	var n := Game.reborn(id)
-	UI.confirm("Reincarnate %s?" % Db.unit_name(id).get_slice(" ", 0), "Costs %s coins. A new life starts again at level 1, so they are much weaker until they have grown again. Skills, stars and equipment stay." % UI.commas(int(Game.REBIRTH[n].coins)), "Reincarnate", _ceremony)
+	UI.confirm("Reincarnate %s?" % Db.unit_name(id).get_slice(" ", 0), "Costs %s coins. A new life starts again at level 1, so they are much weaker until they have grown again. Levels they have already reached once come back four times faster. Skills, stars and equipment stay." % UI.commas(int(Game.REBIRTH[n].coins)), "Reincarnate", _ceremony)
 
 ## The old form is taken up in light, lightning strikes, and the new one stands there.
 func _ceremony() -> void:

@@ -315,6 +315,7 @@ func talk(key: String) -> void:
 	var d := Dialogue.new(st[key])
 	d.set_meta("closed", func(): talked.emit())
 	ui.visible = false # its Skip button must not sit under the story's
+	if is_instance_valid(_tipped): _tipped.queue_free()
 	Nav.open(d)
 	await talked
 	ui.visible = not over
@@ -1186,6 +1187,7 @@ func _banner(a: String) -> void:
 	t.tween_property(r, "modulate:a", 0.0, 0.25)
 	t.tween_callback(r.queue_free)
 
+var _tipped: Control
 func _tip(text: String) -> void:
 	var p := UI.panel("dark", 16)
 	p.mouse_filter = MOUSE_FILTER_IGNORE
@@ -1193,6 +1195,7 @@ func _tip(text: String) -> void:
 	l.custom_minimum_size.x = 400
 	p.add_child(l)
 	add_child(p)
+	_tipped = p
 	p.position = Vector2(Nav.pad.x + 14, 84)
 	var t := p.create_tween()
 	t.tween_interval(9.0)

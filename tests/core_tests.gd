@@ -697,7 +697,7 @@ func _marks() -> void:
 	Game.s.gold = 0
 	ok(Game.buy_item(Db.events.shop.gold[0], "gold").has("error"), "no gold, no sale")
 	ok(not items.any(func(i): return i.has("god") or i.has("shards")), "Bellmarks never buy fighters")
-	ok(Game.for_sale().size() + 7 == Db.heroes.size() and Db.heroes.size() == 66, "everyone else is for sale, %d" % Game.for_sale().size())
+	ok(Game.for_sale().size() + 12 == Db.heroes.size() and Db.heroes.size() == 71, "everyone else is for sale, %d" % Game.for_sale().size())
 	for i in 40:
 		var w: Dictionary = Game.fight(Game.survival_run(), i)
 		ok(w.foes.size() >= 2 and w.foes.size() <= 5, "survival fight %d" % i)
