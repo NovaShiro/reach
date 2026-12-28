@@ -330,6 +330,7 @@ func _choose() -> void:
 	q.answer = func(o: Dictionary):
 		picked.merge(o)
 		talked.emit()
+	if is_instance_valid(_tipped): _tipped.queue_free()
 	Nav.open(q)
 	await talked
 	var d := Dialogue.new(picked.scene)
