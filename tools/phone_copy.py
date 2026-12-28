@@ -7,13 +7,16 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 K, OUT = 0.66, 'build/phone/'
 KF = 0.75 # the walkers in town are never drawn larger than 0.62 of full size; cells are multiples of 4, so the grid stays whole
-SEA = tuple(k + '_sheet' for k in ('eel', 'shell', 'lure', 'choir', 'hushling', 'emberling', 'chanter', 'cairn', 'gong')) # creatures, drawn as large as the fighters
+SEA = tuple(k + '_sheet' for k in ('eel', 'shell', 'lure', 'choir', 'hushling', 'emberling', 'chanter', 'cairn', 'gong', 'gnawer', 'moth', 'belfry', 'devourer')) # creatures, drawn as large as the fighters
+BIG = {'belfry_sheet': 0.8, 'devourer_sheet': 0.8} # these fill half the screen
+SKIP = ('assets/bg/flats.webp', 'assets/places/map2.webp') # not shown until their chapter is written
 KEEP = ('icons', 'ui', 'menu', 'fx') # small crisp things stay exactly as they are
 S = json.load(open('data/sheets.json'))
 def sized(f):
     m = re.match(r'assets/units/(.+_sheet)\d*\.webp$', f)
     return bool(m) and ('tip' in S.get(m[1], {}) or m[1] in SEA)
-def scale(f): return K if sized(f) else KF if f.endswith('_field.webp') else 1
+def small(k): return BIG.get(k, K)
+def scale(f): return small(re.match(r'assets/units/(.+_sheet)', f)[1]) if sized(f) else KF if f.endswith('_field.webp') else 1
 def newer(a, b): return not os.path.exists(b) or os.path.getmtime(a) > os.path.getmtime(b)
 def stale(f, o): # done again when the picture is newer, or was made at another size
     if newer(f, o): return True
@@ -50,6 +53,7 @@ if __name__ == '__main__':
         os.makedirs(os.path.dirname(OUT + f) or OUT, exist_ok=True)
         if newer(f, OUT + f): shutil.copy2(f, OUT + f)
     F = glob.glob('assets/**/*.webp', recursive=True)
+    F = [f for f in F if f not in SKIP]
     for f in glob.glob(OUT + 'assets/**/*.webp', recursive=True):
         if f[len(OUT):] not in F: os.remove(f); os.path.exists(f + '.import') and os.remove(f + '.import')
     with Pool(4) as p: p.map(one, F, 4)
@@ -59,6 +63,6 @@ if __name__ == '__main__':
             v['w'], v['h'] = round(v['w']), round(v['h'])
         if not (k.endswith('_sheet') and ('tip' in v or k in SEA)): continue
         if k in SEA: v['ppm0'] = v['ppm'] # what the game's sizes for creatures were made for
-        for a in ('py', 'ppm'): v[a] *= K
-        for a in [a for a in ('fr', 'tip') if a in v]: v[a] = [[round(x * K, 3) for x in q] for q in v[a]]
+        for a in ('py', 'ppm'): v[a] *= small(k)
+        for a in [a for a in ('fr', 'tip') if a in v]: v[a] = [[round(x * small(k), 3) for x in q] for q in v[a]]
     json.dump(S, open(OUT + 'data/sheets.json', 'w'))
