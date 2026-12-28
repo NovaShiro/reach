@@ -410,7 +410,7 @@
    "bankoku",
    "gouen"
   ],
-  "desc": "",
+  "desc": "Bankoku gains 12% physical attack. Gouen gains 12% physical attack.",
   "each": {
    "bankoku": {
     "patk": 0.12
@@ -427,7 +427,7 @@
    "bankoku",
    "daigo"
   ],
-  "desc": "",
+  "desc": "Bankoku gains 12% physical attack. Daigo takes 10% less damage.",
   "each": {
    "bankoku": {
     "patk": 0.12
@@ -444,7 +444,7 @@
    "amakaze",
    "bankoku"
   ],
-  "desc": "",
+  "desc": "Amakaze gains 12% physical attack. Bankoku takes 10% less damage.",
   "each": {
    "amakaze": {
     "patk": 0.12
@@ -461,7 +461,7 @@
    "amakaze",
    "homurei"
   ],
-  "desc": "",
+  "desc": "Amakaze gains 12% physical attack. Homurei gains 12% spiritual attack.",
   "each": {
    "amakaze": {
     "patk": 0.12
@@ -478,7 +478,7 @@
    "hoshimi",
    "kanenari"
   ],
-  "desc": "",
+  "desc": "Hoshimi gains 12% spiritual attack. Kanenari takes 10% less damage.",
   "each": {
    "hoshimi": {
     "satk": 0.12
@@ -495,7 +495,7 @@
    "hoshimi",
    "shijima"
   ],
-  "desc": "",
+  "desc": "Both gain 12% spiritual attack.",
   "each": {
    "hoshimi": {
     "satk": 0.12
