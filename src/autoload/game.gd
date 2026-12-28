@@ -18,7 +18,7 @@ var s: Dictionary = {}
 
 func new_game(slot_id: int) -> void:
 	slot = slot_id
-	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "gods_gift": false, "marks": 0, "tower": 0, "week": 0, "week_waves": 0, "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
+	s = {"created": Time.get_unix_time_from_system(), "played": 0.0, "coins": 300, "heroes": {}, "team": [], "cleared": {}, "seen": {}, "wins": 0, "bag": [], "next_uid": 1, "elite": {}, "dungeon": {}, "best_wave": 0, "gods_gift": false, "marks": 0, "tower": 0, "week": 0, "week_waves": 0, "story": 2, "open": [], "settings": s.get("settings", DEFAULT_SETTINGS).duplicate()}
 	Events.ensure()
 	s.gold = START_GOLD
 	add_hero("toma")
@@ -33,10 +33,21 @@ func load_game(slot_id: int) -> bool:
 	for k in DEFAULT_SETTINGS: if not s.settings.has(k): s.settings[k] = DEFAULT_SETTINGS[k]
 	Events.ensure()
 	if not s.has("gods_gift"): _gift()
+	if int(s.get("story", 1)) < 2: _new_story()
+	Spirits.from_exp()
 	_one_vanguard()
 	_hero_in()
 	Sound.apply()
 	return true
+
+## Saves from before 0.14.0 begin the new story at its first stage. Fighters, levels, items, Gold and every feature that was open stay.
+const WAS_OPEN := {"1-3": "1-6", "1-5": "1-8", "1-4": "1-10", "1-6": "1-14"}
+func _new_story() -> void:
+	s.story = 2
+	s.open = WAS_OPEN.keys().filter(func(k): return s.cleared.has(k)).map(func(k): return WAS_OPEN[k])
+	for k in ["cleared", "elite", "seen", "side"]: s[k] = {}
+	for q in s.quests.keys(): if not q.begins_with("t_"): s.quests.erase(q)
+	save()
 
 ## Saves from before 0.4.0 receive the first ten gods once, so they can be tried straight away. New games earn them.
 func _gift() -> void:
@@ -602,7 +613,7 @@ func guest(f: Dictionary) -> Array:
 func combat(f: Dictionary, carry := {}, sd := 0) -> CombatManager:
 	return CombatManager.new().setup({"team": battle_team(f.get("trial", [])) + guest(f), "foes": foes(f), "seed": sd, "carry": carry, "objective": f.get("objective", {"type": "defeat_all"}), "twist": f.get("twist", {}), "blade": Spirits.blade_in_battle(), "pets": Spirits.pets_in_battle()}, Db.combat)
 
-func mode_unlocked(need: String) -> bool: return s.cleared.has(need)
+func mode_unlocked(need: String) -> bool: return s.cleared.has(need) or s.get("open", []).has(need)
 
 # ---- rewards ----
 const GRADE_BONUS := {"S": 1.2, "A": 1.1, "B": 1.0, "C": 0.9, "": 0.0}
@@ -646,6 +657,7 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 	r.items = []
 	r.marks = 0
 	s.coins = int(s.coins) + r.coins
+	var story_gold := 0
 	for id in s.heroes:
 		var before: int = int(s.heroes[id].lv)
 		if r.exp > 0: gain_exp(id, r.exp if in_team(id) else int(r.exp * 0.6))
@@ -656,6 +668,9 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 		"story":
 			s.cleared[run.id] = maxi(int(s.cleared.get(run.id, 0)), res.stars)
 			var st := Db.stage(run.id)
+			if r.first and st.has("gold"):
+				Events.give("gold", int(st.gold))
+				story_gold = int(st.gold)
 			if r.first and st.has("join") and add_hero(st.join): r.join = st.join
 		"elite": s.elite[run.id] = maxi(int(s.elite.get(run.id, 0)), res.stars)
 		"dungeon": s.dungeon[run.id] = maxi(int(s.dungeon.get(run.id, 0)), res.stars)
@@ -675,7 +690,8 @@ func finish(run: Dictionary, res: Dictionary, waves := 0) -> Dictionary:
 	s.marks = int(s.marks) + r.marks
 	Events.after(run, res, r)
 	Contests.after(run, res.get("outcome", "win") == "win", r)
-	Spirits.after(run, r, waves)
+	if story_gold > 0: r.gold = int(r.get("gold", 0)) + story_gold
+	Spirits.after(run, r)
 	Quests.after(run, res.get("outcome", "win") == "win", waves, r.first)
 	if run.mode != "training": s.wins = int(s.wins) + 1
 	save()

@@ -1,5 +1,5 @@
 extends Control
-## Kanedera plaza: tap to walk, tap people to talk, cross the bridge to go adventuring.
+## Greyhaven, rebuilt: tap to walk, tap people to talk, cross the bridge to go adventuring.
 const NPC := {"suzune": Vector2(1090, 400), "daigo": Vector2(720, 640), "shiori": Vector2(1560, 430), "akane": Vector2(1940, 850), "rin": Vector2(330, 800)}
 const BRIDGE := Vector2(1840, 400)
 const SOLID := [[Vector2(930, 335), 210.0], [Vector2(230, 700), 60.0], [Vector2(2130, 800), 60.0], [Vector2(1290, 1010), 40.0], [Vector2(730, 860), 40.0], [Vector2(1720, 640), 40.0]]
@@ -266,7 +266,7 @@ func _talk(id: String) -> void:
 	var out := [[id, l[randi() % l.size()]]]
 	var st := Game.next_stage()
 	if id == "suzune":
-		out.append([id, "The road is open to %s. I will ring for you when you leave." % st.name if not st.is_empty() else "All the names are home, for now. Thank you, Toma."])
+		out.append([id, "The road is open to %s. I have written your name at the top of the page, so come back." % st.name if not st.is_empty() else "Every name in the ledger is home tonight. Thank you, Toma."])
 	Nav.open(Dialogue.new(out))
 
 func on_back() -> void:

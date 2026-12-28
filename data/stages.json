@@ -2,12 +2,198 @@
  "chapters": [
   {
    "id": 1,
-   "name": "The Bell That Forgot",
+   "name": "The Awakening",
+   "roads": [
+    {
+     "map": "places/road_1_1",
+     "name": "Greyhaven at Dusk",
+     "spots": [
+      [
+       130,
+       610
+      ],
+      [
+       290,
+       540
+      ],
+      [
+       470,
+       580
+      ],
+      [
+       640,
+       510
+      ],
+      [
+       820,
+       560
+      ],
+      [
+       1010,
+       500
+      ],
+      [
+       1120,
+       390
+      ],
+      [
+       930,
+       340
+      ],
+      [
+       740,
+       380
+      ],
+      [
+       560,
+       310
+      ]
+     ]
+    },
+    {
+     "map": "places/road_1_2",
+     "name": "Greyhaven Burning",
+     "spots": [
+      [
+       560,
+       330
+      ],
+      [
+       400,
+       410
+      ],
+      [
+       220,
+       370
+      ],
+      [
+       140,
+       500
+      ],
+      [
+       310,
+       580
+      ],
+      [
+       500,
+       520
+      ],
+      [
+       680,
+       590
+      ],
+      [
+       860,
+       500
+      ],
+      [
+       1010,
+       580
+      ],
+      [
+       1120,
+       440
+      ]
+     ]
+    },
+    {
+     "map": "places/road_1_3",
+     "name": "The High Pass",
+     "spots": [
+      [
+       140,
+       640
+      ],
+      [
+       330,
+       600
+      ],
+      [
+       520,
+       640
+      ],
+      [
+       700,
+       580
+      ],
+      [
+       540,
+       490
+      ],
+      [
+       350,
+       450
+      ],
+      [
+       520,
+       370
+      ],
+      [
+       720,
+       420
+      ],
+      [
+       910,
+       360
+      ],
+      [
+       1090,
+       270
+      ]
+     ]
+    },
+    {
+     "map": "places/road_1_4",
+     "name": "The Star Shrine",
+     "spots": [
+      [
+       130,
+       560
+      ],
+      [
+       300,
+       630
+      ],
+      [
+       490,
+       590
+      ],
+      [
+       620,
+       480
+      ],
+      [
+       450,
+       410
+      ],
+      [
+       600,
+       320
+      ],
+      [
+       800,
+       380
+      ],
+      [
+       960,
+       480
+      ],
+      [
+       1120,
+       560
+      ],
+      [
+       1000,
+       300
+      ]
+     ]
+    }
+   ],
    "stages": [
     {
      "id": "1-1",
-     "name": "Fallen Leaves",
-     "bg": "courtyard",
+     "name": "Missing Lambs",
+     "bg": "greyhaven",
      "lv": 1,
      "music": "battle",
      "foes": [
@@ -22,31 +208,31 @@
        2
       ]
      ],
+     "par": 9,
      "pre": [
       [
        "suzune",
-       "Toma. The ledger is blank where the baker's name should be."
+       "That is nine lambs since the new moon, Toma. I write them down each morning, and each morning there are fewer to write."
       ],
       [
        "toma",
-       "Blank? He sold me a bun this morning."
+       "Wolves?"
       ],
       [
        "suzune",
-       "Then why can't either of us remember what he's called?"
+       "Wolves leave something behind."
       ],
       [
        "toma",
-       "...Something's in the courtyard. Stay close."
+       "There's something in the pasture right now. Stay close to me."
       ]
      ],
-     "tip": "Battles play by themselves. Your choices before the fight decide them: who goes, where they stand, and how strong they are.",
-     "par": 8
+     "tip": "Battles play by themselves. Your choices before the fight decide them: who goes, where they stand, and how strong they are."
     },
     {
      "id": "1-2",
-     "name": "The Ninth Day",
-     "bg": "courtyard",
+     "name": "The Broken Fence",
+     "bg": "greyhaven",
      "lv": 2,
      "music": "battle",
      "foes": [
@@ -59,137 +245,125 @@
        "hushling",
        0,
        2
-      ],
-      [
-       "emberling",
-       1,
-       1
       ]
      ],
+     "par": 9,
+     "join": "daigo",
      "pre": [
       [
        "daigo",
-       "Halt. Nobody passes this doorway."
+       "Stop there. Nobody goes past this fence after dark."
       ],
       [
        "toma",
-       "There's no door, big man. There's barely a wall."
+       "Daigo, it's me. And there isn't any fence."
       ],
       [
        "daigo",
-       "I noticed. On the fourth day."
+       "There was one at noon. I am standing where it stood."
       ]
      ],
      "post": [
       [
        "daigo",
-       "Good arms. I'm Daigo. I'll be your door now."
+       "It bit through oak. I have guarded this village for twenty years and I do not know what that was."
+      ],
+      [
+       "daigo",
+       "I am coming with you. Somebody has to be the fence."
       ]
      ],
-     "join": "daigo",
-     "tip": "Normal attacks can only reach the front-most row. Daigo belongs in the Vanguard, where he protects everyone behind him.",
-     "par": 8
+     "tip": "Normal attacks only reach the front-most row. Daigo belongs in the Vanguard, where he protects everyone behind him."
     },
     {
      "id": "1-3",
-     "name": "Blades Without Names",
-     "bg": "courtyard",
+     "name": "Lights in the Barley",
+     "bg": "greyhaven",
+     "lv": 3,
+     "music": "battle",
+     "foes": [
+      [
+       "moth",
+       1,
+       0
+      ],
+      [
+       "moth",
+       1,
+       2
+      ],
+      [
+       "hushling",
+       0,
+       1
+      ]
+     ],
+     "par": 9,
+     "tip": "Lightmoths blind whoever they touch, and a blinded fighter misses often. Fell them early."
+    },
+    {
+     "id": "1-4",
+     "name": "The Reading Room",
+     "bg": "greyhaven",
      "lv": 4,
      "music": "battle",
      "foes": [
       [
-       "blade",
+       "gnawer",
        0,
-       0
-      ],
-      [
-       "blade",
-       1,
-       2
-      ],
-      [
-       "chanter",
-       2,
        1
-      ]
-     ],
-     "pre": [
-      [
-       "suzune",
-       "Those are temple guards. I know their faces."
       ],
       [
-       "daigo",
-       "Do they know yours?"
-      ],
-      [
-       "suzune",
-       "No. The Hush wore the masks onto them. Break the masks, please, not the people."
-      ]
-     ],
-     "tip": "Ashen Blades leap past your Vanguard to strike the Support row. A Chanter in the back keeps healing them, so end it quickly.",
-     "par": 8
-    },
-    {
-     "id": "1-4",
-     "name": "The Walking Cairn",
-     "bg": "forest",
-     "lv": 6,
-     "music": "battle",
-     "elite": true,
-     "foes": [
-      [
-       "cairn",
-       0,
-       1,
-       "elite"
-      ],
-      [
-       "emberling",
-       1,
+       "moth",
+       2,
        0
       ],
       [
-       "chanter",
-       2,
+       "hushling",
+       0,
        2
       ]
      ],
+     "par": 9,
+     "join": "shiori",
      "pre": [
       [
        "shiori",
-       "Stop there. You are about to step on a footnote."
+       "Do shut the door. Something has been eating my candlelight."
       ],
       [
        "toma",
-       "A what?"
+       "You mean the candles."
       ],
       [
        "shiori",
-       "That boulder. It was a grave marker. Something has asked it to stand up."
+       "I mean the light. The candles are still here. Look."
+      ],
+      [
+       "shiori",
+       "And look up while you are at it. The Shepherd is missing its left hand. That star was there when I was a girl."
       ]
      ],
      "post": [
       [
        "shiori",
-       "You broke its Resolve before it could finish. Interesting. I'll come along and take notes."
+       "Lambs, candles, stars. Somebody is hungry, and the plate keeps getting bigger. I will take notes. Lead on."
       ]
      ],
-     "join": "shiori",
-     "tip": "Elites have a yellow Resolve bar. Attacks they are weak to empty it faster. At zero they lose a turn and take 40% more damage.",
-     "par": 11
+     "tip": "Gnawers rush down a whole line at once. Try not to stand three fighters behind one another."
     },
     {
      "id": "1-5",
-     "name": "Lantern Road",
-     "bg": "forest",
-     "lv": 10,
+     "name": "Something Bigger",
+     "bg": "greyhaven",
+     "lv": 6,
      "music": "battle",
      "foes": [
       [
-       "blade",
+       "gnawer",
        0,
-       1
+       1,
+       "elite"
       ],
       [
        "hushling",
@@ -197,91 +371,97 @@
        0
       ],
       [
-       "emberling",
-       1,
+       "hushling",
+       0,
        2
-      ],
-      [
-       "emberling",
-       2,
-       0
       ]
      ],
-     "pre": [
-      [
-       "akane",
-       "Oi! Which of you is swinging my cracked bell around like a stick?"
-      ],
-      [
-       "toma",
-       "It's a sword."
-      ],
-      [
-       "akane",
-       "It's my best bronze with a handle on. Move over, I'll show you how it's done."
-      ]
-     ],
-     "post": [
-      [
-       "akane",
-       "Ha! It does ring. Fine, keep it. I'm keeping an eye on it, though."
-      ]
-     ],
-     "join": "akane",
-     "tip": "Two Emberlings set your Support row alight. A fast team can remove one before it acts.",
-     "par": 8
+     "par": 9,
+     "elite": true,
+     "tip": "Elites have a yellow Resolve bar. Attacks they are weak to empty it faster. At zero they lose a turn and take 40% more damage."
     },
     {
      "id": "1-6",
-     "name": "The Man Who Remembers",
-     "bg": "forest",
-     "lv": 12,
-     "music": "boss",
-     "elite": true,
+     "name": "The Cold Forge",
+     "bg": "greyhaven",
+     "lv": 7,
+     "music": "battle",
      "foes": [
       [
-       "kuro",
+       "moth",
        1,
-       1,
-       "boss"
+       1
+      ],
+      [
+       "gnawer",
+       0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       2
       ]
      ],
+     "par": 9,
+     "join": "akane",
      "pre": [
       [
-       "kuro",
-       "You carry the last note of Kanedera. Give it to me."
+       "akane",
+       "My forge went out. It has burned since my grandmother's day, and it went out like somebody pinched it."
       ],
       [
        "toma",
-       "Who's asking?"
+       "Akane, get back inside!"
       ],
       [
-       "kuro",
-       "Someone who remembers every name the Hush has taken. All of them. All at once. Do you know how loud that is?"
-      ],
-      [
-       "kuro",
-       "Silence is a mercy. Let me finish it."
+       "akane",
+       "Not a chance. I want a word with whatever did that."
       ]
      ],
      "post": [
       [
-       "kuro",
-       "...It still rings. Then go to the tower. Hear what it asks of you."
-      ],
-      [
-       "suzune",
-       "He was crying, Toma."
+       "akane",
+       "Give me that sword, Toma. The notch in it is a disgrace. There. Now it is only ugly."
       ]
-     ],
-     "tip": "Kuro acts twice each round and hunts whoever is most hurt. While he holds Moonless Guard he strikes back at close attacks.",
-     "par": 8
+     ]
     },
     {
      "id": "1-7",
-     "name": "Ashes of the Stair",
-     "bg": "belltower",
-     "lv": 10,
+     "name": "Under the Old Pines",
+     "bg": "greyhaven",
+     "lv": 8,
+     "music": "battle",
+     "foes": [
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       1
+      ],
+      [
+       "hushling",
+       0,
+       2
+      ],
+      [
+       "moth",
+       2,
+       1
+      ]
+     ],
+     "par": 9,
+     "tip": "A Lightmoth in the Support row is hard to reach. Shiori's frost can."
+    },
+    {
+     "id": "1-8",
+     "name": "The Hillside Graves",
+     "bg": "greyhaven",
+     "lv": 9,
      "music": "battle",
      "foes": [
       [
@@ -290,605 +470,1205 @@
        1
       ],
       [
-       "blade",
+       "moth",
        1,
        0
       ],
       [
-       "blade",
+       "moth",
        1,
-       2
-      ],
-      [
-       "chanter",
-       2,
-       1
-      ],
-      [
-       "emberling",
-       2,
        2
       ]
      ],
+     "par": 9,
+     "join": "rin",
      "pre": [
       [
        "rin",
-       "Eight hundred and four voices went up these stairs. None came down."
+       "Quiet, please. They are frightened."
       ],
       [
        "daigo",
-       "And you?"
+       "Who is?"
       ],
       [
        "rin",
-       "I'm here to collect them. You may carry the lamp."
+       "The dead. They keep telling me the same thing. It has been here before."
+      ],
+      [
+       "toma",
+       "What has?"
+      ],
+      [
+       "rin",
+       "They will not say its name. They only say how the sky looked."
       ]
      ],
-     "join": "rin",
-     "tip": "Every enemy row is filled. Fighters who reach past the front, like Rin and Shiori, can take out the Chanter.",
-     "par": 8
+     "post": [
+      [
+       "rin",
+       "No moon, no stars, and something breathing. I would like to walk with you tonight, if nobody minds."
+      ]
+     ]
     },
     {
-     "id": "1-8",
-     "name": "The Unrung Bell",
-     "bg": "belltower",
+     "id": "1-9",
+     "name": "Blood at the Gate",
+     "bg": "greyhaven",
      "lv": 10,
-     "music": "boss",
-     "boss": true,
+     "music": "battle",
      "foes": [
       [
-       "gong",
+       "gnawer",
+       0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       2
+      ],
+      [
+       "hushling",
+       0,
+       1
+      ],
+      [
+       "moth",
+       2,
+       1
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "daigo",
+       "There is somebody on the road. Running. No. Falling."
+      ]
+     ],
+     "post": [
+      [
+       "seraphine",
+       "Is this... a village? No. No, no. I led it to a village."
+      ],
+      [
+       "suzune",
+       "You are bleeding. Lie still. What is your name?"
+      ],
+      [
+       "seraphine",
+       "Seraphine. Listen to me. Take everyone you love and go. Now. Before the stars are gone."
+      ],
+      [
+       "toma",
+       "The stars? What are you..."
+      ],
+      [
+       "shiori",
+       "Toma. Look up."
+      ]
+     ]
+    },
+    {
+     "id": "1-10",
+     "name": "The Great Devourer",
+     "bg": "greyhaven",
+     "lv": 11,
+     "music": "boss",
+     "foes": [
+      [
+       "devourer",
        1,
        1,
        "boss"
       ]
      ],
+     "par": 9,
+     "boss": true,
+     "objective": {
+      "type": "fate",
+      "rounds": 3,
+      "use": "devourer_big"
+     },
      "pre": [
       [
-       "shiori",
-       "It was cast to hold a village's memory. It cracked, and it has been swallowing names to fill the gap."
-      ],
-      [
-       "akane",
-       "Then it's a bad pour. I know what to do with a bad pour."
+       "seraphine",
+       "Do not fight it. Nobody has ever fought one that size and lived. Run!"
       ],
       [
        "toma",
-       "No. It's hungry because nobody ever rang it. Everyone, on my note!"
+       "My whole village is behind me."
+      ],
+      [
+       "seraphine",
+       "Then you will die here."
+      ],
+      [
+       "toma",
+       "Then I'll be slow about it."
       ]
      ],
      "post": [
       [
-       "suzune",
-       "The ledger! Toma, the names are coming back. Haruto. The baker is called Haruto!"
+       "",
+       "It is over in a breath. The last thing Toma sees is Greyhaven, very small, and on fire."
       ],
       [
-       "toma",
-       "Haruto. Right. I owe him for a bun."
+       "",
+       "Then nothing. Then, in the nothing, somebody laughs. Softly, as if they had forgotten how."
       ],
       [
-       "kuro",
-       "One bell, answered. Six still silent, and the next lies under the sea."
-      ],
-      [
-       "kuro",
-       "I will be there before you. Try to keep up, swordsman."
+       "voice",
+       "So... after all this time, one of you finally survived."
       ]
      ],
-     "tip": "When the bell draws breath, a huge attack follows. Break its Resolve or interrupt it. Defeat the bell itself to win.",
-     "par": 10,
-     "objective": {
-      "type": "leader"
-     }
-    }
-   ]
-  },
-  {
-   "id": 2,
-   "name": "The Bell Under the Sea",
-   "map": "places/map2",
-   "stages": [
+     "tip": "This battle cannot be won. Stand as long as you can, and see what happens.",
+     "gold": 300
+    },
     {
-     "id": "2-1",
-     "name": "Low Water",
-     "bg": "flats",
+     "id": "1-11",
+     "name": "Still Breathing",
+     "bg": "greyhaven_fire",
      "lv": 12,
      "music": "battle",
      "foes": [
       [
-       "eel",
+       "emberling",
        0,
        0
       ],
       [
-       "eel",
+       "emberling",
        0,
-       2
-      ],
-      [
-       "hushling",
-       0,
-       1
-      ],
-      [
-       "hushling",
-       1,
-       0
-      ],
-      [
-       "hushling",
-       1,
        2
       ]
      ],
+     "par": 9,
+     "join": "seraphine",
      "pre": [
       [
-       "suzune",
-       "There is a town in the ledger I have never heard of. Minasoko. The page is wet."
-      ],
-      [
-       "minato",
-       "Then your book knows more than the maps do. Minasoko has been under the bay for sixty years."
+       "seraphine",
+       "You were dead. I held your wrist and I counted to three hundred. You were dead."
       ],
       [
        "toma",
-       "You're the ferryman? We need to get out there."
+       "I feel fine. Where did it go?"
       ],
       [
-       "minato",
-       "Tonight the water goes out far enough to see the roofs. It does that twice a year. It is not kind enough to stay out."
+       "seraphine",
+       "It stopped. It had you in its jaws, and it looked at you, and it left. They do not leave."
       ],
       [
-       "minato",
-       "And something has learned to swim in what is left of it. Mind your ankles."
+       "toma",
+       "Later. People are screaming."
       ]
      ],
      "post": [
       [
-       "minato",
-       "Eels made of glass. In nine years on this water I never saw one."
-      ],
-      [
-       "toma",
-       "So you'll take us?"
-      ],
-      [
-       "minato",
-       "I will take you. We have not talked about my fee."
+       "seraphine",
+       "I have commanded armies, and none of them ever ran toward the fire. My sword is yours until this village is safe."
       ]
      ],
-     "tip": "Glass Eels strike a whole line, front to back. Fighters standing in different lines share less of the pain.",
-     "par": 8,
-     "shard": "minato"
+     "tip": "Seraphine fights in the Vanguard. Her skill strikes every enemy and shields your whole team."
     },
     {
-     "id": "2-2",
-     "name": "The Ferryman's Fee",
-     "bg": "flats",
-     "lv": 13,
-     "music": "battle",
-     "foes": [
-      [
-       "hauler",
-       0,
-       1
-      ],
-      [
-       "eel",
-       0,
-       0
-      ],
-      [
-       "eel",
-       0,
-       2
-      ],
-      [
-       "hushling",
-       1,
-       1
-      ]
-     ],
-     "pre": [
-      [
-       "minato",
-       "My fee is one name."
-      ],
-      [
-       "daigo",
-       "Whose?"
-      ],
-      [
-       "minato",
-       "If I could tell you that, I would not be charging it. Somebody taught me to row. I remember the hands. I remember being told off for splashing. Where the face should be, there is only river."
-      ],
-      [
-       "toma",
-       "Then we'll find it. That's a deal."
-      ],
-      [
-       "minato",
-       "You shake hands before you ask how deep it is. I like you. Somebody is walking up the beach, and he is not breathing."
-      ]
-     ],
-     "tip": "A Drowned Hauler nets your fastest fighter and hits harder while the net holds.",
-     "par": 8,
-     "shard": "minato"
-    },
-    {
-     "id": "2-3",
-     "name": "Nets Full of Names",
-     "bg": "flats",
+     "id": "1-12",
+     "name": "Mill Street",
+     "bg": "greyhaven_fire",
      "lv": 14,
      "music": "battle",
      "foes": [
       [
-       "hauler",
+       "emberling",
        0,
+       1
+      ],
+      [
+       "emberling",
+       1,
        0
       ],
       [
-       "hauler",
-       0,
-       2
-      ],
-      [
-       "eel",
+       "emberling",
        1,
-       1
-      ],
-      [
-       "singer",
-       2,
-       1
+       2
       ]
      ],
-     "pre": [
-      [
-       "akane",
-       "They're fishing. Dead men, fishing, in the mud."
-      ],
-      [
-       "suzune",
-       "Look at the nets. Those are not fish. They are slips of paper. Names."
-      ],
-      [
-       "shiori",
-       "They are not collecting them. Watch their hands. They pull each one out of the net, and they throw it back."
-      ],
-      [
-       "toma",
-       "Back into the sea? Why would anyone do that?"
-      ],
-      [
-       "hauler",
-       "Please. Let it sink."
-      ]
-     ],
-     "post": [
-      [
-       "suzune",
-       "He said please, Toma."
-      ],
-      [
-       "toma",
-       "The Hush put the words in his mouth."
-      ],
-      [
-       "suzune",
-       "The Hush has never once said please."
-      ]
-     ],
-     "tip": "The Drowned Singer in the back keeps the Haulers on their feet. Reach her first if you can.",
-     "par": 8,
-     "shard": "minato"
+     "par": 9,
+     "tip": "Emberlings burn whoever strikes them down. Water fighters put them out fastest."
     },
     {
-     "id": "2-4",
-     "name": "Stalls Below the Tide",
-     "bg": "market",
-     "lv": 14,
+     "id": "1-13",
+     "name": "The Burning Loft",
+     "bg": "greyhaven_fire",
+     "lv": 15,
      "music": "battle",
      "foes": [
       [
-       "hauler",
+       "gnawer",
        0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       2
+      ],
+      [
+       "emberling",
+       1,
        1
-      ],
-      [
-       "eel",
-       0,
-       0
-      ],
-      [
-       "eel",
-       0,
-       2
-      ],
-      [
-       "lure",
-       2,
-       0
-      ],
-      [
-       "lure",
-       2,
-       2
       ]
      ],
+     "par": 9,
      "pre": [
       [
        "suzune",
-       "Stay inside the sound of my bell and you will have air. Do not wander off to look at things."
-      ],
-      [
-       "toma",
-       "The lanterns are still burning. Under water."
-      ],
-      [
-       "akane",
-       "The stalls are still open, too. Prices and everything. One comb. One spoon. One lullaby, second hand."
-      ],
-      [
-       "minato",
-       "Those moving lights further on are not lanterns."
-      ],
-      [
-       "toma",
-       "You sure?"
-      ],
-      [
-       "minato",
-       "Lanterns do not turn round to look at you."
+       "There were two hundred and six names in my ledger this morning. I have found a hundred and forty. Keep looking."
       ]
      ],
-     "tip": "Lures blind your front row, and blind whoever puts one out. Fighters with good accuracy suffer least.",
-     "par": 8,
-     "shard": "minato"
-    },
-    {
-     "id": "2-5",
-     "name": "The Well Keeper's Count",
-     "bg": "market",
-     "lv": 16,
-     "music": "boss",
-     "elite": true,
-     "foes": [
-      [
-       "shell",
-       0,
-       1,
-       "elite"
-      ],
-      [
-       "hauler",
-       1,
-       0
-      ],
-      [
-       "hauler",
-       1,
-       2
-      ],
-      [
-       "singer",
-       2,
-       0
-      ],
-      [
-       "lure",
-       2,
-       2
-      ]
-     ],
-     "pre": [
-      [
-       "mayu",
-       "Two hundred and eleven. Two hundred and twelve. Oh! You're dry. Nobody here is dry."
-      ],
-      [
-       "toma",
-       "Who are you?"
-      ],
-      [
-       "mayu",
-       "Mayu. I keep the well up in your town. I leaned in to fetch a name that was floating there, and, well. It goes further down than I thought."
-      ],
-      [
-       "shiori",
-       "What are you counting?"
-      ],
-      [
-       "mayu",
-       "Everybody who lived here. I write them on my arm, and when I wake up they've been washed off. Two hundred and twelve. I have done it nine times."
-      ],
-      [
-       "daigo",
-       "Behind you. That is not a shrine. It has legs."
-      ]
-     ],
-     "post": [
-      [
-       "mayu",
-       "You broke its shell! No, don't be sorry, it grows them back."
-      ],
-      [
-       "mayu",
-       "Two hundred and twelve people lived here, and every one of them signed the same paper. I don't know what it said. I only ever see the signatures."
-      ]
-     ],
-     "tip": "The Shell Warden shrugs off blades. Spiritual attacks, or anything that empties its Resolve bar, open it up.",
-     "par": 11,
-     "shard": "minato"
-    },
-    {
-     "id": "2-6",
-     "name": "Glass Eels",
-     "bg": "market",
-     "lv": 16,
-     "music": "battle",
-     "foes": [
-      [
-       "eel",
-       0,
-       0,
-       "elite"
-      ],
-      [
-       "eel",
-       0,
-       1
-      ],
-      [
-       "eel",
-       0,
-       2,
-       "elite"
-      ],
-      [
-       "hauler",
-       1,
-       1
-      ],
-      [
-       "singer",
-       2,
-       1
-      ]
-     ],
-     "pre": [
-      [
-       "shiho",
-       "Don't... move. They... only see... things that move."
-      ],
-      [
-       "toma",
-       "How long have you been holding your breath?"
-      ],
-      [
-       "shiho",
-       "Since... Tuesday."
-      ],
-      [
-       "suzune",
-       "You can breathe here. The bell is ringing."
-      ],
-      [
-       "shiho",
-       "Oh. That's much better. Shiho. I dive for sunken bells. Yours is at the bottom of the shell stair, and it's in a terrible mood."
-      ]
-     ],
-     "tip": "Three eels at once hit very fast. A shield or a group heal before their second turn helps a lot.",
-     "par": 8,
      "shard": "mayu"
     },
     {
-     "id": "2-7",
-     "name": "Lights Under Water",
-     "bg": "market",
+     "id": "1-14",
+     "name": "The Long Barn",
+     "bg": "greyhaven_fire",
+     "lv": 16,
+     "music": "battle",
+     "foes": [
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "hushling",
+       0,
+       1
+      ],
+      [
+       "hushling",
+       0,
+       2
+      ],
+      [
+       "emberling",
+       2,
+       1
+      ]
+     ],
+     "par": 9
+    },
+    {
+     "id": "1-15",
+     "name": "What Wears Armour",
+     "bg": "greyhaven_fire",
      "lv": 17,
      "music": "battle",
      "foes": [
       [
-       "shell",
+       "blade",
+       0,
+       1,
+       "elite"
+      ],
+      [
+       "hushling",
        0,
        0
       ],
       [
-       "shell",
-       0,
+       "emberling",
+       1,
        2
+      ]
+     ],
+     "par": 9,
+     "elite": true,
+     "pre": [
+      [
+       "daigo",
+       "That is Old Genzo's armour. He was buried in it. Thirty years ago."
       ],
       [
-       "hauler",
+       "seraphine",
+       "It is not him. When they eat a soul they keep the shape. It is the cruellest thing about them."
+      ]
+     ],
+     "tip": "Ashen Blades leap past your Vanguard to strike the Support row."
+    },
+    {
+     "id": "1-16",
+     "name": "The Well",
+     "bg": "greyhaven_fire",
+     "lv": 18,
+     "music": "battle",
+     "foes": [
+      [
+       "emberling",
+       0,
+       0
+      ],
+      [
+       "blade",
        1,
        1
       ],
       [
-       "lure",
-       2,
-       0
-      ],
-      [
-       "lure",
-       2,
+       "emberling",
+       0,
        2
       ]
      ],
+     "par": 9,
      "pre": [
       [
-       "shiori",
-       "The paper everyone signed. It is nailed up here, on the notice board."
-      ],
-      [
-       "suzune",
-       "\"We, the people of Minasoko, ask to be forgotten. The sea took the children first. We do not want to remember it, and we do not want to be remembered by it.\""
+       "rin",
+       "There are children down there. Living ones. They are singing so they will not hear us."
       ],
       [
        "toma",
-       "They asked? They asked the Hush to take their names?"
-      ],
-      [
-       "akane",
-       "There's a note at the bottom, in a different ink. \"Do not ring this bell. They have suffered enough.\""
-      ],
-      [
-       "shiori",
-       "..."
-      ],
-      [
-       "daigo",
-       "Shiori? You have stopped blinking."
-      ],
-      [
-       "shiori",
-       "That is my handwriting."
+       "Then we fight quietly."
       ]
      ],
      "post": [
       [
-       "shiori",
-       "The ink is sixty years old. I am twenty-three."
-      ],
-      [
-       "toma",
-       "So somebody copied it."
-      ],
-      [
-       "shiori",
-       "Nobody can copy how I write the letter R. I have tried to stop doing it for years."
+       "suzune",
+       "Seven. Seven more. That makes a hundred and ninety-one."
       ]
      ],
-     "tip": "Break the Shell Warden's guard first, then the Lures behind it have nowhere to hide.",
-     "par": 9,
-     "shard": "mayu"
+     "shard": "minato"
     },
     {
-     "id": "2-8",
-     "name": "The Shell Stair",
-     "bg": "shrine",
+     "id": "1-17",
+     "name": "Names on a Cart",
+     "bg": "greyhaven_fire",
      "lv": 19,
-     "music": "boss",
+     "music": "battle",
+     "foes": [
+      [
+       "chanter",
+       2,
+       1
+      ],
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "blade",
+       0,
+       2
+      ]
+     ],
+     "par": 9,
+     "tip": "A Chanter in the back keeps healing its side. End it quickly."
+    },
+    {
+     "id": "1-18",
+     "name": "The Ash Choir",
+     "bg": "greyhaven_fire",
+     "lv": 20,
+     "music": "battle",
+     "foes": [
+      [
+       "chanter",
+       2,
+       0
+      ],
+      [
+       "chanter",
+       2,
+       2
+      ],
+      [
+       "emberling",
+       1,
+       1
+      ],
+      [
+       "gnawer",
+       0,
+       1
+      ]
+     ],
+     "par": 9,
+     "shard": "minato"
+    },
+    {
+     "id": "1-19",
+     "name": "Below the Tower",
+     "bg": "greyhaven_fire",
+     "lv": 21,
+     "music": "battle",
      "foes": [
       [
        "blade",
        0,
+       0
+      ],
+      [
+       "blade",
        0,
+       2
+      ],
+      [
+       "emberling",
+       1,
+       0
+      ],
+      [
+       "emberling",
+       1,
+       2
+      ],
+      [
+       "chanter",
+       2,
+       1
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "akane",
+       "Everybody is through the north gate except us. Why is the bell tower... Toma, why is the bell tower getting up?"
+      ]
+     ],
+     "tip": "Every enemy row is filled. Fighters who reach past the front, like Rin and Shiori, can take out the Chanter."
+    },
+    {
+     "id": "1-20",
+     "name": "The Bell That Walks",
+     "bg": "greyhaven_fire",
+     "lv": 20,
+     "music": "boss",
+     "foes": [
+      [
+       "belfry",
+       1,
+       1,
+       "boss"
+      ]
+     ],
+     "par": 11,
+     "boss": true,
+     "objective": {
+      "type": "leader"
+     },
+     "pre": [
+      [
+       "seraphine",
+       "It has made itself a shell. They do that when they mean to stay."
+      ],
+      [
+       "daigo",
+       "It is wearing our bell."
+      ],
+      [
+       "toma",
+       "I always wanted a turn at ringing that thing. Come on. Let's take it off."
+      ]
+     ],
+     "post": [
+      [
+       "suzune",
+       "Two hundred and six. All of them. Everyone is on the road."
+      ],
+      [
+       "daigo",
+       "And the village?"
+      ],
+      [
+       "suzune",
+       "A village is a list of names, Daigo. We have the list."
+      ],
+      [
+       "seraphine",
+       "There is a place beyond the high pass where they cannot follow easily. I will take you there. You should know who else will be following."
+      ]
+     ],
+     "tip": "When the bell swings back, a huge attack follows. Break its Resolve or interrupt it.",
+     "gold": 300
+    },
+    {
+     "id": "1-21",
+     "name": "The Last Fence Post",
+     "bg": "pass",
+     "lv": 22,
+     "music": "battle",
+     "foes": [
+      [
+       "cairn",
+       0,
+       1
+      ],
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "hushling",
+       0,
+       2
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "toma",
+       "You said someone else would follow. Who?"
+      ],
+      [
+       "seraphine",
+       "The Celestial Order. They keep the peace of the world. I was one of their commanders."
+      ],
+      [
+       "toma",
+       "Was?"
+      ],
+      [
+       "seraphine",
+       "They told me to burn a city that had done nothing. I asked them why. Nobody had ever asked before."
+      ]
+     ]
+    },
+    {
+     "id": "1-22",
+     "name": "Wind in the Pass",
+     "bg": "pass",
+     "lv": 23,
+     "music": "battle",
+     "foes": [
+      [
+       "cairn",
+       0,
+       0
+      ],
+      [
+       "moth",
+       1,
+       1
+      ],
+      [
+       "cairn",
+       0,
+       2
+      ]
+     ],
+     "par": 9,
+     "tip": "Cairns are slow and very hard to cut. Skills that ignore steel do better.",
+     "shard": "mayu"
+    },
+    {
+     "id": "1-23",
+     "name": "White Banners",
+     "bg": "pass",
+     "lv": 24,
+     "music": "battle",
+     "foes": [
+      [
+       "oathguard",
+       0,
+       0
+      ],
+      [
+       "oathguard",
+       0,
+       2
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "seraphine",
+       "Stop. Lances, four hundred paces. That is my old company."
+      ],
+      [
+       "oathguard",
+       "Commander. By the Throne's word, you will come back with us."
+      ],
+      [
+       "seraphine",
+       "I taught you to stand like that, Ansel. Lower your lance."
+      ],
+      [
+       "oathguard",
+       "I cannot, Commander."
+      ]
+     ],
+     "tip": "Oathguards protect one another: while one draws your attacks, the rest strike freely."
+    },
+    {
+     "id": "1-24",
+     "name": "Moving Stones",
+     "bg": "pass",
+     "lv": 25,
+     "music": "battle",
+     "foes": [
+      [
+       "cairn",
+       0,
+       1
+      ],
+      [
+       "blade",
+       1,
+       0
+      ],
+      [
+       "blade",
+       1,
+       2
+      ]
+     ],
+     "par": 9,
+     "shard": "minato"
+    },
+    {
+     "id": "1-25",
+     "name": "The Rope Bridge",
+     "bg": "pass",
+     "lv": 26,
+     "music": "battle",
+     "foes": [
+      [
+       "oathguard",
+       0,
+       1,
        "elite"
       ],
       [
-       "shell",
+       "cantor",
+       2,
+       1
+      ],
+      [
+       "oathguard",
+       0,
+       0
+      ]
+     ],
+     "par": 9,
+     "elite": true,
+     "tip": "The Cantor heals and silences. Reach into the back row and she will do neither."
+    },
+    {
+     "id": "1-26",
+     "name": "One Fire, Six Blankets",
+     "bg": "pass",
+     "lv": 26,
+     "music": "battle",
+     "foes": [
+      [
+       "moth",
+       1,
+       0
+      ],
+      [
+       "moth",
+       1,
+       2
+      ],
+      [
+       "gnawer",
+       0,
+       1
+      ],
+      [
+       "gnawer",
+       0,
+       0
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "shiori",
+       "The Order says the Devourers come from below. I have read all their books. They never say below what."
+      ],
+      [
+       "seraphine",
+       "I asked that as well. It was the second thing I should not have asked."
+      ],
+      [
+       "toma",
+       "When I was... gone. Someone spoke to me."
+      ],
+      [
+       "seraphine",
+       "What did they say?"
+      ],
+      [
+       "toma",
+       "That I survived. As if they'd been waiting for somebody to."
+      ]
+     ],
+     "shard": "mayu"
+    },
+    {
+     "id": "1-27",
+     "name": "The Morning Prayer",
+     "bg": "pass",
+     "lv": 27,
+     "music": "battle",
+     "foes": [
+      [
+       "cantor",
+       2,
+       0
+      ],
+      [
+       "cantor",
+       2,
+       2
+      ],
+      [
+       "oathguard",
+       0,
+       1
+      ],
+      [
+       "oathguard",
+       0,
+       0
+      ]
+     ],
+     "par": 9,
+     "tip": "Two Cantors heal each other. Pick one and stay on her."
+    },
+    {
+     "id": "1-28",
+     "name": "Two Shields",
+     "bg": "pass",
+     "lv": 28,
+     "music": "battle",
+     "foes": [
+      [
+       "oathguard",
+       0,
+       0
+      ],
+      [
+       "oathguard",
+       0,
+       1
+      ],
+      [
+       "oathguard",
+       0,
+       2
+      ],
+      [
+       "cantor",
+       2,
+       1
+      ]
+     ],
+     "par": 9,
+     "shard": "shiho"
+    },
+    {
+     "id": "1-29",
+     "name": "Nobody Behind Us",
+     "bg": "pass",
+     "lv": 28,
+     "music": "battle",
+     "foes": [
+      [
+       "oathguard",
+       0,
+       0
+      ],
+      [
+       "cairn",
+       0,
+       1
+      ],
+      [
+       "oathguard",
+       0,
+       2
+      ],
+      [
+       "cantor",
+       2,
+       0
+      ],
+      [
+       "cantor",
+       2,
+       2
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "daigo",
+       "The old people are over the top. The children too. If we hold this ledge, nobody has to run any more tonight."
+      ],
+      [
+       "akane",
+       "Hold the ledge, he says. As if it were a hobby."
+      ]
+     ]
+    },
+    {
+     "id": "1-30",
+     "name": "The Hunter",
+     "bg": "pass",
+     "lv": 26,
+     "music": "boss",
+     "foes": [
+      [
+       "severin",
+       0,
+       1,
+       "boss"
+      ],
+      [
+       "oathguard",
+       1,
+       0
+      ],
+      [
+       "oathguard",
+       1,
+       2
+      ]
+     ],
+     "par": 11,
+     "boss": true,
+     "objective": {
+      "type": "leader"
+     },
+     "pre": [
+      [
+       "severin",
+       "Seraphine. You look tired."
+      ],
+      [
+       "seraphine",
+       "Severin. They sent you?"
+      ],
+      [
+       "severin",
+       "I asked for it. Anyone else would have brought you back in pieces."
+      ],
+      [
+       "toma",
+       "She isn't going anywhere."
+      ],
+      [
+       "severin",
+       "And this is...?"
+      ],
+      [
+       "severin",
+       "...What is that in your chest, boy? Why do I want to kneel?"
+      ]
+     ],
+     "post": [
+      [
+       "severin",
+       "Go. I will say the pass was empty."
+      ],
+      [
+       "seraphine",
+       "They will know you lied."
+      ],
+      [
+       "severin",
+       "Then I will have asked my first question, Commander. Go!"
+      ]
+     ],
+     "tip": "Only Severin has to fall. Below half health he passes sentence on your whole team.",
+     "gold": 300
+    },
+    {
+     "id": "1-31",
+     "name": "A Road Nobody Built",
+     "bg": "starshrine",
+     "lv": 29,
+     "music": "battle",
+     "foes": [
+      [
+       "moth",
+       1,
+       0
+      ],
+      [
+       "cairn",
+       0,
+       1
+      ],
+      [
+       "moth",
+       1,
+       2
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "shiori",
+       "This paving is older than Greyhaven. Older than any kingdom I have read about, and I have read about all of them."
+      ],
+      [
+       "toma",
+       "I know this road."
+      ],
+      [
+       "shiori",
+       "You have never been here."
+      ],
+      [
+       "toma",
+       "No. I haven't."
+      ]
+     ]
+    },
+    {
+     "id": "1-32",
+     "name": "Glass Reeds",
+     "bg": "starshrine",
+     "lv": 30,
+     "music": "battle",
+     "foes": [
+      [
+       "moth",
+       0,
+       0
+      ],
+      [
+       "moth",
+       0,
+       2
+      ],
+      [
+       "chanter",
+       2,
+       1
+      ],
+      [
+       "cairn",
+       0,
+       1
+      ]
+     ],
+     "par": 9,
+     "shard": "shiho"
+    },
+    {
+     "id": "1-33",
+     "name": "The Stones Remember",
+     "bg": "starshrine",
+     "lv": 30,
+     "music": "battle",
+     "foes": [
+      [
+       "cairn",
+       0,
+       0
+      ],
+      [
+       "cairn",
+       0,
+       2
+      ],
+      [
+       "chanter",
+       2,
+       1
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "rin",
+       "There are no dead here. Not one. I have never been anywhere so empty."
+      ],
+      [
+       "rin",
+       "No. Not empty. Waiting."
+      ]
+     ]
+    },
+    {
+     "id": "1-34",
+     "name": "Old Voices",
+     "bg": "starshrine",
+     "lv": 31,
+     "music": "battle",
+     "foes": [
+      [
+       "chanter",
+       2,
+       0
+      ],
+      [
+       "chanter",
+       2,
+       2
+      ],
+      [
+       "blade",
+       0,
+       0
+      ],
+      [
+       "blade",
+       0,
+       2
+      ]
+     ],
+     "par": 9,
+     "shard": "minato"
+    },
+    {
+     "id": "1-35",
+     "name": "The Doorkeeper",
+     "bg": "starshrine",
+     "lv": 32,
+     "music": "battle",
+     "foes": [
+      [
+       "cairn",
+       0,
+       1,
+       "elite"
+      ],
+      [
+       "chanter",
+       2,
+       0
+      ],
+      [
+       "moth",
+       1,
+       2
+      ]
+     ],
+     "par": 9,
+     "elite": true,
+     "post": [
+      [
+       "akane",
+       "It was guarding the door. Good work, whoever built it. No hinges. No handle either."
+      ],
+      [
+       "toma",
+       "I'll try pushing. ...Ow. I've cut my hand."
+      ],
+      [
+       "shiori",
+       "Toma. Take your hand away from the door. Slowly. It is opening."
+      ]
+     ],
+     "tip": "The Doorkeeper shrugs off steel. Spiritual attacks and its weaknesses open it up."
+    },
+    {
+     "id": "1-36",
+     "name": "Star-Eaters",
+     "bg": "starshrine",
+     "lv": 32,
+     "music": "battle",
+     "foes": [
+      [
+       "moth",
+       1,
+       0
+      ],
+      [
+       "moth",
+       1,
+       1
+      ],
+      [
+       "moth",
+       1,
+       2
+      ],
+      [
+       "gnawer",
+       0,
+       1
+      ]
+     ],
+     "par": 9,
+     "tip": "Three Lightmoths at once. An attack that takes a whole row does the work of three.",
+     "shard": "mayu"
+    },
+    {
+     "id": "1-37",
+     "name": "Seven Figures",
+     "bg": "starshrine",
+     "lv": 33,
+     "music": "battle",
+     "foes": [
+      [
+       "blade",
+       0,
+       0
+      ],
+      [
+       "cairn",
        0,
        1
       ],
       [
        "blade",
        0,
-       2,
-       "elite"
+       2
       ],
       [
-       "singer",
+       "chanter",
+       2,
+       1
+      ]
+     ],
+     "par": 9,
+     "post": [
+      [
+       "shiori",
+       "Seven figures, carved in one stone. They are not gods from any temple. They are holding the sky up."
+      ],
+      [
+       "seraphine",
+       "I know them. Every child of the Order does. The Seven Sovereigns, who made the world."
+      ],
+      [
+       "toma",
+       "Then why is there a space at the end?"
+      ]
+     ]
+    },
+    {
+     "id": "1-38",
+     "name": "Room for an Eighth",
+     "bg": "starshrine",
+     "lv": 33,
+     "music": "battle",
+     "foes": [
+      [
+       "gnawer",
+       0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       2
+      ],
+      [
+       "moth",
+       1,
+       1
+      ],
+      [
+       "chanter",
        2,
        0
       ],
@@ -898,220 +1678,160 @@
        2
       ]
      ],
-     "pre": [
-      [
-       "kuro",
-       "You read the notice. Good. Then you can go home."
-      ],
-      [
-       "toma",
-       "You knew about this."
-      ],
-      [
-       "kuro",
-       "I carry two hundred and twelve of them. Every night they thank me for not waking them. You want to take that away, so that your book looks tidy."
-      ],
-      [
-       "toma",
-       "I don't know what I want. I haven't even met them yet."
-      ],
-      [
-       "kuro",
-       "Nobody ever has. That is what they asked for."
-      ],
-      [
-       "suzune",
-       "Kuro, wait. Who asks you what you want?"
-      ],
-      [
-       "kuro",
-       "...Hold the stair. Do not hurt the priestess."
-      ]
-     ],
-     "post": [
-      [
-       "minato",
-       "He left his guards and none of his anger. Did you notice?"
-      ],
-      [
-       "suzune",
-       "I noticed he didn't answer."
-      ]
-     ],
-     "tip": "Kuro's guards fight in two halves: blades that leap to your Support row, and a wall that keeps you from theirs.",
      "par": 9,
-     "shard": "shiho"
-    },
-    {
-     "id": "2-9",
-     "name": "Held Breath",
-     "bg": "shrine",
-     "lv": 20,
-     "music": "boss",
-     "foes": [
-      [
-       "shell",
-       0,
-       0,
-       "elite"
-      ],
-      [
-       "shell",
-       0,
-       2,
-       "elite"
-      ],
-      [
-       "hauler",
-       1,
-       0
-      ],
-      [
-       "hauler",
-       1,
-       2
-      ],
-      [
-       "singer",
-       2,
-       1
-      ],
-      [
-       "lure",
-       2,
-       0
-      ]
-     ],
      "pre": [
       [
-       "shiho",
-       "Something big is coming down the current. Bigger than the bell."
-      ],
-      [
-       "ryusen",
-       "Be easy. I am only the river."
-      ],
-      [
-       "minato",
-       "Ryusen. My teacher used to pour you a cup every new year."
-      ],
-      [
-       "ryusen",
-       "She did. It was terrible wine. I carry every river to the sea, little ferryman, and whatever they drop on the way, I have had to listen to. This place has been holding its breath for sixty years. It is very loud."
-      ],
-      [
-       "toma",
-       "Will you help us ring it?"
-      ],
-      [
-       "ryusen",
-       "I will hold back the water. What you say to them is yours to choose. Choose slowly. I am old, and even I can only hold the sea for so long."
-      ]
-     ],
-     "post": [
-      [
-       "ryusen",
-       "Here I must stop. A river does not go into the bell. It only goes past."
-      ],
-      [
-       "ryusen",
-       "Ferryman. \"She.\" You asked about hands, and I gave you a word. Now you owe me a cup."
-      ]
-     ],
-     "tip": "Ryusen fights beside you in this battle. Behind his shield, take the Haulers down first.",
-     "par": 9,
-     "shard": "shiho",
-     "guest": {
-      "id": "ryusen",
-      "lv": 20
-     }
-    },
-    {
-     "id": "2-10",
-     "name": "The Tide Bell",
-     "bg": "shrine",
-     "lv": 20,
-     "music": "boss",
-     "boss": true,
-     "foes": [
-      [
-       "choir",
-       1,
-       1,
-       "boss"
-      ],
-      [
-       "singer",
-       2,
-       0
-      ],
-      [
-       "singer",
-       2,
-       2
-      ]
-     ],
-     "pre": [
-      [
-       "singer",
-       "Do not wake us. Do not wake us. Do not wake us."
-      ],
-      [
-       "toma",
-       "Is that... are they all in there?"
-      ],
-      [
-       "mayu",
-       "Two hundred and twelve voices, and not one of them is singing its own name."
-      ],
-      [
-       "suzune",
-       "If we break it, they all come back at once. The children, the water, everything. If we leave it, the Hush keeps them, and it is getting hungry."
-      ],
-      [
-       "toma",
-       "Then we don't break it and we don't leave it. We knock."
-      ],
-      [
-       "toma",
-       "Hey! You can put it down for a while. You don't have to throw it away. On my note, everyone. Softly!"
-      ]
-     ],
-     "post": [
-      [
-       "suzune",
-       "The ledger is filling in. Slowly. They are coming back one at a time, and only the ones who want to."
-      ],
-      [
-       "mayu",
-       "One hundred and ninety... and twenty-two who would rather stay on the bottom. I'll write \"asleep\" beside those. Not \"forgotten\"."
-      ],
-      [
-       "minato",
-       "Nagisa. Her name was Nagisa. She taught me to row, and she hated splashing. ...Consider the fare paid."
-      ],
-      [
-       "kuro",
-       "You left them a door. I only ever thought of a wall."
-      ],
-      [
-       "toma",
-       "Then walk through it. Come with us."
-      ],
-      [
-       "kuro",
-       "...Look up, swordsman. In Kazamine, on the cliffs, they are flying kites this morning. There has been no wind there for a hundred days."
+       "seraphine",
+       "There were only ever seven."
       ],
       [
        "shiori",
-       "Two bells answered. Five still silent. And one of them, it seems, knows me."
+       "Somebody took a chisel to it. Look at the edges. They did not leave the space empty. They emptied it."
+      ],
+      [
+       "voice",
+       "They always were thorough."
+      ],
+      [
+       "toma",
+       "Did anyone else hear that?"
       ]
      ],
-     "tip": "While a Drowned Singer stands, the bell heals and is hard to hurt. End both singers, then break its Resolve before the tide comes in.",
+     "shard": "shiho"
+    },
+    {
+     "id": "1-39",
+     "name": "It Has Followed Us",
+     "bg": "starshrine",
+     "lv": 33,
+     "music": "battle",
+     "foes": [
+      [
+       "gnawer",
+       0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       1
+      ],
+      [
+       "gnawer",
+       0,
+       2
+      ],
+      [
+       "moth",
+       2,
+       0
+      ],
+      [
+       "moth",
+       2,
+       2
+      ]
+     ],
+     "par": 9,
+     "pre": [
+      [
+       "daigo",
+       "The stars over the pass just went out."
+      ],
+      [
+       "seraphine",
+       "All of them?"
+      ],
+      [
+       "daigo",
+       "All of them."
+      ]
+     ],
+     "post": [
+      [
+       "toma",
+       "Everybody behind the pillars. It isn't here for Greyhaven. It never was."
+      ],
+      [
+       "seraphine",
+       "Toma, it killed you."
+      ],
+      [
+       "toma",
+       "I know. I'd like to talk to it about that."
+      ]
+     ],
+     "shard": "minato"
+    },
+    {
+     "id": "1-40",
+     "name": "The Origin Fragment",
+     "bg": "starshrine",
+     "lv": 31,
+     "music": "boss",
+     "foes": [
+      [
+       "devourer",
+       1,
+       1,
+       "boss"
+      ]
+     ],
      "par": 12,
+     "boss": true,
      "objective": {
       "type": "leader"
-     }
+     },
+     "pre": [
+      [
+       "devourer",
+       "SMALL ONE. YOU WERE EMPTY. NOW YOU ARE NOT."
+      ],
+      [
+       "toma",
+       "You burned my home."
+      ],
+      [
+       "devourer",
+       "I WAS HUNGRY. I AM ALWAYS HUNGRY. GIVE IT BACK, AND I WILL SLEEP."
+      ],
+      [
+       "seraphine",
+       "Hold the line! This time nobody stands alone!"
+      ]
+     ],
+     "post": [
+      [
+       "devourer",
+       "SO IT IS TRUE. IT CHOSE. THE FIRST LIGHT. THE ORIGIN... FRAGMENT..."
+      ],
+      [
+       "toma",
+       "The what? What did you put in me?"
+      ],
+      [
+       "voice",
+       "Not I, little flame. It was yours before the world had names."
+      ],
+      [
+       "seraphine",
+       "An Origin Fragment. The Order has a law about those. Whoever carries one must die."
+      ],
+      [
+       "toma",
+       "I tried that already."
+      ],
+      [
+       "shiori",
+       "If you want answers, there is a city where even the dead are asked questions. Nocthar. Under the fog."
+      ],
+      [
+       "toma",
+       "Then that's the road. Tomorrow. Tonight, Greyhaven sleeps under all its stars."
+      ]
+     ],
+     "tip": "The same beast, and this time you can win. When it draws breath, a huge attack follows: break its Resolve or interrupt it.",
+     "gold": 300
     }
    ]
   }

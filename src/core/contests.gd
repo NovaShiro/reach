@@ -1,5 +1,5 @@
 class_name Contests
-## The Arena ladder, the Hush Maze and the seasonal festivals. Other teams are written into the game; nothing is online.
+## The Arena ladder, the Moon Maze and the seasonal festivals. Other teams are written into the game; nothing is online.
 const FRESH := {"arena": {"rank": 201, "best": 201, "day": 0, "used": 0, "extra": 0, "wage": 0}, "maze": {}, "fest": {}, "fest_coins": 0}
 
 static func ensure() -> void:
@@ -82,7 +82,7 @@ static func _prize(from: int, to: int) -> int:
 	for p in range(to, from): if p % step == 0 or p == 1: n += int(Db.arena.step_gold)
 	return n
 
-# ---- Hush Maze: one garden from Monday, another from Thursday ----
+# ---- Moon Maze: one garden from Monday, another from Thursday ----
 static func maze_id() -> int: return Events.week() * 2 + int((Events.today() + 3) % 7 > 2)
 static func maze_left() -> int:
 	var d := (Events.today() + 3) % 7
@@ -169,7 +169,7 @@ static func maze_more() -> String:
 static func maze_run(i: int) -> Dictionary:
 	var lv := clampi(Events._lv() - 1 + i % 3, 1, Game.MAX_LEVEL)
 	var f := Game.fight({"mode": "survival", "seed": maze_id() * 53 + i, "lv": lv}, 3 + i % 4)
-	return {"mode": "maze", "id": str(i), "maze": maze_id(), "name": "Hush Maze", "bg": "forest", "music": "battle", "lv": lv, "recover": 0.0, "par": 8, "fights": [{"foes": f.foes, "lv": lv}]}
+	return {"mode": "maze", "id": str(i), "maze": maze_id(), "name": "Moon Maze", "bg": "forest", "music": "battle", "lv": lv, "recover": 0.0, "par": 8, "fights": [{"foes": f.foes, "lv": lv}]}
 
 # ---- Festivals: by the calendar ----
 static func _date() -> Dictionary: return Time.get_date_dict_from_unix_time(Events.now())

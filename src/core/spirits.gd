@@ -13,13 +13,24 @@ static func blade_index(id: String) -> int: return Db.blades.list.map(func(b): r
 static func own() -> Dictionary:
 	if Game.s.blades.is_empty():
 		var id: String = Db.blades.list[0].id
-		Game.s.blades[id] = {"lv": 1, "exp": 0}
+		Game.s.blades[id] = {"lv": 1, "pct": 0}
 		Game.s.blade = id
 	return Game.s.blades
 
-static func blade_need(id: String) -> int:
-	var n: Array = Db.blades.need
-	return int((float(n[0]) + float(n[1]) * int(own()[id].lv)) * (1.0 + float(Db.blades.harder) * blade_index(id)))
+## How far one arena battle takes a beast, in percent of the way to the next one.
+static func blade_step(id: String) -> int: return int(Db.blades.step[blade_index(id)])
+
+## How far the beast has come, 0 to 100. At 100 the next one answers. Its level follows from this.
+static func blade_pct(id: String) -> int: return int(own()[id].get("pct", 0))
+static func lv_at(pct: int) -> int: return 1 + pct * (int(Db.blades.max) - 1) / 100
+
+## Older saves counted experience. A beast keeps the level it had.
+static func from_exp() -> void:
+	for id in Game.s.blades:
+		var b: Dictionary = Game.s.blades[id]
+		if b.has("pct"): continue
+		b.pct = ceili((int(b.lv) - 1) * 100.0 / (int(Db.blades.max) - 1))
+		b.erase("exp")
 
 static func hold(id: String) -> bool:
 	if not own().has(id): return false
@@ -27,25 +38,22 @@ static func hold(id: String) -> bool:
 	Events.done()
 	return true
 
-## Only the blade in use learns. Returns the blade unlocked by this, if any.
-static func blade_exp(n: int) -> Dictionary:
+## Every arena battle, won or lost, takes the beast you carry a step further. Nothing else does. Says what changed: {id, step, pct, from, to, new}.
+static func arena_battle(times := 1) -> Dictionary:
 	own()
 	var id: String = Game.s.blade
 	var b: Dictionary = Game.s.blades[id]
-	var r := {"id": id, "exp": 0, "from": int(b.lv), "to": int(b.lv), "new": ""}
-	if int(b.lv) >= int(Db.blades.max): return r
-	r.exp = n
-	b.exp = int(b.exp) + n
-	while int(b.lv) < int(Db.blades.max) and int(b.exp) >= blade_need(id):
-		b.exp = int(b.exp) - blade_need(id)
-		b.lv = int(b.lv) + 1
-	r.to = int(b.lv)
-	if int(b.lv) >= int(Db.blades.max):
-		b.exp = 0
-		var i := blade_index(id) + 1
-		if i < Db.blades.list.size() and not Game.s.blades.has(Db.blades.list[i].id):
-			r.new = Db.blades.list[i].id
-			Game.s.blades[r.new] = {"lv": 1, "exp": 0}
+	var was := blade_pct(id)
+	var r := {"id": id, "step": 0, "pct": was, "from": int(b.lv), "to": int(b.lv), "new": ""}
+	if was >= 100: return r
+	b.pct = mini(100, was + blade_step(id) * times)
+	b.lv = lv_at(b.pct)
+	r.merge({"step": int(b.pct) - was, "pct": int(b.pct), "to": int(b.lv)}, true)
+	var i := blade_index(id) + 1
+	if int(b.pct) >= 100 and i < Db.blades.list.size() and not Game.s.blades.has(Db.blades.list[i].id):
+		r.new = Db.blades.list[i].id
+		Game.s.blades[r.new] = {"lv": 1, "pct": 0}
+	Game.save()
 	return r
 
 static func blade_power(lv: int) -> float: return lerpf(float(Db.blades.weak), 1.0, (lv - 1.0) / (int(Db.blades.max) - 1.0))
@@ -73,12 +81,7 @@ static func blade_in_battle() -> Dictionary:
 	var b := blade(Game.s.blade)
 	return {"id": b.id, "name": b.name, "tone": b.tone, "skill": b.skill, "every": int(Db.blades.every), "effects": blade_effects(b.id, int(Game.s.blades[b.id].lv))}
 
-static func after(run: Dictionary, r: Dictionary, waves: int) -> void:
-	var x: Dictionary = Db.blades.exp
-	var n := 0
-	if run.mode == "survival": n = waves * int(x.survival_wave)
-	elif x.has(run.mode): n = int(x[run.mode]) + int(run.lv) / 2
-	r.blade = blade_exp(n) if n > 0 else {}
+static func after(run: Dictionary, r: Dictionary) -> void: r.blade = arena_battle() if run.mode == "arena" else {}
 
 # ---- companions ----
 static func pet(id: String) -> Dictionary: return Db.pets.list[id]
@@ -152,7 +155,7 @@ static func train_done(id: String) -> int:
 	p.until = 0
 	return _pet_up(p, int(Db.pets.levels))
 
-## Fruit will come from the Hush Maze.
+## Fruit will come from the Moon Maze.
 static func feed(id: String) -> String:
 	if int(Game.s.pets[id].lv) >= int(Db.pets.max): return "Already at the highest level."
 	if int(Game.s.fruit) < 1: return "No spirit fruit left."

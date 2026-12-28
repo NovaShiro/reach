@@ -314,7 +314,7 @@ func film() -> void:
 		for t in Game.s.team: if int(t.col) == row and not Game.in_team(hero): t.id = hero
 	if hero == "rin": for i in Game.s.team.size(): if Game.s.team[i].id == "toma": Game.s.team[i].id = "rin"
 	var beast := not Db.heroes.has(hero) and hero != "kuro"
-	var run := Game.story_run("1-7" if not beast else Db.stages.filter(func(x): return x.foes.any(func(k): return k[0] == hero))[-1].id)
+	var run := Game.story_run("1-39" if not beast else Db.stages.filter(func(x): return x.foes.any(func(k): return k[0] == hero))[-1].id)
 	if OS.get_environment("FOE") != "": run.fights = [{"foes": [[hero, 1, 1, "", 13], ["daigo", 0, 0, "", 13], ["rin", 0, 2, "", 13]], "lv": 13}] # the other side casts it
 	await Nav.go("battle/battle", {"run": run, "seed": 5, "demo": true})
 	var b: Control = Nav.screen
@@ -350,6 +350,46 @@ func film() -> void:
 			f += 1
 	get_tree().quit()
 ## The look of a new land: STAGE=background, FOE=its monster, HERO=a fighter who stands in front. Saves a few moments of a real battle.
+## The new story's screens: title, chart, all four roads, the unwinnable battle and what follows it.
+func chapter1() -> void:
+	wipe()
+	await Nav.go("ui/title")
+	await w(0.6)
+	await shot("c1_title")
+	Game.new_game(0)
+	grow(13)
+	await Nav.go("ui/world")
+	await w(0.6)
+	await shot("c1_world")
+	for i in 4:
+		for x in Db.stages.slice(0, i * 10 + 9): Game.s.cleared[x.id] = 3
+		await Nav.go("ui/map", {"id": "1-%d" % (i * 10 + 10)})
+		await w(0.6)
+		check("road %d opens" % (i + 1), Nav.screen.road == i)
+		await shot("c1_road%d" % (i + 1))
+	Game.s.cleared = {}
+	for x in Db.stages.slice(0, 9): Game.s.cleared[x.id] = 3
+	var gold := int(Game.s.gold)
+	await Nav.go("battle/battle", {"run": Game.story_run("1-10"), "seed": 5})
+	await w(1.5)
+	await shot("c1_scene")
+	while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
+	await w(1.0)
+	Nav.screen.skipping = true
+	await w(3.4)
+	check("the voice speaks", not Nav.overlays.is_empty() and Nav.overlays.back() is Dialogue)
+	await shot("c1_fate")
+	if Nav.overlays.back() is Dialogue:
+		for i in 4: Nav.overlays.back()._tap(); await w(0.1)
+		await w(0.8)
+		await shot("c1_voice")
+		Nav.close(Nav.overlays.back())
+	await w(1.5)
+	await shot("c1_result")
+	check("300 Gold and the road goes on", int(Game.s.gold) == gold + 300 and Game.unlocked("1-11"))
+	print("BOT DONE")
+	get_tree().quit()
+
 func look() -> void:
 	wipe()
 	await get_tree().process_frame

@@ -2,7 +2,7 @@ extends Place
 ## Everything that changes with the day. Each event is its own painted place with its own arrangement;
 ## the round medallions down the left side lead from one to the next.
 const ALL := ["login", "fund", "tree", "forge", "boss", "featured", "maze", "fest", "market"]
-const NAME := {"login": "Daily Login", "fund": "Growth Funds", "tree": "Money Tree", "forge": "Daily Forge", "boss": "Boss of the Day", "featured": "Featured Week", "maze": "Hush Maze", "fest": "Festival", "market": "Black Market"}
+const NAME := {"login": "Daily Login", "fund": "Growth Funds", "tree": "Money Tree", "forge": "Daily Forge", "boss": "Boss of the Day", "featured": "Featured Week", "maze": "Moon Maze", "fest": "Festival", "market": "Black Market"}
 const FRUIT := [Vector2(-196, -300), Vector2(-120, -366), Vector2(-40, -322), Vector2(42, -386), Vector2(120, -330), Vector2(196, -366), Vector2(-160, -430), Vector2(-66, -452), Vector2(30, -470), Vector2(116, -440), Vector2(-246, -372), Vector2(250, -300), Vector2(-90, -250), Vector2(86, -262), Vector2(0, -412)]
 static var tab := "login"
 var args := {}

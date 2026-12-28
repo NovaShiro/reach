@@ -15,19 +15,20 @@ func _init(battle: Control, result: Dictionary, reward: Dictionary) -> void:
 	UI.full(self)
 
 func _ready() -> void:
-	open("places/dawn" if won else "places/rain")
+	open("places/dawn" if won and not r.get("fate", false) else "places/rain")
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
 	var run: Dictionary = fight.run
 	_hero()
 	var title: String = {"win": "Victory", "lose": "Defeat", "draw": "Draw"}[r.outcome]
+	if r.get("fate", false): title = "Fallen"
 	if run.mode == "survival": title = "%d won in a row" % (fight.index + (1 if r.outcome == "win" else 0))
 	if run.mode == "boss": title = "%s damage" % UI.commas(int(r.dealt))
 	var head := _t(title, 690, 14, 600, 72 if title.length() < 9 else 52, Color("ffe6a4") if won else Color("b8c4dc"), HORIZONTAL_ALIGNMENT_LEFT, true)
 	head.pivot_offset = Vector2(60, 50)
 	head.scale = Vector2(1.5, 1.5)
 	head.create_tween().tween_property(head, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if r.outcome == "win" and run.mode != "boss":
+	if r.outcome == "win" and run.mode != "boss" and not r.has("fate"):
 		for i in 3: _star(Vector2(1080 + i * 84, 66), i < int(r.stars), 0.35 + i * 0.16)
 		_seal(str(r.grade))
 	var note := "%s in %d round%s." % [r.why, r.rounds, "" if int(r.rounds) == 1 else "s"]
@@ -42,7 +43,9 @@ func _ready() -> void:
 	page.add_child(low)
 	if not pay.is_empty(): _rewards(low, run)
 	elif run.mode == "trial" and won: low.add_child(UI.center(UI.label("Practice only: nothing won, nothing changed", 20, UI.DIM, false, 6)))
-	elif r.outcome != "win": low.add_child(UI.center(UI.para(fight._advice(r), 20)))
+	elif r.outcome != "win":
+		low.add_child(UI.center(UI.para(fight._advice(r), 20)))
+		_beast(low, r.get("blade_got", {}))
 	var go := func(): Nav.go("battle/battle", {"run": run})
 	var x := 690.0
 	for b in [["Full Log", fight._full_log, "dark", 190], ["Fighters", func(): Nav.go("ui/fighter"), "dark", 190], ["Formation", func(): Nav.go("ui/team", {"run": run} if not run.mode in ["survival", "boss", "trial"] else {}), "dark", 190], ["Continue", fight._leave, "red", 262] if won else ["Try Again", go, "red", 262]]:
@@ -100,7 +103,7 @@ func _seal(grade: String) -> void:
 
 func _table() -> float:
 	var blade: Dictionary = r.get("blade", {})
-	var got: Dictionary = pay.get("blade", {})
+	var got: Dictionary = pay.get("blade", r.get("blade_got", {}))
 	var n: int = r.fighters.size()
 	var tall := 54.0
 	var h := 40 + n * tall + (52 if not blade.is_empty() or not got.is_empty() else 6)
@@ -132,7 +135,7 @@ func _table() -> float:
 		_p("blades/%s_card" % id, 706, y - 1, 92, 46)
 		_t(Spirits.blade(id).name, 806, y + 8, 200, 19, SpiritPic.GLOW[id].lightened(0.35), HORIZONTAL_ALIGNMENT_LEFT, true)
 		if int(blade.get("dealt", 0)) > 0: _t("%s damage" % UI.commas(int(blade.dealt)), 1000, y + 8, 200, 18)
-		if int(got.get("exp", 0)) > 0: _t("Lv %d, up!" % got.to if got.to > got.from else "+%d EXP" % got.exp, 1446, y + 8, 120, 18, UI.GOOD if got.to > got.from else UI.DIM)
+		if int(got.get("step", 0)) > 0: _t("%d%%  (+%d%%)%s" % [got.pct, got.step, "   Lv %d, up!" % got.to if got.to > got.from else ""], 1250, y + 8, 310, 18, UI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT)
 	return 148 + h
 
 func _rewards(v: VBoxContainer, run: Dictionary) -> void:
@@ -151,6 +154,9 @@ func _rewards(v: VBoxContainer, run: Dictionary) -> void:
 	if pay.get("record", false): w.add_child(UI.label("New best!", 22, UI.GOOD, false, 6))
 	v.add_child(w)
 	if pay.has("join"): v.add_child(UI.center(UI.label("%s joined your team!" % Db.unit_name(pay.join), 24, UI.GOOD, true, 7)))
-	var nb := str(pay.get("blade", {}).get("new", ""))
-	if nb != "": v.add_child(UI.center(UI.label("A new spirit blade answers you: %s, %s" % [Spirits.blade(nb).name, Spirits.blade(nb).title], 22, UI.GOOD, true, 7)))
+	_beast(v, pay.get("blade", {}))
 	if pay.levels.values().any(func(x): return x[1] > x[0]): Sound.sfx("level", 0)
+
+func _beast(v: VBoxContainer, got: Dictionary) -> void:
+	var id := str(got.get("new", ""))
+	if id != "": v.add_child(UI.center(UI.label("A new spirit blade answers you: %s, %s" % [Spirits.blade(id).name, Spirits.blade(id).title], 22, UI.GOOD, true, 7)))

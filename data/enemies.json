@@ -23,7 +23,7 @@
  },
  "list": {
   "hushling": {
-   "name": "Hushling",
+   "name": "Husk",
    "tone": "dusk",
    "scale": 0.9,
    "class": "vanguard",
@@ -95,7 +95,7 @@
    ]
   },
   "chanter": {
-   "name": "Chanter",
+   "name": "Ash Chanter",
    "tone": "dawn",
    "scale": 0.9,
    "class": "support",
@@ -286,7 +286,7 @@
    ]
   },
   "gong": {
-   "name": "The Unrung Bell",
+   "name": "The Hollow Bell",
    "tone": "stone",
    "scale": 1.12,
    "class": "vanguard",
@@ -334,7 +334,7 @@
    "phases": [
     {
      "below": 0.55,
-     "text": "The Unrung Bell calls for its choir",
+     "text": "The Hollow Bell calls for its choir",
      "summon": [
       [
        "hushling",
@@ -653,7 +653,7 @@
     "devourer_big"
    ],
    "passives": [
-    "chorus"
+    "starless"
    ],
    "weak": [
     "dawn",
@@ -662,16 +662,350 @@
    "actions": 2,
    "ai": [
     {
-     "use": "choir_big"
+     "use": "devourer_big"
     },
     {
-     "use": "choir_c",
+     "use": "devourer_c",
      "if": {
       "round_min": 3
      }
     },
     {
-     "use": "choir_2"
+     "use": "devourer_2"
+    }
+   ],
+   "phases": [
+    {
+     "below": 0.45,
+     "text": "The dark behind its ribs opens",
+     "summon": [
+      [
+       "gnawer",
+       0,
+       0
+      ],
+      [
+       "gnawer",
+       0,
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ]
+  },
+  "gnawer": {
+   "name": "Gnawer",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 760,
+    "patk": 126,
+    "satk": 60,
+    "pdef": 78,
+    "sdef": 60,
+    "spd": 104,
+    "crit": 8,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 8,
+    "res": 10
+   },
+   "skills": [
+    "gnawer_1",
+    "gnawer_2"
+   ],
+   "passives": [
+    "pack"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "gnawer_2"
+    }
+   ]
+  },
+  "moth": {
+   "name": "Lightmoth",
+   "tone": "dusk",
+   "scale": 0.95,
+   "class": "support",
+   "stats": {
+    "hp": 560,
+    "patk": 60,
+    "satk": 118,
+    "pdef": 54,
+    "sdef": 76,
+    "spd": 110,
+    "crit": 5,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 10,
+    "res": 10
+   },
+   "skills": [
+    "moth_1",
+    "moth_2"
+   ],
+   "passives": [
+    "stolen_glow"
+   ],
+   "weak": [
+    "gale",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "moth_2"
+    }
+   ]
+  },
+  "oathguard": {
+   "name": "Oathguard",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 980,
+    "patk": 124,
+    "satk": 60,
+    "pdef": 92,
+    "sdef": 76,
+    "spd": 98,
+    "crit": 6,
+    "critdmg": 150,
+    "acc": 8,
+    "eva": 5,
+    "res": 15
+   },
+   "skills": [
+    "oathguard_1",
+    "oathguard_2",
+    "oathguard_3"
+   ],
+   "passives": [
+    "drilled"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "oathguard_2",
+     "if": {
+      "hurt_allies": [
+       1,
+       0.8
+      ]
+     }
+    },
+    {
+     "use": "oathguard_3"
+    }
+   ]
+  },
+  "cantor": {
+   "name": "Cantor",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 118,
+    "pdef": 62,
+    "sdef": 86,
+    "spd": 104,
+    "crit": 5,
+    "critdmg": 150,
+    "acc": 5,
+    "eva": 5,
+    "res": 20
+   },
+   "skills": [
+    "cantor_1",
+    "cantor_2",
+    "cantor_3"
+   ],
+   "passives": [
+    "choir"
+   ],
+   "weak": [
+    "dusk",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "cantor_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "cantor_3"
+    }
+   ]
+  },
+  "belfry": {
+   "name": "The Bell That Walks",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4600,
+    "patk": 160,
+    "satk": 150,
+    "pdef": 96,
+    "sdef": 84,
+    "spd": 90,
+    "crit": 5,
+    "critdmg": 150,
+    "acc": 10,
+    "eva": 0,
+    "res": 25
+   },
+   "skills": [
+    "belfry_1",
+    "belfry_2",
+    "belfry_3",
+    "belfry_c",
+    "belfry_big"
+   ],
+   "passives": [
+    "stolen_tower"
+   ],
+   "weak": [
+    "tide",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "belfry_big"
+    },
+    {
+     "use": "belfry_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "belfry_3",
+     "if": {
+      "self_hp_below": 0.6
+     }
+    },
+    {
+     "use": "belfry_2"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The tower cracks, and things crawl out of it",
+     "summon": [
+      [
+       "hushling",
+       0,
+       0
+      ],
+      [
+       "emberling",
+       2,
+       2
+      ]
+     ],
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ]
+  },
+  "severin": {
+   "name": "Severin",
+   "tone": "dawn",
+   "scale": 1.05,
+   "class": "vanguard",
+   "stats": {
+    "hp": 3300,
+    "patk": 172,
+    "satk": 90,
+    "pdef": 96,
+    "sdef": 88,
+    "spd": 108,
+    "crit": 12,
+    "critdmg": 160,
+    "acc": 12,
+    "eva": 8,
+    "res": 25
+   },
+   "skills": [
+    "severin_1",
+    "severin_2",
+    "severin_3",
+    "severin_4"
+   ],
+   "passives": [
+    "drilled"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "severin_3",
+     "if": {
+      "self_hp_below": 0.8
+     }
+    },
+    {
+     "use": "severin_4"
+    },
+    {
+     "use": "severin_2"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Severin lowers his visor",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      },
+      {
+       "do": "status",
+       "id": "haste",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
     }
    ]
   }

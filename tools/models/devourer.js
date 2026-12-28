@@ -1,3 +1,4 @@
+import {BROOD} from './brood.js';
 // The Devourers: what eats the stars. The great one walks on its arms; its ribs are a cage, and behind them the light it swallowed still burns.
 // a = {lunge, open, down, hurt}, t = idle turn.
 export function devourer(o,G,a,t,H){
@@ -15,6 +16,15 @@ export function devourer(o,G,a,t,H){
  const key=l=>u=>{const x=u*(l.length-1),i=Math.min(l.length-2,Math.floor(x)),k=x-i;return L(l[i],l[i+1],k*k*(3-2*k))};
  const horn=(pts,r,m=bone,w=.005)=>limb(pts,u=>r*Math.pow(1-u,.72)+.004,m,16,12,.8,w);
  const claw=(b,d,l,r)=>{const q=b.clone().addScaledVector(d,l*.55).add(V(0,l*.10,0));horn([b,q,b.clone().addScaledVector(d,l).add(V(0,-l*.22,0))],r,bone,.004)};
+ // the same skull for the small ones: cranium, sockets with a spark, split jaw, teeth, horns
+ const skull=(at,dir,sc,{ears}={})=>{const M=new T.Group();M.position.copy(at);M.quaternion.setFromUnitVectors(V(0,0,1),dir);M.scale.setScalar(sc);M.updateMatrix();G.add(M);const add=(g,m,w=.004)=>put(M,g,m,w/sc),r3=(z,y,rx,ry)=>ring(V(0,y,z),V(1,0,0),V(0,1,0),rx,ry,32),sp=(pts,r)=>{const c=new T.CatmullRomCurve3(pts),R=[];let up=null;for(let i=0;i<=12;i++){const u=i/12,p=c.getPoint(u),d=c.getTangent(u);if(!up)up=Math.abs(d.y)>.8?V(0,0,1):V(0,1,0);const x=d.clone().cross(up).normalize();up=x.clone().cross(d).normalize();const q=r*Math.pow(1-u,.72)+.004;R.push(ring(p,x,up,q*.8,q,10))}add(loft(R),bone)};
+  add(loft([[-.32,.14,.14,.12],[-.20,.20,.31,.28],[.0,.21,.37,.31],[.20,.15,.34,.25],[.42,.06,.24,.18],[.66,.0,.18,.14],[.88,-.05,.13,.10],[1.0,-.09,.03,.03]].map(a=>r3(...a))),bone);
+  for(const q of[-1,1]){sp([V(q*.05,.10,.84),V(q*.18,.24,.52),V(q*.35,.34,.26),V(q*.46,.44,-.06)],.075);for(const[x,y,z,r]of[[.29,.15,.27,.125],[.22,.08,.47,.062]]){add(new T.SphereGeometry(r,18,14).scale(.8,.85,.8).translate(q*x,y,z),toon('#07050d'),0);add(new T.SphereGeometry(r*.50,14,10).scale(1,.62,1).translate(q*(x+r*.45),y,z+r*.45),glowM(C.e),0);add(new T.SphereGeometry(r*.2,8,6).translate(q*(x+r*.72),y,z+r*.74),glowM('#fff0c0'),0)}
+   for(let i=0;i<7;i++){const u=i/6,l=[.13,.18,.13,.22,.14,.27,.19][i];add(new T.ConeGeometry(.026+l*.06,l,7).rotateX(PI).translate(q*L(.21,.07,u*u),-.08-l*.42,.34+u*.62),toon(C.tooth),.003)}
+   if(ears){sp([V(q*.24,.24,-.10),V(q*.44,.48,-.24),V(q*.52,.78,-.52),V(q*.42,.90,-.86)],.11)}else sp([V(q*.22,.24,-.10),V(q*.44,.38,-.18),V(q*.60,.34,-.10)],.07);
+   const J=new T.Group();J.position.set(q*.15,-.10,.08);J.rotation.set(.26+open*.60+lunge*.30,q*(.03+open*.28),0,'YXZ');J.updateMatrix();M.add(J);const c=new T.CatmullRomCurve3([V(q*.05,.02,-.06),V(q*.05,-.08,.14),V(0,-.10,.46),V(-q*.08,-.07,.82)]);put(J,loft([...Array(13)].map((_,i)=>{const u=i/12;return ring(c.getPoint(u),V(1,0,0),V(0,1,0),.05*(1-u*.45),.075*(1-u*.5),12)})),bone,.004/sc);for(let i=0;i<6;i++){const u=.22+i*.14,p=c.getPoint(u),l=[.12,.17,.12,.20,.15,.22][i];put(J,new T.ConeGeometry(.022+l*.05,l,7).translate(p.x,p.y+.05+l*.4,p.z),toon(C.tooth),.003/sc)}}
+  add(new T.SphereGeometry(1,18,12).scale(.13,.05+open*.10,.30).translate(0,-.12-open*.05,.32),toon(C.gum),0);add(new T.SphereGeometry(1,14,10).scale(.07,.02+open*.08,.16).translate(0,-.12-open*.06,.40),glowM(C.g),0)};
+ if(o.sub)return BROOD[o.sub]({T,V,L,G,C,put,loft,ring,leaf,limb,key,horn,claw,hide,bone,deep,skull,glowM,shade,toon,mem,cv2,ctex,rnd,lunge,open,down,hurt,t,PI,S,K});
  const br=S(t)*.035,dn=down,ln=lunge*.42-hurt*.32,sag=dn*1.05;
  // ---- trunk, from the haunches over the great shoulders to the neck
  const sh=V(0,2.62+br-sag*1.5,-.06+ln*.9),hp=V(0,1.12-dn*.55,-1.32+ln*.25),nk=V(0,2.78+br+open*.10-sag*1.85,.66+ln*1.25);

@@ -174,7 +174,7 @@ func _foe(u: Dictionary) -> void:
 	else: _alive(id)
 	var kind := "%s   %s" % [UI.RARITY_NAME[int(u.rarity)], u.title] if hero else ""
 	var mark: String = {"elite": "Elite", "boss": "Boss"}.get(str(u.get("rank", "")), "")
-	_titles(Db.unit_name(id), kind if hero else ("Creature of the Hush" if mark == "" else mark + " of the Hush"), UI.RARITY[int(u.rarity)] if hero else Color("ffb090"), 488.0 if units.size() > 1 else 540.0)
+	_titles(Db.unit_name(id), kind if hero else (Db.kind_of(id) if mark == "" else mark + "   " + Db.kind_of(id)), UI.RARITY[int(u.rarity)] if hero else Color("ffb090"), 488.0 if units.size() > 1 else 540.0)
 	if units.size() > 1: # the whole enemy team, to step through
 		var n := units.size()
 		var z := minf(62, 440.0 / n - 6)

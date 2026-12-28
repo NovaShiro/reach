@@ -194,6 +194,7 @@ func _goal() -> String:
 	if run.mode == "boss": return "Most damage in %d rounds" % int(o.rounds)
 	if o.type == "survive": return "Hold %d rounds" % int(o.rounds)
 	if o.type == "leader": return "Defeat the leader"
+	if o.type == "fate": return "Stand as long as you can"
 	return "Fight %d of %d" % [index + 1, run.fights.size()] if run.fights.size() > 1 else "Defeat all"
 
 func _team(v: UnitView) -> void:
@@ -509,7 +510,7 @@ func _begin_action(h: Dictionary) -> void:
 	_dir = 1.0 if v.u.side == 0 else -1.0
 	_tone = Db.tint(v.u)
 	_effect = s.fx
-	_big = s.kind == "ult" or h.id in ["gong_big", "choir_big"]
+	_big = s.kind == "ult" or h.id in ["gong_big", "choir_big", "devourer_big", "belfry_big"]
 	_hits = 0
 	_swings = s.anim == "attack"
 	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
@@ -548,6 +549,9 @@ func _begin_action(h: Dictionary) -> void:
 	if s.get("sig", "") == "black_fang" and not foes.is_empty():
 		await Legends.fang(self, v, views[foes[0]], 0)
 		return
+	if s.get("sig", "") == "swallow" and not foes.is_empty():
+		await Awaken.swallow(self, v, foes.map(func(i): return views[i]))
+		return
 	if s.get("sig", "") == "haul" and not foes.is_empty():
 		await Legends.haul(self, v, views[foes[0]])
 		return
@@ -562,7 +566,7 @@ func _begin_action(h: Dictionary) -> void:
 		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
-	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir", "devourer"] and (s.get("move", false) or (_big and _multi)):
+	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir", "devourer", "belfry"] and (s.get("move", false) or (_big and _multi)):
 		_prelude(v, foes)
 		_moved = true
 		var to := _reach(v, foes if s.get("move", false) else [foes[0]])
@@ -598,6 +602,7 @@ func _begin_action(h: Dictionary) -> void:
 
 ## Sends a skill across the field to one target. Returns the flight time.
 func _send(from: Vector2, i: int, k: float) -> float:
+	if _skill.get("sig", "") == "rend": return 0.0 # the claws are already there
 	if _skill.get("sig", "") in ["foxfire", "hush", "moonfall"]: k *= 0.5 # their real effect blooms on the target
 	if _skill.get("sig", "") != "charm_storm": return fx.shoot(_effect, from, views[i].chest(), _tone, k)
 	var flock := Vfx.make(fx, "charms", _actor.home + Vector2(50 * _dir, 0), Color("9a5cff"), 0.5, _dir, 0.42)
@@ -608,6 +613,10 @@ func _strike(targets: Array) -> void:
 	if skipping: return
 	Sound.sfx(fx.sound(_effect))
 	if _skill.kind == "basic" and _actor: Legends.touch(self, _actor, targets.map(func(i): return views[i]))
+	if _skill.kind == "basic":
+		for i in targets:
+			if _skill.get("sig", "") == "rend": Awaken.rend(self, views[i], _dir)
+			elif _skill.get("sig", "") == "oath": Awaken.oath(self, views[i], _dir)
 	if _skill.kind != "basic": _field_effect(targets)
 	for i in targets:
 		if not _skill.has("sig") or views[i].u.side == _actor.u.side: fx.hit(_effect, views[i].chest(), views[i].home, _dir, _tone)
@@ -623,6 +632,7 @@ func _signature(v: UnitView, many: int, last := false) -> void:
 	var mid := v.chest()
 	var ember := Color("ff6a1c")
 	match str(_skill.get("sig", "")):
+		"rend": Awaken.rend(self, v, _dir)
 		"ember_wave": # Toma: the cut leaves the blade and keeps going
 			_wave(mid + Vector2(-90 * _dir, 0), ember, k, 0.0)
 			_erupt(v, many)
@@ -1199,9 +1209,18 @@ func _finish() -> void:
 	var won: bool = res.outcome == "win"
 	var all: Array = args.get("results", []) + [res]
 	await wait(0.4)
+	var fate: bool = res.get("fate", false)
+	if fate: # the light goes out
+		var night := ColorRect.new()
+		night.color = Color(0, 0, 0.02, 0)
+		night.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(night)
+		UI.full(night)
+		night.create_tween().tween_property(night, "color:a", 0.96, 1.4)
+		Sound.hush(3.0)
 	for v in views:
-		if not v.dead and v.u.side == (0 if won else 1): v.sprite.play("victory", 9.0)
-	Sound.sfx("win" if won else "lose", 0)
+		if not v.dead and v.u.side == (0 if won and not fate else 1): v.sprite.play("victory", 9.0)
+	Sound.sfx("win" if won and not fate else "lose", 0)
 	await wait(1.0)
 	var more := won and not Game.fight(run, index + 1).is_empty()
 	if more:
@@ -1216,7 +1235,9 @@ func _finish() -> void:
 	elif run.mode == "boss": _result(res, Game.finish(run, res))
 	elif run.mode == "survival" and index > 0:
 		_result(_sum(all), Game.finish(run, {"grade": "S", "stars": 0}, index))
-	else: _result(_sum(all), {})
+	else:
+		if run.mode == "arena": res.blade_got = Spirits.arena_battle() # a lost match teaches the beast as well
+		_result(_sum(all), {})
 
 ## Adds up several fights. Grade and stars come from the average score and the last fight's survivors.
 func _sum(all: Array) -> Dictionary:

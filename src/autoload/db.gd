@@ -76,6 +76,7 @@ func _init() -> void:
 	for c in chapters:
 		for s in c.stages:
 			s.chapter = c.id
+			s.at = c.stages.map(func(x): return x.id).find(s.id)
 			stages.append(s)
 
 func _load(n: String) -> Dictionary: return _any(n)
@@ -94,6 +95,12 @@ func stage(id: String) -> Dictionary:
 func stage_index(id: String) -> int:
 	for i in stages.size(): if stages[i].id == id: return i
 	return -1
+
+## What sort of enemy this is, for the page about it.
+func kind_of(id: String) -> String:
+	if id in ["oathguard", "cantor", "severin"]: return "Celestial Order"
+	if id in ["hushling", "gnawer", "moth", "belfry", "devourer"]: return "Devourer"
+	return "Drowned" if id in ["eel", "shell", "lure", "hauler", "singer", "choir"] else "Remnant"
 
 func unit_name(id: String) -> String:
 	return heroes[id].name if heroes.has(id) else enemies[id].name

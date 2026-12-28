@@ -2,17 +2,17 @@
  "every": 4,
  "max": 10,
  "weak": 0.5,
- "need": [
-  30,
-  25
+ "step": [
+  5,
+  5,
+  5,
+  5,
+  3,
+  3,
+  3,
+  3,
+  1
  ],
- "harder": 0.35,
- "exp": {
-  "story": 20,
-  "elite": 26,
-  "tower": 26, "arena": 20, "maze": 12,
-  "survival_wave": 5
- },
  "list": [
   {
    "id": "enrakuma",
@@ -210,7 +210,7 @@
   {
    "id": "owari",
    "name": "Owari",
-   "title": "The Bell That Ends Worlds",
+   "title": "The End of All Worlds",
    "tone": "dusk",
    "look": "A faceless deity before a colossal bell.",
    "skill": "The Last Toll",

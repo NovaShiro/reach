@@ -1,7 +1,7 @@
 {
  "toma": {
   "name": "Toma Hibiki",
-  "title": "The Cracked-Bell Swordsman",
+  "title": "The Nameless Flame",
   "tone": "ember",
   "role": "Striker",
   "rarity": 3,
@@ -22,10 +22,10 @@
    "toma_1",
    "toma_u"
   ],
-  "bio": "Toma hears bells no one else can. When the great bell of Kanedera cracked, its last note lodged in his sword, and it has been humming ever since. Loud, stubborn and always first through the gate.",
+  "bio": "He grew up at the last farm in Greyhaven with a notched sword and nobody's name. One night something ate the stars over his village, and killed him. He got up again.",
   "lines": [
-   "That humming? It's not me. It's the sword.",
-   "If the Hush takes one more name, I swear I'll carve it back out."
+   "I was nobody yesterday. I liked it.",
+   "You've already killed me once. It didn't take."
   ],
   "class": "assault",
   "passives": [
@@ -43,7 +43,7 @@
  },
  "suzune": {
   "name": "Suzune Arai",
-  "title": "Keeper of the Small Bell",
+  "title": "Keeper of the Ledger",
   "tone": "dawn",
   "role": "Healer",
   "rarity": 2,
@@ -64,9 +64,9 @@
    "suzune_1",
    "suzune_u"
   ],
-  "bio": "The last apprentice of the Kanedera bell shrine. Suzune remembers every name in the village ledger, which makes her the first to notice when one goes missing.",
+  "bio": "She keeps the ledger of Greyhaven, and reads every name in it aloud each morning. It makes her the first to notice when somebody is missing.",
   "lines": [
-   "I read the ledger aloud each morning. It helps us stay.",
+   "I read the names aloud each morning. It helps us stay.",
    "Please don't bleed on the steps. I just swept."
   ],
   "class": "support",
@@ -105,7 +105,7 @@
    "daigo_1",
    "daigo_u"
   ],
-  "bio": "Captain of a gate guard that no longer has a gate. Daigo has held one doorway for nine days without sleep and will tell you, modestly, that anyone would have.",
+  "bio": "Captain of the Greyhaven gate, which is mostly Daigo. He once held one doorway for nine days without sleep and will tell you, modestly, that anyone would have.",
   "lines": [
    "Stand behind me. That's all the plan you need.",
    "Ate already? Eat again."
@@ -143,10 +143,10 @@
    "shiori_1",
    "shiori_u"
   ],
-  "bio": "An archivist who learned the sword because paper burns. Her frost keeps things exactly as they were, which is both a gift and the trouble with her.",
+  "bio": "Greyhaven's only reader, who learned the sword because paper burns. Her frost keeps things exactly as they were, which is both a gift and the trouble with her.",
   "lines": [
    "Careful. The last person who interrupted my reading is still thawing.",
-   "The Hush has a pattern. Patterns can be cut."
+   "Everything has a pattern. Patterns can be cut."
   ],
   "class": "support",
   "passives": [
@@ -181,9 +181,9 @@
    "akane_1",
    "akane_u"
   ],
-  "bio": "She forged bells before she broke monsters, and insists it is the same job with a better view. Her greatsword was poured from the mould of a bell that never rang.",
+  "bio": "Her family's forge in Greyhaven had never gone out until the stars did. She made ploughs before she broke monsters, and insists it is the same job with a better view.",
   "lines": [
-   "Hit it until it rings. Then hit it once more.",
+   "Hit it until it gives. Then hit it once more.",
    "You call that a sword? Bring it by the forge."
   ],
   "class": "vanguard",
@@ -219,7 +219,7 @@
    "rin_1",
    "rin_u"
   ],
-  "bio": "Rin collects the voices of the dead before the Hush can. She wears the ears so that people laugh first and ask about the scythe second.",
+  "bio": "Rin tends the hillside graves of Greyhaven and hears what the dead still have to say. She wears the ears so that people laugh first and ask about the scythe second.",
   "lines": [
    "Yes, they're real. No, you may not touch them.",
    "The quiet ones are the ones worth listening to."
@@ -257,7 +257,7 @@
    "asahiko_1",
    "asahiko_u"
   ],
-  "bio": "He holds the last light over Kanedera and refuses to clock off. Children say he is very bad at bedtimes.",
+  "bio": "He holds the first light over Aurelion and refuses to clock off. Children there say he is very bad at bedtimes.",
   "lines": [
    "Morning comes when I say.",
    "Stand in the light."
@@ -299,7 +299,7 @@
    "yorunagi_1",
    "yorunagi_u"
   ],
-  "bio": "A moon that sank into the harbour and came up with opinions. She counts the tides out loud.",
+  "bio": "A moon that sank into the sea above Abyssia and came up with opinions. She counts the tides out loud.",
   "lines": [
    "The tide keeps its count.",
    "Sink quietly."
@@ -383,7 +383,7 @@
    "homurei_1",
    "homurei_u"
   ],
-  "bio": "Every time she burns out she comes back with a better dance. She is tired of applause for dying.",
+  "bio": "Born in the crater of Drakmor. Every time she burns out she comes back with a better dance, and she is tired of applause for dying.",
   "lines": [
    "Watch me rise.",
    "Again, from the ashes."
@@ -425,7 +425,7 @@
    "ikazu_1",
    "ikazu_u"
   ],
-  "bio": "He drums up storms for farmers who ask nicely. He also does it for those who do not.",
+  "bio": "He drums up storms over Drakmor for farmers who ask nicely. He also does it for those who do not.",
   "lines": [
    "Feel that beat!",
    "Louder!"
@@ -467,7 +467,7 @@
    "senrei_1",
    "senrei_u"
   ],
-  "bio": "She has six hands and still says she is short of them. No one leaves her without a meal.",
+  "bio": "The healing halls of Aurelion were built around her. She has six hands and still says she is short of them.",
   "lines": [
    "Let me hold that.",
    "You are mended."
@@ -554,7 +554,7 @@
    "yumekaze_1",
    "yumekaze_u"
   ],
-  "bio": "She trades dreams and keeps the odd ones for herself. Nobody is sure they have woken up.",
+  "bio": "She lives in the roots of Sylvaris, trades dreams and keeps the odd ones for herself. Nobody is sure they have woken up.",
   "lines": [
    "Sleep, just a little.",
    "Was that a dream?"
@@ -596,7 +596,7 @@
    "shijima_1",
    "shijima_u"
   ],
-  "bio": "She took the Hush's quiet and taught it manners. She speaks rarely and is worth waiting for.",
+  "bio": "The quietest voice in Nocthar, where even the dead lower theirs when she passes. She speaks rarely and is worth waiting for.",
   "lines": [
    "Shh.",
    "Listen to nothing."
@@ -617,7 +617,7 @@
  },
  "kanenari": {
   "name": "Kanenari",
-  "title": "Who Rang First",
+  "title": "The Dawn Bell",
   "tone": "dawn",
   "role": "Bell Herald",
   "rarity": 5,
@@ -638,7 +638,7 @@
    "kanenari_1",
    "kanenari_u"
   ],
-  "bio": "He rings the great bell and the town remembers who it is. He is also terribly loud at breakfast.",
+  "bio": "He rings the great bell of Aurelion each dawn, and the whole city remembers who it is. He is also terribly loud at breakfast.",
   "lines": [
    "Hear your name!",
    "Ring on!"
@@ -663,10 +663,10 @@
   "tone": "dusk",
   "role": "Medium",
   "rarity": 4,
-  "bio": "Carries a lantern for every soul who asked her to remember them. None of them has ever gone out.",
+  "bio": "She walks the fog of Nocthar with a lantern for every soul who asked her to remember them. None of them has ever gone out.",
   "lines": [
    "They are only lost. I have a light.",
-   "Hush now. Someone is listening."
+   "Quiet now. Someone is listening."
   ],
   "class": "support",
   "stats": {
@@ -701,7 +701,7 @@
   "tone": "ember",
   "role": "Forge deity",
   "rarity": 4,
-  "bio": "The kiln's own flame took her as apprentice and never let go. She forges bells that can scream.",
+  "bio": "A kiln in the side of Drakmor took her as apprentice and never let go. She forges blades that can scream.",
   "lines": [
    "Strike while it sings.",
    "Be reforged."
@@ -777,7 +777,7 @@
   "tone": "gale",
   "role": "Sky captain",
   "rarity": 4,
-  "bio": "Captained a ship that sailed off the sea and into the clouds. He is looking for his crew's names.",
+  "bio": "Captained a ship that sailed off the sea of Abyssia and into the clouds. He is still looking for his crew.",
   "lines": [
    "Hoist everything!",
    "The sky is wide."
@@ -815,7 +815,7 @@
   "tone": "stone",
   "role": "Colossus",
   "rarity": 4,
-  "bio": "Grew a garden of crystal over a thousand quiet years. Intruders become part of the rockery.",
+  "bio": "Grew a garden of crystal under Sylvaris over a thousand quiet years. Intruders become part of the rockery.",
   "lines": [
    "Mind my garden.",
    "Endure."
@@ -891,7 +891,7 @@
   "tone": "dawn",
   "role": "Miracle healer",
   "rarity": 4,
-  "bio": "Her voice is the one thing the Hush has never managed to take. It keeps trying.",
+  "bio": "First voice of the choir of Aurelion. The Order has asked her three times to sing for its armies. She has said no in three different keys.",
   "lines": [
    "Sing with me.",
    "I have your name."
@@ -932,7 +932,7 @@
   "tone": "dusk",
   "role": "Reaper duelist",
   "rarity": 4,
-  "bio": "Cuts only what the court of spirits has sentenced. He reads every appeal first.",
+  "bio": "Cuts only what the court of the dead in Nocthar has sentenced. He reads every appeal first.",
   "lines": [
    "Your sentence is read.",
    "No appeal."
@@ -966,11 +966,11 @@
  },
  "tesshin": {
   "name": "Tesshin Kumagai",
-  "title": "Iron Bell Titan",
+  "title": "The Walking Bell",
   "tone": "stone",
   "role": "Juggernaut",
   "rarity": 4,
-  "bio": "Wears a temple bell's worth of iron and apologises to doorframes. When he rings, the Hush flinches.",
+  "bio": "Wears a temple bell's worth of iron and apologises to doorframes. When he rings, whole armies flinch.",
   "lines": [
    "Excuse me. Coming through.",
    "Hear this!"
@@ -1122,7 +1122,7 @@
   "tone": "ember",
   "role": "Berserker",
   "rarity": 3,
-  "bio": "Owes money in every district and pays it off one monster at a time. The sums are not going down.",
+  "bio": "Owes money in every district of Aurelion and pays it off one monster at a time. The sums are not going down.",
   "lines": [
    "Put it on my tab.",
    "Debt collected."
@@ -1160,7 +1160,7 @@
   "tone": "dawn",
   "role": "Tempo",
   "rarity": 3,
-  "bio": "Dances before the shrine mirrors, and her reflections keep time a beat ahead. She lets them lead.",
+  "bio": "Dances before the mirror pools of Sylvaris, and her reflections keep time a beat ahead. She lets them lead.",
   "lines": [
    "Follow my step.",
    "Once more, with light."
@@ -1236,7 +1236,7 @@
   "tone": "gale",
   "role": "Hunter",
   "rarity": 3,
-  "bio": "Her falcon fetches stolen sounds back from the clouds. It keeps the best ones.",
+  "bio": "She flies her falcon from the cliffs of Drakmor, where it steals sparks out of thunderclouds. It keeps the best ones.",
   "lines": [
    "Fly.",
    "Eyes up, prey down."
@@ -1274,7 +1274,7 @@
   "tone": "dusk",
   "role": "Binder",
   "rarity": 3,
-  "bio": "Sews torn memories back into their owners. Sometimes the seams show.",
+  "bio": "In Nocthar she sews torn memories back into their owners. Sometimes the seams show.",
   "lines": [
    "Hold still, one stitch.",
    "Snip."
@@ -1350,7 +1350,7 @@
   "tone": "tide",
   "role": "Ferryman",
   "rarity": 2,
-  "bio": "Has rowed the black river since he was nine. Swears the water hums back if you row in time.",
+  "bio": "Has rowed the black river to Nocthar since he was nine. Swears the water hums back if you row in time.",
   "lines": [
    "Mind the edge. The river minds you.",
    "Sit still, or swim."
@@ -1384,11 +1384,11 @@
  },
  "goro": {
   "name": "Goro Kanehira",
-  "title": "Founder's Heir",
+  "title": "The Seventh Goro",
   "tone": "stone",
   "role": "Bruiser",
   "rarity": 2,
-  "bio": "Seventh in a family of bell founders. Tests every new bell by knocking his own head against it.",
+  "bio": "Seventh in a family of smiths under Drakmor. Tests every new blade by knocking his own head against it.",
   "lines": [
    "Good tone, that one.",
    "If it cracks, it was going to."
@@ -1426,7 +1426,7 @@
   "tone": "tide",
   "role": "Duelist",
   "rarity": 2,
-  "bio": "Carries letters between bell towers and has read none of them. Rain follows him, which is bad for the letters.",
+  "bio": "Carries letters between the seven lands and has read none of them. Rain follows him, which is bad for the letters.",
   "lines": [
    "Signed, sealed, soaked.",
    "Stay dry if you can."
@@ -1460,11 +1460,11 @@
  },
  "koharu": {
   "name": "Koharu Endo",
-  "title": "Bell Polisher",
+  "title": "Mirror Polisher",
   "tone": "dawn",
   "role": "Warden",
   "rarity": 2,
-  "bio": "Polishes the great bells until they remember their own voices. Her blade is just as spotless.",
+  "bio": "Polishes the white streets of Aurelion until the sky can see itself. Her blade is just as spotless.",
   "lines": [
    "Hold still, you're tarnished.",
    "There, good as new."
@@ -1502,7 +1502,7 @@
   "tone": "stone",
   "role": "Breaker",
   "rarity": 2,
-  "bio": "Carves names deep enough that the Hush breaks its teeth on them. Spells very carefully.",
+  "bio": "Carves names for the graves of Nocthar, deep enough that time breaks its teeth on them. Spells very carefully.",
   "lines": [
    "Hold that pose.",
    "Carved and done."
@@ -1578,7 +1578,7 @@
   "tone": "gale",
   "role": "Enabler",
   "rarity": 2,
-  "bio": "Keeps the hill windmills turning so the bells can ring by themselves. Gets dizzy on purpose.",
+  "bio": "Keeps the hill windmills above Greyhaven turning. Gets dizzy on purpose.",
   "lines": [
    "Round and round!",
    "Catch the wind!"
@@ -1695,7 +1695,7 @@
   "tone": "tide",
   "role": "Brawler",
   "rarity": 2,
-  "bio": "Unloads ships all day and wrestles for fun all evening. Cries at weddings and boat launches.",
+  "bio": "Unloads ships at the edge of Abyssia all day and wrestles for fun all evening. Cries at weddings and boat launches.",
   "lines": [
    "Come on, give me a push!",
    "Heave ho!"
@@ -1733,7 +1733,7 @@
   "tone": "dusk",
   "role": "Afflictor",
   "rarity": 2,
-  "bio": "Studies the pale moths that feed on lost memories. She has named every one of them.",
+  "bio": "Studies the pale moths that feed on starlight. She has named every one of them, even the ones that bite.",
   "lines": [
    "Shh, they're resting.",
    "Aren't they lovely?"
@@ -1809,7 +1809,7 @@
   "tone": "ember",
   "role": "Runner",
   "rarity": 1,
-  "bio": "Delivers ramen faster than the Hush can swallow the order. Has never spilled a bowl, only a few secrets.",
+  "bio": "Delivers noodles between Greyhaven and the high pass, faster than the snow can close it. Has never spilled a bowl, only a few secrets.",
   "lines": [
    "Order up!",
    "Still hot, promise."
@@ -1888,7 +1888,7 @@
   "tone": "stone",
   "role": "Watchman",
   "rarity": 1,
-  "bio": "Calls the hours through streets that forget what time it is. Sleeps only on alternate Tuesdays.",
+  "bio": "Calls the hours through the fog of Nocthar, where it is always the same one. Sleeps only on alternate Tuesdays.",
   "lines": [
    "Past your bedtime.",
    "All is well. Mostly."
@@ -1964,7 +1964,7 @@
   "tone": "ember",
   "role": "Woodcutter",
   "rarity": 1,
-  "bio": "Makes the charcoal that keeps the bell forge lit. Speaks softly because the kiln does the shouting.",
+  "bio": "Makes the charcoal that keeps Akane's forge lit. Speaks softly because the kiln does the shouting.",
   "lines": [
    "Stand back, it's hot.",
    "Slow burn wins."
@@ -2002,7 +2002,7 @@
   "tone": "tide",
   "role": "Diver",
   "rarity": 1,
-  "bio": "Dives the harbour for bells that sank with their names still inside. Holds her breath longer than a grudge.",
+  "bio": "Dives off Abyssia for whatever the drowned kingdom gives back. Holds her breath longer than a grudge.",
   "lines": [
    "Be right back up.",
    "Found one!"
@@ -2040,7 +2040,7 @@
   "tone": "gale",
   "role": "Archer",
   "rarity": 1,
-  "bio": "His kites carry messages over streets where voices vanish. Most of them are love letters he did not write.",
+  "bio": "His kites carry messages over the high pass when it is snowed in. Most of them are love letters he did not write.",
   "lines": [
    "Wind's good today.",
    "Mind the string."
@@ -2078,7 +2078,7 @@
   "tone": "dawn",
   "role": "Cheerleader",
   "rarity": 1,
-  "bio": "Spins candy so sweet the Hush once stopped to sniff it. She counts that as a victory.",
+  "bio": "Spins candy so sweet a Husk once stopped to sniff it. She counts that as a victory.",
   "lines": [
    "One each, no shoving!",
    "Sweet, right?"
@@ -2154,7 +2154,7 @@
   "tone": "tide",
   "role": "Water healer",
   "rarity": 1,
-  "bio": "Tends the town well, where forgotten names sometimes float up. She writes each one down.",
+  "bio": "Tends the well of Greyhaven, where the stars used to look back up at her. She counts them every night, and writes the number down.",
   "lines": [
    "Drink slowly.",
    "I remember you."
@@ -2195,7 +2195,7 @@
   "tone": "ember",
   "role": "Bombardier",
   "rarity": 1,
-  "bio": "Repairs clocks, bells and anything that stands still long enough. About half of it works better afterwards.",
+  "bio": "Repairs clocks, ploughs and anything that stands still long enough. About half of it works better afterwards.",
   "lines": [
    "Probably safe!",
    "Cover your ears."
@@ -2364,7 +2364,7 @@
    "gouen_1",
    "gouen_u"
   ],
-  "bio": "The first bells were cast in his fire. When the last mould broke he put the hammers down, closed his fists and carried on.",
+  "bio": "The first blades in the world were forged in his fire. When the last mould broke he put the hammers down, closed his fists and carried on. An Origin Fragment burned in him once, long before Toma.",
   "lines": [
    "Hands up. Chin down.",
    "Iron only learns when it is hit."
@@ -2407,7 +2407,7 @@
    "reiha_1",
    "reiha_u"
   ],
-  "bio": "Her fleet went down with every bell still ringing. She walked home along the sea floor, and brought the anchor.",
+  "bio": "Her fleet went down off Abyssia with every hand aboard. She carried an Origin Fragment, so she walked home along the sea floor, and brought the anchor.",
   "lines": [
    "All hands. Even the drowned ones.",
    "Nobody leaves this harbour."
@@ -2450,7 +2450,7 @@
    "bankoku_1",
    "bankoku_u"
   ],
-  "bio": "Ten thousand men were sent to stop him on a bridge. He asked them to send for more. War followed him home, and it has stood behind him ever since.",
+  "bio": "Ten thousand men were sent to take the Origin Fragment from him on a bridge. He asked them to send for more. War followed him home, and it has stood behind him ever since.",
   "lines": [
    "Is that all of you?",
    "Raise the banners. I will go alone."
@@ -2493,7 +2493,7 @@
    "amakaze_1",
    "amakaze_u"
   ],
-  "bio": "She has fired one shot for every hunt of her life, and has never had to load a second. Her falcon only comes back when it is over.",
+  "bio": "The Origin Fragment showed her one target in each life, and she has never had to load a second round. Her falcon only comes back when it is over.",
   "lines": [
    "Hold still. You will not feel it.",
    "I brought one round. It is enough."
@@ -2536,7 +2536,7 @@
    "hoshimi_1",
    "hoshimi_u"
   ],
-  "bio": "She covered her eyes the day she saw how everything ends. Since then she has only trusted the thread, and the thread has never lied to her.",
+  "bio": "The Origin Fragment let her see how everything ends. She covered her eyes that day, and since then she has only trusted the thread. It has never lied to her.",
   "lines": [
    "Your threads crossed long ago. I only pull.",
    "Shh. This is the last stitch."
@@ -2563,12 +2563,12 @@
   "role": "Guardian",
   "rarity": 3,
   "stats": {
-   "hp": 980,
-   "patk": 172,
+   "hp": 1120,
+   "patk": 150,
    "satk": 90,
-   "pdef": 92,
-   "sdef": 84,
-   "spd": 104,
+   "pdef": 104,
+   "sdef": 98,
+   "spd": 100,
    "crit": 15,
    "critdmg": 160,
    "acc": 5,
@@ -2579,13 +2579,14 @@
    "seraphine_1",
    "seraphine_u"
   ],
-  "bio": "Once a commander of the Celestial Order, she refused to destroy a city and was branded a traitor.",
+  "bio": "She commanded the armies of the Celestial Order until they told her to burn a city that had done nothing. She refused, asked why, and was named a traitor for the question.",
   "lines": [
-   "I kept my oath. They changed the words."
+   "I kept my oath. They changed the words.",
+   "Stand behind me. I will not say it twice."
   ],
   "class": "vanguard",
   "passives": [
-   "suiren_p"
+   "oath_kept"
   ],
   "ai": [
    {

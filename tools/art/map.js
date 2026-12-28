@@ -52,4 +52,3 @@ function mpTitle(){return eScene([[0,'#070818'],[.4,'#1c1c44'],[.7,'#4c2c50'],[1
  g.fillStyle=linG(g,0,690,0,820,[[0,'#1c1220'],[1,'#080408']]);g.fill(spl([[-220,770,1],[100,745],[500,735],[800,700],[1200,686],[1820,690,1],[1820,840,1],[-220,840,1]]));
  for(const[X,Y,s,c]of[[1620,700,2.4,'#8c2424'],[-120,770,2,'#6c1c24'],[1770,740,2,'#a03028']])mpMaple(g,r,X,Y,s,c);
  for(let i=0;i<130;i++){const x=-190+r()*1980,y=r()*760,s=.6+r()*1.1;if(i%3===0)glow(g,x,y,5+r()*7,'#ffd090',.8);else{g.save();g.translate(x,y);g.rotate(r()*6.3);g.scale(s,s);g.fillStyle=['#c83c30','#e87840','#8c2430'][i%3];g.beginPath();g.moveTo(-9,0);g.quadraticCurveTo(0,-7,9,0);g.quadraticCurveTo(0,7,-9,0);g.fill();g.restore()}}})}
-PETS['places/title']='mpTitle()';

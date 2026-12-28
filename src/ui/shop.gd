@@ -47,7 +47,7 @@ func fill() -> void:
 			(m.get_child(1) as Label).add_theme_color_override("font_color", Color.WHITE)
 			m.position = Vector2(88 - m.get_combined_minimum_size().x / 2, 235)
 			b.add_child(m)
-		var say := Kit.note(["Bellmarks are won in the Trial Tower and Survival.", "Gold comes from logging in and from events."][i], Vector2(x - 250, 246), 500, 19, Color("ffe8c8"))
+		var say := Kit.note(["Bellmarks are won in the Trial Tower and Survival.", "Gold comes from logging in, events, the Arena and story bosses."][i], Vector2(x - 250, 246), 500, 19, Color("ffe8c8"))
 		say.add_theme_color_override("font_outline_color", Color("14060c"))
 		say.add_theme_constant_override("outline_size", 7)
 		say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

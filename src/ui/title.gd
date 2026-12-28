@@ -8,7 +8,7 @@ func _ready() -> void:
 	art.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(art)
 	UI.full(art)
-	for d in [["rin", 0.93, 0.80], ["suzune", 0.60, 0.80], ["akane", 0.84, 0.96], ["shiori", 0.70, 0.92], ["toma", 0.77, 1.12]]:
+	for d in [["rin", 0.93, 0.80], ["suzune", 0.60, 0.80], ["akane", 0.84, 0.96], ["seraphine", 0.70, 0.98], ["toma", 0.77, 1.12]]:
 		var t := Db.tex("units/%s_full" % d[0])
 		var h: float = 640.0 * d[2]
 		var r := UI.rect(t, Vector2(h * t.get_width() / t.get_height(), h))
@@ -31,9 +31,11 @@ func _ready() -> void:
 	m.add_child(v)
 	var ban := UI.pic("ui/banner", Vector2(560, 60))
 	v.add_child(UI.gap())
-	v.add_child(UI.label("BELLWARDEN", 74, Color("fff0c0"), true, 18))
+	var top := UI.label("THE LAST", 46, Color("ffdc9c"), true, 14)
+	v.add_child(top)
+	v.add_child(UI.label("DIVINITY", 104, Color("fff0c0"), true, 20))
 	v.add_child(ban)
-	var sub := UI.label("Echoes of the Hush", 32, Color("ffd9a0"), true, 10)
+	var sub := UI.label("Someone finally survived", 32, Color("ffd9a0"), true, 10)
 	sub.position = Vector2(16, 6)
 	ban.add_child(sub)
 	v.add_child(UI.gap(false, 16))
@@ -88,9 +90,9 @@ func _time(s: float) -> String: return "%dh %02dm" % [int(s) / 3600, int(s) / 60
 
 func _new(i: int) -> void:
 	Game.new_game(i)
-	var d := Dialogue.new([["suzune", "Every bell in Kanedera rang this morning, Toma. Every bell but one."], ["toma", "The great bell. I heard it. It sort of... stopped, in the middle."],
-		["suzune", "That is how the Hush gets in. It is a silence that eats what we remember: names first, then faces, then the people themselves."],
-		["toma", "My sword's been humming ever since. Like it caught the rest of the note."], ["suzune", "Then you are the only thing in this town still ringing. Come to the plaza. We should start before we forget why."]])
+	var d := Dialogue.new([["", "Greyhaven. Two hundred and six people, one bell, and more sheep than either."], ["suzune", "Toma. Are you awake? Come and look at the sky. Tell me I have counted wrong."],
+		["toma", "The Shepherd. It's got no left hand."], ["suzune", "It had one yesterday. And the lambs are fewer every morning, and nobody hears a thing."],
+		["toma", "I've got a sword."], ["suzune", "You have half a sword, and you use it to cut hay."], ["toma", "Then it'll be glad of the change. Come on. Before it gets darker."]])
 	d.set_meta("closed", func(): Nav.go("ui/town"))
 	Nav.open(d)
 

@@ -1,11 +1,10 @@
 extends Place
-## The story road, each chapter in its own painting. Every stop is a stage; the board on the right prepares it.
-const SPOTS := [[Vector2(150, 600), Vector2(330, 520), Vector2(520, 590), Vector2(720, 520), Vector2(900, 610), Vector2(1080, 500), Vector2(900, 360), Vector2(640, 250)],
-	[Vector2(330, 250), Vector2(520, 228), Vector2(735, 256), Vector2(975, 400), Vector2(780, 436), Vector2(560, 446), Vector2(330, 470), Vector2(250, 640), Vector2(570, 652), Vector2(885, 600)]]
+## The story road: four painted roads of ten stages in every chapter. Every stop is a stage; the board on the right prepares it.
 var args := {}
 var sel := ""
 var elite := false
 var ch := 1
+var road := 0
 
 func _ready() -> void:
 	Sound.music("town")
@@ -18,7 +17,8 @@ func _ready() -> void:
 		if int(Db.stage(sel).chapter) != ch:
 			var l: Array = Db.chapter(ch).stages.filter(func(x): return Game.unlocked(x.id))
 			sel = l[-1].id
-	open(Db.chapter(ch).get("map", "places/map"))
+	road = Db.stage(sel).at / 10
+	open(Db.chapter(ch).roads[road].map)
 	_show()
 
 func _pick(id: String) -> void:
@@ -32,12 +32,13 @@ func _pick(id: String) -> void:
 func _show() -> void:
 	clear()
 	var chap := Db.chapter(ch)
-	_t("Chapter %d" % ch, 30, 12, 400, 22, Color("d8ccd8"))
-	_t(chap.name, 30, 38, 560, 40, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	_t("Chapter %d   %s" % [ch, chap.name], 30, 12, 560, 22, Color("d8ccd8"))
+	_t(chap.roads[road].name, 30, 38, 560, 40, Color("ffe2a0"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	_roads(chap)
 	var got: Dictionary = Game.s.elite if elite else Game.s.cleared
-	for i in chap.stages.size():
-		var s: Dictionary = chap.stages[i]
-		var c: Vector2 = SPOTS[ch - 1][i]
+	for i in 10:
+		var s: Dictionary = chap.stages[road * 10 + i]
+		var c := Vector2(chap.roads[road].spots[i][0], chap.roads[road].spots[i][1])
 		var on: bool = s.id == sel
 		var can := Game.unlocked(s.id)
 		var z := 104.0 if on else 84.0
@@ -61,12 +62,26 @@ func _show() -> void:
 		var nm := Kit.text("%s  %s" % [s.id, s.name], Vector2(z / 2 - 110 - maxf(0.0, c.x + 128 - 1210), z - 6), Vector2(220, 24), 17, Color("ffecc8") if can else Color("a498a8"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false, 8)
 		b.add_child(nm)
 	if Game.mode_unlocked(Db.modes.elite.unlock): page.add_child(Kit.button("Show Story" if elite else "Show Elite", Vector2(30, 152), Vector2(180, 46), func(): elite = not elite; _show(), "red" if elite else "orange", 21))
-	page.add_child(Kit.button("All Bells", Vector2(30, 100), Vector2(180, 46), func(): Nav.go("ui/world"), "dark", 20))
+	page.add_child(Kit.button("All Lands", Vector2(30, 100), Vector2(180, 46), func(): Nav.go("ui/world"), "dark", 20))
 	corner([], on_back)
 	var tr := Tracker.new(420)
 	tr.position = Vector2(1090, 10)
 	page.add_child(tr)
 	_info()
+
+## The four roads of the chapter.
+func _roads(chap: Dictionary) -> void:
+	for i in chap.roads.size():
+		var l: Array = chap.stages.slice(i * 10, i * 10 + 10)
+		var can: bool = Game.unlocked(l[0].id)
+		var b := Kit.button("", Vector2(610 + i * 112, 14), Vector2(104, 62), func():
+			if i == road: return
+			if not can: Nav.toast("Win stage %s first." % chap.stages[i * 10 - 1].id, true)
+			else: Nav.go("ui/map", {"id": l.filter(func(x): return Game.unlocked(x.id))[-1].id, "elite": elite}), "red" if i == road else ("orange" if can else "grey"), 20)
+		b.set_meta("word", "road %d" % (i + 1))
+		b.add_child(Kit.text(["I", "II", "III", "IV"][i], Vector2(0, 4), Vector2(104, 34), 25, Color("fff0c8"), HORIZONTAL_ALIGNMENT_CENTER))
+		b.add_child(Kit.text("%d-%d" % [i * 10 + 1, i * 10 + 10], Vector2(0, 34), Vector2(104, 22), 15, Color("f0dcc0"), HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false, 5))
+		page.add_child(b)
 
 func _info() -> void:
 	var st := Db.stage(sel)
@@ -89,13 +104,14 @@ func _info() -> void:
 	for k in ws: weak.add_child(UI.pic("icons/tone_" + k, Vector2(26, 26)))
 	weak.position = Vector2(x, 412)
 	page.add_child(weak)
-	if st.has("objective"): _t("Defeat the leader", x + 180, 416, w - 180, 16, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
+	if st.has("objective"): _t("Defeat the leader" if st.objective.type == "leader" else "Survive if you can", x + 180, 416, w - 180, 16, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
 	var r := Game.rewards(run, "S")
 	_n("%s: %d coins, %d EXP%s" % ["First win" if r.first else "Rewards", r.coins, r.exp, ", an item" if r.drop >= 1.0 else ""], x, 454, w, 17)
 	var more := ""
 	if st.has("join") and not Game.s.heroes.has(st.join): more = "%s will join you" % Db.unit_name(st.join)
 	elif st.has("guest") and not elite: more = "%s fights beside you" % Db.unit_name(st.guest.id)
 	elif r.first and not elite and st.has("shard") and not Game.s.heroes.has(st.shard): more = "%d shards of %s" % [int(Db.events.story_shards.first), Db.unit_name(st.shard)]
+	if r.first and not elite and st.has("gold"): more = "%d Gold for this boss" % int(st.gold)
 	if more != "" and lv >= int(run.lv) * 0.65: Kit.fitted(_t(more, x, 500, w, 19, UI.GOOD), w)
 	if elite and not Game.s.cleared.has(sel):
 		_n("Win the story battle first.", x, 580, w, 20, UI.BAD)

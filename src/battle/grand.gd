@@ -5,7 +5,7 @@ class_name Grand
 # What every great skill shows. c: its one colour. cross: what goes over the field first. great: what ends it.
 # n: how many, k: how large (1 is about three fighters tall), piece: which painting, soil: the ground breaks.
 const PLAN := {
-	"toma_u": {"c": "ff6a1c", "cross": "cuts", "n": 2, "great": "fall", "piece": "bell", "k": 0.62, "burst": "fire_pillar", "soil": true},
+	"toma_u": {"c": "ff6a1c", "cross": "cuts", "n": 2, "great": "swing", "piece": "blade", "k": 0.72, "burst": "fire_pillar", "soil": true},
 	"daigo_u": {"c": "ffb040", "great": "swing", "piece": "axe", "k": 0.6, "burst": "rock", "soil": true},
 	"shiori_u": {"c": "80e0ff", "cross": "volley", "piece2": "fx/shard", "n": 12, "great": "rise", "piece": "ice", "k": 0.72, "burst": "ice"},
 	"akane_u": {"c": "ff6a1c", "great": "fall", "piece": "sun", "k": 0.8, "burst": "fire_pillar", "soil": true},

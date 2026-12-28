@@ -124,8 +124,20 @@ func run() -> CombatManager:
 		for i in order:
 			if finished(): break
 			if units[i].alive() and units[i].rest != round_n: _turn(units[i])
+		if not finished() and objective.type == "fate" and round_n >= int(objective.rounds): _fate()
 		if not finished() and objective.type == "survive" and round_n >= int(objective.rounds): _end("win", "Held out for %d rounds" % round_n)
 	return self
+
+## A battle nobody can win: when the story says so, the boss ends it.
+func _fate() -> void:
+	var boss: Combatant = units.filter(func(u): return u.side == 1 and u.rank == "boss")[0]
+	boss.stats.acc = 999
+	emit("phase", {"dst": boss.idx, "text": "It has finished playing with its food"})
+	AbilityManager.execute(self, boss, objective.use)
+	for i in 3: for u in living(0): hurt(boss, u, u.hp + u.shield())
+	for u in living(0): # nothing brings anyone back from this
+		u.hp = 0
+		emit("death", {"dst": u.idx})
 
 func _turn(u: Combatant) -> void:
 	acting = u.idx
@@ -168,7 +180,8 @@ func finished() -> bool:
 	var b := living(1).is_empty()
 	if objective.type == "leader" and not b:
 		b = not units.any(func(u): return u.side == 1 and u.rank == "boss" and u.alive())
-	if a and b: _end("draw", "Both teams fell")
+	if a and objective.type == "fate": _end("win", "Everyone fell")
+	elif a and b: _end("draw", "Both teams fell")
 	elif b: _end("win", "The leader fell" if not living(1).is_empty() else "All enemies defeated")
 	elif a: _end("lose", "Your team was defeated")
 	return outcome != ""
@@ -253,6 +266,7 @@ func hurt(u: Combatant, t: Combatant, amount: int, info := {}) -> void:
 			t.hp = maxi(1, int(t.max_hp * float(last[0][1].pct) * 0.01))
 			emit("passive", {"src": t.idx, "id": last[0][0]})
 	left = mini(left, t.hp)
+	if objective.type == "fate" and t.rank == "boss": left = clampi(left, 0, maxi(0, t.hp - int(t.max_hp * 0.35))) # it cannot be beaten today
 	t.hp -= left
 	t.tally.taken += left
 	if u != null and u.side != t.side: u.tally.dealt += left

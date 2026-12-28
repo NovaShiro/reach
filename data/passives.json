@@ -1765,8 +1765,8 @@
   ]
  },
  "gather": {
-  "name": "Gathering Hush",
-  "desc": "Hushlings deal 8% more damage for each other Hushling.",
+  "name": "Gathering Dark",
+  "desc": "Husks deal 8% more damage for each other Husk.",
   "when": "always",
   "scope": "self",
   "per_ally": "hushling",
@@ -1886,7 +1886,7 @@
  },
  "chorus": {
   "name": "One Voice",
-  "desc": "While a Drowned Singer stands, the bell takes 40% less damage and recovers 3% health whenever it acts.",
+  "desc": "While a Drowned Singer stands, it takes 40% less damage and recovers 3% health whenever it acts.",
   "parts": [
    {
     "when": "always",
@@ -2189,6 +2189,123 @@
       "to": "self"
      }
     ]
+   }
+  ]
+ },
+ "oath_kept": {
+  "name": "The Oath She Kept",
+  "desc": "+15% defence, +15% health. Allies: -6% damage taken. Immune to Silence. The Vanguard row: +10 resistance.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.15,
+     "pdef": 0.15,
+     "sdef": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "taken": -0.06
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "row0",
+    "mods": {
+     "res": 10
+    }
+   }
+  ]
+ },
+ "starless": {
+  "name": "Starless",
+  "desc": "Recovers 2% health whenever it acts. Immune to Stun and Freeze.",
+  "parts": [
+   {
+    "when": "turn",
+    "if": {
+     "self_hp_below": 0.995
+    },
+    "effects": [
+     {
+      "do": "heal_pct",
+      "pct": 2,
+      "to": "self"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun",
+     "freeze"
+    ]
+   }
+  ]
+ },
+ "pack": {
+  "name": "Pack Hunger",
+  "desc": "Gnawers deal 8% more damage for each other Gnawer.",
+  "when": "always",
+  "scope": "self",
+  "per_ally": "gnawer",
+  "mods": {
+   "deal": 0.08
+  }
+ },
+ "stolen_glow": {
+  "name": "Stolen Glow",
+  "desc": "+12 evasion while above half health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "if": {
+     "self_hp_above": 0.5
+    },
+    "mods": {
+     "eva": 12
+    }
+   }
+  ]
+ },
+ "stolen_tower": {
+  "name": "Stolen Tower",
+  "desc": "Takes 25% less damage while above half health.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "if": {
+     "self_hp_above": 0.5
+    },
+    "mods": {
+     "taken": -0.25
+    }
+   }
+  ]
+ },
+ "drilled": {
+  "name": "Drilled",
+  "desc": "+10% defence.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.1,
+     "sdef": 0.1
+    }
    }
   ]
  }

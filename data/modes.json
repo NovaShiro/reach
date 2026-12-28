@@ -3,7 +3,7 @@
   {
    "id": "crypt",
    "name": "The Ledger Vault",
-   "unlock": "1-4",
+   "unlock": "1-10",
    "bg": "courtyard",
    "lv": 12,
    "recover": 0.2,
@@ -72,7 +72,7 @@
   {
    "id": "grove",
    "name": "The Listening Grove",
-   "unlock": "1-6",
+   "unlock": "1-14",
    "bg": "forest",
    "lv": 22,
    "recover": 0.15,
@@ -175,7 +175,7 @@
  ],
  "survival": {
   "name": "Survival",
-  "unlock": "1-3",
+  "unlock": "1-6",
   "bg": "belltower",
   "recover": 0.0,
   "desc": "Fight team after team until yours falls. Health, Resonance and fallen fighters carry over, with no recovery between fights except your own skills.",
@@ -286,7 +286,7 @@
  },
  "elite": {
   "name": "Elite",
-  "unlock": "1-4",
+  "unlock": "1-10",
   "plus": 6
  }
 }

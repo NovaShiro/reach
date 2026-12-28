@@ -17,134 +17,162 @@
   {
    "id": "m1_1",
    "kind": "main",
-   "name": "A Blank Page",
-   "text": "Names are vanishing from the ledger. Follow the road out of town and find out what is taking them.",
+   "ch": 1,
+   "who": "suzune",
+   "name": "Nine Lambs",
+   "text": "Something is taking the livestock of Greyhaven. Find out what it is before the ledger gets any shorter.",
    "need": {
     "clear": "1-2"
    },
    "reward": {
-    "exp": 80,
+    "exp": 60,
     "coins": 300,
     "scrolls": [
      2,
      0,
      0
     ]
-   },
-   "ch": 1,
-   "who": "suzune"
+   }
   },
   {
    "id": "m1_2",
    "kind": "main",
-   "name": "The Road by Lantern",
-   "text": "The sound of a cracked bell comes from the forest. Clear a way through to Lantern Road.",
+   "ch": 1,
+   "who": "shiori",
+   "name": "A Missing Hand",
+   "text": "Stars are going out, one after another. Shiori wants to know what else is.",
    "need": {
     "clear": "1-5"
    },
    "reward": {
-    "exp": 250,
-    "coins": 600,
+    "exp": 120,
+    "coins": 400,
     "scrolls": [
-     3,
+     2,
      0,
      0
     ]
-   },
-   "ch": 1,
-   "who": "daigo"
+   }
   },
   {
    "id": "m1_3",
    "kind": "main",
-   "name": "Someone Who Remembers",
-   "text": "A man in white stands on the road, and he knows every name the Hush has taken. Get past him.",
+   "ch": 1,
+   "who": "daigo",
+   "name": "Six at the Fence",
+   "text": "Fill all six places in the formation. Greyhaven will need everybody who can stand.",
    "need": {
-    "clear": "1-6"
+    "team": 6
    },
    "reward": {
-    "exp": 300,
-    "coins": 700,
+    "exp": 120,
+    "coins": 500,
     "scrolls": [
+     2,
      0,
-     1,
      0
     ]
    },
-   "ch": 1,
-   "who": "suzune"
+   "go": {
+    "page": "team"
+   }
   },
   {
    "id": "m1_4",
    "kind": "main",
-   "name": "Ring It",
-   "text": "Climb the burnt stair and answer the bell of Kanedera.",
+   "ch": 1,
+   "who": "daigo",
+   "name": "Blood at the Gate",
+   "text": "Somebody is running toward the village, and something is running after them.",
    "need": {
-    "clear": "1-8"
+    "clear": "1-10"
    },
    "reward": {
-    "exp": 600,
-    "coins": 1500,
+    "exp": 200,
+    "coins": 800,
     "scrolls": [
      0,
-     2,
+     1,
      0
-    ],
-    "dust": 10
-   },
-   "ch": 1,
-   "who": "toma"
+    ]
+   }
   },
   {
-   "id": "m2_1",
+   "id": "m1_5",
    "kind": "main",
-   "name": "Low Water",
-   "text": "The next bell lies under the bay. Meet the ferryman while the tide is out.",
+   "ch": 1,
+   "who": "seraphine",
+   "name": "Two Hundred and Six",
+   "text": "Bring every name in the ledger out through the fire.",
    "need": {
-    "clear": "2-1"
+    "clear": "1-15"
+   },
+   "reward": {
+    "exp": 250,
+    "coins": 900,
+    "scrolls": [
+     2,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "m1_6",
+   "kind": "main",
+   "ch": 1,
+   "who": "toma",
+   "name": "Take It Off",
+   "text": "The thing that burned Greyhaven left a child behind, and it is wearing the bell tower.",
+   "need": {
+    "clear": "1-20"
    },
    "reward": {
     "exp": 350,
-    "coins": 800,
+    "coins": 1200,
     "scrolls": [
-     2,
+     0,
      1,
      0
-    ]
-   },
-   "ch": 2,
-   "who": "minato"
+    ],
+    "dust": 5
+   }
   },
   {
-   "id": "m2_2",
+   "id": "m1_7",
    "kind": "main",
-   "name": "What the Nets Bring Up",
-   "text": "The drowned are fishing for names. See what they do with them.",
+   "ch": 1,
+   "who": "seraphine",
+   "name": "White Banners",
+   "text": "The Celestial Order wants its commander back. Cross the high pass before it closes around you.",
    "need": {
-    "clear": "2-3"
+    "clear": "1-25"
    },
    "reward": {
-    "exp": 500,
-    "coins": 1000,
+    "exp": 400,
+    "coins": 1200,
     "scrolls": [
      0,
      1,
      0
     ]
-   },
-   "ch": 2,
-   "who": "suzune"
+   }
   },
   {
-   "id": "m2_3",
+   "id": "m1_8",
    "kind": "main",
-   "name": "Two Hundred and Twelve",
-   "text": "Find whoever is counting out loud in the drowned market.",
+   "ch": 1,
+   "who": "daigo",
+   "name": "Hold the Ledge",
+   "text": "Bring six fighters to level 18. The Order never sends the second-best twice.",
    "need": {
-    "clear": "2-5"
+    "levels": [
+     18,
+     6
+    ]
    },
    "reward": {
-    "exp": 700,
+    "exp": 400,
     "coins": 1200,
     "scrolls": [
      0,
@@ -152,145 +180,252 @@
      0
     ]
    },
-   "ch": 2,
-   "who": "mayu"
+   "go": {
+    "page": "fighter"
+   }
   },
   {
-   "id": "m2_4",
+   "id": "m1_9",
    "kind": "main",
-   "name": "An Oar for the Crew",
-   "text": "Every stage out here brings you Minato's shards. Collect 25 and ask him to join.",
+   "ch": 1,
+   "who": "seraphine",
+   "name": "An Old Friend",
+   "text": "Severin has never lost anyone he hunted. Neither has he ever wanted to.",
    "need": {
-    "hero": "minato"
-   },
-   "go": {
-    "page": "recruit",
-    "id": "minato"
+    "clear": "1-30"
    },
    "reward": {
     "exp": 500,
-    "coins": 1000,
-    "scrolls": [
-     0,
-     2,
-     0
-    ]
-   },
-   "ch": 2,
-   "who": "minato"
-  },
-  {
-   "id": "m2_5",
-   "kind": "main",
-   "name": "A Familiar Hand",
-   "text": "Something is nailed to the notice board of Minasoko. Read it.",
-   "need": {
-    "clear": "2-7"
-   },
-   "reward": {
-    "exp": 800,
-    "coins": 1400,
-    "scrolls": [
-     0,
-     2,
-     0
-    ]
-   },
-   "ch": 2,
-   "who": "shiori"
-  },
-  {
-   "id": "m2_6",
-   "kind": "main",
-   "name": "Deep Enough to Stand",
-   "text": "The shell stair is no place for beginners. Bring six fighters to level 15.",
-   "need": {
-    "levels": [
-     15,
-     6
-    ]
-   },
-   "go": {
-    "page": "fighter"
-   },
-   "reward": {
-    "exp": 900,
     "coins": 1500,
     "scrolls": [
      0,
-     3,
+     1,
      0
-    ]
-   },
-   "ch": 2,
-   "who": "daigo"
+    ],
+    "dust": 5
+   }
   },
   {
-   "id": "m2_7",
+   "id": "m1_10",
    "kind": "main",
-   "name": "Held Breath",
-   "text": "Go down the stair with the river at your side.",
+   "ch": 1,
+   "who": "shiori",
+   "name": "Room for an Eighth",
+   "text": "Find out what the oldest building in the world has to do with a farmhand from Greyhaven.",
    "need": {
-    "clear": "2-9"
+    "clear": "1-38"
    },
    "reward": {
-    "exp": 1000,
+    "exp": 600,
     "coins": 1600,
     "scrolls": [
      0,
-     2,
+     1,
      0
     ]
-   },
-   "ch": 2,
-   "who": "shiho"
+   }
   },
   {
-   "id": "m2_8",
+   "id": "m1_11",
    "kind": "main",
-   "name": "Knock Softly",
-   "text": "Answer the Tide Bell, and leave a door open for those who want one.",
+   "ch": 1,
+   "who": "toma",
+   "name": "Say It Again",
+   "text": "It killed you once. Go and ask it why it could not do it properly.",
    "need": {
-    "clear": "2-10"
+    "clear": "1-40"
    },
    "reward": {
-    "exp": 1600,
+    "exp": 900,
     "coins": 3000,
     "scrolls": [
      0,
      0,
      1
     ],
-    "gold": 300,
     "dust": 20
-   },
-   "ch": 2,
-   "who": "toma"
+   }
   },
   {
-   "id": "s2_1",
+   "id": "s1_1",
    "kind": "side",
-   "ch": 2,
+   "ch": 1,
    "who": "daigo",
-   "name": "A Door on the Beach",
-   "text": "There is a single door standing on the sand, with no house around it. Daigo refuses to leave it.",
-   "after": "2-2",
+   "name": "The Shepherd's Door",
+   "text": "Old Marta will not leave her house. Daigo has decided that this is his problem.",
+   "after": "1-7",
    "need": {
-    "side": "s2_1"
+    "side": "s1_1"
+   },
+   "reward": {
+    "exp": 150,
+    "coins": 500,
+    "scrolls": [
+     1,
+     0,
+     0
+    ],
+    "dust": 4
    },
    "fight": {
-    "bg": "flats",
-    "lv": 14,
+    "bg": "greyhaven",
+    "lv": 7,
     "foes": [
      [
-      "hauler",
+      "gnawer",
+      0,
+      0
+     ],
+     [
+      "hushling",
       0,
       1
      ],
      [
       "hushling",
       0,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "toma",
+      "She says she's lived there for eighty years and she isn't moving for a wolf."
+     ],
+     [
+      "daigo",
+      "It is not a wolf."
+     ],
+     [
+      "toma",
+      "I told her that. She says she isn't moving for that either."
+     ],
+     [
+      "daigo",
+      "Then we stand in front of the door."
+     ]
+    ],
+    "post": [
+     [
+      "daigo",
+      "She has given me soup. She says I may stand there again tomorrow."
+     ]
+    ],
+    "tip": "Bring Daigo, and let him stand in front.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s1_2",
+   "kind": "side",
+   "ch": 1,
+   "who": "akane",
+   "name": "What Burns Twice",
+   "text": "Akane has left something in the forge, and the forge is on fire.",
+   "after": "1-14",
+   "need": {
+    "side": "s1_2"
+   },
+   "reward": {
+    "exp": 250,
+    "coins": 700,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 4
+   },
+   "fight": {
+    "bg": "greyhaven_fire",
+    "lv": 14,
+    "foes": [
+     [
+      "emberling",
+      0,
       0
+     ],
+     [
+      "emberling",
+      0,
+      2
+     ],
+     [
+      "blade",
+      1,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "akane",
+      "My grandmother's hammer. It's in there."
+     ],
+     [
+      "toma",
+      "The roof is coming down!"
+     ],
+     [
+      "akane",
+      "Then I had better be quick, and you had better keep those things off me."
+     ]
+    ],
+    "post": [
+     [
+      "akane",
+      "Got it! Handle's gone. The head's fine. Same as her, at the end."
+     ],
+     [
+      "toma",
+      "You could make a new handle."
+     ],
+     [
+      "akane",
+      "I'll make a new village. The handle can wait."
+     ]
+    ],
+    "tip": "Two Emberlings at once. Water fighters put them out.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s1_3",
+   "kind": "side",
+   "ch": 1,
+   "who": "rin",
+   "name": "The Ones Who Stay",
+   "text": "The dead of the hillside will not come along. Rin wants to say a proper goodbye.",
+   "after": "1-18",
+   "need": {
+    "side": "s1_3"
+   },
+   "reward": {
+    "exp": 300,
+    "coins": 800,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 5,
+    "shards": [
+     "kiku",
+     5
+    ]
+   },
+   "fight": {
+    "bg": "greyhaven_fire",
+    "lv": 16,
+    "foes": [
+     [
+      "hushling",
+      0,
+      0
+     ],
+     [
+      "chanter",
+      2,
+      1
      ],
      [
       "hushling",
@@ -298,470 +433,247 @@
       2
      ],
      [
-      "lure",
+      "gnawer",
+      0,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "rin",
+      "They say they are too old to move. They would like us to make a little noise when we go, so they can hear it."
+     ],
+     [
+      "toma",
+      "I can do noise."
+     ]
+    ],
+    "post": [
+     [
+      "rin",
+      "They heard. They say you were flat."
+     ]
+    ],
+    "tip": "Rin reaches the back row. The Chanter is there.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s1_4",
+   "kind": "side",
+   "ch": 1,
+   "who": "seraphine",
+   "name": "A Commander's Handwriting",
+   "text": "Seraphine has found her own orders, nailed to a post in the snow.",
+   "after": "1-24",
+   "need": {
+    "side": "s1_4"
+   },
+   "reward": {
+    "exp": 400,
+    "coins": 900,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "pass",
+    "lv": 20,
+    "foes": [
+     [
+      "oathguard",
+      0,
+      0
+     ],
+     [
+      "oathguard",
+      0,
+      2
+     ],
+     [
+      "cantor",
       2,
       1
      ]
     ],
     "pre": [
      [
-      "toma",
-      "It's a door, Daigo. It isn't attached to anything."
+      "seraphine",
+      "That is my seal. My hand. \"No prisoners in the northern villages.\" I never wrote that."
      ],
      [
-      "daigo",
-      "Somebody carried it here. While the water was rising. They could have carried anything, and they carried this."
+      "shiori",
+      "Someone went to a great deal of trouble to write it like you."
      ],
      [
-      "toma",
-      "So what do we do?"
-     ],
-     [
-      "daigo",
-      "We guard it. For one hour. Somebody should have."
+      "seraphine",
+      "They are still carrying out my orders. And they are not mine."
      ]
     ],
     "post": [
      [
-      "daigo",
-      "There are marks on the frame. A child's height. One for each birthday, up to seven."
+      "seraphine",
+      "I will take down every one of these I find. Will you help me?"
      ],
      [
       "toma",
-      "Daigo..."
+      "I'm good at taking things down."
+     ]
+    ],
+    "tip": "One Oathguard draws your attacks. Do not let it hold you up.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s1_5",
+   "kind": "side",
+   "ch": 1,
+   "who": "suzune",
+   "name": "A New First Page",
+   "text": "Somebody was born on the road last night. Suzune needs a quiet hour and a dry pen.",
+   "after": "1-29",
+   "need": {
+    "side": "s1_5"
+   },
+   "reward": {
+    "exp": 450,
+    "coins": 1000,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 6
+   },
+   "fight": {
+    "bg": "pass",
+    "lv": 22,
+    "foes": [
+     [
+      "cairn",
+      0,
+      0
+     ],
+     [
+      "cairn",
+      0,
+      2
+     ],
+     [
+      "moth",
+      2,
+      1
+     ],
+     [
+      "moth",
+      1,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "suzune",
+      "Two hundred and seven. I have never written a number that went up before."
      ],
      [
       "daigo",
-      "It is a good door. I am taking it home."
+      "What is the name?"
+     ],
+     [
+      "suzune",
+      "They have not decided. They would like it to be quieter first."
      ]
     ],
-    "tip": "Hold on: this fight is about lasting, not speed.",
+    "post": [
+     [
+      "suzune",
+      "It is a girl. They have called her Dawn, and I have smudged it, because I was crying. It will have to stay like that."
+     ]
+    ],
+    "tip": "Cairns shrug off steel. Spirit does better.",
     "par": 9
+   }
+  },
+  {
+   "id": "s1_6",
+   "kind": "side",
+   "ch": 1,
+   "who": "shiori",
+   "name": "The Chisel Marks",
+   "text": "Shiori has found the place where the eighth figure's name used to be.",
+   "after": "1-37",
+   "need": {
+    "side": "s1_6"
    },
    "reward": {
-    "exp": 500,
-    "coins": 900,
+    "exp": 550,
+    "coins": 1200,
     "scrolls": [
      0,
      2,
      0
     ],
     "dust": 8
-   }
-  },
-  {
-   "id": "s2_2",
-   "kind": "side",
-   "ch": 2,
-   "who": "akane",
-   "name": "Salt in the Bronze",
-   "text": "Akane wants to know what sixty years of sea water does to a bell. The bell has opinions.",
-   "after": "2-4",
-   "need": {
-    "side": "s2_2"
    },
    "fight": {
-    "bg": "market",
-    "lv": 16,
+    "bg": "starshrine",
+    "lv": 26,
     "foes": [
      [
-      "shell",
+      "cairn",
+      0,
+      1
+     ],
+     [
+      "blade",
       0,
       0
      ],
      [
-      "shell",
+      "blade",
       0,
       2
      ],
      [
       "chanter",
       2,
-      1
-     ]
-    ],
-    "pre": [
-     [
-      "akane",
-      "Listen to that crack. Hear it? That's not age. That's a bad pour, same as ours."
-     ],
-     [
-      "toma",
-      "Two bells with the same mistake?"
-     ],
-     [
-      "akane",
-      "Nobody makes the same mistake twice in bronze unless they mean to. Hold the crab off, I want a closer look!"
-     ]
-    ],
-    "post": [
-     [
-      "akane",
-      "Same alloy. Same hand. Whoever cast the bell of Kanedera cast this one too, and cracked both of them on purpose."
-     ],
-     [
-      "toma",
-      "Why would you make a bell and then break it?"
-     ],
-     [
-      "akane",
-      "No idea. But when I meet them, I'm going to shout."
-     ]
-    ],
-    "tip": "Two walls at once. Bring something that hits spirit, not steel.",
-    "par": 9
-   },
-   "reward": {
-    "exp": 600,
-    "coins": 1000,
-    "scrolls": [
-     0,
-     2,
-     0
-    ],
-    "dust": 8,
-    "shards": [
-     "mayu",
-     5
-    ]
-   }
-  },
-  {
-   "id": "s2_3",
-   "kind": "side",
-   "ch": 2,
-   "who": "minato",
-   "name": "The Teacher's Boat",
-   "text": "Minato has found a small boat, tied with a knot only two people know.",
-   "after": "2-5",
-   "need": {
-    "side": "s2_3"
-   },
-   "fight": {
-    "bg": "flats",
-    "lv": 17,
-    "foes": [
-     [
-      "eel",
-      0,
       0
      ],
      [
-      "hauler",
-      0,
-      1
-     ],
-     [
-      "eel",
-      0,
-      2
-     ],
-     [
-      "singer",
-      2,
-      1
-     ]
-    ],
-    "pre": [
-     [
-      "minato",
-      "That knot. Twice under, once over, and then you swear at it. I tie it that way. I thought I had made it up."
-     ],
-     [
-      "suzune",
-      "Somebody taught you."
-     ],
-     [
-      "minato",
-      "Somebody taught me. And her boat is still here, waiting to be told where to go."
-     ]
-    ],
-    "post": [
-     [
-      "minato",
-      "There is a cushion on the bench, cut small. For a nine-year-old who could not see over the side."
-     ],
-     [
-      "suzune",
-      "Will you keep the boat?"
-     ],
-     [
-      "minato",
-      "I will row it. That is better than keeping."
-     ]
-    ],
-    "tip": "Bring Minato. His sweep covers a whole row of eels.",
-    "par": 9
-   },
-   "reward": {
-    "exp": 650,
-    "coins": 1000,
-    "scrolls": [
-     0,
-     2,
-     0
-    ],
-    "dust": 8,
-    "shards": [
-     "mayu",
-     5
-    ]
-   }
-  },
-  {
-   "id": "s2_4",
-   "kind": "side",
-   "ch": 2,
-   "who": "shiori",
-   "name": "A Page in My Own Hand",
-   "text": "Shiori has gone back to the notice board alone. That is never a good sign.",
-   "after": "2-7",
-   "need": {
-    "side": "s2_4"
-   },
-   "fight": {
-    "bg": "market",
-    "lv": 18,
-    "foes": [
-     [
-      "lure",
-      1,
-      0
-     ],
-     [
-      "blade",
-      0,
-      1
-     ],
-     [
-      "lure",
-      1,
-      2
-     ],
-     [
-      "singer",
-      2,
-      1
-     ]
-    ],
-    "pre": [
-     [
-      "shiori",
-      "I compared the strokes. Pressure, slant, the wretched R. It is mine. I have never been here, and it is mine."
-     ],
-     [
-      "toma",
-      "Are you frightened?"
-     ],
-     [
-      "shiori",
-      "I am taking notes. It is the same thing with better posture."
-     ],
-     [
-      "shiori",
-      "There is a second page under the first. Something very much does not want me to read it."
-     ]
-    ],
-    "post": [
-     [
-      "shiori",
-      "\"If you are reading this, you have started again. Do not trust the archive. Trust the loud one.\""
-     ],
-     [
-      "toma",
-      "Who's the loud one?"
-     ],
-     [
-      "shiori",
-      "I am going to let you think about that."
-     ]
-    ],
-    "tip": "Lures again. Try to end them in the same round so you are only blinded once.",
-    "par": 9
-   },
-   "reward": {
-    "exp": 700,
-    "coins": 1100,
-    "scrolls": [
-     0,
-     2,
-     0
-    ],
-    "dust": 10,
-    "shards": [
-     "mayu",
-     5
-    ]
-   }
-  },
-  {
-   "id": "s2_5",
-   "kind": "side",
-   "ch": 2,
-   "who": "mayu",
-   "name": "Write It on the Wall",
-   "text": "Ink washes off. Mayu has a new plan, and it needs a hammer.",
-   "after": "2-8",
-   "need": {
-    "side": "s2_5"
-   },
-   "fight": {
-    "bg": "market",
-    "lv": 19,
-    "foes": [
-     [
-      "shell",
-      0,
-      1
-     ],
-     [
-      "hauler",
-      1,
-      0
-     ],
-     [
-      "hauler",
-      1,
-      2
-     ],
-     [
-      "singer",
-      2,
-      0
-     ],
-     [
-      "singer",
+      "chanter",
       2,
       2
      ]
     ],
     "pre": [
      [
-      "mayu",
-      "If I carve them, they can't wash off! I've got as far as \"A\"."
-     ],
-     [
-      "akane",
-      "That's my good chisel."
-     ],
-     [
-      "mayu",
-      "It's a very good chisel! Could you all keep those people busy for about two hundred names?"
-     ]
-    ],
-    "post": [
-     [
-      "mayu",
-      "Two hundred and twelve. All of them. Look, Toma. They fit on one wall. Isn't that a strange size for a whole town?"
+      "shiori",
+      "Every name here was removed on the same day, by seven different hands. They took turns."
      ],
      [
       "toma",
-      "It looks big to me."
+      "Why take turns?"
      ],
      [
-      "mayu",
-      "Yes. That's what I meant."
-     ]
-    ],
-    "tip": "Two singers heal each other. Pick one and stay on her.",
-    "par": 9
-   },
-   "reward": {
-    "exp": 750,
-    "coins": 1200,
-    "scrolls": [
-     0,
-     3,
-     0
-    ],
-    "dust": 10,
-    "shards": [
-     "shiho",
-     10
-    ]
-   }
-  },
-  {
-   "id": "s2_6",
-   "kind": "side",
-   "ch": 2,
-   "who": "shiho",
-   "name": "One Breath",
-   "text": "Shiho has seen something shine below the bell, deeper than anybody has ever dived.",
-   "after": "2-9",
-   "need": {
-    "side": "s2_6"
-   },
-   "fight": {
-    "bg": "shrine",
-    "lv": 20,
-    "foes": [
-     [
-      "eel",
-      0,
-      0
-     ],
-     [
-      "eel",
-      0,
-      2
-     ],
-     [
-      "lure",
-      1,
-      1
-     ],
-     [
-      "shell",
-      0,
-      1
-     ],
-     [
-      "singer",
-      2,
-      1
-     ]
-    ],
-    "pre": [
-     [
-      "shiho",
-      "It's down there. I can get to it in one breath, if nobody bites me."
-     ],
-     [
-      "daigo",
-      "How long is one breath?"
-     ],
-     [
-      "shiho",
-      "About as long as one good fight. Go!"
+      "shiori",
+      "So that nobody could ever say they were not part of it."
      ]
     ],
     "post": [
      [
-      "shiho",
-      "Got it! It's a clapper. The tongue of a bell. But the Tide Bell still has its own..."
+      "shiori",
+      "One letter survives. It is not a letter in any language I know. Toma, why are you reading it out?"
      ],
      [
-      "suzune",
-      "Then this belongs to another one. It has a kite scratched on the side."
-     ],
-     [
-      "shiho",
-      "Somebody hid it here. Where nobody would ever look, or remember to."
+      "toma",
+      "I'm not. I just thought it."
      ]
     ],
-    "tip": "A full enemy line. Shiho dives past the front, so let her.",
+    "tip": "Two Chanters heal each other. Pick one and stay on it.",
     "par": 9
-   },
-   "reward": {
-    "exp": 900,
-    "coins": 1500,
-    "scrolls": [
-     0,
-     3,
-     0
-    ],
-    "dust": 12
    }
   },
   {
@@ -873,7 +785,7 @@
    "id": "t_6",
    "kind": "training",
    "name": "Something Old Answers",
-   "text": "Raise a spirit blade to level 3. It learns from the battles you win.",
+   "text": "Raise a spirit blade to level 3. It grows only in the Arena, win or lose.",
    "need": {
     "blade": 3
    },
@@ -977,7 +889,7 @@
   {
    "id": "x_1",
    "kind": "mastery",
-   "name": "Every Name on the Road",
+   "name": "All Two Hundred and Six",
    "text": "Win every battle of Chapter 1 with three stars: nobody falls, and not too slowly.",
    "need": {
     "stars": 1
@@ -987,40 +899,16 @@
     "ch": 1
    },
    "reward": {
-    "coins": 3000,
+    "coins": 6000,
     "scrolls": [
      0,
      1,
-     1
+     2
     ],
     "gear": 1
    },
    "who": "suzune",
    "ch": 1
-  },
-  {
-   "id": "x_2",
-   "kind": "mastery",
-   "name": "Every Name in the Sea",
-   "text": "Win every battle of Chapter 2 with three stars.",
-   "need": {
-    "stars": 2
-   },
-   "go": {
-    "page": "map",
-    "ch": 2
-   },
-   "reward": {
-    "coins": 5000,
-    "scrolls": [
-     0,
-     0,
-     2
-    ],
-    "gear": 1
-   },
-   "who": "mayu",
-   "ch": 2
   }
  ],
  "daily": [

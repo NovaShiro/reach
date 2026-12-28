@@ -14,6 +14,9 @@ static func build(b: CombatManager, par := 8) -> Dictionary:
 		r.dealt += int(b.blade.tally.dealt)
 		r.blade = {"id": b.blade.id, "dealt": int(b.blade.tally.dealt), "healed": int(b.blade.tally.healed)}
 	if b.outcome != "win": return r
+	if b.objective.type == "fate": # there was nothing to win
+		r.merge({"fate": true, "score": 80, "grade": "A", "stars": 3}, true)
+		return r
 	# 40 for winning, 25 survivors, 20 speed, 15 health left.
 	r.score = int(40.0 + 25.0 * up.size() / mine.size() + 20.0 * clampf(1.0 - float(b.round_n - par) / par, 0.0, 1.0) + 15.0 * left / maxf(1.0, full))
 	r.grade = "S" if r.score >= 92 else ("A" if r.score >= 80 else ("B" if r.score >= 65 else "C"))

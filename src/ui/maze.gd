@@ -1,5 +1,5 @@
 extends Place
-## The Hush Maze: a garden of covered stones. Each step uncovers one; find the gold gate before the steps run out.
+## The Moon Maze: a garden of covered stones. Each step uncovers one; find the gold gate before the steps run out.
 var args := {}
 
 func _ready() -> void:
@@ -39,7 +39,7 @@ func fill() -> void:
 				r.modulate = Color(0.6, 0.6, 0.66)
 	var a := _at(int(m.at))
 	_stand("toma", a.x + 54, a.y + 88, 142)
-	_t("Hush Maze", 160, 24, 500, 40, Color("d8fff0"), HORIZONTAL_ALIGNMENT_LEFT, true)
+	_t("Moon Maze", 160, 24, 500, 40, Color("d8fff0"), HORIZONTAL_ALIGNMENT_LEFT, true)
 	_t("The garden changes in %d day%s" % [Contests.maze_left(), "" if Contests.maze_left() == 1 else "s"], 440, 40, 420, 19, UI.GOOD)
 	_sheet(1262, 92, 322, 604, 0.86)
 	_t("Steps left", 1262, 102, 322, 20, UI.DIM, HORIZONTAL_ALIGNMENT_CENTER)

@@ -97,11 +97,11 @@ func fill() -> void:
 		var bar := Bar.new(glow, Vector2(260, 12))
 		bar.position = Vector2(82, 140)
 		stage.add_child(bar)
-		bar.put(1.0 if lv >= top else int(have[pick].exp) / float(Spirits.blade_need(pick)), true)
-		stage.add_child(Kit.text("Fully awake" if lv >= top else "%d / %d EXP" % [int(have[pick].exp), Spirits.blade_need(pick)], Vector2(352, 132), Vector2(200, 26), 17, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false))
+		bar.put(1.0 if lv >= top else Spirits.blade_pct(pick) / 100.0, true)
+		stage.add_child(Kit.text("Fully awake" if lv >= top else "%d%%  to the next beast" % Spirits.blade_pct(pick) if Spirits.blade_index(pick) < 8 else "%d%%" % Spirits.blade_pct(pick), Vector2(352, 132), Vector2(200, 26), 17, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), false))
 	else:
 		var i := Spirits.blade_index(pick)
-		stage.add_child(Kit.text("Asleep. Raise %s to level %d to wake it." % [Db.blades.list[i - 1].name, int(Db.blades.max)], Vector2(0, 108), Vector2(520, 34), 20, Color("ffc0a0")))
+		stage.add_child(Kit.text("Asleep. Bring %s to 100%% to wake it." % Db.blades.list[i - 1].name, Vector2(0, 108), Vector2(520, 34), 20, Color("ffc0a0")))
 	stage.add_child(Kit.text(b.skill, Vector2(0, 166), Vector2(480, 36), 28, Color("ffe9b0")))
 	var d := Kit.note(Spirits.blade_text(pick, lv), Vector2(0, 204), 430, 20, Color("fff6e4"))
 	d.add_theme_color_override("font_outline_color", Color("14060c"))
@@ -157,7 +157,7 @@ func _help() -> void:
 	var o := UI.overlay(640)
 	var v: VBoxContainer = o.get_meta("body")
 	v.add_child(UI.center(UI.label("Spirit blades", 28, UI.GOLD, true)))
-	for x in ["You carry one blade. Its spirit appears in rounds 1, 5, 9 and so on, then its skill lands.", "It takes no place in your formation and cannot be attacked.", "The blade you carry learns from stages, the tower and Survival.", "At level %d the next sword wakes." % int(Db.blades.max)]: v.add_child(UI.para("•  " + x, 19))
+	for x in ["You carry one blade. Its spirit appears in rounds 1, 5, 9 and so on, then its skill lands.", "It takes no place in your formation and cannot be attacked.", "The blade you carry grows only in the Arena, win or lose: 5% a battle for the first four beasts, 3% for the next four, 1% for the last.", "At 100% it is fully awake, and the next beast answers."]: v.add_child(UI.para("•  " + x, 19))
 	v.add_child(UI.button("Close", func(): Nav.close(o), "dark", 20, Vector2(150, 54)))
 	Nav.open(o)
 

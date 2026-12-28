@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _info(); _progress()
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _new_story(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _info(); _progress()
 	if part != "rules": _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
@@ -564,17 +564,17 @@ func _spirits() -> void:
 	ok(b.units[0].has("shield") and b.units[0].energy == 30, "start of battle bonuses")
 	# spirit blades
 	ok(Db.blades.list.size() == 9 and Spirits.own().keys() == ["enrakuma"], "the first blade comes with a new game")
-	var need := 0
-	for i in 9: need += Spirits.blade_need("enrakuma"); Game.s.blades.enrakuma.lv = i + 2
-	Game.s.blades.enrakuma = {"lv": 1, "exp": 0}
-	var r := Spirits.blade_exp(need - 1)
-	ok(r.to == 9 and r.new == "", "one point short of level 10")
-	r = Spirits.blade_exp(1)
-	ok(r.to == 10 and r.new == "mizuhane" and Game.s.blades.size() == 2 and Game.s.blade == "enrakuma", "level 10 unlocks the next blade")
-	ok(Spirits.blade_exp(500).exp == 0 and int(Game.s.blades.mizuhane.lv) == 1, "only the blade in use learns")
+	Game.s.blades.enrakuma = {"lv": 1, "pct": 0}
+	var r := Spirits.arena_battle(19)
+	ok(r.pct == 95 and r.to == 9 and r.new == "", "nineteen arena battles: 95 percent")
+	r = Spirits.arena_battle()
+	ok(r.to == 10 and r.new == "mizuhane" and Game.s.blades.size() == 2 and Game.s.blade == "enrakuma", "the twentieth wakes the next beast")
+	ok(Spirits.arena_battle().step == 0 and int(Game.s.blades.mizuhane.pct) == 0, "only the blade in use learns")
+	ok(Db.blades.list.map(func(x): return Spirits.blade_step(x.id)) == [5, 5, 5, 5, 3, 3, 3, 3, 1], "5, 3 and 1 percent")
+	for l in range(1, 11): ok(Spirits.lv_at(ceili((l - 1) * 100.0 / 9)) == l, "a beast of level %d keeps its level" % l)
 	ok(not Spirits.hold("owari") and Spirits.hold("mizuhane"), "locked blades cannot be used")
 	for x in Db.blades.list:
-		Game.s.blades[x.id] = {"lv": 10, "exp": 0}
+		Game.s.blades[x.id] = {"lv": 10, "pct": 100}
 		Game.s.blade = x.id
 		ok(Spirits.blade_effects(x.id, 10) == x.effects and Spirits.blade_text(x.id, 1) != Spirits.blade_text(x.id, 10) and not "{" in Spirits.blade_text(x.id, 10), x.name + " text")
 		b = Game.combat({"foes": [["hushling", 0, 1], ["hushling", 0, 0]], "lv": 60}, {}, 9)
@@ -589,9 +589,9 @@ func _spirits() -> void:
 		ok(not at.is_empty() and at.all(func(n): return n % 4 == 1), "%s strikes in rounds %s" % [x.name, at])
 		if x.id == "amatsurugi": ok(b.events.any(func(e): return e.t == "revive" and e.dst == 0), "Amatsurugi returns the fallen")
 	var run := Game.story_run("1-1")
-	Game.s.blades = {"enrakuma": {"lv": 1, "exp": 0}}
+	Game.s.blades = {"enrakuma": {"lv": 1, "pct": 0}}
 	Game.s.blade = "enrakuma"
-	ok(Game.finish(run, {"grade": "S", "stars": 3}).blade.exp > 0 and Game.finish(Game.training_run(0, 5), {"grade": "S", "stars": 3}).blade.is_empty(), "stages teach the blade, training does not")
+	ok(Game.finish(run, {"grade": "S", "stars": 3}).blade.is_empty() and Game.finish(Contests.arena_run(200), {"grade": "S", "stars": 3}).blade.step == 5, "only the arena teaches the blade")
 	# companions
 	ok(Spirits.pets_in_battle().is_empty() and Db.pets.list.size() == 24, "24 companions, none at the start")
 	for p in Db.pets.list: for v in [-1, 0, 1]: ok(not str(Spirits.pet_bonus(p, 20, v)).is_empty(), p)
@@ -697,7 +697,7 @@ func _marks() -> void:
 	Game.s.gold = 0
 	ok(Game.buy_item(Db.events.shop.gold[0], "gold").has("error"), "no gold, no sale")
 	ok(not items.any(func(i): return i.has("god") or i.has("shards")), "Bellmarks never buy fighters")
-	ok(Game.for_sale().size() + 6 == 65, "everyone else is for sale, %d" % Game.for_sale().size())
+	ok(Game.for_sale().size() + 7 == Db.heroes.size() and Db.heroes.size() == 66, "everyone else is for sale, %d" % Game.for_sale().size())
 	for i in 40:
 		var w: Dictionary = Game.fight(Game.survival_run(), i)
 		ok(w.foes.size() >= 2 and w.foes.size() <= 5, "survival fight %d" % i)
@@ -959,7 +959,7 @@ func _quests() -> void:
 			for f in q.fight.foes: ok(Db.enemies.has(f[0]) or Db.heroes.has(f[0]), q.id + " has real enemies")
 			for l in q.fight.pre + q.fight.post: ok(FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [q.id, l[0]])
 	for st in Db.stages:
-		for l in st.get("pre", []) + st.get("post", []): ok(FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [st.id, l[0]])
+		for l in st.get("pre", []) + st.get("post", []): ok(l[0] in ["", "voice", "devourer"] or FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [st.id, l[0]])
 		var spots := {}
 		for f in st.foes: spots["%s,%s" % [f[1], f[2]]] = 1
 		ok(spots.size() == st.foes.size(), st.id + " gives every enemy a place")
@@ -972,8 +972,11 @@ func _quests() -> void:
 	ok(not Quests.claim(q).is_empty() and int(Game.s.coins) == c + int(q.reward.coins) and int(Game.s.scrolls[0]) == int(q.reward.scrolls[0]), "a goal pays")
 	ok(Quests.claim(q).is_empty() and int(Game.s.coins) == c + int(q.reward.coins), "only once")
 	ok(Quests.claim(Quests.by_id("x_1")).items.size() == 1, "mastery gives equipment")
-	var e: Dictionary = Quests.by_id("s2_3")
+	var e: Dictionary = Quests.by_id("s1_3")
+	var done_: Dictionary = Game.s.cleared
+	Game.s.cleared = {}
 	ok(not Quests.open(e) and Quests.side_block(e) != "", "an errand waits for its road and its fighter")
+	Game.s.cleared = done_
 	Quests.after({"mode": "training"}, true, 0, false)
 	ok(int(Quests.tally("day").get("win", 0)) == 0, "practice does not count")
 	for i in 3: Quests.after({"mode": "story"}, true, 0, false)
@@ -986,13 +989,49 @@ func _quests() -> void:
 	Game.s.heroes.suzune.lv = Game.cap("suzune")
 	ok(Quests.read_scrolls(2, "suzune", 5) == 0 and int(Game.s.scrolls[2]) == 5, "no scroll is wasted at the highest level")
 	ok(Quests.read_scrolls(2, "toma", 10) == 5 and int(Game.s.heroes.toma.lv) > 5, "five scrolls read")
-	var g := Game.combat(Game.story_run("2-9").fights[0], {}, 3)
+	var asked := Game.story_run("1-3")
+	asked.fights[0].guest = {"id": "ryusen", "lv": 20}
+	var g := Game.combat(asked.fights[0], {}, 3)
 	ok(g.units.any(func(u): return u.id == "ryusen" and u.side == 0), "the guest stands with the team")
 	ok(not Game.s.heroes.has("ryusen"), "but does not stay")
 	var old: Dictionary = Game.s.duplicate(true)
 	for k in Quests.FRESH: old.erase(k)
 	Save.write(1, old)
 	ok(Game.load_game(1) and Game.s.scrolls.size() == 3 and Quests.waiting(), "older saves get the ledger")
+
+func _new_story() -> void:
+	ok(Db.stages.size() == 40 and Db.chapter(1).roads.size() == 4, "chapter 1 has four roads of ten stages")
+	for i in 40: ok(Db.stages[i].at == i and Db.stages[i].id == "1-%d" % (i + 1) and Db.stages[i].has("gold") == (i % 10 == 9), "stage %d in its place" % (i + 1))
+	for x in Db.chapter(1).roads: ok(x.spots.size() == 10 and FileAccess.file_exists("res://assets/%s.webp.import" % x.map), x.name + " is painted")
+	# nobody can win the tenth battle, however strong, and it still opens the road
+	for lv in [1, 100]:
+		Game.new_game(1)
+		for h in ["gouen", "reiha", "bankoku", "amakaze", "hoshimi"]: if lv == 100: Game.add_hero(h)
+		for h in Game.s.heroes: Game.s.heroes[h].lv = lv
+		var run := Game.story_run("1-10")
+		for sd in 6:
+			var b := Game.combat(run.fights[0], {}, 40 + sd).run()
+			var r := BattleResultManager.build(b, 9)
+			ok(r.outcome == "win" and r.fate and r.alive == 0 and r.rounds <= 3 and b.units.filter(func(u): return u.id == "devourer")[0].alive(), "level %d: the Devourer kills everyone" % lv)
+	var gold := int(Game.s.gold)
+	ok(int(Game.finish(Game.story_run("1-10"), {"grade": "A", "stars": 3}).gold) == 300 and int(Game.s.gold) == gold + 300, "a map boss gives 300 Gold")
+	Game.finish(Game.story_run("1-10"), {"grade": "A", "stars": 3})
+	ok(int(Game.s.gold) == gold + 300, "once")
+	# a save from the old story
+	Game.new_game(1)
+	Game.add_hero("gouen")
+	Game.s.erase("story"); Game.s.erase("open")
+	for i in 5: Game.s.cleared["1-%d" % (i + 1)] = 3
+	Game.s.quests = {"m1_1": 1, "t_1": 1}
+	Game.s.blades = {"enrakuma": {"lv": 10, "exp": 0}, "mizuhane": {"lv": 4, "exp": 40}}
+	Game.s.gold = 777
+	Save.write(1, Game.s)
+	ok(Game.load_game(1) and Game.s.cleared.is_empty() and Game.next_stage().id == "1-1" and Game.s.quests.keys() == ["t_1"], "an old save begins the new story")
+	ok(Game.s.heroes.has("gouen") and int(Game.s.gold) == 777 and int(Game.s.blades.mizuhane.lv) == 4 and Spirits.blade_pct("mizuhane") == 34 and Spirits.blade_pct("enrakuma") == 100, "and keeps everything it owned")
+	ok(Game.mode_unlocked(Db.arena.unlock) and Game.mode_unlocked(Db.tower.unlock) and Game.mode_unlocked(Db.maze.unlock) and Game.mode_unlocked(Db.modes.elite.unlock) and not Game.mode_unlocked("1-14"), "and every feature that was open")
+	Game.s.cleared["1-1"] = 2
+	Game.save()
+	ok(Game.load_game(1) and Game.s.cleared.size() == 1, "and only once")
 
 func _progress() -> void:
 	Game.new_game(1)
@@ -1050,20 +1089,19 @@ func _balance() -> void:
 	print("stage  win%  rounds  alive/team  score  team lv vs enemy   (each stage cleared once, no upgrades | best gear on)")
 	for st in Db.stages:
 		var run := Game.story_run(st.id)
-		var geared := series(run.fights[0], 40, int(st.par))
+		var geared := series(run.fights[0], 16, int(st.par))
 		var keep := {}
 		for h in Game.s.heroes: keep[h] = Game.s.heroes[h].gear; Game.s.heroes[h].gear = {}
-		var bare := series(run.fights[0], 40, int(st.par))
+		var bare := series(run.fights[0], 16, int(st.par))
 		for h in keep: Game.s.heroes[h].gear = keep[h]
 		if OS.has_environment("DUMP"): FileAccess.open("%s/%s.json" % [OS.get_environment("DUMP"), st.id], FileAccess.WRITE).store_string(JSON.stringify(Game.s))
 		print("%s   %3d   %4.1f   %.1f/%d   %3d   %d vs %d   | %3d" % [st.id, bare[0], bare[1], bare[2], Game.s.team.size(), bare[3], int(Game.s.heroes.toma.lv), int(st.lv), geared[0]])
 		Game.finish(run, {"grade": "A", "stars": 3})
 		for h in Game.s.heroes: Game.best_gear(h)
 		# what the ledger gives on the way: story goals and the first lessons, scrolls read to the weakest of the team
-		if st.id == "1-8": for q in Db.quests.list: if q.id in ["t_1", "t_2", "t_3", "t_4", "t_5", "t_6"]: _pay(q)
+		if st.id == "1-14": for q in Db.quests.list: if q.id in ["t_1", "t_2", "t_3", "t_4", "t_5", "t_6"]: _pay(q)
 		for q in Db.quests.list: if q.kind == "main" and Quests.ready(q): Quests.claim(q)
-		if st.id == "2-4": Game.add_hero("minato")
-		if int(st.chapter) == 2:
+		if true:
 			Game.recommend()
 			for q in Db.quests.list: if q.kind == "side" and Quests.open(q) and not Quests.claimed(q) and Game.in_team(q.who):
 				var sr := Quests.side_run(q)
@@ -1082,7 +1120,7 @@ func _balance() -> void:
 	var bump := int(OS.get_environment("BUMP")) # for trying other dungeon levels
 	for d in Db.modes.dungeons:
 		var t := "%s:" % d.id
-		for lv in ([5, 7, 9, 12] if d.id == "crypt" else [8, 10, 12, 15]):
+		for lv in ([5, 7, 9, 12] if d.id == "crypt" else [12, 16, 20]):
 			set_lv.call(lv)
 			var wins := 0
 			for i in 20:
@@ -1099,14 +1137,15 @@ func _balance() -> void:
 		t2 += "  lv %d %.1f" % [lv, waves / 6.0]
 	print(t2)
 	set_lv.call(10)
+	set_lv.call(29)
 	# Which fives beat the last boss? No single line-up should be the only answer.
 	var ids: Array = Game.s.heroes.keys()
 	for out in ids:
 		Game.s.team = []
 		for h in ids: if h != out: Game._place(h)
-		var a := series(Game.story_run("1-7").fights[0], 25, 8)
-		var b := series(Game.story_run("1-8").fights[0], 25, 10)
-		print("without %-7s 1-7 %3d%%  1-8 %3d%%" % [out, a[0], b[0]])
+		var a := series(Game.story_run("1-39").fights[0], 25, 8)
+		var b := series(Game.story_run("1-40").fights[0], 25, 10)
+		print("without %-9s 1-39 %3d%%  1-40 %3d%%" % [out, a[0], b[0]])
 
 
 ## A pretend player climbs the whole Trial Tower after chapter 1: fights on, buys who they can, trains on the floor below after a loss.

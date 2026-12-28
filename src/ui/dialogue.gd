@@ -64,11 +64,14 @@ func _next() -> void:
 		Nav.close(self)
 		return
 	var who: String = lines[i][0]
-	if not _side.has(who): _side[who] = 0 if who == "toma" else (1 if not 1 in _side.values() or _side.has("toma") else 0)
-	var s: int = _side[who]
-	_arts[s].texture = Db.tex("units/%s_full" % Game.look(who))
+	var seen_: bool = who != "" and ResourceLoader.exists("res://assets/units/%s_full.webp" % Game.look(who)) # voices, and things too large to stand beside anyone, only speak
+	if seen_ and not _side.has(who): _side[who] = 0 if who == "toma" else (1 if not 1 in _side.values() or _side.has("toma") else 0)
+	var s: int = _side[who] if seen_ else -1
+	if seen_: _arts[s].texture = Db.tex("units/%s_full" % Game.look(who))
 	for k in 2: _arts[k].create_tween().tween_property(_arts[k], "modulate", Color.WHITE if k == s else Color(0.4, 0.36, 0.46), 0.15)
-	_name.text = Db.unit_name(who)
+	_name.text = "" if who == "" else ("A Voice" if who == "voice" else Db.unit_name(who))
+	_name.visible = who != ""
+	_text.modulate = Color("c8c0dc") if who == "" else (Color("ffd890") if not seen_ else Color.WHITE)
 	_text.text = lines[i][1]
 	_text.visible_ratio = 0.0
 	create_tween().tween_property(_text, "visible_ratio", 1.0, maxf(0.15, _text.text.length() * 0.014))

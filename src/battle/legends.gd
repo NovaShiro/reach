@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux"]
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big"]
 static func has(id: String) -> bool: return id in ALL
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
@@ -26,6 +26,9 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"hoshimi_u": await _final_stitch(b, v, at, f, wide)
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
+		"seraphine_u": await Awaken.judgement(b, v, at, f, wide)
+		"devourer_big": await Awaken.starless(b, v, at, f, wide)
+		"belfry_big": await Awaken.collapse(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
 		x.remove_from_group("veil")
 		var t: Tween = x.create_tween()

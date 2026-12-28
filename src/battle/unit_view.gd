@@ -76,7 +76,7 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 func place(p: Vector2, sc: float) -> void:
 	home = p
 	position = p
-	var beast: bool = u.id in ["eel", "shell", "lure", "choir", "devourer"]
+	var beast: bool = u.id in ["eel", "shell", "lure", "choir", "devourer", "gnawer", "moth", "belfry"]
 	var wraith: bool = u.id in ["hushling", "emberling", "chanter"]
 	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.id == "gong" else 1.0) * sprite.fit()
 	if beast: s = sc * u.scale * 220.18 / float(sprite.sheet.ppm)
@@ -86,7 +86,7 @@ func place(p: Vector2, sc: float) -> void:
 	sprite.position.y = base_y
 	tall = float(sprite.sheet.py) * s if wraith or beast or u.id in ["gong", "cairn"] else 1.78 * float(sprite.sheet.ppm) * s
 	aura.size = Vector2(maxf(150.0, tall * 0.92), tall * 1.45)
-	aura.visible = u.id != "devourer" # it burns inside its own ribs
+	aura.visible = not u.id in ["devourer", "gnawer", "moth", "belfry"] # it burns inside its own ribs
 
 func _process(d: float) -> void:
 	if ghosting:

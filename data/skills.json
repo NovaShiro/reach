@@ -22,7 +22,7 @@
   "move": true
  },
  "toma_u": {
-  "name": "Ember Toll",
+  "name": "Ember Fall",
   "desc": "Deals 170% physical damage to all enemies. Inflicts Burn for 2 turns. Gives 30 Resonance to self.",
   "kind": "ult",
   "category": "multi",
@@ -3528,7 +3528,7 @@
   "cd": 1
  },
  "hush": {
-  "name": "Hush Now",
+  "name": "Be Still",
   "desc": "Deals 60% spiritual damage to the fastest enemy. 70% chance of Silenced for 2 turns.",
   "kind": "skill",
   "category": "control",
@@ -4488,7 +4488,7 @@
   "sig": "black_fang"
  },
  "toma_ux": {
-  "name": "Wheel of the Last Bell",
+  "name": "Wheel of Black Flame",
   "desc": "Deals 260% physical damage to all enemies. Inflicts Burn for 3 turns. Inflicts Defence Down (25%) for 2 turns. Gives Blazing Heart to self for 2 turns. Gives 40 Resonance to self.",
   "kind": "ult",
   "category": "multi",
@@ -4842,11 +4842,12 @@
   "anim": "attack",
   "fx": "slash",
   "sfx": "slash",
-  "move": false
+  "move": false,
+  "sig": "rend"
  },
  "devourer_2": {
   "name": "Swallow the Light",
-  "desc": "Deals 60% spiritual damage to all enemies. 55% chance of Attack Down for 2 turns.",
+  "desc": "Pulls the light out of all enemies: 60% spiritual damage. 55% chance of Attack Down for 2 turns.",
   "kind": "skill",
   "category": "multi",
   "target": {
@@ -4872,7 +4873,7 @@
   "sfx": "dark",
   "move": false,
   "cd": 3,
-  "sig": "toll"
+  "sig": "swallow"
  },
  "devourer_c": {
   "name": "It Draws Breath",
@@ -4957,10 +4958,12 @@
   "anim": "attack",
   "fx": "slash",
   "sfx": "slash",
-  "move": true
+  "move": true,
+  "sig": "oath"
  },
  "seraphine_u": {
   "name": "Judgement Withdrawn",
+  "desc": "Deals 150% physical damage to all enemies. 50% chance of Attack Down for 2 turns. Shields all allies for 10% of own health.",
   "kind": "ult",
   "category": "multi",
   "target": {
@@ -4971,26 +4974,543 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.4,
-    "type": "spirit"
+    "coef": 1.5,
+    "type": "phys"
    },
    {
     "do": "status",
-    "id": "chaos",
-    "turns": 1,
-    "chance": 35
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 50
    },
    {
-    "do": "energy",
-    "amount": 20,
+    "do": "shield",
+    "hp": 0.1,
     "to": "allies"
    }
   ],
   "anim": "cast",
   "fx": "spark",
-  "move": false,
-  "cost": 100,
   "sfx": "spark",
-  "desc": "Deals 140% spiritual damage to all enemies. 35% chance of Bewildered for 1 turn. Gives 20 Resonance to all allies."
+  "move": false,
+  "cost": 100
+ },
+ "gnawer_1": {
+  "name": "Bone Bite",
+  "desc": "Deals 100% physical damage to the nearest enemy. 35% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "gnawer_2": {
+  "name": "Run Them Down",
+  "desc": "Deals 95% physical damage to a whole line of enemies, front to back. 40% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "lane",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3,
+  "sig": "rend"
+ },
+ "moth_1": {
+  "name": "Falling Dust",
+  "desc": "Deals 80% spiritual damage to the weakest enemy. 30% chance of Blinded for 1 turn.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 1,
+    "chance": 30
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "moth_2": {
+  "name": "Drink the Light",
+  "desc": "Deals 60% spiritual damage to the enemy front row. 60% chance of Blinded for 2 turns.",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "belfry_1": {
+  "name": "Dragging Claws",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "sig": "rend"
+ },
+ "belfry_2": {
+  "name": "Broken Peal",
+  "desc": "Deals 60% spiritual damage to all enemies. 60% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3,
+  "sig": "toll"
+ },
+ "belfry_3": {
+  "name": "Into the Tower",
+  "desc": "Pulls itself into its shell: a shield worth 8% of its health, and Defence Up for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.08
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "belfry_c": {
+  "name": "The Bell Swings Back",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "belfry_big": {
+  "name": "Every House in Greyhaven",
+  "desc": "Deals 200% physical damage to all enemies. 35% chance of Stunned for 1 turn.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 35
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  },
+  "sig": "toll_fire"
+ },
+ "oathguard_1": {
+  "name": "Measured Thrust",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "oathguard_2": {
+  "name": "Shield of the Throne",
+  "desc": "Gives Taunt and Defence Up to self for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "oathguard_3": {
+  "name": "Through the Line",
+  "desc": "Deals 100% physical damage to a whole line of enemies, front to back.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "cantor_1": {
+  "name": "Reprimand",
+  "desc": "Deals 75% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "cantor_2": {
+  "name": "Blessing of the Throne",
+  "desc": "Heals the most wounded ally for 150% spiritual attack.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.5
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "cantor_3": {
+  "name": "Kneel",
+  "desc": "Deals 70% spiritual damage to an enemy support fighter. 60% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "control",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "severin_1": {
+  "name": "Measured Sweep",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "severin_2": {
+  "name": "Recall",
+  "desc": "Leaps past the front and deals 150% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "severin_3": {
+  "name": "By Decree",
+  "desc": "Gives Attack Up and Counter to self for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "severin_4": {
+  "name": "Sentence Passed",
+  "desc": "Deals 110% physical damage to all enemies. 50% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_hp_below": 0.5
+  },
+  "cd": 4
  }
 }
