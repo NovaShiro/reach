@@ -1008,6 +1008,4708 @@
      ]
     }
    ]
+  },
+  "foghusk": {
+   "name": "Fog Husk",
+   "tone": "dusk",
+   "scale": 0.9,
+   "class": "vanguard",
+   "stats": {
+    "hp": 640,
+    "patk": 116,
+    "satk": 100,
+    "pdef": 72,
+    "sdef": 60,
+    "spd": 98,
+    "crit": 5,
+    "acc": 5,
+    "eva": 6,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "claw",
+    "foghusk_2"
+   ],
+   "passives": [
+    "fogborn"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "foghusk_2"
+    }
+   ],
+   "look": "hushling",
+   "wash": [
+    0.35,
+    0.95,
+    "8ca8c8",
+    0.45
+   ],
+   "kind": "Devourer"
+  },
+  "lost": {
+   "name": "Faceless",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "lost_1",
+    "lost_2"
+   ],
+   "passives": [
+    "faceless"
+   ],
+   "weak": [
+    "dawn",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "lost_2"
+    }
+   ],
+   "kind": "Remnant"
+  },
+  "mourner": {
+   "name": "Mourner",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "mourner_1",
+    "mourner_2",
+    "mourner_3"
+   ],
+   "passives": [
+    "choir"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "mourner_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "mourner_3",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "chanter",
+   "wash": [
+    0.35,
+    0.95,
+    "8ca8c8",
+    0.45
+   ],
+   "kind": "The Remembering Dead"
+  },
+  "restless": {
+   "name": "Restless Blade",
+   "tone": "stone",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "ash_cut",
+    "restless_2"
+   ],
+   "passives": [],
+   "weak": [
+    "gale",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "restless_2"
+    }
+   ],
+   "look": "blade",
+   "wash": [
+    0.35,
+    0.95,
+    "8ca8c8",
+    0.45
+   ],
+   "kind": "The Remembering Dead"
+  },
+  "pagemoth": {
+   "name": "Page Moth",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 640,
+    "patk": 60,
+    "satk": 122,
+    "pdef": 60,
+    "sdef": 84,
+    "spd": 104,
+    "crit": 5,
+    "acc": 8,
+    "eva": 5,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "pagemoth_1",
+    "pagemoth_2"
+   ],
+   "passives": [
+    "stolen_glow"
+   ],
+   "weak": [
+    "ember",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "pagemoth_2"
+    }
+   ],
+   "look": "moth",
+   "wash": [
+    0.2,
+    0.95,
+    "b0a080",
+    0.45
+   ],
+   "kind": "Devourer"
+  },
+  "goldguard": {
+   "name": "Royal Guard",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1020,
+    "patk": 122,
+    "satk": 60,
+    "pdef": 104,
+    "sdef": 84,
+    "spd": 92,
+    "crit": 5,
+    "acc": 6,
+    "eva": 3,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "goldguard_1",
+    "goldguard_2"
+   ],
+   "passives": [
+    "drilled"
+   ],
+   "weak": [
+    "dusk",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "goldguard_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "fieldstone": {
+   "name": "Field Warden",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1180,
+    "patk": 118,
+    "satk": 60,
+    "pdef": 132,
+    "sdef": 92,
+    "spd": 78,
+    "crit": 0,
+    "acc": 5,
+    "eva": 0,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "slam",
+    "fieldstone_2"
+   ],
+   "passives": [
+    "clockwork"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "fieldstone_2"
+    }
+   ],
+   "look": "cairn",
+   "wash": [
+    0.5,
+    1.0,
+    "c8a868",
+    0.5
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "ordermote": {
+   "name": "Spark of Order",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 640,
+    "patk": 116,
+    "satk": 100,
+    "pdef": 72,
+    "sdef": 60,
+    "spd": 98,
+    "crit": 5,
+    "acc": 5,
+    "eva": 6,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "ordermote_1",
+    "ordermote_2"
+   ],
+   "passives": [
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "ordermote_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "emberling",
+   "wash": [
+    0.5,
+    1.0,
+    "c8a868",
+    0.5
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "numbered": {
+   "name": "Numbered One",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "numbered_1",
+    "numbered_2"
+   ],
+   "passives": [
+    "faceless"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "numbered_2"
+    }
+   ],
+   "look": "lost",
+   "wash": [
+    0.5,
+    1.0,
+    "c8a868",
+    0.5
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "dawnsinger": {
+   "name": "Court Singer",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "cantor_1",
+    "dawnsinger_2",
+    "dawnsinger_3"
+   ],
+   "passives": [
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "dawnsinger_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "dawnsinger_3"
+    }
+   ],
+   "look": "cantor",
+   "wash": [
+    0.5,
+    1.0,
+    "c8a868",
+    0.5
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "greenwisp": {
+   "name": "Angry Wisp",
+   "tone": "gale",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 640,
+    "patk": 116,
+    "satk": 100,
+    "pdef": 72,
+    "sdef": 60,
+    "spd": 98,
+    "crit": 5,
+    "acc": 5,
+    "eva": 6,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "greenwisp_1",
+    "greenwisp_2"
+   ],
+   "passives": [],
+   "weak": [
+    "ember",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "greenwisp_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "emberling",
+   "wash": [
+    0.4,
+    0.95,
+    "6c9868",
+    0.5
+   ],
+   "kind": "The Living Wilds"
+  },
+  "thornhound": {
+   "name": "Thornhound",
+   "tone": "gale",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "thornhound_1",
+    "gnawer_2"
+   ],
+   "passives": [
+    "grown"
+   ],
+   "weak": [
+    "ember",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "gnawer_2"
+    }
+   ],
+   "look": "gnawer",
+   "wash": [
+    0.4,
+    0.95,
+    "6c9868",
+    0.5
+   ],
+   "kind": "The Living Wilds"
+  },
+  "mosscairn": {
+   "name": "Moss Cairn",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1180,
+    "patk": 118,
+    "satk": 60,
+    "pdef": 132,
+    "sdef": 92,
+    "spd": 78,
+    "crit": 0,
+    "acc": 5,
+    "eva": 0,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "slam",
+    "mosscairn_2"
+   ],
+   "passives": [
+    "grown"
+   ],
+   "weak": [
+    "ember",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "mosscairn_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "cairn",
+   "wash": [
+    0.4,
+    0.95,
+    "6c9868",
+    0.5
+   ],
+   "kind": "The Living Wilds"
+  },
+  "dreammoth": {
+   "name": "Dream Moth",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 640,
+    "patk": 60,
+    "satk": 122,
+    "pdef": 60,
+    "sdef": 84,
+    "spd": 104,
+    "crit": 5,
+    "acc": 8,
+    "eva": 5,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "moth_1",
+    "dreammoth_2"
+   ],
+   "passives": [
+    "stolen_glow"
+   ],
+   "weak": [
+    "dawn",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "dreammoth_2"
+    }
+   ],
+   "look": "moth",
+   "wash": [
+    0.6,
+    0.95,
+    "9478c0",
+    0.4
+   ],
+   "kind": "Devourer"
+  },
+  "silentone": {
+   "name": "One Who Stopped Singing",
+   "tone": "gale",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "mourner_1",
+    "silentone_2",
+    "silentone_3"
+   ],
+   "passives": [
+    "choir"
+   ],
+   "weak": [
+    "ember",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "silentone_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "silentone_3"
+    }
+   ],
+   "look": "chanter",
+   "wash": [
+    0.4,
+    0.95,
+    "6c9868",
+    0.5
+   ],
+   "kind": "The Living Wilds"
+  },
+  "ashsoldier": {
+   "name": "Ash Soldier",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "ash_cut",
+    "ashsoldier_2"
+   ],
+   "passives": [
+    "war_drill"
+   ],
+   "weak": [
+    "tide",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "ashsoldier_2"
+    }
+   ],
+   "look": "blade",
+   "wash": [
+    0.5,
+    0.8,
+    "a85840",
+    0.45
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "dragonhunter": {
+   "name": "Dragon Hunter",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1020,
+    "patk": 122,
+    "satk": 60,
+    "pdef": 104,
+    "sdef": 84,
+    "spd": 92,
+    "crit": 5,
+    "acc": 6,
+    "eva": 3,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "dragonhunter_1",
+    "dragonhunter_2"
+   ],
+   "passives": [
+    "war_drill"
+   ],
+   "weak": [
+    "tide",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "dragonhunter_2"
+    }
+   ],
+   "look": "hunter",
+   "kind": "The Ashen Empire"
+  },
+  "forgehound": {
+   "name": "Forge Hound",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "forgehound_1",
+    "forgehound_2"
+   ],
+   "passives": [
+    "still_burning"
+   ],
+   "weak": [
+    "tide",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "forgehound_2"
+    }
+   ],
+   "look": "gnawer",
+   "wash": [
+    0.5,
+    0.8,
+    "a85840",
+    0.45
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "slagcairn": {
+   "name": "Slag Cairn",
+   "tone": "ember",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1180,
+    "patk": 118,
+    "satk": 60,
+    "pdef": 132,
+    "sdef": 92,
+    "spd": 78,
+    "crit": 0,
+    "acc": 5,
+    "eva": 0,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "slam",
+    "slagcairn_2"
+   ],
+   "passives": [
+    "still_burning"
+   ],
+   "weak": [
+    "tide",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "slagcairn_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "cairn",
+   "wash": [
+    0.5,
+    0.8,
+    "a85840",
+    0.45
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "warpriest": {
+   "name": "War Priest",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "warpriest_1",
+    "warpriest_2",
+    "warpriest_3"
+   ],
+   "passives": [
+    "war_drill"
+   ],
+   "weak": [
+    "tide",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "warpriest_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "warpriest_3",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "chanter",
+   "wash": [
+    0.5,
+    0.8,
+    "a85840",
+    0.45
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "fallenangel": {
+   "name": "Fallen Angel",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1020,
+    "patk": 122,
+    "satk": 60,
+    "pdef": 104,
+    "sdef": 84,
+    "spd": 92,
+    "crit": 5,
+    "acc": 6,
+    "eva": 3,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "fallenangel_1",
+    "fallenangel_2"
+   ],
+   "passives": [
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "fallenangel_2"
+    }
+   ],
+   "kind": "The Old War"
+  },
+  "glassblade": {
+   "name": "Glass Blade",
+   "tone": "stone",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "ash_cut",
+    "glassblade_2"
+   ],
+   "passives": [],
+   "weak": [
+    "stone",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "glassblade_2"
+    }
+   ],
+   "look": "blade",
+   "wash": [
+    0.25,
+    1.0,
+    "a8a0c0",
+    0.4
+   ],
+   "kind": "The Old War"
+  },
+  "glasscairn": {
+   "name": "Glass Cairn",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1180,
+    "patk": 118,
+    "satk": 60,
+    "pdef": 132,
+    "sdef": 92,
+    "spd": 78,
+    "crit": 0,
+    "acc": 5,
+    "eva": 0,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "slam",
+    "glasscairn_2"
+   ],
+   "passives": [
+    "granite"
+   ],
+   "weak": [
+    "stone",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "glasscairn_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "cairn",
+   "wash": [
+    0.25,
+    1.0,
+    "a8a0c0",
+    0.4
+   ],
+   "kind": "The Old War"
+  },
+  "warwisp": {
+   "name": "Last Order",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 640,
+    "patk": 60,
+    "satk": 122,
+    "pdef": 60,
+    "sdef": 84,
+    "spd": 104,
+    "crit": 5,
+    "acc": 8,
+    "eva": 5,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "warwisp_1",
+    "warwisp_2"
+   ],
+   "passives": [
+    "still_burning"
+   ],
+   "weak": [
+    "tide",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "warwisp_2"
+    }
+   ],
+   "look": "emberling",
+   "wash": [
+    0.25,
+    1.0,
+    "a8a0c0",
+    0.4
+   ],
+   "kind": "The Old War"
+  },
+  "warecho": {
+   "name": "Echo of a Prayer",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "mourner_1",
+    "mourner_2",
+    "warecho_3"
+   ],
+   "passives": [
+    "choir"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "mourner_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "warecho_3"
+    }
+   ],
+   "look": "chanter",
+   "wash": [
+    0.25,
+    1.0,
+    "a8a0c0",
+    0.4
+   ],
+   "kind": "The Old War"
+  },
+  "highguard": {
+   "name": "High Oathguard",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1020,
+    "patk": 122,
+    "satk": 60,
+    "pdef": 104,
+    "sdef": 84,
+    "spd": 92,
+    "crit": 5,
+    "acc": 6,
+    "eva": 3,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "oathguard_1",
+    "highguard_2",
+    "oathguard_3"
+   ],
+   "passives": [
+    "drilled"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "highguard_2",
+     "if": {
+      "hurt_allies": [
+       1,
+       0.8
+      ]
+     }
+    },
+    {
+     "use": "oathguard_3"
+    }
+   ],
+   "look": "oathguard",
+   "wash": [
+    0.4,
+    1.12,
+    "d8c8a0",
+    0.3
+   ],
+   "kind": "Celestial Order"
+  },
+  "confessor": {
+   "name": "Confessor",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 640,
+    "patk": 60,
+    "satk": 122,
+    "pdef": 60,
+    "sdef": 84,
+    "spd": 104,
+    "crit": 5,
+    "acc": 8,
+    "eva": 5,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "cantor_1",
+    "confessor_2"
+   ],
+   "passives": [
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "confessor_2"
+    }
+   ],
+   "look": "cantor",
+   "wash": [
+    0.6,
+    0.85,
+    "b05058",
+    0.35
+   ],
+   "kind": "Celestial Order"
+  },
+  "highcantor": {
+   "name": "High Cantor",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "cantor_1",
+    "highcantor_2",
+    "cantor_3"
+   ],
+   "passives": [
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "highcantor_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "cantor_3"
+    }
+   ],
+   "look": "cantor",
+   "wash": [
+    0.4,
+    1.12,
+    "d8c8a0",
+    0.3
+   ],
+   "kind": "Celestial Order"
+  },
+  "sentencer": {
+   "name": "Sentencer",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "sentencer_1",
+    "sentencer_2"
+   ],
+   "passives": [
+    "drilled"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "sentencer_2"
+    }
+   ],
+   "look": "severin",
+   "kind": "Celestial Order"
+  },
+  "unmade": {
+   "name": "Unmade One",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "lost_1",
+    "unmade_2"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "unmade_2"
+    }
+   ],
+   "look": "lost",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "Nameless"
+  },
+  "blankhusk": {
+   "name": "Blank",
+   "tone": "dawn",
+   "scale": 0.9,
+   "class": "vanguard",
+   "stats": {
+    "hp": 640,
+    "patk": 116,
+    "satk": 100,
+    "pdef": 72,
+    "sdef": 60,
+    "spd": 98,
+    "crit": 5,
+    "acc": 5,
+    "eva": 6,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "claw",
+    "blankhusk_2"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "blankhusk_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "hushling",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "Nameless"
+  },
+  "whitehound": {
+   "name": "White Hound",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 780,
+    "patk": 132,
+    "satk": 60,
+    "pdef": 82,
+    "sdef": 70,
+    "spd": 106,
+    "crit": 10,
+    "acc": 8,
+    "eva": 9,
+    "res": 10,
+    "critdmg": 150
+   },
+   "skills": [
+    "gnawer_1",
+    "whitehound_2"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "whitehound_2"
+    }
+   ],
+   "look": "gnawer",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "Nameless"
+  },
+  "unmoth": {
+   "name": "Colourless Moth",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 640,
+    "patk": 60,
+    "satk": 122,
+    "pdef": 60,
+    "sdef": 84,
+    "spd": 104,
+    "crit": 5,
+    "acc": 8,
+    "eva": 5,
+    "res": 15,
+    "critdmg": 150
+   },
+   "skills": [
+    "moth_1",
+    "unmoth_2"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "unmoth_2"
+    }
+   ],
+   "look": "moth",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "Nameless"
+  },
+  "firststone": {
+   "name": "First Stone",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 1180,
+    "patk": 118,
+    "satk": 60,
+    "pdef": 132,
+    "sdef": 92,
+    "spd": 78,
+    "crit": 0,
+    "acc": 5,
+    "eva": 0,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "slam",
+    "firststone_2"
+   ],
+   "passives": [
+    "granite"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "firststone_2",
+     "if": {
+      "front_enemies_min": 2
+     }
+    }
+   ],
+   "look": "cairn",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "Nameless"
+  },
+  "hollowsong": {
+   "name": "Hollow Song",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 660,
+    "patk": 60,
+    "satk": 112,
+    "pdef": 62,
+    "sdef": 88,
+    "spd": 102,
+    "crit": 5,
+    "acc": 5,
+    "eva": 5,
+    "res": 20,
+    "critdmg": 150
+   },
+   "skills": [
+    "mourner_1",
+    "hollowsong_2",
+    "hollowsong_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "hollowsong_2",
+     "if": {
+      "ally_hp_below": 0.7
+     }
+    },
+    {
+     "use": "hollowsong_3"
+    }
+   ],
+   "look": "chanter",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "Nameless"
+  },
+  "warden": {
+   "name": "The Lamp Carrier",
+   "tone": "dusk",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 3900,
+    "patk": 160,
+    "satk": 160,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "warden_1",
+    "warden_2",
+    "warden_3",
+    "warden_c",
+    "warden_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dawn",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "warden_big"
+    },
+    {
+     "use": "warden_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "warden_2"
+    },
+    {
+     "use": "warden_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "He opens the lamp. There is a road inside it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "foghusk",
+       0,
+       0
+      ],
+      [
+       "foghusk",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Eternal Dusk"
+  },
+  "kael_foe": {
+   "name": "Kael",
+   "tone": "dusk",
+   "scale": 1.05,
+   "class": "assault",
+   "stats": {
+    "hp": 3700,
+    "patk": 168,
+    "satk": 168,
+    "pdef": 94,
+    "sdef": 90,
+    "spd": 120,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "kael_foe_1",
+    "kael_foe_2",
+    "kael_foe_3",
+    "kael_foe_c",
+    "kael_foe_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "kael_foe_big"
+    },
+    {
+     "use": "kael_foe_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "kael_foe_2"
+    },
+    {
+     "use": "kael_foe_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Kael stops smiling",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "The Eternal Dusk",
+   "look": "kael"
+  },
+  "judge": {
+   "name": "The Judge of the Dead",
+   "tone": "dusk",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4700,
+    "patk": 162,
+    "satk": 162,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "judge_1",
+    "judge_2",
+    "judge_3",
+    "judge_c",
+    "judge_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "judge_big"
+    },
+    {
+     "use": "judge_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "judge_2"
+    },
+    {
+     "use": "judge_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The dead in the gallery stand up",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "mourner",
+       2,
+       0
+      ],
+      [
+       "mourner",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Eternal Dusk"
+  },
+  "pageeater": {
+   "name": "The Page Eater",
+   "tone": "dusk",
+   "scale": 1.15,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5000,
+    "patk": 160,
+    "satk": 160,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "pageeater_1",
+    "pageeater_2",
+    "pageeater_3",
+    "pageeater_c",
+    "pageeater_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "ember",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "pageeater_big"
+    },
+    {
+     "use": "pageeater_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "pageeater_2"
+    },
+    {
+     "use": "pageeater_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "It turns to the page with your name on it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "pagemoth",
+       0,
+       0
+      ],
+      [
+       "pagemoth",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Devourer"
+  },
+  "harvester": {
+   "name": "The Harvest Guard",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4800,
+    "patk": 162,
+    "satk": 162,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "harvester_1",
+    "harvester_2",
+    "harvester_3",
+    "harvester_c",
+    "harvester_big"
+   ],
+   "passives": [
+    "ancient",
+    "clockwork"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "harvester_big"
+    },
+    {
+     "use": "harvester_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "harvester_2"
+    },
+    {
+     "use": "harvester_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Something in its chest burns white",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "ordermote",
+       0,
+       0
+      ],
+      [
+       "ordermote",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "goldcaptain": {
+   "name": "Captain Aldric",
+   "tone": "dawn",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4300,
+    "patk": 170,
+    "satk": 170,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "goldcaptain_1",
+    "goldcaptain_2",
+    "goldcaptain_3",
+    "goldcaptain_c",
+    "goldcaptain_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dusk",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "goldcaptain_big"
+    },
+    {
+     "use": "goldcaptain_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "goldcaptain_2"
+    },
+    {
+     "use": "goldcaptain_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "He takes off his gloves",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "goldguard",
+       0,
+       0
+      ],
+      [
+       "goldguard",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "failed": {
+   "name": "Number Forty-One",
+   "tone": "dawn",
+   "scale": 1.25,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4500,
+    "patk": 164,
+    "satk": 164,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "failed_1",
+    "failed_2",
+    "failed_3",
+    "failed_c",
+    "failed_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "failed_big"
+    },
+    {
+     "use": "failed_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "failed_2"
+    },
+    {
+     "use": "failed_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "It remembers its own name, and screams it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      },
+      {
+       "do": "status",
+       "id": "haste",
+       "turns": 3,
+       "chance": 100
+      }
+     ]
+    }
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "orderking": {
+   "name": "King Osric of Aurelion",
+   "tone": "dawn",
+   "scale": 1.18,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5200,
+    "patk": 168,
+    "satk": 168,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "orderking_1",
+    "orderking_2",
+    "orderking_3",
+    "orderking_4",
+    "orderking_c",
+    "orderking_big"
+   ],
+   "passives": [
+    "ancient",
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "orderking_big"
+    },
+    {
+     "use": "orderking_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "orderking_2"
+    },
+    {
+     "use": "orderking_3"
+    },
+    {
+     "use": "orderking_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The light behind him is not his, and it wants to go home",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "dawnsinger",
+       2,
+       0
+      ],
+      [
+       "dawnsinger",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Kingdom of Dawn"
+  },
+  "rootgate": {
+   "name": "The Gatekeeper of Roots",
+   "tone": "gale",
+   "scale": 1.15,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5200,
+    "patk": 156,
+    "satk": 156,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "rootgate_1",
+    "rootgate_2",
+    "rootgate_3",
+    "rootgate_c",
+    "rootgate_big"
+   ],
+   "passives": [
+    "ancient",
+    "grown"
+   ],
+   "weak": [
+    "ember",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "rootgate_big"
+    },
+    {
+     "use": "rootgate_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "rootgate_2"
+    },
+    {
+     "use": "rootgate_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The gate decides to close",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "greenwisp",
+       0,
+       0
+      ],
+      [
+       "greenwisp",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Living Wilds"
+  },
+  "guardian": {
+   "name": "The Great Hart",
+   "tone": "gale",
+   "scale": 1.15,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4900,
+    "patk": 168,
+    "satk": 168,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "guardian_1",
+    "guardian_2",
+    "guardian_3",
+    "guardian_c",
+    "guardian_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "ember",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "guardian_big"
+    },
+    {
+     "use": "guardian_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "guardian_2"
+    },
+    {
+     "use": "guardian_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "It calls out once more. Nothing answers",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "thornhound",
+       0,
+       0
+      ],
+      [
+       "thornhound",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Living Wilds"
+  },
+  "toma_foe": {
+   "name": "Toma, Many Years From Now",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 4600,
+    "patk": 176,
+    "satk": 176,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 112,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "toma_foe_1",
+    "toma_foe_2",
+    "toma_foe_3",
+    "toma_foe_c",
+    "toma_foe_big"
+   ],
+   "passives": [
+    "ancient",
+    "still_burning"
+   ],
+   "weak": [
+    "tide",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "toma_foe_big"
+    },
+    {
+     "use": "toma_foe_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "toma_foe_2"
+    },
+    {
+     "use": "toma_foe_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"Stop getting up. I never could.\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "A Possible Future",
+   "look": "toma_3",
+   "wash": [
+    0.55,
+    0.55,
+    "5a4c80",
+    0.35
+   ]
+  },
+  "seer": {
+   "name": "The Eater of Futures",
+   "tone": "dusk",
+   "scale": 1.15,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5300,
+    "patk": 164,
+    "satk": 164,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "seer_1",
+    "seer_2",
+    "seer_3",
+    "seer_c",
+    "seer_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "seer_big"
+    },
+    {
+     "use": "seer_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "seer_2"
+    },
+    {
+     "use": "seer_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Every eye opens. None of them can see you",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "dreammoth",
+       2,
+       0
+      ],
+      [
+       "dreammoth",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Devourer"
+  },
+  "hunter": {
+   "name": "Varr, Hunter of the Last Dragon",
+   "tone": "ember",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4600,
+    "patk": 172,
+    "satk": 172,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "hunter_1",
+    "hunter_2",
+    "hunter_3",
+    "hunter_c",
+    "hunter_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "tide",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "hunter_big"
+    },
+    {
+     "use": "hunter_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "hunter_2"
+    },
+    {
+     "use": "hunter_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"I kept the last arrow for you, dragon.\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "dragonhunter",
+       0,
+       0
+      ],
+      [
+       "dragonhunter",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "ashcommander": {
+   "name": "Commander Skarn",
+   "tone": "ember",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5000,
+    "patk": 172,
+    "satk": 172,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "ashcommander_1",
+    "ashcommander_2",
+    "ashcommander_3",
+    "ashcommander_c",
+    "ashcommander_big"
+   ],
+   "passives": [
+    "ancient",
+    "war_drill"
+   ],
+   "weak": [
+    "tide",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "ashcommander_big"
+    },
+    {
+     "use": "ashcommander_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "ashcommander_2"
+    },
+    {
+     "use": "ashcommander_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Skarn throws his shield away",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "ashsoldier",
+       1,
+       0
+      ],
+      [
+       "ashsoldier",
+       1,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "forgedragon": {
+   "name": "The Forged Dragon",
+   "tone": "ember",
+   "scale": 1.15,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5500,
+    "patk": 170,
+    "satk": 170,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "forgedragon_1",
+    "forgedragon_2",
+    "forgedragon_3",
+    "forgedragon_c",
+    "forgedragon_big"
+   ],
+   "passives": [
+    "ancient",
+    "still_burning"
+   ],
+   "weak": [
+    "tide",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "forgedragon_big"
+    },
+    {
+     "use": "forgedragon_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "forgedragon_2"
+    },
+    {
+     "use": "forgedragon_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The furnace door breaks open. The heart inside is still beating",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "forgehound",
+       0,
+       0
+      ],
+      [
+       "forgehound",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Ashen Empire"
+  },
+  "dragonfather": {
+   "name": "Vorgath, Draeven's Father",
+   "tone": "ember",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5300,
+    "patk": 178,
+    "satk": 178,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "dragonfather_1",
+    "dragonfather_2",
+    "dragonfather_3",
+    "dragonfather_4",
+    "dragonfather_c",
+    "dragonfather_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "tide",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "dragonfather_big"
+    },
+    {
+     "use": "dragonfather_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "dragonfather_2"
+    },
+    {
+     "use": "dragonfather_3"
+    },
+    {
+     "use": "dragonfather_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"You were never supposed to come back here!\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      },
+      {
+       "do": "status",
+       "id": "regen",
+       "turns": 3,
+       "chance": 100
+      }
+     ]
+    }
+   ],
+   "kind": "The Last Dragons"
+  },
+  "swallower": {
+   "name": "The Harbour-Eater",
+   "tone": "tide",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5700,
+    "patk": 160,
+    "satk": 160,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "swallower_1",
+    "swallower_2",
+    "swallower_3",
+    "swallower_c",
+    "swallower_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "stone",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "swallower_big"
+    },
+    {
+     "use": "swallower_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "swallower_2"
+    },
+    {
+     "use": "swallower_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Three old ships break loose in its throat",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "hauler",
+       0,
+       0
+      ],
+      [
+       "hauler",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Drowned"
+  },
+  "champion": {
+   "name": "Tethis, Champion of the Queen",
+   "tone": "tide",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4900,
+    "patk": 172,
+    "satk": 172,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "champion_1",
+    "champion_2",
+    "champion_3",
+    "champion_c",
+    "champion_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "stone",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "champion_big"
+    },
+    {
+     "use": "champion_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "champion_2"
+    },
+    {
+     "use": "champion_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"Six seals broke on my watch. Not the seventh.\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "shell",
+       0,
+       0
+      ],
+      [
+       "shell",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Abyssia"
+  },
+  "deeplantern": {
+   "name": "The Lantern of the Deep",
+   "tone": "tide",
+   "scale": 1.7,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4900,
+    "patk": 166,
+    "satk": 166,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "deeplantern_1",
+    "deeplantern_2",
+    "deeplantern_3",
+    "deeplantern_c",
+    "deeplantern_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "stone",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "deeplantern_big"
+    },
+    {
+     "use": "deeplantern_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "deeplantern_2"
+    },
+    {
+     "use": "deeplantern_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The light goes out, and the voice goes on",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "lure",
+       2,
+       0
+      ],
+      [
+       "lure",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Drowned"
+  },
+  "prisoner": {
+   "name": "The Prisoner",
+   "tone": "tide",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5900,
+    "patk": 170,
+    "satk": 170,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "prisoner_1",
+    "prisoner_2",
+    "prisoner_3",
+    "prisoner_4",
+    "prisoner_c",
+    "prisoner_big"
+   ],
+   "passives": [
+    "bottomless"
+   ],
+   "weak": [
+    "dawn",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "prisoner_big"
+    },
+    {
+     "use": "prisoner_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "prisoner_2"
+    },
+    {
+     "use": "prisoner_3"
+    },
+    {
+     "use": "prisoner_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The last chain breaks. It does not run. It waves",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "Older Than the Seven"
+  },
+  "colossus": {
+   "name": "The Last Order",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5800,
+    "patk": 166,
+    "satk": 166,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "colossus_1",
+    "colossus_2",
+    "colossus_3",
+    "colossus_c",
+    "colossus_big"
+   ],
+   "passives": [
+    "ancient",
+    "granite"
+   ],
+   "weak": [
+    "tide",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "colossus_big"
+    },
+    {
+     "use": "colossus_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "colossus_2"
+    },
+    {
+     "use": "colossus_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "One thousand years late, it receives an answer",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "glasscairn",
+       0,
+       0
+      ],
+      [
+       "glasscairn",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Old War"
+  },
+  "lastangel": {
+   "name": "The Angel Who Never Surrendered",
+   "tone": "dawn",
+   "scale": 1.05,
+   "class": "vanguard",
+   "stats": {
+    "hp": 5000,
+    "patk": 176,
+    "satk": 176,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "lastangel_1",
+    "lastangel_2",
+    "lastangel_3",
+    "lastangel_c",
+    "lastangel_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "lastangel_big"
+    },
+    {
+     "use": "lastangel_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "lastangel_2"
+    },
+    {
+     "use": "lastangel_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "She plants the banner. There is no one behind it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "fallenangel",
+       0,
+       0
+      ],
+      [
+       "fallenangel",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The Old War"
+  },
+  "azrael_foe": {
+   "name": "Azrael",
+   "tone": "dusk",
+   "scale": 1.08,
+   "class": "assault",
+   "stats": {
+    "hp": 5200,
+    "patk": 182,
+    "satk": 182,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 108,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "azrael_foe_1",
+    "azrael_foe_2",
+    "azrael_foe_3",
+    "azrael_foe_c",
+    "azrael_foe_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dawn",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "azrael_foe_big"
+    },
+    {
+     "use": "azrael_foe_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "azrael_foe_2"
+    },
+    {
+     "use": "azrael_foe_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"I am trying to be kind.\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "Divinity of Destruction",
+   "look": "azrael_2"
+  },
+  "schism": {
+   "name": "Memory of the Schism",
+   "tone": "dusk",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 6200,
+    "patk": 174,
+    "satk": 174,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "schism_1",
+    "schism_2",
+    "schism_3",
+    "schism_4",
+    "schism_c",
+    "schism_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dawn",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "schism_big"
+    },
+    {
+     "use": "schism_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "schism_2"
+    },
+    {
+     "use": "schism_3"
+    },
+    {
+     "use": "schism_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "Behind the seven, something larger turns its head",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "The Old War"
+  },
+  "second": {
+   "name": "Ysolde, Second of the Order",
+   "tone": "dawn",
+   "scale": 1.08,
+   "class": "vanguard",
+   "stats": {
+    "hp": 4900,
+    "patk": 178,
+    "satk": 178,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "second_1",
+    "second_2",
+    "second_3",
+    "second_c",
+    "second_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "second_big"
+    },
+    {
+     "use": "second_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "second_2"
+    },
+    {
+     "use": "second_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"Why did you not take me with you?\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "highguard",
+       0,
+       0
+      ],
+      [
+       "highguard",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Celestial Order"
+  },
+  "inquisitor": {
+   "name": "High Inquisitor Malachar",
+   "tone": "dawn",
+   "scale": 1.12,
+   "class": "assault",
+   "stats": {
+    "hp": 5000,
+    "patk": 172,
+    "satk": 172,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "inquisitor_1",
+    "inquisitor_2",
+    "inquisitor_3",
+    "inquisitor_c",
+    "inquisitor_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dusk",
+    "gale"
+   ],
+   "ai": [
+    {
+     "use": "inquisitor_big"
+    },
+    {
+     "use": "inquisitor_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "inquisitor_2"
+    },
+    {
+     "use": "inquisitor_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"There are no thrones without silence!\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "confessor",
+       2,
+       0
+      ],
+      [
+       "confessor",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Celestial Order"
+  },
+  "namekeeper": {
+   "name": "The Keeper of Erased Names",
+   "tone": "dusk",
+   "scale": 1.1,
+   "class": "assault",
+   "stats": {
+    "hp": 4900,
+    "patk": 174,
+    "satk": 174,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "namekeeper_1",
+    "namekeeper_2",
+    "namekeeper_3",
+    "namekeeper_c",
+    "namekeeper_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "ember",
+    "dawn"
+   ],
+   "ai": [
+    {
+     "use": "namekeeper_big"
+    },
+    {
+     "use": "namekeeper_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "namekeeper_2"
+    },
+    {
+     "use": "namekeeper_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "She opens the one book she was told never to open",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "pagemoth",
+       2,
+       0
+      ],
+      [
+       "pagemoth",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Celestial Order"
+  },
+  "authority": {
+   "name": "The Celestial Authority",
+   "tone": "dawn",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 6400,
+    "patk": 176,
+    "satk": 176,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "authority_1",
+    "authority_2",
+    "authority_3",
+    "authority_4",
+    "authority_c",
+    "authority_big"
+   ],
+   "passives": [
+    "ancient",
+    "light_of_order"
+   ],
+   "weak": [
+    "dusk",
+    "stone"
+   ],
+   "ai": [
+    {
+     "use": "authority_big"
+    },
+    {
+     "use": "authority_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "authority_2"
+    },
+    {
+     "use": "authority_3"
+    },
+    {
+     "use": "authority_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "The mask cracks. There is only light behind it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "highcantor",
+       2,
+       0
+      ],
+      [
+       "highcantor",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Celestial Order"
+  },
+  "mapmaker": {
+   "name": "The Mapmaker Who Stayed",
+   "tone": "stone",
+   "scale": 1.1,
+   "class": "assault",
+   "stats": {
+    "hp": 5000,
+    "patk": 176,
+    "satk": 176,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "mapmaker_1",
+    "mapmaker_2",
+    "mapmaker_3",
+    "mapmaker_c",
+    "mapmaker_big"
+   ],
+   "passives": [
+    "ancient"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "mapmaker_big"
+    },
+    {
+     "use": "mapmaker_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "mapmaker_2"
+    },
+    {
+     "use": "mapmaker_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "He rubs out the ground you are standing on",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "blankhusk",
+       0,
+       0
+      ],
+      [
+       "blankhusk",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Nameless"
+  },
+  "echo_gouen": {
+   "name": "The One Who Carried Mountains",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1900,
+    "patk": 150,
+    "satk": 90,
+    "pdef": 100,
+    "sdef": 96,
+    "spd": 108,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "echo_gouen_1",
+    "echo_gouen_2",
+    "echo_gouen_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "echo_gouen_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "echo_gouen_2"
+    }
+   ],
+   "look": "gouen",
+   "wash": [
+    0.1,
+    1.12,
+    "d0ccdc",
+    0.4
+   ],
+   "kind": "Earlier Carriers"
+  },
+  "echo_reiha": {
+   "name": "The One Who Drowned",
+   "tone": "tide",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1900,
+    "patk": 150,
+    "satk": 90,
+    "pdef": 100,
+    "sdef": 96,
+    "spd": 108,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "echo_reiha_1",
+    "echo_reiha_2",
+    "echo_reiha_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "echo_reiha_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "echo_reiha_2"
+    }
+   ],
+   "look": "reiha",
+   "wash": [
+    0.1,
+    1.12,
+    "d0ccdc",
+    0.4
+   ],
+   "kind": "Earlier Carriers"
+  },
+  "echo_bankoku": {
+   "name": "The One Who Never Lost",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1900,
+    "patk": 150,
+    "satk": 90,
+    "pdef": 100,
+    "sdef": 96,
+    "spd": 108,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "echo_bankoku_1",
+    "echo_bankoku_2",
+    "echo_bankoku_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "echo_bankoku_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "echo_bankoku_2"
+    }
+   ],
+   "look": "bankoku",
+   "wash": [
+    0.1,
+    1.12,
+    "d0ccdc",
+    0.4
+   ],
+   "kind": "Earlier Carriers"
+  },
+  "echo_amakaze": {
+   "name": "The One Who Never Missed",
+   "tone": "gale",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1900,
+    "patk": 150,
+    "satk": 90,
+    "pdef": 100,
+    "sdef": 96,
+    "spd": 108,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "echo_amakaze_1",
+    "echo_amakaze_2",
+    "echo_amakaze_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "echo_amakaze_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "echo_amakaze_2"
+    }
+   ],
+   "look": "amakaze",
+   "wash": [
+    0.1,
+    1.12,
+    "d0ccdc",
+    0.4
+   ],
+   "kind": "Earlier Carriers"
+  },
+  "echo_hoshimi": {
+   "name": "The One Who Cut the Thread",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1900,
+    "patk": 150,
+    "satk": 90,
+    "pdef": 100,
+    "sdef": 96,
+    "spd": 108,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "echo_hoshimi_1",
+    "echo_hoshimi_2",
+    "echo_hoshimi_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dawn",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "echo_hoshimi_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "echo_hoshimi_2"
+    }
+   ],
+   "look": "hoshimi",
+   "wash": [
+    0.1,
+    1.12,
+    "d0ccdc",
+    0.4
+   ],
+   "kind": "Earlier Carriers"
+  },
+  "lastwall": {
+   "name": "The Last Wall",
+   "tone": "stone",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 6800,
+    "patk": 164,
+    "satk": 164,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "lastwall_1",
+    "lastwall_2",
+    "lastwall_3",
+    "lastwall_c",
+    "lastwall_big"
+   ],
+   "passives": [
+    "ancient",
+    "granite"
+   ],
+   "weak": [
+    "dusk",
+    "tide"
+   ],
+   "ai": [
+    {
+     "use": "lastwall_big"
+    },
+    {
+     "use": "lastwall_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "lastwall_2"
+    },
+    {
+     "use": "lastwall_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "A door that was never meant to open begins to think about it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "firststone",
+       0,
+       0
+      ],
+      [
+       "firststone",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "Nameless"
+  },
+  "vaelthar_foe": {
+   "name": "Vaelthar",
+   "tone": "dusk",
+   "scale": 1.1,
+   "class": "assault",
+   "stats": {
+    "hp": 6300,
+    "patk": 184,
+    "satk": 184,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 110,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "vaelthar_foe_1",
+    "vaelthar_foe_2",
+    "vaelthar_foe_3",
+    "vaelthar_foe_4",
+    "vaelthar_foe_c",
+    "vaelthar_foe_big"
+   ],
+   "passives": [
+    "bottomless"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "vaelthar_foe_big"
+    },
+    {
+     "use": "vaelthar_foe_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "vaelthar_foe_2"
+    },
+    {
+     "use": "vaelthar_foe_3"
+    },
+    {
+     "use": "vaelthar_foe_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "\"Good. Now I will stop holding back.\"",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "The First Betrayer",
+   "look": "vaelthar"
+  },
+  "devourer_foe": {
+   "name": "The Great Devourer, Remembered",
+   "tone": "dusk",
+   "scale": 1.3,
+   "class": "vanguard",
+   "stats": {
+    "hp": 6200,
+    "patk": 178,
+    "satk": 178,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "devourer_foe_1",
+    "devourer_foe_2",
+    "devourer_foe_3",
+    "devourer_foe_c",
+    "devourer_foe_big"
+   ],
+   "passives": [
+    "starless"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "devourer_foe_big"
+    },
+    {
+     "use": "devourer_foe_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "devourer_foe_2"
+    },
+    {
+     "use": "devourer_foe_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "It is not one beast any more. It is a mouth of something larger",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "whitehound",
+       0,
+       0
+      ],
+      [
+       "whitehound",
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The First Existence",
+   "look": "devourer",
+   "wash": [
+    0.1,
+    1.12,
+    "d0ccdc",
+    0.4
+   ]
+  },
+  "starwave": {
+   "name": "The Wave That Eats the Stars",
+   "tone": "dusk",
+   "scale": 1.12,
+   "class": "vanguard",
+   "stats": {
+    "hp": 6700,
+    "patk": 176,
+    "satk": 176,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "starwave_1",
+    "starwave_2",
+    "starwave_3",
+    "starwave_c",
+    "starwave_big"
+   ],
+   "passives": [
+    "bottomless"
+   ],
+   "weak": [
+    "dawn",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "starwave_big"
+    },
+    {
+     "use": "starwave_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "starwave_2"
+    },
+    {
+     "use": "starwave_3"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "It climbs. There is no top to it",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ],
+     "summon": [
+      [
+       "unmoth",
+       2,
+       0
+      ],
+      [
+       "unmoth",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "kind": "The First Existence"
+  },
+  "perfect_seraphine": {
+   "name": "Perfect Seraphine",
+   "tone": "dawn",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 2100,
+    "patk": 152,
+    "satk": 140,
+    "pdef": 104,
+    "sdef": 98,
+    "spd": 106,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "perfect_seraphine_1",
+    "perfect_seraphine_2",
+    "perfect_seraphine_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "perfect_seraphine_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "perfect_seraphine_2"
+    }
+   ],
+   "look": "seraphine",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "The First Existence"
+  },
+  "perfect_kael": {
+   "name": "Perfect Kael",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1700,
+    "patk": 152,
+    "satk": 140,
+    "pdef": 104,
+    "sdef": 98,
+    "spd": 106,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "perfect_kael_1",
+    "perfect_kael_2",
+    "perfect_kael_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "perfect_kael_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "perfect_kael_2"
+    }
+   ],
+   "look": "kael",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "The First Existence"
+  },
+  "perfect_draeven": {
+   "name": "Perfect Draeven",
+   "tone": "ember",
+   "scale": 1.0,
+   "class": "vanguard",
+   "stats": {
+    "hp": 2100,
+    "patk": 152,
+    "satk": 140,
+    "pdef": 104,
+    "sdef": 98,
+    "spd": 106,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "perfect_draeven_1",
+    "perfect_draeven_2",
+    "perfect_draeven_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "tide",
+    "dusk"
+   ],
+   "ai": [
+    {
+     "use": "perfect_draeven_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "perfect_draeven_2"
+    }
+   ],
+   "look": "draeven_2",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "The First Existence"
+  },
+  "perfect_elyndra": {
+   "name": "Perfect Elyndra",
+   "tone": "gale",
+   "scale": 1.0,
+   "class": "support",
+   "stats": {
+    "hp": 1700,
+    "patk": 152,
+    "satk": 140,
+    "pdef": 104,
+    "sdef": 98,
+    "spd": 106,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "perfect_elyndra_1",
+    "perfect_elyndra_2",
+    "perfect_elyndra_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "perfect_elyndra_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "perfect_elyndra_2",
+     "if": {
+      "ally_hp_below": 0.75
+     }
+    }
+   ],
+   "look": "elyndra",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "The First Existence"
+  },
+  "perfect_azrael": {
+   "name": "Perfect Azrael",
+   "tone": "dusk",
+   "scale": 1.0,
+   "class": "assault",
+   "stats": {
+    "hp": 1700,
+    "patk": 152,
+    "satk": 140,
+    "pdef": 104,
+    "sdef": 98,
+    "spd": 106,
+    "crit": 10,
+    "acc": 10,
+    "eva": 6,
+    "res": 25,
+    "critdmg": 150
+   },
+   "skills": [
+    "perfect_azrael_1",
+    "perfect_azrael_2",
+    "perfect_azrael_3"
+   ],
+   "passives": [
+    "unwritten"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "perfect_azrael_3",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "perfect_azrael_2"
+    }
+   ],
+   "look": "azrael",
+   "wash": [
+    0.05,
+    1.25,
+    "e0dce8",
+    0.55
+   ],
+   "kind": "The First Existence"
+  },
+  "first": {
+   "name": "The First Existence",
+   "tone": "dawn",
+   "scale": 1.15,
+   "class": "vanguard",
+   "stats": {
+    "hp": 7600,
+    "patk": 184,
+    "satk": 184,
+    "pdef": 108,
+    "sdef": 102,
+    "spd": 96,
+    "crit": 8,
+    "acc": 12,
+    "eva": 2,
+    "res": 30,
+    "critdmg": 150
+   },
+   "skills": [
+    "first_1",
+    "first_2",
+    "first_3",
+    "first_4",
+    "first_c",
+    "first_big"
+   ],
+   "passives": [
+    "bottomless"
+   ],
+   "weak": [
+    "dusk",
+    "ember"
+   ],
+   "ai": [
+    {
+     "use": "first_big"
+    },
+    {
+     "use": "first_c",
+     "if": {
+      "round_min": 2
+     }
+    },
+    {
+     "use": "first_2"
+    },
+    {
+     "use": "first_3"
+    },
+    {
+     "use": "first_4"
+    }
+   ],
+   "actions": 2,
+   "phases": [
+    {
+     "below": 0.5,
+     "text": "For the first time since the beginning, it is not sure",
+     "effects": [
+      {
+       "do": "status",
+       "id": "atk_up",
+       "turns": 3,
+       "chance": 100,
+       "to": "self"
+      }
+     ]
+    }
+   ],
+   "kind": "What Was Before"
   }
  }
 }

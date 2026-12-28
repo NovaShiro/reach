@@ -7,8 +7,9 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 K, OUT = 0.66, 'build/phone/'
 KF = 0.75 # the walkers in town are never drawn larger than 0.62 of full size; cells are multiples of 4, so the grid stays whole
-SEA = tuple(k + '_sheet' for k in ('eel', 'shell', 'lure', 'choir', 'hushling', 'emberling', 'chanter', 'cairn', 'gong', 'gnawer', 'moth', 'belfry', 'devourer')) # creatures, drawn as large as the fighters
-BIG = {'belfry_sheet': 0.8, 'devourer_sheet': 0.8} # these fill half the screen
+GIANTS = ('pageeater', 'harvester', 'failed', 'rootgate', 'guardian', 'seer', 'forgedragon', 'swallower', 'prisoner', 'colossus', 'schism', 'authority', 'lastwall', 'starwave', 'first') # the great bosses of chapters 2 to 10
+SEA = tuple(k + '_sheet' for k in ('eel', 'shell', 'lure', 'choir', 'hushling', 'emberling', 'chanter', 'cairn', 'gong', 'gnawer', 'moth', 'belfry', 'devourer', 'deeplantern') + GIANTS) # creatures, drawn as large as the fighters
+BIG = {k + '_sheet': 0.8 for k in ('belfry', 'devourer') + GIANTS} # these fill half the screen
 SKIP = ('assets/bg/flats.webp', 'assets/places/map2.webp') # not shown until their chapter is written
 KEEP = ('icons', 'ui', 'menu', 'fx') # small crisp things stay exactly as they are
 S = json.load(open('data/sheets.json'))

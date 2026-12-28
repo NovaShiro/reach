@@ -2,13 +2,16 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big"]
-static func has(id: String) -> bool: return id in ALL
+const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
+static func has(id: String) -> bool: return called(id) in ALL
+## Enemies who are people you know, or echoes of them, use the same great skills.
+const AS := {"kael_foe_big": "kael_u", "azrael_foe_big": "azrael_u", "vaelthar_foe_big": "vaelthar_u", "toma_foe_big": "toma_ux", "devourer_foe_big": "devourer_big", "echo_gouen_3": "gouen_u", "echo_reiha_3": "reiha_u", "echo_bankoku_3": "bankoku_u", "echo_amakaze_3": "amakaze_u", "echo_hoshimi_3": "hoshimi_u"}
+static func called(id: String) -> String: return AS.get(id, id)
 
 static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 	var f: Vector2 = b._middle(at)
 	var wide := SpiritStrike.span(at)
-	match id:
+	match called(id):
 		"asahiko_u": await _supernova(b, v, at, f, wide)
 		"yorunagi_u": await _maelstrom(b, v, at, f, wide)
 		"ryusen_u": await _ride(b, v, at, f, wide)
@@ -29,6 +32,18 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"seraphine_u": await Awaken.judgement(b, v, at, f, wide)
 		"devourer_big": await Awaken.starless(b, v, at, f, wide)
 		"belfry_big": await Awaken.collapse(b, v, at, f, wide)
+		"kael_u": await Later.deaths(b, v, at, f, wide)
+		"draeven_u": await Later.breath(b, v, at, f, wide)
+		"elyndra_u": await Later.futures(b, v, at, f, wide)
+		"azrael_u": await Later.kind_end(b, v, at, f, wide)
+		"vaelthar_u": await Later.before_stars(b, v, at, f, wide)
+		"schism_big": await Later.seven(b, v, at, f, wide)
+		"authority_big": await Later.wheels(b, v, at, f, wide)
+		"prisoner_big": await Later.embrace(b, v, at, f, wide)
+		"starwave_big": await Later.star_tide(b, v, at, f, wide)
+		"pageeater_big": await Later.pages(b, v, at, f, wide)
+		"seer_big": await Later.no_tomorrow(b, v, at, f, wide)
+		"first_big": await Later.quietly(b, v, at, f, wide)
 	for x in b.get_tree().get_nodes_in_group("veil"):
 		x.remove_from_group("veil")
 		var t: Tween = x.create_tween()
@@ -44,7 +59,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 			x.z_index = 0
 			x.sprite.rotation = 0.0
 			x.sprite.visible = true
-			x.sprite.flip = x.u.side == 1 and Db.heroes.has(x.u.id)
+			x.sprite.flip = x.turned()
 			if not x.dead:
 				x.settle()
 				x.modulate.a = 1.0
@@ -139,6 +154,7 @@ static func meteor(b: Control, from: Vector2, p: Vector2, k: float, c: Color, du
 ## A copy of the fighter that stands among the others and can be moved about.
 static func double(b: Control, v: UnitView, p: Vector2, c: Color) -> UnitSprite:
 	var e := UnitSprite.new(v.u.look)
+	e.material = Db.wash(v.u.id)
 	e.scale = v.sprite.scale
 	e.flip = v.sprite.flip
 	e.position = p

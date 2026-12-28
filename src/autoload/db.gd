@@ -98,6 +98,7 @@ func stage_index(id: String) -> int:
 
 ## What sort of enemy this is, for the page about it.
 func kind_of(id: String) -> String:
+	if enemies[id].get("kind", "") != "": return enemies[id].kind
 	if id in ["oathguard", "cantor", "severin"]: return "Celestial Order"
 	if id in ["hushling", "gnawer", "moth", "belfry", "devourer"]: return "Devourer"
 	return "Drowned" if id in ["eel", "shell", "lure", "hauler", "singer", "choir"] else "Remnant"
@@ -107,6 +108,18 @@ func unit_name(id: String) -> String:
 
 func tex(path: String) -> Texture2D:
 	return load("res://assets/" + path + ".webp")
+
+## Whose pictures an enemy wears. Some are old foes in other colours, some are people you know.
+func look(id: String) -> String: return id if heroes.has(id) else enemies.get(id, {}).get("look", id)
+
+## The other colours, or null. For the material of a picture or a sprite.
+func wash(id: String) -> ShaderMaterial:
+	if heroes.has(id) or not enemies.get(id, {}).has("wash"): return null
+	var w: Array = enemies[id].wash
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/battle/shaders/wash.gdshader")
+	for k in 4: m.set_shader_parameter(["sat", "val", "tint", "amount"][k], Color(w[k]) if k == 2 else float(w[k]))
+	return m
 
 func face(id: String) -> Texture2D:
 	return tex("units/%s_face" % id)

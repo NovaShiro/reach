@@ -320,6 +320,24 @@ func talk(key: String) -> void:
 	ui.visible = not over
 	_labels()
 
+## The question at the end of the story, and what follows from the answer. It is asked every time this battle is won.
+func _choose() -> void:
+	Engine.time_scale = 1.0
+	ui.visible = false
+	var q := Choice.new(st.choice)
+	var picked := {}
+	q.answer = func(o: Dictionary):
+		picked.merge(o)
+		talked.emit()
+	Nav.open(q)
+	await talked
+	var d := Dialogue.new(picked.scene)
+	d.set_meta("closed", func(): talked.emit())
+	Nav.open(d)
+	await talked
+	ui.visible = not over
+	_labels()
+
 func _run() -> void:
 	await wait(0.5)
 	if index == 0: await talk("pre")
@@ -510,7 +528,7 @@ func _begin_action(h: Dictionary) -> void:
 	_dir = 1.0 if v.u.side == 0 else -1.0
 	_tone = Db.tint(v.u)
 	_effect = s.fx
-	_big = s.kind == "ult" or h.id in ["gong_big", "choir_big", "devourer_big", "belfry_big"]
+	_big = s.kind == "ult" or str(h.id).ends_with("_big") or Legends.AS.has(h.id)
 	_hits = 0
 	_swings = s.anim == "attack"
 	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
@@ -566,7 +584,7 @@ func _begin_action(h: Dictionary) -> void:
 		return
 	var mid := v.home
 	for i in foes: mid += (views[i].home - mid) / (foes.size() + 1.0)
-	if _swings and not foes.is_empty() and not v.u.id in ["gong", "choir", "devourer", "belfry"] and (s.get("move", false) or (_big and _multi)):
+	if _swings and not foes.is_empty() and not v.rooted() and (s.get("move", false) or (_big and _multi)):
 		_prelude(v, foes)
 		_moved = true
 		var to := _reach(v, foes if s.get("move", false) else [foes[0]])
@@ -789,6 +807,7 @@ func _shadows(v: UnitView, n: int) -> void:
 func _echo(v: UnitView, p: Vector2, c: Color, side: float, k: float, life: float, move: String, host: Node2D = null) -> void:
 	if v == null or skipping: return
 	var e := UnitSprite.new(v.u.look)
+	e.material = Db.wash(v.u.id)
 	e.trail_color = c
 	e.scale = Vector2(absf(v.sprite.scale.x) * side, v.sprite.scale.y) * k
 	e.position = p
@@ -1084,6 +1103,7 @@ func _name_bar(u: Dictionary, text: String) -> void:
 	var full := ResourceLoader.exists("res://assets/units/%s_full.webp" % u.look)
 	var art := UI.pic("units/%s_%s" % [u.look, "full" if full else "face"], Vector2(420, 420) if full else Vector2(90, 90))
 	var at: Array = Db.looks[u.look] if Db.looks.has(u.look) else Db.heroes[u.id].get("face", []) if Db.heroes.has(u.id) else [] # where the face is in a god's wide portrait
+	art.material = Db.wash(u.id)
 	art.flip_h = not left and u.id != "kuro" and full
 	var x := size.x * (0.2 if left else 0.8)
 	var ay := h * 0.5 - 420 * float(FACE_Y.get(u.id, 0.13)) if full else -13.0
@@ -1230,6 +1250,7 @@ func _finish() -> void:
 		var total := _sum(all)
 		var pay: Dictionary = {} if run.mode == "trial" else Game.finish(run, total)
 		await talk("post")
+		if st.has("choice"): await _choose()
 		Engine.time_scale = 1.0
 		_result(total, pay)
 	elif run.mode == "boss": _result(res, Game.finish(run, res))

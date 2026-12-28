@@ -205,6 +205,7 @@ func cap(id: String) -> int: return CAP[reborn(id)]
 
 ## The name of the pictures that show how this fighter looks now.
 func look(id: String, form := -1) -> String:
+	if not Db.heroes.has(id): return Db.look(id)
 	var n := reborn(id) if form < 0 else form
 	var k := "%s_%d" % [id, n + 1]
 	return k if n > 0 and Db.sheets.has(k + "_sheet") else id
@@ -271,13 +272,17 @@ func team_power() -> int:
 	for t in s.team: p += power(t.id)
 	return p
 
+## Levels that were already reached in the life before come back faster.
+const RELEARN := 4
+func known(id: String) -> int: return int(REBIRTH[reborn(id) - 1].lv) if reborn(id) > 0 else 0
+
 func exp_need(lv: int) -> int: return 60 + lv * 32 + lv * lv * 4
 
 func gain_exp(id: String, n: int) -> int:
 	var h: Dictionary = s.heroes[id]
 	var ups := 0
 	if int(h.lv) >= cap(id): return 0
-	h.exp = int(h.exp) + n
+	h.exp = int(h.exp) + n * (RELEARN if int(h.lv) < known(id) else 1)
 	while int(h.lv) < cap(id) and int(h.exp) >= exp_need(int(h.lv)):
 		h.exp = int(h.exp) - exp_need(int(h.lv))
 		h.lv = int(h.lv) + 1
@@ -485,6 +490,7 @@ func story_run(id: String, elite := false) -> Dictionary:
 	var f := {"foes": st.foes, "lv": lv}
 	if st.has("objective"): f.objective = st.objective
 	if st.has("guest"): f.guest = st.guest
+	for k in ["health", "force"]: if st.has(k): f[k] = st[k] # enemies of the later chapters are tougher than their level alone
 	return {"mode": "elite" if elite else "story", "id": id, "name": st.name, "bg": st.bg, "music": st.get("music", "battle"), "lv": lv, "fights": [f], "recover": 0.0, "par": int(st.par) + (3 if elite else 0)}
 
 func dungeon_run(id: String) -> Dictionary:
@@ -599,6 +605,7 @@ func foes(f: Dictionary) -> Array:
 	var b := float(f.get("boost", 1.0))
 	for u in out:
 		u.stats.hp = int(u.stats.hp * float(f.get("health", 1.0)) * b)
+		for k in ["patk", "satk"]: u.stats[k] = float(u.stats[k]) * float(f.get("force", 1.0))
 		for k in ["patk", "satk"]: u.stats[k] *= b
 	return out
 
@@ -632,7 +639,7 @@ func rewards(run: Dictionary, grade := "S", waves := 0) -> Dictionary:
 	var first := first_clear(run)
 	var lv := int(run.lv)
 	var c := 60.0 + lv * 14
-	var e := 70.0 + lv * 26
+	var e := maxf(70.0 + lv * 26, exp_need(lv) * 0.16) # from level 35 on it keeps pace with what a level costs
 	match run.mode:
 		"training": return {"coins": 0, "exp": 0, "first": false, "drop": 0.0, "luck": 0.0}
 		"survival":

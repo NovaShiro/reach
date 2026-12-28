@@ -47,7 +47,8 @@ func _show() -> void:
 		page.add_child(b)
 		var m := _p("events/go_boss", 0, 0, z, z, b)
 		m.texture = Db.tex("places/stop_%d" % int(elite))
-		var f := _p("units/%s_face" % s.foes[0][0], z * 0.14, z * 0.12, z * 0.72, z * 0.72, b)
+		var f := _p("units/%s_face" % Db.look(s.foes[0][0]), z * 0.14, z * 0.12, z * 0.72, z * 0.72, b)
+		f.material = Db.wash(s.foes[0][0])
 		if not can:
 			f.modulate = Color(0.12, 0.1, 0.16)
 			m.modulate = Color(0.6, 0.56, 0.64)

@@ -34,7 +34,7 @@ func _init(id: String, kind := "sheet") -> void:
 	field = kind == "field"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var form := id.get_slice("_", 0)
-	god = kind == "sheet" and (int(Db.heroes.get(form, {}).get("rarity", 0)) == 5 or id.ends_with("_3"))
+	god = kind == "sheet" and (int(Db.heroes.get(form, {}).get("rarity", 0)) == 5 or id.ends_with("_3") or id in ["vaelthar", "vaelthar_2", "lastangel"])
 	small = kind == "sheet" and sheet.has("tip") and not god
 	if sheet.has("tip"):
 		_trail = Node2D.new()

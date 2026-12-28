@@ -2593,5 +2593,195 @@
     "use": "seraphine_u"
    }
   ]
+ },
+ "kael": {
+  "name": "Kael",
+  "title": "The Hollow Blade",
+  "tone": "dusk",
+  "role": "Assassin",
+  "rarity": 3,
+  "stats": {
+   "hp": 900,
+   "patk": 178,
+   "satk": 90,
+   "pdef": 86,
+   "sdef": 82,
+   "spd": 118,
+   "crit": 20,
+   "critdmg": 170,
+   "acc": 8,
+   "eva": 10,
+   "res": 10
+  },
+  "skills": [
+   "kael_1",
+   "kael_u"
+  ],
+  "bio": "He has died at least once. He remembers it very well, all but the face of whoever did it. That was four hundred years ago, and he is still annoyed.",
+  "lines": [
+   "I've buried better plans than this one.",
+   "Don't get attached. I tried it once."
+  ],
+  "class": "assault",
+  "passives": [
+   "kael_p"
+  ],
+  "ai": [
+   {
+    "use": "kael_u"
+   }
+  ]
+ },
+ "draeven": {
+  "name": "Draeven",
+  "title": "The Last Dragonblood",
+  "tone": "ember",
+  "role": "Dragonblood",
+  "rarity": 4,
+  "stats": {
+   "hp": 1300,
+   "patk": 200,
+   "satk": 100,
+   "pdef": 122,
+   "sdef": 108,
+   "spd": 100,
+   "crit": 15,
+   "critdmg": 160,
+   "acc": 5,
+   "eva": 5,
+   "res": 12
+  },
+  "skills": [
+   "draeven_1",
+   "draeven_u"
+  ],
+  "bio": "Aurelion kept him in four chains. He bit through three. He does not talk about the war that ended his people, and he does not sleep with his back to a door.",
+  "lines": [
+   "Three chains. I was working on the fourth.",
+   "Nobody behind me burns. Nobody."
+  ],
+  "class": "vanguard",
+  "passives": [
+   "draeven_p"
+  ],
+  "ai": [
+   {
+    "use": "draeven_u"
+   }
+  ]
+ },
+ "elyndra": {
+  "name": "Elyndra",
+  "title": "The Forgotten Oracle",
+  "tone": "gale",
+  "role": "Oracle",
+  "rarity": 4,
+  "stats": {
+   "hp": 1080,
+   "patk": 90,
+   "satk": 204,
+   "pdef": 100,
+   "sdef": 116,
+   "spd": 108,
+   "crit": 12,
+   "critdmg": 160,
+   "acc": 8,
+   "eva": 8,
+   "res": 20
+  },
+  "skills": [
+   "elyndra_1",
+   "elyndra_u"
+  ],
+  "bio": "She has seen every tomorrow there is, and arranged a few of them. Then a farm boy died and got up again, and all her tomorrows went dark. She came to find out who he thinks he is.",
+  "lines": [
+   "I do not know what happens next. How do you people live like this?",
+   "I did not lie. I left something out."
+  ],
+  "class": "support",
+  "passives": [
+   "elyndra_p"
+  ],
+  "ai": [
+   {
+    "use": "elyndra_u"
+   }
+  ]
+ },
+ "azrael": {
+  "name": "Azrael",
+  "title": "The Fallen Divinity",
+  "tone": "dusk",
+  "role": "Fallen Divinity",
+  "rarity": 4,
+  "stats": {
+   "hp": 1150,
+   "patk": 216,
+   "satk": 110,
+   "pdef": 108,
+   "sdef": 104,
+   "spd": 106,
+   "crit": 18,
+   "critdmg": 165,
+   "acc": 8,
+   "eva": 5,
+   "res": 18
+  },
+  "skills": [
+   "azrael_1",
+   "azrael_u"
+  ],
+  "bio": "He was Destruction, and he was the one who begged the others to stop. They took his power and dropped him on the world he had tried to save. He has been walking on it ever since, carefully.",
+  "lines": [
+   "I have ended better things than you, and I was sorry each time.",
+   "It need not hurt. That is all I ever offered."
+  ],
+  "class": "assault",
+  "passives": [
+   "azrael_p"
+  ],
+  "ai": [
+   {
+    "use": "azrael_u"
+   }
+  ]
+ },
+ "vaelthar": {
+  "name": "Vaelthar",
+  "title": "The First Betrayer",
+  "tone": "dusk",
+  "role": "Eldest",
+  "rarity": 4,
+  "stats": {
+   "hp": 1160,
+   "patk": 110,
+   "satk": 222,
+   "pdef": 108,
+   "sdef": 118,
+   "spd": 104,
+   "crit": 15,
+   "critdmg": 165,
+   "acc": 8,
+   "eva": 5,
+   "res": 25
+  },
+  "skills": [
+   "vaelthar_1",
+   "vaelthar_u"
+  ],
+  "bio": "The eldest of the seven found out what they were made of, and tried to end the world before anyone else could. They locked him away for it. He has had a long time to look for the mistake in his reasoning, and a farm boy has just walked in with it.",
+  "lines": [
+   "I have been wrong once. I have thought about it for four thousand years.",
+   "Go on. Surprise me."
+  ],
+  "class": "support",
+  "passives": [
+   "vaelthar_p"
+  ],
+  "ai": [
+   {
+    "use": "vaelthar_u"
+   }
+  ]
  }
 }

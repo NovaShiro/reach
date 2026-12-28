@@ -909,6 +909,2209 @@
    },
    "who": "suzune",
    "ch": 1
+  },
+  {
+   "id": "m2_1",
+   "kind": "main",
+   "ch": 2,
+   "who": "rin",
+   "name": "The Village That Never Was",
+   "text": "Travellers on the moor remember a settlement that is on no map. Find the one who carries the lamp.",
+   "need": {
+    "clear": "2-10"
+   },
+   "reward": {
+    "exp": 900,
+    "coins": 2900,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m2_2",
+   "kind": "main",
+   "ch": 2,
+   "who": "suzune",
+   "name": "Supper Is Getting Cold",
+   "text": "The tables are laid and the fires are lit, and nobody is there. Somebody is following you.",
+   "need": {
+    "clear": "2-20"
+   },
+   "reward": {
+    "exp": 980,
+    "coins": 3200,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m2_3",
+   "kind": "main",
+   "ch": 2,
+   "who": "kael",
+   "name": "A Friend Without a Name",
+   "text": "Kael has grieved for someone for four hundred years. The dead of Nocthar know who, and have been told not to say.",
+   "need": {
+    "clear": "2-30"
+   },
+   "reward": {
+    "exp": 1040,
+    "coins": 3300,
+    "scrolls": [
+     0,
+     2,
+     0
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m2_4",
+   "kind": "main",
+   "ch": 2,
+   "who": "shiori",
+   "name": "Read Faster",
+   "text": "The Hall of Records is losing its pages while you read them. Get to the last one first.",
+   "need": {
+    "clear": "2-40"
+   },
+   "reward": {
+    "exp": 1120,
+    "coins": 3600,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s2_1",
+   "kind": "side",
+   "ch": 2,
+   "who": "kael",
+   "name": "One Good Drink",
+   "text": "Kael dropped a drink on your account. He knows of one more bottle.",
+   "after": "2-20",
+   "need": {
+    "side": "s2_1"
+   },
+   "reward": {
+    "exp": 820,
+    "coins": 2000,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "settlement",
+    "lv": 34,
+    "health": 1.6,
+    "force": 1.2,
+    "foes": [
+     [
+      "restless",
+      0,
+      1
+     ],
+     [
+      "restless",
+      0,
+      0
+     ],
+     [
+      "lost",
+      0,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "kael",
+      "It's in the cellar. Third barrel. I hid it there the night before I died."
+     ],
+     [
+      "toma",
+      "That's four hundred years old!"
+     ],
+     [
+      "kael",
+      "So am I, and I've aged beautifully."
+     ]
+    ],
+    "post": [
+     [
+      "kael",
+      "...It's vinegar."
+     ],
+     [
+      "toma",
+      "Is it any good as vinegar?"
+     ],
+     [
+      "kael",
+      "It's the best vinegar I've ever had."
+     ]
+    ],
+    "tip": "Kael strikes whoever is weakest. Let him finish what others begin.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s2_2",
+   "kind": "side",
+   "ch": 2,
+   "who": "shiori",
+   "name": "Overdue",
+   "text": "Shiori has borrowed a book from a dead author, and would like to return it in person.",
+   "after": "2-33",
+   "need": {
+    "side": "s2_2"
+   },
+   "reward": {
+    "exp": 940,
+    "coins": 2300,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "records",
+    "lv": 39,
+    "health": 1.8,
+    "force": 1.45,
+    "foes": [
+     [
+      "restless",
+      0,
+      1
+     ],
+     [
+      "pagemoth",
+      2,
+      1
+     ],
+     [
+      "pagemoth",
+      2,
+      0
+     ],
+     [
+      "mourner",
+      2,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "shiori",
+      "I only wanted to ask him how it ends. The last chapter has been eaten."
+     ]
+    ],
+    "post": [
+     [
+      "shiori",
+      "He told me. It was a terrible ending. We have agreed on a better one."
+     ]
+    ],
+    "tip": "Page Moths silence your support row. Fell them first.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_2",
+   "kind": "mastery",
+   "name": "Everyone Remembered",
+   "text": "Win every battle of Chapter 2 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 2
+   },
+   "go": {
+    "page": "map",
+    "ch": 2
+   },
+   "reward": {
+    "coins": 8000,
+    "scrolls": [
+     0,
+     1,
+     3
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 2
+  },
+  {
+   "id": "m3_1",
+   "kind": "main",
+   "ch": 3,
+   "who": "daigo",
+   "name": "Where the Children Go",
+   "text": "The richest fields in the world, and nobody will say where the gifted children are sent.",
+   "need": {
+    "clear": "3-10"
+   },
+   "reward": {
+    "exp": 1150,
+    "coins": 3700,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m3_2",
+   "kind": "main",
+   "ch": 3,
+   "who": "kael",
+   "name": "One Window Too Many",
+   "text": "You are guests of honour, with nine guards outside your rooms. Kael has been counting windows.",
+   "need": {
+    "clear": "3-20"
+   },
+   "reward": {
+    "exp": 1200,
+    "coins": 3900,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m3_3",
+   "kind": "main",
+   "ch": 3,
+   "who": "draeven",
+   "name": "The Fourth Chain",
+   "text": "Someone in the rooms below the city has been fighting for eleven years. Finish it with him.",
+   "need": {
+    "clear": "3-30"
+   },
+   "reward": {
+    "exp": 1290,
+    "coins": 4100,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m3_4",
+   "kind": "main",
+   "ch": 3,
+   "who": "suzune",
+   "name": "What Peace Costs",
+   "text": "Ask the King what he paid for forty quiet years, and who paid it for him.",
+   "need": {
+    "clear": "3-40"
+   },
+   "reward": {
+    "exp": 1340,
+    "coins": 4300,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s3_1",
+   "kind": "side",
+   "ch": 3,
+   "who": "draeven",
+   "name": "The Window Seat",
+   "text": "Draeven has not seen the sun for eleven years. He would like an hour of it, without anybody in the way.",
+   "after": "3-30",
+   "need": {
+    "side": "s3_1"
+   },
+   "reward": {
+    "exp": 1080,
+    "coins": 2700,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "labs",
+    "lv": 45,
+    "health": 1.68,
+    "force": 1.23,
+    "foes": [
+     [
+      "goldguard",
+      0,
+      1
+     ],
+     [
+      "goldguard",
+      0,
+      0
+     ],
+     [
+      "ordermote",
+      0,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "draeven",
+      "One hour. That's all I want. On that hill."
+     ],
+     [
+      "daigo",
+      "There are guards on that hill."
+     ],
+     [
+      "draeven",
+      "Not for long."
+     ]
+    ],
+    "post": [
+     [
+      "",
+      "They sit there until it is dark. Nobody says one word, and Draeven falls asleep first."
+     ]
+    ],
+    "tip": "Draeven belongs in front, and takes his revenge on whoever hits him.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s3_2",
+   "kind": "side",
+   "ch": 3,
+   "who": "suzune",
+   "name": "The Third Cart",
+   "text": "One of the carts from the city has not arrived, and there are nine children on it.",
+   "after": "3-36",
+   "need": {
+    "side": "s3_2"
+   },
+   "reward": {
+    "exp": 1150,
+    "coins": 2900,
+    "scrolls": [
+     0,
+     1,
+     0
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "order",
+    "lv": 48,
+    "health": 1.92,
+    "force": 1.5,
+    "foes": [
+     [
+      "fieldstone",
+      0,
+      0
+     ],
+     [
+      "goldguard",
+      0,
+      2
+     ],
+     [
+      "numbered",
+      1,
+      1
+     ],
+     [
+      "dawnsinger",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "suzune",
+      "Nine names. I have eight voices. Quickly."
+     ]
+    ],
+    "post": [
+     [
+      "suzune",
+      "Nine! She was under the seat. She had made herself invisible, the clever thing. She says she did not know she could stop."
+     ]
+    ],
+    "tip": "Keep Suzune healthy, and she keeps everyone else so.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_3",
+   "kind": "mastery",
+   "name": "Wide Awake",
+   "text": "Win every battle of Chapter 3 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 3
+   },
+   "go": {
+    "page": "map",
+    "ch": 3
+   },
+   "reward": {
+    "coins": 10000,
+    "scrolls": [
+     0,
+     1,
+     4
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 3
+  },
+  {
+   "id": "m4_1",
+   "kind": "main",
+   "ch": 4,
+   "who": "elyndra",
+   "name": "An Umbrella in the Sun",
+   "text": "The greatest seer alive has been wrong for the first time in her life. She would like to know why.",
+   "need": {
+    "clear": "4-10"
+   },
+   "reward": {
+    "exp": 1370,
+    "coins": 4400,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m4_2",
+   "kind": "main",
+   "ch": 4,
+   "who": "elyndra",
+   "name": "Seventy-One Names",
+   "text": "The souls of the forest have stopped answering, one after another. Something still calls them.",
+   "need": {
+    "clear": "4-20"
+   },
+   "reward": {
+    "exp": 1430,
+    "coins": 4600,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m4_3",
+   "kind": "main",
+   "ch": 4,
+   "who": "toma",
+   "name": "The Man on the Water",
+   "text": "Every future ends on the same day. Somebody has come back from it to tell you.",
+   "need": {
+    "clear": "4-30"
+   },
+   "reward": {
+    "exp": 1480,
+    "coins": 4800,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m4_4",
+   "kind": "main",
+   "ch": 4,
+   "who": "elyndra",
+   "name": "A Meal of Tomorrows",
+   "text": "What the forest is afraid of sits under its roots, and has been eating the Oracle's future.",
+   "need": {
+    "clear": "4-40"
+   },
+   "reward": {
+    "exp": 1540,
+    "coins": 5000,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s4_1",
+   "kind": "side",
+   "ch": 4,
+   "who": "elyndra",
+   "name": "How to Be Surprised",
+   "text": "Elyndra has never been given a present that she did not know about. Akane considers this an emergency.",
+   "after": "4-10",
+   "need": {
+    "side": "s4_1"
+   },
+   "reward": {
+    "exp": 1150,
+    "coins": 2900,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "whisper",
+    "lv": 48,
+    "health": 1.76,
+    "force": 1.26,
+    "foes": [
+     [
+      "greenwisp",
+      0,
+      0
+     ],
+     [
+      "greenwisp",
+      0,
+      2
+     ],
+     [
+      "thornhound",
+      1,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "akane",
+      "Shut your eyes. No looking ahead!"
+     ],
+     [
+      "elyndra",
+      "I cannot look ahead. That is the whole difficulty."
+     ],
+     [
+      "akane",
+      "Then it's the perfect day for it."
+     ]
+    ],
+    "post": [
+     [
+      "elyndra",
+      "It is a hammer. I have no use for a hammer. I shall treasure it until I die, whenever that may be. I DO NOT KNOW WHEN THAT IS!"
+     ]
+    ],
+    "tip": "Elyndra marks enemies, and your whole team hits marked enemies harder.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s4_2",
+   "kind": "side",
+   "ch": 4,
+   "who": "seraphine",
+   "name": "The Empty Chair",
+   "text": "Seraphine keeps thinking about what she saw in the pool. She would like to hit something.",
+   "after": "4-30",
+   "need": {
+    "side": "s4_2"
+   },
+   "reward": {
+    "exp": 1250,
+    "coins": 3100,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "futures",
+    "lv": 52,
+    "health": 1.76,
+    "force": 1.26,
+    "foes": [
+     [
+      "mosscairn",
+      0,
+      1
+     ],
+     [
+      "thornhound",
+      1,
+      0
+     ],
+     [
+      "thornhound",
+      1,
+      2
+     ],
+     [
+      "silentone",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "seraphine",
+      "If I ever put this sword down, I would like it to be because I chose to. Not because I could not lift it any more."
+     ],
+     [
+      "toma",
+      "Shall we check?"
+     ],
+     [
+      "seraphine",
+      "Please."
+     ]
+    ],
+    "post": [
+     [
+      "seraphine",
+      "Not today, then. But one day. It is a good chair."
+     ]
+    ],
+    "tip": "Seraphine shields the whole team with her great skill.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_4",
+   "kind": "mastery",
+   "name": "Nobody Saw That Coming",
+   "text": "Win every battle of Chapter 4 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 4
+   },
+   "go": {
+    "page": "map",
+    "ch": 4
+   },
+   "reward": {
+    "coins": 12000,
+    "scrolls": [
+     0,
+     1,
+     5
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 4
+  },
+  {
+   "id": "m5_1",
+   "kind": "main",
+   "ch": 5,
+   "who": "draeven",
+   "name": "An Empty Nail",
+   "text": "The man who hunted down Draeven's people has kept one nail free on his wall.",
+   "need": {
+    "clear": "5-10"
+   },
+   "reward": {
+    "exp": 1570,
+    "coins": 5000,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m5_2",
+   "kind": "main",
+   "ch": 5,
+   "who": "draeven",
+   "name": "Every Hiding Place",
+   "text": "Somebody told the Empire where all forty-one caves were. The letter is in the fortress.",
+   "need": {
+    "clear": "5-20"
+   },
+   "reward": {
+    "exp": 1620,
+    "coins": 5200,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m5_3",
+   "kind": "main",
+   "ch": 5,
+   "who": "akane",
+   "name": "They Don't Roar, They Beat",
+   "text": "There is no coal in this country. Find out what the great furnaces burn.",
+   "need": {
+    "clear": "5-30"
+   },
+   "reward": {
+    "exp": 1680,
+    "coins": 5400,
+    "scrolls": [
+     0,
+     2,
+     1
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m5_4",
+   "kind": "main",
+   "ch": 5,
+   "who": "draeven",
+   "name": "Little Ember",
+   "text": "A voice in the last crater calls Draeven by a name that nobody alive should know.",
+   "need": {
+    "clear": "5-40"
+   },
+   "reward": {
+    "exp": 1740,
+    "coins": 5600,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s5_1",
+   "kind": "side",
+   "ch": 5,
+   "who": "akane",
+   "name": "A Bucket of Sand",
+   "text": "Akane has made a list of furnaces, and she means to get to the end of it.",
+   "after": "5-22",
+   "need": {
+    "side": "s5_1"
+   },
+   "reward": {
+    "exp": 1420,
+    "coins": 3500,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "foundry",
+    "lv": 59,
+    "health": 2.16,
+    "force": 1.6,
+    "foes": [
+     [
+      "slagcairn",
+      0,
+      1
+     ],
+     [
+      "forgehound",
+      1,
+      0
+     ],
+     [
+      "forgehound",
+      1,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "akane",
+      "Number nineteen. Mind your feet."
+     ],
+     [
+      "draeven",
+      "You don't have to do every one yourself."
+     ],
+     [
+      "akane",
+      "Yes, I do. I'm a smith. It's my lot that did this."
+     ]
+    ],
+    "post": [
+     [
+      "draeven",
+      "That one was Tarrik. He was always cold. He'd have liked you."
+     ]
+    ],
+    "tip": "Water fighters put out everything in here.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s5_2",
+   "kind": "side",
+   "ch": 5,
+   "who": "draeven",
+   "name": "The Fire He Kept",
+   "text": "Vorgath has left something for his son at the mouth of the crater, and gone away without a word.",
+   "after": "5-40",
+   "need": {
+    "side": "s5_2"
+   },
+   "reward": {
+    "exp": 1460,
+    "coins": 3700,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "crater",
+    "lv": 61,
+    "health": 1.84,
+    "force": 1.29,
+    "foes": [
+     [
+      "dragonhunter",
+      0,
+      0
+     ],
+     [
+      "dragonhunter",
+      0,
+      2
+     ],
+     [
+      "ashsoldier",
+      1,
+      1
+     ],
+     [
+      "warpriest",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "draeven",
+      "It's an egg-warmer. It was mine. He's mended the handle."
+     ],
+     [
+      "toma",
+      "Do you want us to throw it in the lake?"
+     ],
+     [
+      "draeven",
+      "...Not yet."
+     ]
+    ],
+    "post": [
+     [
+      "draeven",
+      "I'll keep it. That doesn't mean anything. It's a good egg-warmer."
+     ]
+    ],
+    "tip": "Hunters chain your fastest fighter. Bring someone who frees them.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_5",
+   "kind": "mastery",
+   "name": "Four Hundred and Six",
+   "text": "Win every battle of Chapter 5 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 5
+   },
+   "go": {
+    "page": "map",
+    "ch": 5
+   },
+   "reward": {
+    "coins": 14000,
+    "scrolls": [
+     0,
+     1,
+     6
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 5
+  },
+  {
+   "id": "m6_1",
+   "kind": "main",
+   "ch": 6,
+   "who": "daigo",
+   "name": "When the Sea Breathes Out",
+   "text": "The sea has gone back to the horizon, and it is bringing something with it.",
+   "need": {
+    "clear": "6-10"
+   },
+   "reward": {
+    "exp": 1760,
+    "coins": 5700,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m6_2",
+   "kind": "main",
+   "ch": 6,
+   "who": "toma",
+   "name": "Nine Against Nine",
+   "text": "Six seals out of seven are broken, and each one broke when Toma grew stronger. The council wants him gone.",
+   "need": {
+    "clear": "6-20"
+   },
+   "reward": {
+    "exp": 1820,
+    "coins": 5800,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m6_3",
+   "kind": "main",
+   "ch": 6,
+   "who": "suzune",
+   "name": "Call Your Name",
+   "text": "Something in the trench has learned to use the voices of people you love.",
+   "need": {
+    "clear": "6-30"
+   },
+   "reward": {
+    "exp": 1900,
+    "coins": 6100,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m6_4",
+   "kind": "main",
+   "ch": 6,
+   "who": "toma",
+   "name": "It Knows What You Like",
+   "text": "The prisoner under the sea is older than the seven Divinities, and it is so pleased to see you.",
+   "need": {
+    "clear": "6-40"
+   },
+   "reward": {
+    "exp": 1960,
+    "coins": 6300,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s6_1",
+   "kind": "side",
+   "ch": 6,
+   "who": "draeven",
+   "name": "A Fire Thing at the Bottom of the Sea",
+   "text": "Draeven has gone quiet. Kael has decided to do something stupid about it.",
+   "after": "6-24",
+   "need": {
+    "side": "s6_1"
+   },
+   "reward": {
+    "exp": 1610,
+    "coins": 4000,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "trench",
+    "lv": 67,
+    "health": 2.28,
+    "force": 1.65,
+    "foes": [
+     [
+      "eel",
+      0,
+      1
+     ],
+     [
+      "eel",
+      0,
+      0
+     ],
+     [
+      "hauler",
+      0,
+      2
+     ],
+     [
+      "singer",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "kael",
+      "I bet you can't boil the water around that eel."
+     ],
+     [
+      "draeven",
+      "I'm not a kettle."
+     ],
+     [
+      "kael",
+      "So you can't."
+     ],
+     [
+      "draeven",
+      "...Move over."
+     ]
+    ],
+    "post": [
+     [
+      "kael",
+      "Soup!"
+     ],
+     [
+      "draeven",
+      "You're an idiot."
+     ],
+     [
+      "kael",
+      "You're smiling, though."
+     ]
+    ],
+    "tip": "Burn hurts the Drowned less than you would like. Bring thunder and stone.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s6_2",
+   "kind": "side",
+   "ch": 6,
+   "who": "suzune",
+   "name": "Who Is Hana?",
+   "text": "On the way down, the dark called out a name that nobody knew. Suzune has found it in the ledger.",
+   "after": "6-37",
+   "need": {
+    "side": "s6_2"
+   },
+   "reward": {
+    "exp": 1680,
+    "coins": 4200,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "abyssgate",
+    "lv": 70,
+    "health": 2.28,
+    "force": 1.65,
+    "foes": [
+     [
+      "shell",
+      0,
+      1
+     ],
+     [
+      "lure",
+      2,
+      1
+     ],
+     [
+      "lure",
+      2,
+      0
+     ],
+     [
+      "singer",
+      2,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "suzune",
+      "Hana Morrow. It is in my own hand, on the first page. She was the midwife before me. She went to see the ocean, and never wrote."
+     ],
+     [
+      "toma",
+      "Then she's down here."
+     ]
+    ],
+    "post": [
+     [
+      "suzune",
+      "Good night, Hana. It is your line, you see. I have left it open. I shall fill it in now."
+     ]
+    ],
+    "tip": "The Lures sting and stun. Resistance helps.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_6",
+   "kind": "mastery",
+   "name": "Seven Seals",
+   "text": "Win every battle of Chapter 6 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 6
+   },
+   "go": {
+    "page": "map",
+    "ch": 6
+   },
+   "reward": {
+    "coins": 16000,
+    "scrolls": [
+     0,
+     1,
+     7
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 6
+  },
+  {
+   "id": "m7_1",
+   "kind": "main",
+   "ch": 7,
+   "who": "azrael",
+   "name": "Relieved of Duty",
+   "text": "A guide without footprints leads you across a battlefield where nobody has been told that the war is over.",
+   "need": {
+    "clear": "7-10"
+   },
+   "reward": {
+    "exp": 1990,
+    "coins": 6400,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m7_2",
+   "kind": "main",
+   "ch": 7,
+   "who": "seraphine",
+   "name": "Not in Your Books",
+   "text": "Azrael is Destruction, and he does not deny it. There is a part that is never taught.",
+   "need": {
+    "clear": "7-20"
+   },
+   "reward": {
+    "exp": 2040,
+    "coins": 6600,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m7_3",
+   "kind": "main",
+   "ch": 7,
+   "who": "azrael",
+   "name": "No, Thank You",
+   "text": "In the smallest temple in the world, someone means to make you a very kind offer.",
+   "need": {
+    "clear": "7-30"
+   },
+   "reward": {
+    "exp": 2130,
+    "coins": 6800,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m7_4",
+   "kind": "main",
+   "ch": 7,
+   "who": "azrael",
+   "name": "The Day It Broke",
+   "text": "The war itself is still going on behind the last door. Go in, and see what all seven were afraid of.",
+   "need": {
+    "clear": "7-40"
+   },
+   "reward": {
+    "exp": 2180,
+    "coins": 7000,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s7_1",
+   "kind": "side",
+   "ch": 7,
+   "who": "suzune",
+   "name": "Something Hot to Drink",
+   "text": "Suzune will not hear another word about gods until this man has had some tea.",
+   "after": "7-18",
+   "need": {
+    "side": "s7_1"
+   },
+   "reward": {
+    "exp": 1780,
+    "coins": 4400,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "fallensky",
+    "lv": 74,
+    "health": 2.4,
+    "force": 1.7,
+    "foes": [
+     [
+      "fallenangel",
+      0,
+      1
+     ],
+     [
+      "warwisp",
+      2,
+      0
+     ],
+     [
+      "warecho",
+      2,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "suzune",
+      "How do you take it?"
+     ],
+     [
+      "azrael",
+      "I do not know. It had not been invented."
+     ]
+    ],
+    "post": [
+     [
+      "azrael",
+      "Two of the white ones, I think. Yes. ...Thank you. I believe that I am going to need a moment."
+     ]
+    ],
+    "tip": "Echoes of prayers heal the fallen. Reach the back row.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s7_2",
+   "kind": "side",
+   "ch": 7,
+   "who": "azrael",
+   "name": "Watering the Flowers",
+   "text": "Azrael would like to look in at the temple before you go on. Somebody has to do it.",
+   "after": "7-40",
+   "need": {
+    "side": "s7_2"
+   },
+   "reward": {
+    "exp": 1850,
+    "coins": 4600,
+    "scrolls": [
+     0,
+     1,
+     1
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "schism",
+    "lv": 77,
+    "health": 2.0,
+    "force": 1.35,
+    "foes": [
+     [
+      "glasscairn",
+      0,
+      1
+     ],
+     [
+      "glassblade",
+      1,
+      0
+     ],
+     [
+      "glassblade",
+      1,
+      2
+     ],
+     [
+      "warwisp",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "azrael",
+      "It will not take long. They only need a little, but they need it regularly."
+     ],
+     [
+      "draeven",
+      "You came back here every week for a thousand years to water flowers."
+     ],
+     [
+      "azrael",
+      "They were given to me."
+     ]
+    ],
+    "post": [
+     [
+      "draeven",
+      "I'll carry the can."
+     ]
+    ],
+    "tip": "Azrael weakens healing on the enemy's side.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_7",
+   "kind": "mastery",
+   "name": "The War Is Over",
+   "text": "Win every battle of Chapter 7 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 7
+   },
+   "go": {
+    "page": "map",
+    "ch": 7
+   },
+   "reward": {
+    "coins": 18000,
+    "scrolls": [
+     0,
+     1,
+     8
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 7
+  },
+  {
+   "id": "m8_1",
+   "kind": "main",
+   "ch": 8,
+   "who": "seraphine",
+   "name": "You Never Asked Me",
+   "text": "The woman who has Seraphine's old rank also has her old cloak, and a warrant with her name on it.",
+   "need": {
+    "clear": "8-10"
+   },
+   "reward": {
+    "exp": 2210,
+    "coins": 7100,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m8_2",
+   "kind": "main",
+   "ch": 8,
+   "who": "seraphine",
+   "name": "The First Question",
+   "text": "The High Inquisitor wrote Seraphine's training himself. He would like to know where it went wrong.",
+   "need": {
+    "clear": "8-20"
+   },
+   "reward": {
+    "exp": 2270,
+    "coins": 7300,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m8_3",
+   "kind": "main",
+   "ch": 8,
+   "who": "kael",
+   "name": "His Name Was",
+   "text": "Every name the Order erased is written down somewhere in the sealed library.",
+   "need": {
+    "clear": "8-30"
+   },
+   "reward": {
+    "exp": 2350,
+    "coins": 7600,
+    "scrolls": [
+     0,
+     2,
+     2
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m8_4",
+   "kind": "main",
+   "ch": 8,
+   "who": "seraphine",
+   "name": "Turn Around and Look",
+   "text": "For six years Seraphine stood guard with her back to a door. Open it.",
+   "need": {
+    "clear": "8-40"
+   },
+   "reward": {
+    "exp": 2410,
+    "coins": 7700,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s8_1",
+   "kind": "side",
+   "ch": 8,
+   "who": "shiori",
+   "name": "Black Paint",
+   "text": "Somebody has painted over the windows of the greatest library in the world. Shiori has found a scraper.",
+   "after": "8-21",
+   "need": {
+    "side": "s8_1"
+   },
+   "reward": {
+    "exp": 1990,
+    "coins": 5000,
+    "scrolls": [
+     0,
+     1,
+     2
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "sealedlibrary",
+    "lv": 83,
+    "health": 2.52,
+    "force": 1.75,
+    "foes": [
+     [
+      "highguard",
+      0,
+      1
+     ],
+     [
+      "confessor",
+      2,
+      1
+     ],
+     [
+      "pagemoth",
+      2,
+      0
+     ],
+     [
+      "highcantor",
+      2,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "shiori",
+      "Light first. Then books. Then, possibly, supper."
+     ]
+    ],
+    "post": [
+     [
+      "shiori",
+      "Oh, look at it. Look at it! It is all still here."
+     ]
+    ],
+    "tip": "Confessors go for your support row.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s8_2",
+   "kind": "side",
+   "ch": 8,
+   "who": "kael",
+   "name": "A Second Stone",
+   "text": "Kael has a name now. There ought to be a grave to go with it.",
+   "after": "8-30",
+   "need": {
+    "side": "s8_2"
+   },
+   "reward": {
+    "exp": 1990,
+    "coins": 5000,
+    "scrolls": [
+     0,
+     1,
+     2
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "sealedlibrary",
+    "lv": 83,
+    "health": 1.87,
+    "force": 1.24,
+    "foes": [
+     [
+      "highguard",
+      0,
+      1
+     ],
+     [
+      "lost",
+      1,
+      1
+     ],
+     [
+      "lost",
+      1,
+      0
+     ],
+     [
+      "sentencer",
+      1,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "kael",
+      "Next to mine. There's room. He'll complain about the view."
+     ]
+    ],
+    "post": [
+     [
+      "kael",
+      "\"Aren. He snored.\" That's all that goes on it. That's plenty."
+     ]
+    ],
+    "tip": "Kael comes back once from defeat. Aren never did.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_8",
+   "kind": "mastery",
+   "name": "Turned Around",
+   "text": "Win every battle of Chapter 8 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 8
+   },
+   "go": {
+    "page": "map",
+    "ch": 8
+   },
+   "reward": {
+    "coins": 20000,
+    "scrolls": [
+     0,
+     1,
+     9
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 8
+  },
+  {
+   "id": "m9_1",
+   "kind": "main",
+   "ch": 9,
+   "who": "shiori",
+   "name": "The Last Border",
+   "text": "Somebody was sent out to draw the edge of the world, and has not finished.",
+   "need": {
+    "clear": "9-10"
+   },
+   "reward": {
+    "exp": 2440,
+    "coins": 7800,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m9_2",
+   "kind": "main",
+   "ch": 9,
+   "who": "toma",
+   "name": "Your Own Footprints",
+   "text": "Others have carried the Fragment before you. They are waiting, to see whether you know the way.",
+   "need": {
+    "clear": "9-20"
+   },
+   "reward": {
+    "exp": 2490,
+    "coins": 8000,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m9_3",
+   "kind": "main",
+   "ch": 9,
+   "who": "daigo",
+   "name": "One Wall to Another",
+   "text": "The oldest wall there is has never let anybody in. Daigo would like a word with it.",
+   "need": {
+    "clear": "9-30"
+   },
+   "reward": {
+    "exp": 2550,
+    "coins": 8200,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m9_4",
+   "kind": "main",
+   "ch": 9,
+   "who": "vaelthar",
+   "name": "Error Number Nine",
+   "text": "The First Betrayer has kept a chair for a visitor for four thousand years. Go in and sit down.",
+   "need": {
+    "clear": "9-40"
+   },
+   "reward": {
+    "exp": 2600,
+    "coins": 8400,
+    "scrolls": [
+     0,
+     2,
+     4
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s9_1",
+   "kind": "side",
+   "ch": 9,
+   "who": "toma",
+   "name": "Five Blankets",
+   "text": "The five fires on the white plain are still burning. It does not feel right to leave them.",
+   "after": "9-20",
+   "need": {
+    "side": "s9_1"
+   },
+   "reward": {
+    "exp": 2110,
+    "coins": 5300,
+    "scrolls": [
+     0,
+     1,
+     2
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "whitedesert",
+    "lv": 88,
+    "health": 1.19,
+    "force": 0.78,
+    "foes": [
+     [
+      "blankhusk",
+      0,
+      1
+     ],
+     [
+      "whitehound",
+      1,
+      0
+     ],
+     [
+      "whitehound",
+      1,
+      2
+     ],
+     [
+      "unmoth",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "toma",
+      "I'm not going to say anything clever. I just wanted to sit down for a bit."
+     ],
+     [
+      "voice",
+      "They would have liked that. None of them ever got to sit down."
+     ]
+    ],
+    "post": [
+     [
+      "",
+      "When they look back, there are six fires."
+     ]
+    ],
+    "tip": "Toma leaves enemies burning, and gains Resonance from it.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s9_2",
+   "kind": "side",
+   "ch": 9,
+   "who": "azrael",
+   "name": "Four Hundred and Fifteen",
+   "text": "Azrael has written an answer to a note in a margin. He would like to leave it where it will be found.",
+   "after": "9-35",
+   "need": {
+    "side": "s9_2"
+   },
+   "reward": {
+    "exp": 2210,
+    "coins": 5500,
+    "scrolls": [
+     0,
+     1,
+     2
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "firstprison",
+    "lv": 92,
+    "health": 2.64,
+    "force": 1.8,
+    "foes": [
+     [
+      "firststone",
+      0,
+      1
+     ],
+     [
+      "unmade",
+      1,
+      0
+     ],
+     [
+      "unmade",
+      1,
+      2
+     ],
+     [
+      "hollowsong",
+      2,
+      1
+     ]
+    ],
+    "pre": [
+     [
+      "azrael",
+      "\"Dear brother. I would not have understood. You were right about that. You should have told me anyway.\""
+     ]
+    ],
+    "post": [
+     [
+      "azrael",
+      "I have put it on the second chair. He is sure to look there. He dusts it."
+     ]
+    ],
+    "tip": "First Stones are tough against blades. Spirit attacks go through.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_9",
+   "kind": "mastery",
+   "name": "Nothing Left to Hide",
+   "text": "Win every battle of Chapter 9 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 9
+   },
+   "go": {
+    "page": "map",
+    "ch": 9
+   },
+   "reward": {
+    "coins": 22000,
+    "scrolls": [
+     0,
+     1,
+     10
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 9
+  },
+  {
+   "id": "m10_1",
+   "kind": "main",
+   "ch": 10,
+   "who": "suzune",
+   "name": "Read the List",
+   "text": "Greyhaven is standing there, and nobody in it has a face. Suzune knows every name.",
+   "need": {
+    "clear": "10-10"
+   },
+   "reward": {
+    "exp": 2630,
+    "coins": 8500,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m10_2",
+   "kind": "main",
+   "ch": 10,
+   "who": "seraphine",
+   "name": "Somebody Next to You",
+   "text": "The stars are going out. Everyone you ever helped has come to hold the line.",
+   "need": {
+    "clear": "10-20"
+   },
+   "reward": {
+    "exp": 2690,
+    "coins": 8600,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m10_3",
+   "kind": "main",
+   "ch": 10,
+   "who": "elyndra",
+   "name": "The Parts That Were Them",
+   "text": "The voice has made your friends perfect. Nobody asked it to.",
+   "need": {
+    "clear": "10-30"
+   },
+   "reward": {
+    "exp": 2740,
+    "coins": 8800,
+    "scrolls": [
+     0,
+     2,
+     3
+    ],
+    "dust": 5
+   }
+  },
+  {
+   "id": "m10_4",
+   "kind": "main",
+   "ch": 10,
+   "who": "toma",
+   "name": "Your Answer",
+   "text": "Power does not decide what becomes of the world. Go to the beginning, and say what you want.",
+   "need": {
+    "clear": "10-40"
+   },
+   "reward": {
+    "exp": 2800,
+    "coins": 9000,
+    "scrolls": [
+     0,
+     2,
+     4
+    ],
+    "dust": 20
+   }
+  },
+  {
+   "id": "s10_1",
+   "kind": "side",
+   "ch": 10,
+   "who": "daigo",
+   "name": "Old Marta's Door",
+   "text": "Marta has her face back, and she still refuses to leave the house.",
+   "after": "10-10",
+   "need": {
+    "side": "s10_1"
+   },
+   "reward": {
+    "exp": 2230,
+    "coins": 5600,
+    "scrolls": [
+     0,
+     1,
+     2
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "unmade",
+    "lv": 93,
+    "health": 1.9,
+    "force": 1.27,
+    "foes": [
+     [
+      "blankhusk",
+      0,
+      1
+     ],
+     [
+      "lost",
+      1,
+      1
+     ],
+     [
+      "lost",
+      1,
+      0
+     ],
+     [
+      "unmade",
+      1,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "toma",
+      "She says the end of the world can come to her."
+     ],
+     [
+      "daigo",
+      "Then we stand in front of the door."
+     ]
+    ],
+    "post": [
+     [
+      "daigo",
+      "She has given me soup. It is the same soup. I am very glad."
+     ]
+    ],
+    "tip": "Bring Daigo, and let him stand in front. Again.",
+    "par": 9
+   }
+  },
+  {
+   "id": "s10_2",
+   "kind": "side",
+   "ch": 10,
+   "who": "vaelthar",
+   "name": "A Better Argument",
+   "text": "Vaelthar has torn up four thousand years of notes, and does not know what to do with his hands.",
+   "after": "10-30",
+   "need": {
+    "side": "s10_2"
+   },
+   "reward": {
+    "exp": 2330,
+    "coins": 5800,
+    "scrolls": [
+     0,
+     1,
+     2
+    ],
+    "dust": 5
+   },
+   "fight": {
+    "bg": "innerexistence",
+    "lv": 97,
+    "health": 1.39,
+    "force": 0.94,
+    "foes": [
+     [
+      "firststone",
+      0,
+      1
+     ],
+     [
+      "unmoth",
+      2,
+      1
+     ],
+     [
+      "unmoth",
+      2,
+      0
+     ],
+     [
+      "hollowsong",
+      2,
+      2
+     ]
+    ],
+    "pre": [
+     [
+      "vaelthar",
+      "I have nothing to write about. It is most disagreeable."
+     ],
+     [
+      "elyndra",
+      "Isn't it? Come and be ignorant with me. We could guess the weather."
+     ]
+    ],
+    "post": [
+     [
+      "vaelthar",
+      "Rain. I said rain, and there is rain! That is one out of nineteen. I feel wonderful."
+     ]
+    ],
+    "tip": "Vaelthar strips the enemy's protection, and guards your whole team.",
+    "par": 9
+   }
+  },
+  {
+   "id": "x_10",
+   "kind": "mastery",
+   "name": "The Whole Ledger",
+   "text": "Win every battle of Chapter 10 with three stars: nobody falls, and not too slowly.",
+   "need": {
+    "stars": 10
+   },
+   "go": {
+    "page": "map",
+    "ch": 10
+   },
+   "reward": {
+    "coins": 24000,
+    "scrolls": [
+     0,
+     1,
+     11
+    ],
+    "gear": 1
+   },
+   "who": "suzune",
+   "ch": 10
   }
  ],
  "daily": [

@@ -109,9 +109,10 @@ func _titles(name_: String, small: String, col: Color, y := 528.0) -> void:
 	Kit.fitted(_t(name_, 24, y, 444, 36, col, HORIZONTAL_ALIGNMENT_CENTER, true), 440)
 	Kit.fitted(_t(small, 24, y + 50, 444, 18, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER), 440)
 
-func _art(path: String, r: Rect2) -> void:
+func _art(path: String, r: Rect2, wash: Material = null) -> void:
 	var a := UI.rect(Db.tex(path), r.size)
 	a.position = r.position
+	a.material = wash
 	page.add_child(a)
 
 ## The eleven numbers. Returns where the next thing may begin.
@@ -170,7 +171,7 @@ func _foe(u: Dictionary) -> void:
 	var id: String = u.id
 	var hero := Db.heroes.has(id)
 	_rays(Db.tint(u))
-	if ResourceLoader.exists("res://assets/units/%s_full.webp" % id): _art("units/%s_full" % id, Rect2(20, 16, 452, 470 if units.size() > 1 else 516))
+	if ResourceLoader.exists("res://assets/units/%s_full.webp" % Db.look(id)): _art("units/%s_full" % Db.look(id), Rect2(20, 16, 452, 470 if units.size() > 1 else 516), Db.wash(id))
 	else: _alive(id)
 	var kind := "%s   %s" % [UI.RARITY_NAME[int(u.rarity)], u.title] if hero else ""
 	var mark: String = {"elite": "Elite", "boss": "Boss"}.get(str(u.get("rank", "")), "")
@@ -204,7 +205,8 @@ func _foe(u: Dictionary) -> void:
 
 ## Creatures have no portrait, so they stand here breathing, as in battle.
 func _alive(id: String) -> void:
-	var s := UnitSprite.new(id)
+	var s := UnitSprite.new(Db.look(id))
+	s.material = Db.wash(id)
 	s.play("idle")
 	var r: Rect2 = s.region()[1]
 	var tall := 420.0 if units.size() > 1 else 450.0

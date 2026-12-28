@@ -504,5 +504,95 @@
     "satk": 0.12
    }
   }
+ },
+ {
+  "id": "t_kael",
+  "name": "Two Traitors, One Road",
+  "needs": [
+   "kael",
+   "seraphine"
+  ],
+  "desc": "Kael +8 critical chance. Seraphine takes 8% less damage.",
+  "each": {
+   "kael": {
+    "crit": 8
+   },
+   "seraphine": {
+    "taken": -0.08
+   }
+  },
+  "tale": 1
+ },
+ {
+  "id": "t_draeven",
+  "name": "The Fourth Chain",
+  "needs": [
+   "draeven",
+   "toma"
+  ],
+  "desc": "Both gain 10% physical attack.",
+  "each": {
+   "draeven": {
+    "patk": 0.1
+   },
+   "toma": {
+    "patk": 0.1
+   }
+  },
+  "tale": 1
+ },
+ {
+  "id": "t_elyndra",
+  "name": "No Longer Foreseen",
+  "needs": [
+   "elyndra",
+   "toma"
+  ],
+  "desc": "Elyndra +8% Speed. Toma +10 evasion.",
+  "each": {
+   "elyndra": {
+    "spd": 0.08
+   },
+   "toma": {
+    "eva": 10
+   }
+  },
+  "tale": 1
+ },
+ {
+  "id": "t_azrael",
+  "name": "Those Who Said No",
+  "needs": [
+   "azrael",
+   "seraphine"
+  ],
+  "desc": "Azrael +8% damage. Seraphine +10% health.",
+  "each": {
+   "azrael": {
+    "deal": 0.08
+   },
+   "seraphine": {
+    "hp": 0.1
+   }
+  },
+  "tale": 1
+ },
+ {
+  "id": "t_vaelthar",
+  "name": "Eldest and Outcast",
+  "needs": [
+   "vaelthar",
+   "azrael"
+  ],
+  "desc": "Vaelthar +10% spiritual attack. Azrael +10% physical attack.",
+  "each": {
+   "vaelthar": {
+    "satk": 0.1
+   },
+   "azrael": {
+    "patk": 0.1
+   }
+  },
+  "tale": 1
  }
 ]

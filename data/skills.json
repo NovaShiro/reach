@@ -4847,7 +4847,7 @@
  },
  "devourer_2": {
   "name": "Swallow the Light",
-  "desc": "Pulls the light out of all enemies: 60% spiritual damage. 55% chance of Attack Down for 2 turns.",
+  "desc": "Deals 60% spiritual damage to all enemies. 55% chance of Attack Down for 2 turns.",
   "kind": "skill",
   "category": "multi",
   "target": {
@@ -5166,7 +5166,7 @@
  },
  "belfry_3": {
   "name": "Into the Tower",
-  "desc": "Pulls itself into its shell: a shield worth 8% of its health, and Defence Up for 2 turns.",
+  "desc": "Shields self for 8% of own health. Gives Defence Up for 2 turns.",
   "kind": "skill",
   "category": "defence",
   "target": {
@@ -5280,7 +5280,7 @@
  },
  "oathguard_2": {
   "name": "Shield of the Throne",
-  "desc": "Gives Taunt and Defence Up to self for 2 turns.",
+  "desc": "Gives Taunt to self for 2 turns. Gives Defence Up for 2 turns.",
   "kind": "skill",
   "category": "defence",
   "target": {
@@ -5429,7 +5429,7 @@
  },
  "severin_2": {
   "name": "Recall",
-  "desc": "Leaps past the front and deals 150% physical damage to the most wounded enemy.",
+  "desc": "Deals 150% physical damage to the most wounded enemy.",
   "kind": "skill",
   "category": "piercing",
   "target": {
@@ -5453,7 +5453,7 @@
  },
  "severin_3": {
   "name": "By Decree",
-  "desc": "Gives Attack Up and Counter to self for 2 turns.",
+  "desc": "Gives Attack Up to self for 2 turns. Gives Counter for 2 turns.",
   "kind": "skill",
   "category": "defence",
   "target": {
@@ -5512,5 +5512,7653 @@
    "self_hp_below": 0.5
   },
   "cd": 4
+ },
+ "foghusk_2": {
+  "name": "Come This Way",
+  "desc": "Deals 80% spiritual damage to an enemy support fighter. 50% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "lost_1": {
+  "name": "Borrowed Hands",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "lost_2": {
+  "name": "Who Was I",
+  "desc": "Deals 110% physical damage to the rearmost enemy. 40% chance of Silenced for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "rear",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 4
+ },
+ "mourner_1": {
+  "name": "Old Grief",
+  "desc": "Deals 80% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false
+ },
+ "mourner_2": {
+  "name": "Remember Him Well",
+  "desc": "Heals the most wounded ally for 150% spiritual attack.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.5
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "mourner_3": {
+  "name": "Sit With Us",
+  "desc": "Deals 55% spiritual damage to the enemy front row. 45% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.55,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 45
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "restless_2": {
+  "name": "Unfinished Duel",
+  "desc": "Deals 120% physical damage to the strongest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "pagemoth_1": {
+  "name": "Paper Cut",
+  "desc": "Deals 80% spiritual damage to the weakest enemy. 30% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 30
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "pagemoth_2": {
+  "name": "Eat the Sentence",
+  "desc": "Deals 75% spiritual damage to an enemy support fighter. 55% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 55
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "goldguard_1": {
+  "name": "Polite Thrust",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "goldguard_2": {
+  "name": "For the Peace",
+  "desc": "Deals 85% physical damage to the enemy front row. Gives Guard to self for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 1,
+    "chance": 100,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "fieldstone_2": {
+  "name": "Plough",
+  "desc": "Deals 95% physical damage to a whole line of enemies, front to back. 50% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "ordermote_1": {
+  "name": "Small Correction",
+  "desc": "Deals 90% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "ordermote_2": {
+  "name": "Everything in Its Place",
+  "desc": "Deals 60% spiritual damage to the enemy front row. 40% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "numbered_1": {
+  "name": "Reach",
+  "desc": "Deals 100% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "numbered_2": {
+  "name": "Let Me Out",
+  "desc": "Deals 50% spiritual damage to all enemies. 30% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.5,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 30
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "dawnsinger_2": {
+  "name": "All Is Well",
+  "desc": "Heals the most wounded ally for 150% spiritual attack.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.5
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "dawnsinger_3": {
+  "name": "Nobody Is Missing",
+  "desc": "Deals 40% spiritual damage to all enemies. 35% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.4,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 35
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 5
+ },
+ "greenwisp_1": {
+  "name": "Sting",
+  "desc": "Deals 90% spiritual damage to the nearest enemy. 30% chance of Poison for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 30
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "greenwisp_2": {
+  "name": "Swarm of Seeds",
+  "desc": "Deals 60% spiritual damage to the enemy front row. 50% chance of Poison for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "cd": 3
+ },
+ "thornhound_1": {
+  "name": "Bramble Bite",
+  "desc": "Deals 100% physical damage to the nearest enemy. 35% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "mosscairn_2": {
+  "name": "Roots Below",
+  "desc": "Deals 70% physical damage to the enemy front row. 55% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 55
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "dreammoth_2": {
+  "name": "Dust of Sleep",
+  "desc": "Deals 70% spiritual damage to the strongest enemy. 35% chance of Stunned for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 35
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "silentone_2": {
+  "name": "What Is Left of the Song",
+  "desc": "Heals the most wounded ally for 140% spiritual attack. Gives Regeneration for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.4
+   },
+   {
+    "do": "status",
+    "id": "regen",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 2
+ },
+ "silentone_3": {
+  "name": "Silence",
+  "desc": "Deals 70% spiritual damage to an enemy support fighter. 60% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "ashsoldier_2": {
+  "name": "Over the Wall",
+  "desc": "Deals 115% physical damage to an enemy support fighter. 40% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.15,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "cd": 3
+ },
+ "dragonhunter_1": {
+  "name": "Barbed Spear",
+  "desc": "Deals 100% physical damage to the nearest enemy. 30% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 30
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "dragonhunter_2": {
+  "name": "Pin the Wing",
+  "desc": "Deals 110% physical damage to the fastest enemy. 60% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "fastest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 4
+ },
+ "forgehound_1": {
+  "name": "Hot Iron Bite",
+  "desc": "Deals 100% physical damage to the nearest enemy. 30% chance of Burn for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 30
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true
+ },
+ "forgehound_2": {
+  "name": "Through the Furnace",
+  "desc": "Deals 95% physical damage to a whole line of enemies, front to back. 45% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 45
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "cd": 3
+ },
+ "slagcairn_2": {
+  "name": "Spill",
+  "desc": "Deals 75% physical damage to the enemy front row. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": true,
+  "cd": 3
+ },
+ "warpriest_1": {
+  "name": "Ember Verse",
+  "desc": "Deals 80% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false
+ },
+ "warpriest_2": {
+  "name": "Bones to Ash, Ash to Iron",
+  "desc": "Heals the most wounded ally for 130% spiritual attack. Gives Attack Up for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.3
+   },
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 2
+ },
+ "warpriest_3": {
+  "name": "The Empire Is Hungry",
+  "desc": "Deals 60% spiritual damage to the enemy front row. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 4
+ },
+ "fallenangel_1": {
+  "name": "Broken Lance",
+  "desc": "Deals 100% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "fallenangel_2": {
+  "name": "One Wing Is Enough",
+  "desc": "Deals 120% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "glassblade_2": {
+  "name": "Splinter",
+  "desc": "Deals 80% physical damage to the 2 weakest enemies. 50% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "multi",
+   "count": 2,
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "cd": 3
+ },
+ "glasscairn_2": {
+  "name": "Shatter Outward",
+  "desc": "Deals 75% physical damage to the enemy front row. 50% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "warwisp_1": {
+  "name": "Order Received",
+  "desc": "Deals 85% spiritual damage to the weakest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false
+ },
+ "warwisp_2": {
+  "name": "Order Repeated",
+  "desc": "Deals 70% spiritual damage to an enemy row. 50% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "row",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 3
+ },
+ "warecho_3": {
+  "name": "Which Side Were You On",
+  "desc": "Deals 40% spiritual damage to all enemies. 40% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.4,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 5
+ },
+ "highguard_2": {
+  "name": "Wall of Elysium",
+  "desc": "Gives Taunt to self for 2 turns. Gives Guard for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "confessor_2": {
+  "name": "Admit It",
+  "desc": "Deals 80% spiritual damage to an enemy support fighter. 55% chance of Silenced for 2 turns. 55% chance of Marked for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 55
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 55
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "highcantor_2": {
+  "name": "Grace on Request",
+  "desc": "Heals the most wounded ally for 160% spiritual attack. Removes 1 harmful effect.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.6
+   },
+   {
+    "do": "cleanse",
+    "count": 1
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "sentencer_1": {
+  "name": "Clean Stroke",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "sentencer_2": {
+  "name": "Sentence First",
+  "desc": "Deals 135% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.35,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "unmade_2": {
+  "name": "Make You Like Me",
+  "desc": "Deals 110% physical damage to the strongest enemy. Strips 1 helpful effect from the strongest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "dispel",
+    "count": 1
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 3
+ },
+ "blankhusk_2": {
+  "name": "Nothing Here",
+  "desc": "Deals 60% spiritual damage to the enemy front row. 50% chance of Blinded for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "whitehound_2": {
+  "name": "Fetch the Colour",
+  "desc": "Deals 100% physical damage to a whole line of enemies, front to back. 45% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 45
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "unmoth_2": {
+  "name": "Rub It Out",
+  "desc": "Deals 45% spiritual damage to all enemies. 40% chance of Blinded for 1 turn.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.45,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "firststone_2": {
+  "name": "Before Ground",
+  "desc": "Deals 80% physical damage to the enemy front row. 60% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "hollowsong_2": {
+  "name": "As It Was",
+  "desc": "Heals the most wounded ally for 150% spiritual attack.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.5
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 1
+ },
+ "hollowsong_3": {
+  "name": "Before Names",
+  "desc": "Deals 70% spiritual damage to an enemy support fighter. 55% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 55
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "warden_1": {
+  "name": "Hook of the Lamp",
+  "desc": "Deals 100% physical damage to the nearest enemy. 40% chance of Slow for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "warden_2": {
+  "name": "This Way, Traveller",
+  "desc": "Deals 70% spiritual damage to the enemy front row. 50% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "warden_3": {
+  "name": "Put Out",
+  "desc": "Deals 100% spiritual damage to an enemy support fighter. 60% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "warden_c": {
+  "name": "The Lamp Grows Bright",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "warden_big": {
+  "name": "The Road That Ends",
+  "desc": "Deals 170% spiritual damage to all enemies. 60% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.7,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "kael_foe_1": {
+  "name": "Between Heartbeats",
+  "desc": "Deals 105% physical damage to the weakest enemy. 35% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 35
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "kael_foe_2": {
+  "name": "I Was Behind You",
+  "desc": "Deals 150% physical damage to an enemy support fighter.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "kael_foe_3": {
+  "name": "You Have His Eyes",
+  "desc": "Gives Attack Up to self for 2 turns. Gives Afterimage for 1 turn.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "dodge",
+    "turns": 1,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "kael_foe_c": {
+  "name": "He Sheathes His Blade",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "kael_foe_big": {
+  "name": "One of My Deaths",
+  "desc": "Deals 160% physical damage to all enemies. 60% chance of Bleed for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "judge_1": {
+  "name": "Gavel",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true
+ },
+ "judge_2": {
+  "name": "Read the Charge",
+  "desc": "Deals 75% physical damage to the enemy front row. 60% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "judge_3": {
+  "name": "Contempt of Court",
+  "desc": "Deals 110% spiritual damage to the strongest enemy. 80% chance of Marked for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 80
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "judge_c": {
+  "name": "The Court Will Rise",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "judge_big": {
+  "name": "Nobody Leaves With That Story",
+  "desc": "Deals 180% physical damage to all enemies. 30% chance of Stunned for 1 turn.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 30
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "pageeater_1": {
+  "name": "Ink-Stained Claws",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "sig": "rend"
+ },
+ "pageeater_2": {
+  "name": "Lick the Page Clean",
+  "desc": "Deals 55% spiritual damage to all enemies. 45% chance of Hollow for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.55,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 45
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "pageeater_3": {
+  "name": "Swallow a Name",
+  "desc": "Deals 120% spiritual damage to the strongest enemy. 60% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "pageeater_c": {
+  "name": "It Opens an Old Book",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "pageeater_big": {
+  "name": "There Was Never Such a Place",
+  "desc": "Deals 185% spiritual damage to all enemies. 60% chance of Hollow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "harvester_1": {
+  "name": "Reaping Sweep",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "sig": "rend"
+ },
+ "harvester_2": {
+  "name": "Bind the Sheaf",
+  "desc": "Deals 100% physical damage to the strongest enemy. 70% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 70
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "harvester_3": {
+  "name": "Oil and Sunlight",
+  "desc": "Shields self for 8% of own health. Gives Defence Up for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.08
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "harvester_c": {
+  "name": "The Blades Are Raised",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "harvester_big": {
+  "name": "Harvest Home",
+  "desc": "Deals 180% physical damage to all enemies. 60% chance of Bleed for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "goldcaptain_1": {
+  "name": "Halberd Drill",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "goldcaptain_2": {
+  "name": "By Your Leave",
+  "desc": "Deals 150% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "goldcaptain_3": {
+  "name": "The Guard Does Not Fall Back",
+  "desc": "Gives Taunt to self for 2 turns. Gives Counter for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "goldcaptain_c": {
+  "name": "He Salutes You",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "goldcaptain_big": {
+  "name": "The King's Peace",
+  "desc": "Deals 165% physical damage to all enemies. 60% chance of Defence Down for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.65,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "failed_1": {
+  "name": "It Hurts",
+  "desc": "Deals 105% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false
+ },
+ "failed_2": {
+  "name": "Glass Fever",
+  "desc": "Deals 60% spiritual damage to all enemies. 50% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "cd": 3
+ },
+ "failed_3": {
+  "name": "Hold My Hand",
+  "desc": "Deals 120% physical damage to the rearmost enemy. 50% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "rear",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "cd": 4
+ },
+ "failed_c": {
+  "name": "The Glass Begins to Sing",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "failed_big": {
+  "name": "I Was a Person",
+  "desc": "Deals 180% spiritual damage to all enemies. 50% chance of Marked for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 50
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "orderking_1": {
+  "name": "Royal Decree",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true
+ },
+ "orderking_2": {
+  "name": "Everyone in His Place",
+  "desc": "Deals 60% spiritual damage to all enemies. 40% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "orderking_3": {
+  "name": "Tribute",
+  "desc": "Deals 120% spiritual damage to the strongest enemy. Drains 25 Resonance from the strongest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "energy",
+    "amount": -25
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "orderking_4": {
+  "name": "Long Live the King",
+  "desc": "Restores 4% health to self. Gives Defence Up for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 4.0
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "orderking_c": {
+  "name": "The Crown Shines",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "orderking_big": {
+  "name": "Perfect Order",
+  "desc": "Deals 190% spiritual damage to all enemies. 30% chance of Stunned for 1 turn.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 30
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "rootgate_1": {
+  "name": "Two Old Hands",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "sig": "rend"
+ },
+ "rootgate_2": {
+  "name": "State Your Business",
+  "desc": "Deals 90% physical damage to the strongest enemy. 70% chance of Rooted for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "rootgate_3": {
+  "name": "Sap and Rain",
+  "desc": "Restores 4% health to self. Gives Regeneration for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 4.0
+   },
+   {
+    "do": "status",
+    "id": "regen",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 5
+ },
+ "rootgate_c": {
+  "name": "The Roots Draw Back",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "rootgate_big": {
+  "name": "The Forest Shuts",
+  "desc": "Deals 175% physical damage to all enemies. 50% chance of Rooted for 1 turn.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "guardian_1": {
+  "name": "Trample",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "sig": "rend"
+ },
+ "guardian_2": {
+  "name": "Antlers",
+  "desc": "Deals 110% physical damage to a whole line of enemies, front to back. 50% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "guardian_3": {
+  "name": "Calling, Calling",
+  "desc": "Deals 50% spiritual damage to all enemies. 25% chance of Bewildered for 1 turn.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.5,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 1,
+    "chance": 25
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "guardian_c": {
+  "name": "It Lowers Its Head",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "guardian_big": {
+  "name": "The Silence Answers",
+  "desc": "Deals 185% physical damage to all enemies. 60% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "toma_foe_1": {
+  "name": "Tired Swing",
+  "desc": "Deals 110% physical damage to the nearest enemy. 50% chance of Burn for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true
+ },
+ "toma_foe_2": {
+  "name": "I Have Done This Before",
+  "desc": "Deals 150% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "cd": 3
+ },
+ "toma_foe_3": {
+  "name": "They All Left",
+  "desc": "Deals 60% physical damage to all enemies. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "cd": 4
+ },
+ "toma_foe_c": {
+  "name": "He Has Seen This Move",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "toma_foe_big": {
+  "name": "The Last Day",
+  "desc": "Deals 180% physical damage to all enemies. Inflicts Burn for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "seer_1": {
+  "name": "Six Patient Hands",
+  "desc": "Deals 80% spiritual damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "sig": "rend"
+ },
+ "seer_2": {
+  "name": "I Saw You Lose",
+  "desc": "Deals 110% spiritual damage to the strongest enemy. 70% chance of Hollow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "seer_3": {
+  "name": "Look Away",
+  "desc": "Deals 50% spiritual damage to all enemies. 50% chance of Blinded for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.5,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "seer_c": {
+  "name": "The Rings Begin to Turn",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "seer_big": {
+  "name": "No Tomorrow",
+  "desc": "Deals 190% spiritual damage to all enemies. 70% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "hunter_1": {
+  "name": "Barbed Throw",
+  "desc": "Deals 105% physical damage to the nearest enemy. 50% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "hunter_2": {
+  "name": "Net and Chain",
+  "desc": "Deals 100% physical damage to the strongest enemy. 70% chance of Rooted for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "hunter_3": {
+  "name": "Skinner's Cut",
+  "desc": "Deals 150% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 4
+ },
+ "hunter_c": {
+  "name": "He Counts the Wind",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "hunter_big": {
+  "name": "The Shot He Saved",
+  "desc": "Deals 165% physical damage to all enemies. 80% chance of Bleed for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.65,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 80
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "ashcommander_1": {
+  "name": "Two-Headed Axe",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true
+ },
+ "ashcommander_2": {
+  "name": "Break the Gate",
+  "desc": "Deals 140% physical damage to the strongest enemy. 70% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.4,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "ashcommander_3": {
+  "name": "Hold the Fortress",
+  "desc": "Gives Guard to self for 2 turns. Gives Counter for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "ashcommander_c": {
+  "name": "He Raises the Axe",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "ashcommander_big": {
+  "name": "Down to the Bone",
+  "desc": "Deals 180% physical damage to all enemies. 60% chance of Defence Down for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "forgedragon_1": {
+  "name": "Iron Claws",
+  "desc": "Deals 80% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.8,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "sig": "rend"
+ },
+ "forgedragon_2": {
+  "name": "Bellows",
+  "desc": "Deals 60% spiritual damage to all enemies. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 3
+ },
+ "forgedragon_3": {
+  "name": "Chain and Rivet",
+  "desc": "Deals 110% physical damage to the strongest enemy. 40% chance of Stunned for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 4
+ },
+ "forgedragon_c": {
+  "name": "The Furnace Draws Breath",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "forgedragon_big": {
+  "name": "Somebody Else's Fire",
+  "desc": "Deals 195% spiritual damage to all enemies. Inflicts Burn for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.95,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "dragonfather_1": {
+  "name": "Fang of the Elders",
+  "desc": "Deals 110% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "dragonfather_2": {
+  "name": "Stay Down, Boy",
+  "desc": "Deals 140% physical damage to the strongest enemy. 40% chance of Stunned for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.4,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "dragonfather_3": {
+  "name": "What I Did for You",
+  "desc": "Deals 65% physical damage to all enemies. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 4
+ },
+ "dragonfather_4": {
+  "name": "Old Scales",
+  "desc": "Shields self for 8% of own health. Gives Counter for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.08
+   },
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "dragonfather_c": {
+  "name": "The Old Dragon Breathes In",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "dragonfather_big": {
+  "name": "The Fire I Kept From You",
+  "desc": "Deals 190% physical damage to all enemies. Inflicts Burn for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "swallower_1": {
+  "name": "Snap",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "sig": "rend"
+ },
+ "swallower_2": {
+  "name": "Bow Wave",
+  "desc": "Deals 60% spiritual damage to all enemies. 50% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "cd": 3
+ },
+ "swallower_3": {
+  "name": "Gulp",
+  "desc": "Deals 130% physical damage to the weakest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 4
+ },
+ "swallower_c": {
+  "name": "The Tide Runs Backwards",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "swallower_big": {
+  "name": "Three Harbours Deep",
+  "desc": "Deals 185% spiritual damage to all enemies. 70% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "champion_1": {
+  "name": "Tide Thrust",
+  "desc": "Deals 95% physical damage to a whole line of enemies, front to back.",
+  "kind": "basic",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true
+ },
+ "champion_2": {
+  "name": "Hold This Door",
+  "desc": "Gives Taunt to self for 2 turns. Gives Guard for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "champion_3": {
+  "name": "Undertow",
+  "desc": "Deals 90% spiritual damage to an enemy row. 50% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "row",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "cd": 3
+ },
+ "champion_c": {
+  "name": "The Water Stands Still",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "champion_big": {
+  "name": "Seventh Watch",
+  "desc": "Deals 175% physical damage to all enemies. 60% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "deeplantern_1": {
+  "name": "Slow Sting",
+  "desc": "Deals 75% spiritual damage to the enemy front row. 50% chance of Poison for 2 turns.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "poison",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "deeplantern_2": {
+  "name": "Come Closer",
+  "desc": "Deals 100% spiritual damage to the strongest enemy. 45% chance of Stunned for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 45
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "deeplantern_3": {
+  "name": "It Uses Your Voice",
+  "desc": "Deals 50% spiritual damage to all enemies. 25% chance of Bewildered for 1 turn. 30% chance of Silenced for 1 turn.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.5,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 1,
+    "chance": 25
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 30
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "deeplantern_c": {
+  "name": "The Light Swells",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "deeplantern_big": {
+  "name": "What You Heard When You Died",
+  "desc": "Deals 185% spiritual damage to all enemies. 50% chance of Silenced for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 50
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "prisoner_1": {
+  "name": "Shackled Hand",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "sig": "rend"
+ },
+ "prisoner_2": {
+  "name": "I Know You",
+  "desc": "Deals 120% spiritual damage to the strongest enemy. 80% chance of Hollow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 80
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "prisoner_3": {
+  "name": "Pull the Chain",
+  "desc": "Deals 100% physical damage to a whole line of enemies, front to back. 60% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "prisoner_4": {
+  "name": "Smile",
+  "desc": "Deals 55% spiritual damage to all enemies. 50% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.55,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "prisoner_c": {
+  "name": "It Holds Out Its Arms",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "prisoner_big": {
+  "name": "Come Home, Little Piece",
+  "desc": "Deals 200% spiritual damage to all enemies. 80% chance of Hollow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 80
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "colossus_1": {
+  "name": "Measured March",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "sig": "rend"
+ },
+ "colossus_2": {
+  "name": "Shield of a Dead God",
+  "desc": "Shields self for 9% of own health. Gives Taunt for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.09
+   },
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "colossus_3": {
+  "name": "Fire on My Mark",
+  "desc": "Deals 105% spiritual damage to a whole line of enemies, front to back. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "piercing",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "lane"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 3
+ },
+ "colossus_c": {
+  "name": "The Eye of the Engine Opens",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "colossus_big": {
+  "name": "The Blow That Made the Glass",
+  "desc": "Deals 190% physical damage to all enemies. 60% chance of Burn for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "lastangel_1": {
+  "name": "Falling Star Cut",
+  "desc": "Deals 110% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true
+ },
+ "lastangel_2": {
+  "name": "For a Heaven That Is Gone",
+  "desc": "Deals 60% physical damage to all enemies. 50% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "lastangel_3": {
+  "name": "Remember the Banner",
+  "desc": "Gives Attack Up to self for 2 turns. Gives Haste for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "atk_up",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "haste",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "lastangel_c": {
+  "name": "She Rises on Broken Wings",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "lastangel_big": {
+  "name": "Heaven, One Last Time",
+  "desc": "Deals 180% physical damage to all enemies. 70% chance of Marked for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.8,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "azrael_foe_1": {
+  "name": "Quiet Cut",
+  "desc": "Deals 110% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true
+ },
+ "azrael_foe_2": {
+  "name": "It Need Not Hurt",
+  "desc": "Deals 160% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.6,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 3
+ },
+ "azrael_foe_3": {
+  "name": "Everything Ends",
+  "desc": "Deals 65% spiritual damage to all enemies. 60% chance of Withered for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "wither",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "azrael_foe_c": {
+  "name": "One Feather Falls",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "azrael_foe_big": {
+  "name": "The Kindest End",
+  "desc": "Deals 195% physical damage to all enemies. 80% chance of Withered for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.95,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "wither",
+    "turns": 2,
+    "chance": 80
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "schism_1": {
+  "name": "Seven Spears",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "sig": "rend"
+ },
+ "schism_2": {
+  "name": "Four Said Yes",
+  "desc": "Deals 60% spiritual damage to all enemies. 40% chance of Burn for 2 turns. 40% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 40
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 3
+ },
+ "schism_3": {
+  "name": "Three Said No",
+  "desc": "Restores 4% health to self. Gives Guard for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 4.0
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "schism_4": {
+  "name": "Whose Side Are You On",
+  "desc": "Deals 110% spiritual damage to the strongest enemy. 50% chance of Bewildered for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "chaos",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "schism_c": {
+  "name": "All Seven Raise Their Hands",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "schism_big": {
+  "name": "The Thousand-Year War",
+  "desc": "Deals 200% spiritual damage to all enemies. 60% chance of Defence Down for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "second_1": {
+  "name": "Sister's Guard",
+  "desc": "Deals 110% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true
+ },
+ "second_2": {
+  "name": "You Taught Me This",
+  "desc": "Deals 150% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "second_3": {
+  "name": "I Kept Your Place",
+  "desc": "Gives Counter to self for 2 turns. Gives Defence Up for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "counter",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_up",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "second_c": {
+  "name": "She Kisses the Blade",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "second_big": {
+  "name": "The Oath You Broke",
+  "desc": "Deals 175% physical damage to all enemies. 60% chance of Attack Down for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "inquisitor_1": {
+  "name": "Question",
+  "desc": "Deals 100% spiritual damage to the nearest enemy. 50% chance of Marked for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false
+ },
+ "inquisitor_2": {
+  "name": "Ask It Again",
+  "desc": "Deals 60% spiritual damage to all enemies. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": false,
+  "cd": 3
+ },
+ "inquisitor_3": {
+  "name": "Confession",
+  "desc": "Deals 130% spiritual damage to an enemy support fighter. 70% chance of Silenced for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 2,
+    "chance": 70
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "inquisitor_c": {
+  "name": "He Rings the Bell of Truth",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "inquisitor_big": {
+  "name": "Burn the Question",
+  "desc": "Deals 185% spiritual damage to all enemies. Inflicts Burn for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "namekeeper_1": {
+  "name": "Strike From the Record",
+  "desc": "Deals 100% spiritual damage to the nearest enemy. 40% chance of Silenced for 1 turn.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false
+ },
+ "namekeeper_2": {
+  "name": "Ten Thousand Names",
+  "desc": "Deals 60% spiritual damage to all enemies.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "namekeeper_3": {
+  "name": "Say Yours",
+  "desc": "Deals 110% spiritual damage to the strongest enemy. 80% chance of Hollow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 80
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "namekeeper_c": {
+  "name": "Every Page Turns at Once",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "namekeeper_big": {
+  "name": "Nobody by That Name",
+  "desc": "Deals 185% spiritual damage to all enemies. 70% chance of Hollow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "authority_1": {
+  "name": "Judgement by Wheel",
+  "desc": "Deals 85% spiritual damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "authority_2": {
+  "name": "We See You",
+  "desc": "Deals 60% spiritual damage to all enemies. 50% chance of Marked for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "authority_3": {
+  "name": "Six Wings",
+  "desc": "Shields self for 8% of own health. Gives Regeneration for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.08
+   },
+   {
+    "do": "status",
+    "id": "regen",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "authority_4": {
+  "name": "Be Not Afraid",
+  "desc": "Deals 120% spiritual damage to the strongest enemy. 45% chance of Stunned for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 45
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "authority_c": {
+  "name": "The Wheels Align",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "authority_big": {
+  "name": "By the Throne, Which Is Empty",
+  "desc": "Deals 200% spiritual damage to all enemies. 50% chance of Silenced for 1 turn.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 50
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "mapmaker_1": {
+  "name": "Fold",
+  "desc": "Deals 100% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "mapmaker_2": {
+  "name": "Here Be Nothing",
+  "desc": "Deals 60% spiritual damage to all enemies. 60% chance of Blinded for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "mapmaker_3": {
+  "name": "Redraw the Border",
+  "desc": "Deals 90% spiritual damage to an enemy row. 50% chance of Rooted for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "support",
+   "shape": "row",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.9,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 1,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "cd": 4
+ },
+ "mapmaker_c": {
+  "name": "He Unrolls the Last Map",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "mapmaker_big": {
+  "name": "Not to Scale",
+  "desc": "Deals 185% spiritual damage to all enemies. 70% chance of Blinded for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.85,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "echo_gouen_1": {
+  "name": "Two Fists",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true
+ },
+ "echo_gouen_2": {
+  "name": "I Got This Far",
+  "desc": "Deals 130% physical damage to the strongest enemy. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "cd": 3
+ },
+ "echo_gouen_3": {
+  "name": "All the Way Down",
+  "desc": "Deals 75% physical damage to all enemies.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "cd": 4
+ },
+ "echo_reiha_1": {
+  "name": "Anchor",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true
+ },
+ "echo_reiha_2": {
+  "name": "I Got This Far",
+  "desc": "Deals 130% physical damage to the strongest enemy. 60% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": true,
+  "cd": 3
+ },
+ "echo_reiha_3": {
+  "name": "Every Hand Aboard",
+  "desc": "Deals 75% physical damage to all enemies.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "ice",
+  "sfx": "ice",
+  "move": false,
+  "cd": 4
+ },
+ "echo_bankoku_1": {
+  "name": "Glaive",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "echo_bankoku_2": {
+  "name": "I Got This Far",
+  "desc": "Deals 130% physical damage to the strongest enemy. 60% chance of Defence Down for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true,
+  "cd": 3
+ },
+ "echo_bankoku_3": {
+  "name": "One Against All",
+  "desc": "Deals 75% physical damage to all enemies.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": false,
+  "cd": 4
+ },
+ "echo_amakaze_1": {
+  "name": "Dead Eye",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true
+ },
+ "echo_amakaze_2": {
+  "name": "I Got This Far",
+  "desc": "Deals 130% physical damage to the strongest enemy. 60% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "cd": 3
+ },
+ "echo_amakaze_3": {
+  "name": "Last Word",
+  "desc": "Deals 75% physical damage to all enemies.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "echo_hoshimi_1": {
+  "name": "Thread",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true
+ },
+ "echo_hoshimi_2": {
+  "name": "I Got This Far",
+  "desc": "Deals 130% physical damage to the strongest enemy. 60% chance of Hollow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 3
+ },
+ "echo_hoshimi_3": {
+  "name": "Shears",
+  "desc": "Deals 75% physical damage to all enemies.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "lastwall_1": {
+  "name": "A Hand of Blocks",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "sig": "rend"
+ },
+ "lastwall_2": {
+  "name": "Nobody Comes In",
+  "desc": "Shields self for 10% of own health. Gives Taunt for 2 turns.",
+  "kind": "skill",
+  "category": "defence",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "shield",
+    "hp": 0.1
+   },
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 4
+ },
+ "lastwall_3": {
+  "name": "Nobody Goes Out",
+  "desc": "Deals 110% physical damage to the strongest enemy. 80% chance of Rooted for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "root",
+    "turns": 2,
+    "chance": 80
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": true,
+  "cd": 3
+ },
+ "lastwall_c": {
+  "name": "The Courses Shift",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "lastwall_big": {
+  "name": "Closed Since Before",
+  "desc": "Deals 190% physical damage to all enemies. 35% chance of Stunned for 1 turn.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.9,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 35
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "rock",
+  "sfx": "rock",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "vaelthar_foe_1": {
+  "name": "Eldest's Gesture",
+  "desc": "Deals 110% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.1,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false
+ },
+ "vaelthar_foe_2": {
+  "name": "Seven Were One",
+  "desc": "Deals 65% spiritual damage to all enemies. 50% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "vaelthar_foe_3": {
+  "name": "Consider This",
+  "desc": "Deals 120% spiritual damage to the strongest enemy. 45% chance of Stunned for 1 turn.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "stun",
+    "turns": 1,
+    "chance": 45
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "vaelthar_foe_4": {
+  "name": "I Have Time",
+  "desc": "Restores 4% health to self. Gives Clear Mind for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 4.0
+   },
+   {
+    "do": "status",
+    "id": "clear",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "vaelthar_foe_c": {
+  "name": "He Closes His Hand",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "vaelthar_foe_big": {
+  "name": "Before the Stars",
+  "desc": "Deals 200% spiritual damage to all enemies. 70% chance of Hollow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 70
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "devourer_foe_1": {
+  "name": "Rending Claw",
+  "desc": "Deals 85% physical damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "sig": "rend"
+ },
+ "devourer_foe_2": {
+  "name": "Swallow the Light",
+  "desc": "Deals 65% spiritual damage to all enemies. 55% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 55
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3,
+  "sig": "swallow"
+ },
+ "devourer_foe_3": {
+  "name": "I Am Still Hungry",
+  "desc": "Deals 120% physical damage to the strongest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 4
+ },
+ "devourer_foe_c": {
+  "name": "It Draws Breath",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "devourer_foe_big": {
+  "name": "Starless Morning",
+  "desc": "Deals 200% spiritual damage to all enemies. 60% chance of Slow for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "starwave_1": {
+  "name": "Undertow of Night",
+  "desc": "Deals 85% spiritual damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false
+ },
+ "starwave_2": {
+  "name": "Pull Them Down",
+  "desc": "Deals 65% spiritual damage to all enemies. 60% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 3
+ },
+ "starwave_3": {
+  "name": "A Mouth in the Water",
+  "desc": "Deals 140% physical damage to the weakest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.4,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 4
+ },
+ "starwave_c": {
+  "name": "The Wave Leans Over",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "starwave_big": {
+  "name": "Every Light at Once",
+  "desc": "Deals 205% spiritual damage to all enemies. 60% chance of Blinded for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.05,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "blind",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "perfect_seraphine_1": {
+  "name": "Correct Form",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true
+ },
+ "perfect_seraphine_2": {
+  "name": "Oath Without Doubt",
+  "desc": "Deals 85% physical damage to the enemy front row. Gives Guard to self for 1 turn.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 1,
+    "chance": 100,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": true,
+  "cd": 3
+ },
+ "perfect_seraphine_3": {
+  "name": "Never Asked Why",
+  "desc": "Deals 70% physical damage to all enemies. 50% chance of Attack Down for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "perfect_kael_1": {
+  "name": "Correct Form",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "perfect_kael_2": {
+  "name": "No Memory, No Regret",
+  "desc": "Deals 150% physical damage to the most wounded enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "lowest_pct",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 3
+ },
+ "perfect_kael_3": {
+  "name": "Quick and Clean",
+  "desc": "Deals 95% physical damage to the 2 weakest enemies. 50% chance of Bleed for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "multi",
+   "count": 2,
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": false,
+  "cd": 4
+ },
+ "perfect_draeven_1": {
+  "name": "Correct Form",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "perfect_draeven_2": {
+  "name": "Tame Fire",
+  "desc": "Deals 85% physical damage to the enemy front row. 50% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "cd": 3
+ },
+ "perfect_draeven_3": {
+  "name": "On Command",
+  "desc": "Deals 70% physical damage to all enemies. 60% chance of Burn for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.7,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "cd": 4
+ },
+ "perfect_elyndra_1": {
+  "name": "Correct Form",
+  "desc": "Deals 95% spiritual damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.95,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "perfect_elyndra_2": {
+  "name": "As Foreseen",
+  "desc": "Heals the most wounded ally for 170% spiritual attack.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "lowest_pct",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal",
+    "coef": 1.7
+   }
+  ],
+  "anim": "cast",
+  "fx": "heal",
+  "sfx": "heal",
+  "move": false,
+  "cd": 2
+ },
+ "perfect_elyndra_3": {
+  "name": "No Surprises",
+  "desc": "Deals 60% spiritual damage to all enemies. 50% chance of Slow for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.6,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "slow",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 4
+ },
+ "perfect_azrael_1": {
+  "name": "Correct Form",
+  "desc": "Deals 105% physical damage to the nearest enemy.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.05,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash_big",
+  "sfx": "slash_big",
+  "move": true
+ },
+ "perfect_azrael_2": {
+  "name": "Without Pity",
+  "desc": "Deals 150% physical damage to the strongest enemy.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.5,
+    "type": "phys"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "cd": 3
+ },
+ "perfect_azrael_3": {
+  "name": "As Ordered",
+  "desc": "Deals 75% physical damage to all enemies. 60% chance of Withered for 2 turns.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.75,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "wither",
+    "turns": 2,
+    "chance": 60
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "first_1": {
+  "name": "An Open Hand",
+  "desc": "Deals 85% spiritual damage to the enemy front row.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "spirit"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false
+ },
+ "first_2": {
+  "name": "Be Whole",
+  "desc": "Deals 65% spiritual damage to all enemies. 40% chance of Silenced for 1 turn.",
+  "kind": "skill",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.65,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cd": 3
+ },
+ "first_3": {
+  "name": "What Is \"You\"?",
+  "desc": "Deals 130% spiritual damage to the strongest enemy. 80% chance of Hollow for 2 turns.",
+  "kind": "skill",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.3,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 80
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cd": 4
+ },
+ "first_4": {
+  "name": "Before Pain",
+  "desc": "Restores 4% health to self. Gives Guard for 2 turns.",
+  "kind": "skill",
+  "category": "heal",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "heal_pct",
+    "pct": 4.0
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "buff",
+  "sfx": "buff",
+  "move": false,
+  "cd": 5
+ },
+ "first_c": {
+  "name": "Seven Lights, and a Place for the Eighth",
+  "desc": "Gathers strength. Its strongest attack follows next.",
+  "kind": "skill",
+  "category": "special",
+  "target": {
+   "side": "ally",
+   "pick": "self",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "status",
+    "id": "charge",
+    "turns": 2,
+    "chance": 100
+   }
+  ],
+  "anim": "cast",
+  "fx": "charge",
+  "sfx": "charge",
+  "move": false,
+  "cd": 5,
+  "ends_turn": true
+ },
+ "first_big": {
+  "name": "Everything, Quietly",
+  "desc": "Deals 210% spiritual damage to all enemies. 60% chance of Attack Down for 2 turns.",
+  "kind": "hidden",
+  "category": "special",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.1,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "atk_down",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "remove",
+    "id": "charge",
+    "to": "self"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "if": {
+   "self_has": [
+    "charge"
+   ]
+  }
+ },
+ "kael_1": {
+  "name": "Between Heartbeats",
+  "desc": "Deals 115% physical damage to the weakest enemy. 40% chance of Bleed for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.15,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "slash",
+  "sfx": "slash",
+  "move": true,
+  "sig": "heartbeat"
+ },
+ "kael_u": {
+  "name": "Every Death I Remember",
+  "desc": "Deals 165% physical damage to all enemies. Inflicts Bleed for 2 turns. Gives Afterimage to self for 1 turn. Gives 20 Resonance to self.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.65,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "bleed",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "dodge",
+    "turns": 1,
+    "chance": 100,
+    "to": "self"
+   },
+   {
+    "do": "energy",
+    "amount": 20,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cost": 100
+ },
+ "draeven_1": {
+  "name": "Bite the Chain",
+  "desc": "Deals 85% physical damage to the enemy front row. 40% chance of Burn for 2 turns.",
+  "kind": "basic",
+  "category": "row",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "row"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 0.85,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire",
+  "sfx": "fire",
+  "move": true,
+  "sig": "dragonbite"
+ },
+ "draeven_u": {
+  "name": "Last Breath of the Dragons",
+  "desc": "Deals 195% physical damage to all enemies. Inflicts Burn for 2 turns. Gives Taunt to self for 2 turns. Gives Guard for 2 turns.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.95,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "burn",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "taunt",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   },
+   {
+    "do": "status",
+    "id": "guard",
+    "turns": 2,
+    "chance": 100,
+    "to": "self"
+   }
+  ],
+  "anim": "attack",
+  "fx": "fire_pillar",
+  "sfx": "fire_pillar",
+  "move": false,
+  "cost": 100
+ },
+ "elyndra_1": {
+  "name": "It Ends Like This",
+  "desc": "Deals 100% spiritual damage to the weakest enemy. 50% chance of Marked for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "weakest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.0,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "sig": "foreseen"
+ },
+ "elyndra_u": {
+  "name": "The Future I Chose",
+  "desc": "Deals 145% spiritual damage to all enemies. 60% chance of Marked for 2 turns. Restores 18% health to all allies. Gives Haste for 1 turn.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.45,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "mark",
+    "turns": 2,
+    "chance": 60
+   },
+   {
+    "do": "heal_pct",
+    "pct": 18.0,
+    "to": "allies"
+   },
+   {
+    "do": "status",
+    "id": "haste",
+    "turns": 1,
+    "chance": 100,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "spark",
+  "sfx": "spark",
+  "move": false,
+  "cost": 100
+ },
+ "azrael_1": {
+  "name": "Quiet Cut",
+  "desc": "Deals 125% physical damage to the nearest enemy. 50% chance of Defence Down for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "one"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.25,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": true,
+  "sig": "quietcut"
+ },
+ "azrael_u": {
+  "name": "The Kindest End",
+  "desc": "Deals 210% physical damage to all enemies. Inflicts Withered for 2 turns. 50% chance of Defence Down for 2 turns.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.1,
+    "type": "phys"
+   },
+   {
+    "do": "status",
+    "id": "wither",
+    "turns": 2,
+    "chance": 100
+   },
+   {
+    "do": "status",
+    "id": "def_down",
+    "turns": 2,
+    "chance": 50
+   }
+  ],
+  "anim": "attack",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cost": 100
+ },
+ "vaelthar_1": {
+  "name": "Eldest's Gesture",
+  "desc": "Deals 120% spiritual damage to the strongest enemy. 40% chance of Hollow for 2 turns.",
+  "kind": "basic",
+  "category": "single",
+  "target": {
+   "side": "enemy",
+   "pick": "strongest",
+   "shape": "one",
+   "pierce": true
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 1.2,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "hollow",
+    "turns": 2,
+    "chance": 40
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "sig": "gesture"
+ },
+ "vaelthar_u": {
+  "name": "Before the Stars",
+  "desc": "Deals 205% spiritual damage to all enemies. 60% chance of Silenced for 1 turn. Strips 1 helpful effect from all enemies. Shields all allies for 8% of own health.",
+  "kind": "ult",
+  "category": "multi",
+  "target": {
+   "side": "enemy",
+   "pick": "nearest",
+   "shape": "all"
+  },
+  "effects": [
+   {
+    "do": "damage",
+    "coef": 2.05,
+    "type": "spirit"
+   },
+   {
+    "do": "status",
+    "id": "silence",
+    "turns": 1,
+    "chance": 60
+   },
+   {
+    "do": "dispel",
+    "count": 1
+   },
+   {
+    "do": "shield",
+    "hp": 0.08,
+    "to": "allies"
+   }
+  ],
+  "anim": "cast",
+  "fx": "dark",
+  "sfx": "dark",
+  "move": false,
+  "cost": 100
  }
 }

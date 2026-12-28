@@ -67,7 +67,9 @@ func _next() -> void:
 	var seen_: bool = who != "" and ResourceLoader.exists("res://assets/units/%s_full.webp" % Game.look(who)) # voices, and things too large to stand beside anyone, only speak
 	if seen_ and not _side.has(who): _side[who] = 0 if who == "toma" else (1 if not 1 in _side.values() or _side.has("toma") else 0)
 	var s: int = _side[who] if seen_ else -1
-	if seen_: _arts[s].texture = Db.tex("units/%s_full" % Game.look(who))
+	if seen_:
+		_arts[s].texture = Db.tex("units/%s_full" % Game.look(who))
+		_arts[s].material = Db.wash(who)
 	for k in 2: _arts[k].create_tween().tween_property(_arts[k], "modulate", Color.WHITE if k == s else Color(0.4, 0.36, 0.46), 0.15)
 	_name.text = "" if who == "" else ("A Voice" if who == "voice" else Db.unit_name(who))
 	_name.visible = who != ""

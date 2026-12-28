@@ -33,7 +33,8 @@ func fill() -> void:
 		for j in foes.size():
 			var id: String = foes[j][0]
 			var big := 104.0
-			var p := _p("units/%s_face" % id, 372 + j * 88, y + 112 - big, big, big)
+			var p := _p("units/%s_face" % Db.look(id), 372 + j * 88, y + 112 - big, big, big)
+			p.material = Db.wash(id)
 			p.flip_h = true
 			if i > done + 1: p.modulate = Color(0.1, 0.07, 0.13)
 		_t(str(i), 196, y + 22, 100, 46, Color("ffe2a0") if i <= done + 1 else Color("a898a0"), HORIZONTAL_ALIGNMENT_LEFT, true)

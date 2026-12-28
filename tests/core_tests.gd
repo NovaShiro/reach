@@ -75,7 +75,7 @@ func _data() -> void:
 		for id in set_:
 			var d: Dictionary = set_[id]
 			ok(d["class"] in FormationManager.CLASS_ROW, id + " class")
-			ok(Db.sheets.has(id + "_sheet"), id + " art")
+			ok(Db.sheets.has(Db.look(id) + "_sheet"), id + " art")
 			ok(d.skills.filter(func(k): return Db.skills[k].kind == "basic").size() == 1, id + " has one basic")
 			for k in d.skills: ok(Db.skills.has(k), id + " skill " + k)
 			for p in d.passives: ok(Db.passives.has(p), id + " passive " + p)
@@ -932,9 +932,12 @@ func _info() -> void:
 		add_child(p)
 		ok(p.rows.get_child_count() > 0, "info page of %s" % str(g))
 		p.free()
+	var known := {}
 	for st in Db.stages:
 		var f: Dictionary = Game.story_run(st.id, false).fights[0]
 		for i in f.foes.size():
+			if known.has(str(f.foes[i][0]) + str(f.foes[i].size())): continue # every enemy once as itself and once with a rank
+			known[str(f.foes[i][0]) + str(f.foes[i].size())] = 1
 			var p := Preview.new()
 			p.units = Game.foes(f)
 			p.at = i
@@ -957,9 +960,12 @@ func _quests() -> void:
 		if q.need.has("clear"): ok(not Db.stage(q.need.clear).is_empty(), q.id + " names a stage")
 		if q.has("fight"):
 			for f in q.fight.foes: ok(Db.enemies.has(f[0]) or Db.heroes.has(f[0]), q.id + " has real enemies")
-			for l in q.fight.pre + q.fight.post: ok(FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [q.id, l[0]])
+			for l in q.fight.pre + q.fight.post: ok(_speaks(l[0]), "%s: %s has a portrait" % [q.id, l[0]])
 	for st in Db.stages:
-		for l in st.get("pre", []) + st.get("post", []): ok(l[0] in ["", "voice", "devourer"] or FileAccess.file_exists("res://assets/units/%s_full.webp.import" % l[0]), "%s: %s has a portrait" % [st.id, l[0]])
+		for l in st.get("pre", []) + st.get("post", []): ok(_speaks(l[0]), "%s: %s has a portrait" % [st.id, l[0]])
+		if st.has("choice"):
+			ok(st.choice.options.size() == 2 and st == Db.stages[-1], "the last question comes last")
+			for o in st.choice.options: for l in o.scene: ok(_speaks(l[0]), "%s: %s has a portrait" % [o.id, l[0]])
 		var spots := {}
 		for f in st.foes: spots["%s,%s" % [f[1], f[2]]] = 1
 		ok(spots.size() == st.foes.size(), st.id + " gives every enemy a place")
@@ -999,10 +1005,26 @@ func _quests() -> void:
 	Save.write(1, old)
 	ok(Game.load_game(1) and Game.s.scrolls.size() == 3 and Quests.waiting(), "older saves get the ledger")
 
+## Voices have no face, creatures are too large for a portrait, everyone else needs one.
+func _speaks(who: String) -> bool:
+	if who in ["", "voice"]: return true
+	if not (Db.heroes.has(who) or Db.enemies.has(who)): return false
+	return FileAccess.file_exists("res://assets/units/%s_full.webp.import" % Db.look(who)) or not Db.sheets[Db.look(who) + "_sheet"].has("tip")
+
 func _new_story() -> void:
-	ok(Db.stages.size() == 40 and Db.chapter(1).roads.size() == 4, "chapter 1 has four roads of ten stages")
-	for i in 40: ok(Db.stages[i].at == i and Db.stages[i].id == "1-%d" % (i + 1) and Db.stages[i].has("gold") == (i % 10 == 9), "stage %d in its place" % (i + 1))
-	for x in Db.chapter(1).roads: ok(x.spots.size() == 10 and FileAccess.file_exists("res://assets/%s.webp.import" % x.map), x.name + " is painted")
+	ok(Db.stages.size() == 400 and Db.chapters.size() == 10, "ten chapters of forty stages")
+	for i in 400: ok(Db.stages[i].at == i % 40 and Db.stages[i].id == "%d-%d" % [i / 40 + 1, i % 40 + 1] and Db.stages[i].has("gold") == (i % 10 == 9), "stage %d in its place" % (i + 1))
+	for ch in Db.chapters:
+		ok(ch.roads.size() == 4, ch.name + " has four roads")
+		for x in ch.roads: ok(x.spots.size() == 10 and FileAccess.file_exists("res://assets/%s.webp.import" % x.map), x.name + " is painted")
+	# levels that were known before come back four times as fast, and only those
+	Game.new_game(1)
+	Game.s.heroes.toma.merge({"lv": 1, "exp": 0, "reborn": 1}, true)
+	Game.gain_exp("toma", 24)
+	ok(int(Game.s.heroes.toma.lv) == 2 and int(Game.s.heroes.toma.exp) == 0, "a new life learns faster")
+	Game.s.heroes.toma.merge({"lv": 60, "exp": 0}, true)
+	Game.gain_exp("toma", 24)
+	ok(int(Game.s.heroes.toma.exp) == 24, "but not beyond what was known")
 	# nobody can win the tenth battle, however strong, and it still opens the road
 	for lv in [1, 100]:
 		Game.new_game(1)
@@ -1087,25 +1109,65 @@ func _balance() -> void:
 	seed(4)
 	Game.new_game(1)
 	print("stage  win%  rounds  alive/team  score  team lv vs enemy   (each stage cleared once, no upgrades | best gear on)")
+	var look_at: Array = Array(OS.get_environment("CH").split(",", false)).map(func(x): return int(x)) # which chapters to try out; the ones before are only walked through
+	if look_at.is_empty(): look_at = [1]
+	var states := OS.get_environment("STATES") # where the pretend player's save at the start of every chapter is kept
+	var skip := 0
+	if states != "" and OS.get_environment("CH") != "walk":
+		skip = look_at[0]
+		Game.s = JSON.parse_string(FileAccess.get_file_as_string("%s/%d.json" % [states, skip]))
 	for st in Db.stages:
+		if int(st.chapter) < skip: continue
+		if OS.get_environment("CH") == "walk":
+			if st.at == 0: FileAccess.open("%s/%d.json" % [states, int(st.chapter)], FileAccess.WRITE).store_string(JSON.stringify(Game.s))
+			if int(st.chapter) == 10: return
+			_walk(run_of(st), st)
+			continue
+		if int(st.chapter) > look_at.max(): break
 		var run := Game.story_run(st.id)
-		var geared := series(run.fights[0], 16, int(st.par))
+		if not int(st.chapter) in look_at:
+			_walk(run, st)
+			continue
+		var geared := series(run.fights[0], 16 if int(st.chapter) == 1 else 8, int(st.par))
 		var keep := {}
 		for h in Game.s.heroes: keep[h] = Game.s.heroes[h].gear; Game.s.heroes[h].gear = {}
-		var bare := series(run.fights[0], 16, int(st.par))
+		var bare := series(run.fights[0], 16 if int(st.chapter) == 1 else 8, int(st.par))
 		for h in keep: Game.s.heroes[h].gear = keep[h]
 		if OS.has_environment("DUMP"): FileAccess.open("%s/%s.json" % [OS.get_environment("DUMP"), st.id], FileAccess.WRITE).store_string(JSON.stringify(Game.s))
 		print("%s   %3d   %4.1f   %.1f/%d   %3d   %d vs %d   | %3d" % [st.id, bare[0], bare[1], bare[2], Game.s.team.size(), bare[3], int(Game.s.heroes.toma.lv), int(st.lv), geared[0]])
+		if geared[0] < 40: print("   ^ HARD")
+		_walk(run, st)
+	if look_at != [1]: return
+	_after_story()
+
+func run_of(st: Dictionary) -> Dictionary: return Game.story_run(st.id)
+
+## Wins a stage and does what a sensible player does between two battles.
+func _walk(run: Dictionary, st: Dictionary) -> void:
+	if true:
 		Game.finish(run, {"grade": "A", "stars": 3})
 		for h in Game.s.heroes: Game.best_gear(h)
+		if Game.s.bag.size() > 90: # sells what nobody wears, except the newest
+			var last: int = Game.s.bag.size() - 30
+			Game.s.bag = range(Game.s.bag.size()).filter(func(i): return i >= last or Game.wearer(int(Game.s.bag[i].uid)) != "").map(func(i): return Game.s.bag[i])
+		if int(st.chapter) > 1: # skills with half of the coins, and a new life for one fighter at a time
+			for x in Game.s.team:
+				for k in Game.s.heroes[x.id].skills:
+					if Game.skill_cost(x.id, k) < int(Game.s.coins) / 4: Game.upgrade_skill(x.id, k)
+			var young: int = Game.s.heroes.keys().filter(func(x): return Game.reborn(x) > 0 and int(Game.s.heroes[x].lv) < Game.known(x)).size()
+			if young == 0:
+				for x in Game.s.team:
+					if Game.rebirth_needs(x.id) == "":
+						Game.rebirth(x.id)
+						break
 		# what the ledger gives on the way: story goals and the first lessons, scrolls read to the weakest of the team
 		if st.id == "1-14": for q in Db.quests.list: if q.id in ["t_1", "t_2", "t_3", "t_4", "t_5", "t_6"]: _pay(q)
 		for q in Db.quests.list: if q.kind == "main" and Quests.ready(q): Quests.claim(q)
 		if true:
-			Game.recommend()
-			for q in Db.quests.list: if q.kind == "side" and Quests.open(q) and not Quests.claimed(q) and Game.in_team(q.who):
+			if int(st.chapter) == 1 or int(st.at) % 5 == 4 or st.has("join"): Game.recommend()
+			for q in Db.quests.list: if q.kind == "side" and OS.get_environment("CH") != "walk" and Quests.open(q) and not Quests.claimed(q) and Game.in_team(q.who):
 				var sr := Quests.side_run(q)
-				var res := series(sr.fights[0], 20, 9)
+				var res := series(sr.fights[0], 20 if int(st.chapter) == 1 else 6, 9)
 				print("   errand %s with %s: %d%%  lv %d vs %d" % [q.id, q.who, res[0], int(Game.s.heroes.toma.lv), int(sr.lv)])
 				Game.finish(sr, {"grade": "A", "stars": 3, "outcome": "win"})
 				Quests.claim(q)
@@ -1114,6 +1176,8 @@ func _balance() -> void:
 				var t: Array = Game.s.team.map(func(x): return x.id)
 				t.sort_custom(func(x, y): return int(Game.s.heroes[x].lv) < int(Game.s.heroes[y].lv))
 				if Quests.read_scrolls(i, t[0], 1) == 0: break
+
+func _after_story() -> void:
 	# Dungeons at the team level where they open and a little later, survival at several levels; best gear on.
 	Game.recommend()
 	var set_lv := func(lv: int): for h in Game.s.heroes: Game.s.heroes[h].lv = lv
@@ -1152,7 +1216,7 @@ func _balance() -> void:
 func _tower_climb() -> void:
 	seed(8)
 	Game.new_game(1)
-	for st in Db.stages:
+	for st in Db.chapter(1).stages:
 		Game.finish(Game.story_run(st.id), {"grade": "A", "stars": 3})
 		for h in Game.s.heroes: Game.best_gear(h)
 	var fights := 0

@@ -40,7 +40,8 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	aura = Vfx.quad(_aura, Vector2(10, 10))
 	add_child(aura)
 	sprite = UnitSprite.new(u.look)
-	sprite.flip = u.side == 1 and Db.heroes.has(u.id) # fighters are drawn facing right
+	sprite.material = Db.wash(u.id)
+	sprite.flip = turned()
 	if u.storm:
 		storm = [Storm.half(true, 1.0, u.look), Storm.half(false, 1.0, u.look)]
 		add_child(storm[0])
@@ -73,20 +74,28 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	sprite._t = randf() * 12
 	show_state(u.s, true)
 
+## Fighters are drawn facing right, enemies facing left.
+func turned() -> bool: return u.side == 1 and Db.heroes.has(str(u.look).get_slice("_", 0))
+
+## A creature: it has no blade, and its sheet has its own measure.
+func beast() -> bool: return not sprite.sheet.has("tip") and not u.look in ["hushling", "emberling", "chanter", "gong", "cairn"]
+## Too large to run about.
+func rooted() -> bool: return u.look == "gong" or beast() and u.rank == "boss"
+
 func place(p: Vector2, sc: float) -> void:
 	home = p
 	position = p
-	var beast: bool = u.id in ["eel", "shell", "lure", "choir", "devourer", "gnawer", "moth", "belfry"]
-	var wraith: bool = u.id in ["hushling", "emberling", "chanter"]
-	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.id == "gong" else 1.0) * sprite.fit()
+	var beast := beast()
+	var wraith: bool = u.look in ["hushling", "emberling", "chanter"]
+	var s: float = sc * u.scale * (220.0 / 254.0 if wraith else 1.0) * (220.0 / 156.0 if u.look == "gong" else 1.0) * sprite.fit()
 	if beast: s = sc * u.scale * 220.18 / float(sprite.sheet.ppm)
 	sprite.scale = Vector2(s, s)
 	_own = s
-	base_y = 34.0 if u.id == "gong" else 0.0
+	base_y = 34.0 if u.look == "gong" else 0.0
 	sprite.position.y = base_y
-	tall = float(sprite.sheet.py) * s if wraith or beast or u.id in ["gong", "cairn"] else 1.78 * float(sprite.sheet.ppm) * s
+	tall = float(sprite.sheet.py) * s if wraith or beast or u.look in ["gong", "cairn"] else 1.78 * float(sprite.sheet.ppm) * s
 	aura.size = Vector2(maxf(150.0, tall * 0.92), tall * 1.45)
-	aura.visible = not u.id in ["devourer", "gnawer", "moth", "belfry"] # it burns inside its own ribs
+	aura.visible = (not beast or u.look in ["eel", "shell", "lure", "choir"]) # it burns inside its own ribs
 
 func _process(d: float) -> void:
 	if ghosting:
@@ -94,7 +103,7 @@ func _process(d: float) -> void:
 		if _ghost_t <= 0.0:
 			_ghost_t = 0.024
 			sprite.ghost(sprite.trail_color)
-	var p := position + Vector2(210 if u.id == "devourer" else 0, -tall - 34) # clear of its face
+	var p := position + Vector2(210 if u.look == "devourer" else 0, -tall - 34) # clear of its face
 	hud.position = Vector2(p.x, maxf(p.y, 92.0))
 	hud.visible = dead or modulate.a > 0.05
 

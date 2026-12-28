@@ -2308,5 +2308,403 @@
     }
    }
   ]
+ },
+ "ancient": {
+  "name": "Older Than Fear",
+  "desc": "",
+  "parts": [
+   {
+    "when": "immune",
+    "to": [
+     "stun",
+     "freeze"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "res": 5
+    }
+   }
+  ]
+ },
+ "faceless": {
+  "name": "Nobody at All",
+  "desc": "",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "eva": 10
+    },
+    "if": {
+     "self_hp_above": 0.5
+    }
+   }
+  ]
+ },
+ "fogborn": {
+  "name": "Made of Fog",
+  "desc": "",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "taken_phys": -0.12
+    }
+   }
+  ]
+ },
+ "clockwork": {
+  "name": "Never Switched Off",
+  "desc": "",
+  "parts": [
+   {
+    "when": "immune",
+    "to": [
+     "bleed",
+     "poison"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.1
+    }
+   }
+  ]
+ },
+ "grown": {
+  "name": "Bark and Root",
+  "desc": "",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "taken": -0.15
+    },
+    "if": {
+     "self_hp_above": 0.5
+    }
+   }
+  ]
+ },
+ "war_drill": {
+  "name": "Marching Order",
+  "desc": "",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.08
+    }
+   }
+  ]
+ },
+ "still_burning": {
+  "name": "Still Burning",
+  "desc": "",
+  "parts": [
+   {
+    "when": "immune",
+    "to": [
+     "burn"
+    ]
+   },
+   {
+    "when": "on_damaged",
+    "chance": 25,
+    "effects": [
+     {
+      "do": "status",
+      "id": "burn",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   }
+  ]
+ },
+ "unwritten": {
+  "name": "Never Written Down",
+  "desc": "",
+  "parts": [
+   {
+    "when": "immune",
+    "to": [
+     "mark",
+     "blind"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "eva": 6
+    }
+   }
+  ]
+ },
+ "light_of_order": {
+  "name": "Borrowed Order",
+  "desc": "",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "pdef": 0.08,
+     "sdef": 0.08
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence"
+    ]
+   }
+  ]
+ },
+ "bottomless": {
+  "name": "Bottomless",
+  "desc": "",
+  "parts": [
+   {
+    "when": "turn",
+    "if": {
+     "self_hp_below": 0.995
+    },
+    "effects": [
+     {
+      "do": "heal_pct",
+      "pct": 1.5,
+      "to": "self"
+     }
+    ]
+   },
+   {
+    "when": "immune",
+    "to": [
+     "stun",
+     "freeze"
+    ]
+   }
+  ]
+ },
+ "kael_p": {
+  "name": "Already Dead Once",
+  "desc": "+15% physical attack, +12 evasion. +15% damage against enemies with Bleed. Once per battle, returns from defeat with 25% health. Gains 6 Resonance when the team causes Bleed.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.15,
+     "eva": 12
+    }
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "deal": 0.15
+    },
+    "if": {
+     "target_has": [
+      "bleed"
+     ]
+    }
+   },
+   {
+    "when": "rise",
+    "pct": 25
+   },
+   {
+    "when": "on_inflict",
+    "on": [
+     "bleed"
+    ],
+    "effects": [
+     {
+      "do": "energy",
+      "amount": 6,
+      "to": "self"
+     }
+    ]
+   }
+  ]
+ },
+ "draeven_p": {
+  "name": "Last of the Blood",
+  "desc": "+20% health, +15% physical attack. +25% damage below 50% health. Allies: -6% damage taken. Immune to Burn and Rooted. When hit, 40% chance of Burn on the attacker for 2 turns.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "hp": 0.2,
+     "patk": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "deal": 0.25
+    },
+    "if": {
+     "self_hp_below": 0.5
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "taken": -0.06
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "burn",
+     "root"
+    ]
+   },
+   {
+    "when": "on_damaged",
+    "chance": 40,
+    "effects": [
+     {
+      "do": "status",
+      "id": "burn",
+      "turns": 2,
+      "chance": 100,
+      "to": "targets"
+     }
+    ]
+   }
+  ]
+ },
+ "elyndra_p": {
+  "name": "Unfinished Prophecy",
+  "desc": "+18% spiritual attack, +10% Speed. Allies: +8 evasion, +12% healing received. Immune to Bewilder and Blind. Allies: +10% damage against enemies with Marked.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "satk": 0.18,
+     "spd": 0.1
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "eva": 8,
+     "healed": 0.12
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "chaos",
+     "blind"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.1
+    },
+    "if": {
+     "target_has": [
+      "mark"
+     ]
+    }
+   }
+  ]
+ },
+ "azrael_p": {
+  "name": "What Is Left of Destruction",
+  "desc": "+22% physical attack, +15% defence ignored. Enemies: -15% healing received. Immune to Withered and Stun. +12 critical chance.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "patk": 0.22,
+     "ignore": 0.15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "healed": -0.15
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "wither",
+     "stun"
+    ]
+   },
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "crit": 12
+    },
+    "if": {
+     "self_hp_above": 0.5
+    }
+   }
+  ]
+ },
+ "vaelthar_p": {
+  "name": "He Was Right About Almost Everything",
+  "desc": "+22% spiritual attack, +15 resistance. Allies: +8% damage. Enemies: -10 resistance. Immune to Silence and Stun and Freeze.",
+  "parts": [
+   {
+    "when": "always",
+    "scope": "self",
+    "mods": {
+     "satk": 0.22,
+     "res": 15
+    }
+   },
+   {
+    "when": "always",
+    "scope": "allies",
+    "mods": {
+     "deal": 0.08
+    }
+   },
+   {
+    "when": "always",
+    "scope": "foes",
+    "mods": {
+     "res": -10
+    }
+   },
+   {
+    "when": "immune",
+    "to": [
+     "silence",
+     "stun",
+     "freeze"
+    ]
+   }
+  ]
  }
 }

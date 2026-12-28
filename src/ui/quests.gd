@@ -123,7 +123,9 @@ func _entry(q: Dictionary) -> void:
 			var look := Kit.press(Vector2(50, 50), Vector2(x + 148 + i * 54, y + 70), Preview.foes.bind(q.fight, i))
 			look.set_meta("word", "look %d" % i)
 			page.add_child(look)
-			_p("units/%s_face" % f[0], 2, 2, 46, 46, look).self_modulate = Color(0.94, 0.9, 0.88)
+			var small := _p("units/%s_face" % Db.look(f[0]), 2, 2, 46, 46, look)
+			small.self_modulate = Color(0.94, 0.9, 0.88)
+			small.material = Db.wash(f[0])
 			look.add_child(Preview.Badge.new(50))
 			i += 1
 	y = 410.0

@@ -135,7 +135,7 @@ static func scroll_sum() -> int: return Game.s.scrolls.reduce(func(a, b): return
 # ---- errands ----
 static func side_run(q: Dictionary) -> Dictionary:
 	var f: Dictionary = q.fight
-	return {"mode": "side", "id": q.id, "name": q.name, "bg": f.bg, "music": f.get("music", "battle"), "lv": int(f.lv), "recover": 0.0, "par": int(f.par), "fights": [{"foes": f.foes, "lv": int(f.lv)}]}
+	return {"mode": "side", "id": q.id, "name": q.name, "bg": f.bg, "music": f.get("music", "battle"), "lv": int(f.lv), "recover": 0.0, "par": int(f.par), "fights": [{"foes": f.foes, "lv": int(f.lv), "health": float(f.get("health", 1.0)), "force": float(f.get("force", 1.0))}]}
 
 ## Why an errand cannot start yet, or "".
 static func side_block(q: Dictionary) -> String:
