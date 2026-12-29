@@ -2,8 +2,10 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
-static func has(id: String) -> bool: return called(id) in ALL
+const ALL := ["severin_4", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
+## Finished but not yet approved: seen only in the films (WAITING=1), the game plays the old one.
+const WAITING := ["severin_4"]
+static func has(id: String) -> bool: return called(id) in ALL and (not id in WAITING or OS.has_environment("WAITING"))
 ## Enemies who are people you know, or echoes of them, use the same great skills.
 const AS := {"dragonfather_big": "draeven_u", "kael_foe_big": "kael_u", "azrael_foe_big": "azrael_u", "vaelthar_foe_big": "vaelthar_u", "toma_foe_big": "toma_ux", "devourer_foe_big": "devourer_big", "echo_gouen_3": "gouen_u", "echo_reiha_3": "reiha_u", "echo_bankoku_3": "bankoku_u", "echo_amakaze_3": "amakaze_u", "echo_hoshimi_3": "hoshimi_u"}
 static func called(id: String) -> String: return AS.get(id, id)
@@ -30,6 +32,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 		"seraphine_u": await Awaken.judgement(b, v, at, f, wide)
+		"severin_4": await Bodies.sentence(b, v, at, f, wide)
 		"devourer_big": await Bodies.devour(b, v, at, f, wide)
 		"belfry_big": await Bodies.tolls(b, v, at, f, wide)
 		"kael_u": await Later.deaths(b, v, at, f, wide)

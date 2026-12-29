@@ -38,17 +38,17 @@ func _init(id: String, kind := "sheet") -> void:
 	pages = [tex]
 	starts = sheet.get("splits", [sheet.split] if sheet.has("split") else [])
 	for i in starts.size(): pages.append(Db.tex("units/%s_sheet%d" % [id, i + 2]))
-	if kind == "sheet" and Db.sheets.has(id + "_guard"): # how they guard, fall and rise lies on two pages of its own
+	if kind == "sheet" and (Db.sheets.has(id + "_guard") or Db.sheets.has(id + "_big")): # how they guard, fall and rise lies on two pages of its own
 		if not _whole.has(id):
 			var all := sheet.duplicate()
 			all.an = sheet.an.duplicate()
 			var from := []
-			for k in ["_guard", "_fall"]:
+			for k in ["_guard", "_fall", "_big"]:
 				if not Db.sheets.has(id + k): continue
 				var g: Dictionary = Db.sheets[id + k]
 				var n: int = (all.fr as Array).size()
 				from.append([n, id + k])
-				if k == "_fall": all.an.fall = [n, (g.fr as Array).size()]
+				if k != "_guard": all.an[k.substr(1)] = [n, (g.fr as Array).size()]
 				else: for q in 3: all.an[GUARDS[q]] = [n + q * 6, 6]
 				all.fr = all.fr + g.fr
 				all.tip = all.tip + g.tip

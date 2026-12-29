@@ -80,6 +80,12 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.6
+- New big attacks for the Forged Dragon, the Great Devourer and the Bell. The Dragon's breath now deals its damage over many hits.
+- Fighters raise a guard before a blow lands: overhead against attacks from the sky, braced in front against attacks coming at them, down on one knee against attacks from the ground.
+- Blocks have weight: sparks, a flash and the clang of steel, and heels dragged back over the ground.
+- Big skills knock fighters down. They fall, lie there a moment and get up again. Attacks from the sky or the ground drop them where they stand; only attacks from straight ahead throw them back.
+
 ## 0.18.5
 - The ball no longer shrinks and drops: it stays up in front of the Forged Dragon, and while it shrinks he stretches up to it, jaws wide open, and shuts them round it. After that there is no ball to be seen, only steam and smoke between his teeth.
 

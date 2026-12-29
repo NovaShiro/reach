@@ -42,6 +42,8 @@ var _effect := ""
 var _tone := Color.WHITE
 var _actor: UnitView
 var _moved := false
+var _light := false # a great skill that opens guards and sweeps nobody off their feet
+var _walks := false # he is still on his way back, on foot
 var _tail := 0.0 # until this moment of its great movement a boss is left alone, even after the blow has landed
 var _big := false
 var _swings := false # the current skill is a weapon attack
@@ -606,7 +608,8 @@ func _begin_action(h: Dictionary) -> void:
 	_dir = 1.0 if v.u.side == 0 else -1.0
 	_tone = Db.tint(v.u)
 	_effect = s.fx
-	_big = s.kind == "ult" or str(h.id).ends_with("_big") or Legends.AS.has(h.id)
+	_big = s.kind == "ult" or str(h.id).ends_with("_big") or Legends.AS.has(h.id) or h.id == "severin_4" and Legends.has(h.id)
+	_light = h.id == "severin_4" # it opens guards, it does not knock down
 	_hits = 0
 	_swings = s.anim == "attack"
 	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
@@ -615,6 +618,9 @@ func _begin_action(h: Dictionary) -> void:
 	if _multi: # fast cuts overlap
 		fx.gain = minf(fx.gain, 0.6)
 		Vfx.gain = fx.gain
+	if Legends.AS.has(h.id): # an echo's great skill ends as its hero's does
+		s = s.duplicate()
+		s.sig = Db.skills.get(Legends.AS[h.id], {}).get("sig", "")
 	_skill = s
 	if s.kind != "basic":
 		if Game.setting("cutins"): _name_bar(v.u, s.name)
@@ -1003,6 +1009,8 @@ func _end_action(pause := true) -> void:
 	if _tail > 0.0 and _actor.sprite.anim == "big" and not skipping: await wait(maxf(0.0, _tail - _actor.sprite._t / 24.0))
 	_tail = 0.0
 	for x: UnitView in views: if x != _actor: x.lower()
+	while _walks and not skipping: await get_tree().process_frame
+	_walks = false
 	var v := _actor
 	if v == null: return
 	_actor = null
@@ -1114,7 +1122,7 @@ func _play(ev: Array) -> void:
 					var force := 2.0 if _big and not _multi else (1.5 if e.get("crit", false) else (0.6 if _multi else 1.0))
 					var side := 1.0 if v.u.side == 1 else -1.0
 					var held := v.able() and not v.pulled
-					var down: bool = _big and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
+					var down: bool = _big and not _light and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
 					v.hurt(side, force, down, fell)
 					if held and v.on_guard(): _clash(v.shield(), side, clampf(force * 0.62, 0.3, 1.0))
 					fx.impact(v.shield() if held and v.on_guard() else v.chest(), side, _tone, minf(force, 1.6))

@@ -717,7 +717,7 @@ static func tolls(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 			SpiritStrike.shock(b, x.home, 300.0, c, 0.5)
 			if x.dead: return
 			_toss(x, d, 118.0, 0.15, 0.05, 0.24)
-			Bosses._nudge(x, Vector2(120.0 * d, 0), 0.16, 0.6))
+			Bosses._nudge(x, Vector2(10.0 * d, 0), 0.16, 0.6))
 	await _till(b, v, 4.10 + clampf(foot.distance_to(f) / 2100.0, 0.05, 0.34) + 0.10)
 	if b.skipping: return
 	Bosses._strike(b, foes, f, c, "land_rock")
@@ -971,3 +971,159 @@ static func _swallowed(b: Control, from: Vector2, lips: Callable, throat: Callab
 		l.points = pts
 		l.modulate.a = smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.90, 1.0, u)), 0.0, 1.0, randf_range(0.55, 0.78))
 	t.tween_callback(l.queue_free)
+
+# ---- Severin: Sentence Passed ----
+## He swore never to lower his blade. It comes up level with their throats and does not dip again: exact steps, no hurry, and he stops.
+## Then one flat cut. For a moment there is only a line, and nothing happens. Then it opens. He walks back the way he came, still facing them.
+static func sentence(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var c := Color("ff5a48")
+	var d: float = b._dir
+	Legends.veil(b, Color("1a0508"), 0.22, 0.5)
+	v._stop()
+	v.aura.visible = false # no fire about him now, only the edge
+	v.pulled = true
+	v.z_index = 1
+	b._walks = true
+	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
+	var front: float = _front(foes, d)
+	var stand := Vector2(front - 128.0 * d, f.y + 30.0) # nearer to us than they are: the blade passes before their throats
+	b.cam(f.lerp(v.home, 0.5) + Vector2(0, -170), 1.0)
+	Sound.sfx("blades", 0.0, -5.0)
+	var t := v.sprite.create_tween()
+	t.tween_method(show, 0.0, 13.9, 0.62)
+	# a thread of light on the edge, for as long as it is raised
+	var edge := Line2D.new()
+	edge.width = 3.5
+	edge.default_color = Color(1.0, 0.42, 0.32, 0.0)
+	edge.material = CanvasItemMaterial.new()
+	edge.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	b.fx.add_child(edge)
+	var tip := func() -> Vector2: return v.position + v.sprite.point(2)
+	var trail := edge.create_tween()
+	trail.tween_property(edge, "default_color:a", 0.75, 0.6).set_delay(0.25)
+	var lay := edge.create_tween().set_loops()
+	lay.tween_callback(func():
+		edge.add_point(tip.call())
+		if edge.get_point_count() > 9: edge.remove_point(0)).set_delay(0.016)
+	await b.wait(0.80)
+	if b.skipping: return
+	# three steps
+	var from := v.position
+	var pace := 0.47
+	for i in 3:
+		var a := 14.0 + (i % 2) * 12.0
+		v.sprite.create_tween().tween_method(show, a, a + 11.9, pace)
+		v._mv = v.create_tween()
+		v._mv.tween_property(v, "position", from.lerp(stand, (i + 1) / 3.0), pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await b.wait(pace * 0.55)
+		if b.skipping: return
+		Sound.sfx("tap", 0.05, 3.0)
+		Sound.sfx("heavy", 0.05, -13.0)
+		b.fx.burst("smoke", v.position + Vector2(24 * d, 4), Color(0.42, 0.36, 0.38, 0.45), 3, 110, 0.4, 0.42, -18, true, 14, false)
+		b.shake(3)
+		await b.wait(pace * 0.45)
+		if b.skipping: return
+	# he stops
+	b.cam(f.lerp(stand, 0.45) + Vector2(0, -160), 1.16)
+	v.sprite.create_tween().tween_method(show, 38.0, 41.9, 0.14)
+	await b.wait(0.50)
+	if b.skipping: return
+	edge.queue_free()
+	v.sprite.create_tween().tween_method(show, 42.0, 47.9, 0.24)
+	Sound.sfx("wind", 0.0, -8.0)
+	await b.wait(0.36)
+	if b.skipping: return
+	# the cut
+	v.sprite.create_tween().tween_method(show, 48.0, 52.9, 0.13)
+	Sound.sfx("swing", 0.0, 3.0)
+	Sound.sfx("slash", 0.0, 2.0)
+	var neck := f + Vector2(0, -foes[0].tall * 0.80)
+	_arc(b, stand + Vector2(0, -v.tall * 0.66), Vector2(285.0, 62.0), d)
+	await b.wait(0.09)
+	if b.skipping: return
+	# only a line
+	for q in [[13.0, Color(1.0, 0.25, 0.18, 0.55)], [3.0, Color(1.0, 0.95, 0.92, 1.0)]]:
+		var l := Line2D.new()
+		l.width = q[0]
+		l.default_color = q[1]
+		l.material = CanvasItemMaterial.new()
+		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		var a := Vector2(front - 70.0 * d, neck.y)
+		var z := neck + Vector2((w * 0.5 + 420) * d, 0)
+		l.points = PackedVector2Array([a, a])
+		var thin := Curve.new()
+		for k in [[0.0, 0.0], [0.5, 1.0], [1.0, 0.0]]: thin.add_point(Vector2(k[0], k[1]))
+		l.width_curve = thin
+		b.fx.add_child(l)
+		var g := l.create_tween()
+		g.tween_method(func(k: float): l.points = PackedVector2Array([a, a.lerp(z, k * 0.5), a.lerp(z, k)]), 0.0, 1.0, 0.07)
+		g.tween_interval(0.30)
+		g.tween_property(l, "width", 0.0, 0.16)
+		g.tween_callback(l.queue_free)
+	await b.wait(0.36)
+	if b.skipping: return
+	# and it opens
+	Sound.sfx("land_cut", 0.0, 3.0)
+	Sound.sfx("crit", 0.0, -2.0)
+	b.shake(22)
+	for i in foes.size():
+		var x: UnitView = foes[i]
+		x.flash()
+		var p := Vector2(x.home.x, neck.y + (x.home.y - f.y))
+		SpiritStrike.slash(b, p, Vector2(400, 150), 0.0, c, 0.34, 0.0)
+		b.fx.burst("spark", p, Color("ffd0c0"), 12, 640, 0.5, 0.38, 700, true, 24)
+	_leave(b, v, from, stand)
+
+static func _front(foes: Array, d: float) -> float:
+	var x: float = foes[0].home.x
+	for q: UnitView in foes: if q.home.x * d < x * d: x = q.home.x
+	return x
+
+## The way a blade went that was swung flat, seen from a little above: from behind him, past us, and out in front.
+static func _arc(b: Control, p: Vector2, r: Vector2, d: float) -> void:
+	var way := func(k: float) -> Vector2:
+		var a := lerpf(-0.35, PI * 1.12, k)
+		return p + Vector2(-cos(a) * r.x * d, sin(a) * r.y)
+	var thin := Curve.new()
+	for k in [[0.0, 0.0], [0.72, 1.0], [1.0, 0.12]]: thin.add_point(Vector2(k[0], k[1]))
+	for q in [[46.0, Color(0.85, 0.10, 0.08, 0.34)], [20.0, Color(1.0, 0.34, 0.22, 0.75)], [6.0, Color(1.0, 0.96, 0.90, 1.0)]]:
+		var l := Line2D.new()
+		l.width = q[0]
+		l.default_color = q[1]
+		l.width_curve = thin
+		l.joint_mode = Line2D.LINE_JOINT_ROUND
+		l.material = CanvasItemMaterial.new()
+		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		b.fx.add_child(l)
+		var t := l.create_tween()
+		t.tween_method(func(k: float):
+			var o := PackedVector2Array()
+			for i in 30: o.append(way.call(lerpf(maxf(0.0, k - 0.8) * 0.6, k, i / 29.0)))
+			l.points = o, 0.05, 1.0, 0.12)
+		t.tween_property(l, "modulate:a", 0.0, 0.30).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(l, "width", q[0] * 0.25, 0.30)
+		t.tween_callback(l.queue_free)
+
+## Back to his place, step by step, his face to them; only there does the halberd stand upright again.
+static func _leave(b: Control, v: UnitView, from: Vector2, stand: Vector2) -> void:
+	var gone := func() -> bool: return b.skipping or v.dead or not is_instance_valid(v)
+	var show := func(q: float): if not gone.call(): v.sprite.hold(int(q), "big")
+	await b.wait(0.34)
+	if not gone.call(): v.sprite.create_tween().tween_method(show, 57.0, 67.9, 0.34)
+	await b.wait(0.36)
+	b.cam_reset()
+	for i in 3:
+		if gone.call(): break
+		var a := 14.0 + ((i + 1) % 2) * 12.0
+		v.sprite.create_tween().tween_method(show, a + 11.9, a, 0.33)
+		v._mv = v.create_tween()
+		v._mv.tween_property(v, "position", stand.lerp(from, (i + 1) / 3.0), 0.33).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await b.wait(0.33)
+		Sound.sfx("tap", 0.05, 0.0)
+	if not gone.call():
+		v.sprite.create_tween().tween_method(show, 13.9, 0.0, 0.36)
+		await b.wait(0.38)
+	if not gone.call():
+		v.settle()
+		v.idle()
+	b._walks = false
