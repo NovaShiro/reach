@@ -102,10 +102,10 @@ static func circle(b: Control, foot: Vector2, c: Color, k: float, dur: float) ->
 	u.tween_callback(flat.queue_free)
 
 ## Rolling clouds of dust along the ground: most of them behind the fighters, low ones in front.
-static func dust(b: Control, foot: Vector2, wide: float, n: int, k: float, tint := Color.WHITE, life := 1.1) -> void:
+static func dust(b: Control, foot: Vector2, wide: float, n: int, k: float, tint := Color.WHITE, life := 1.1, front := true) -> void:
 	for i in n:
 		var u := (i + 0.5) / n * 2.0 - 1.0
-		var near := i % 3 == 0
+		var near := front and i % 3 == 0
 		var s := put(b.fx if near else b.back, "puff_a" if i % 2 else "puff_b", foot + Vector2(u * wide * 0.32, 24 if near else 8), Vector2.ZERO)
 		s.offset = Vector2(0, -130)
 		s.modulate = Color(tint, 0.0)

@@ -739,19 +739,19 @@ static func _reel(b: Control, x: UnitView, d: float, k: float) -> void:
 
 # ---- The Great Devourer: Starless Night ----
 ## It opens its jaws and swallows: the light of the room, the stars, and nearly all of them, down its throat and into its belly. It shuts its mouth, and there is nothing left to see but it.
-## Its head rises from the first breath to the last; from up there everything comes out the way it went in.
+## Its head rises from the first breath to the last; from up there it throws all of it straight into the sky, and it rains down on them.
 static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var c := Color("8a7cf0")
 	var cold := [Color("2a1c70"), Color("6a58d8"), Color("dfe2ff")]
 	var warm := [Color("5a2c14"), Color("c07838"), Color("ffe2b0")]
 	var d: float = b._dir # the way it strikes
 	var one := _start(b, v, Color("04030c"), 0.35, c)
-	b._tail = 6.3
+	b._tail = 7.35
 	# the sheets know the line of its upper jaw; the way in lies under it
 	var under := func(out: float, drop: float) -> Vector2:
 		var root := v.sprite.point(4)
 		var along := v.sprite.point(6) - root
-		var shut := smoothstep(3.12, 3.30, v.sprite._t / 24.0) * (1.0 - smoothstep(4.04, 4.18, v.sprite._t / 24.0))
+		var shut := smoothstep(3.12, 3.30, v.sprite._t / 24.0) * (1.0 - smoothstep(4.06, 4.16, v.sprite._t / 24.0))
 		return v.position + root + along * out - along.normalized().orthogonal() * d * drop * one * (1.0 - 0.6 * shut)
 	var throat := func() -> Vector2: return under.call(-0.08, 0.36)
 	var lips := func() -> Vector2: return under.call(0.92, 0.66)
@@ -816,46 +816,109 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			b.shake(4 + i * 6))
 	await _till(b, v, 4.17)
 	if b.skipping: return
-	for x: UnitView in foes: x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.06)
-	# all of it, at once
+	# it is looking straight up, and so that is where it all goes
 	Sound.sfx("ult", 0.0, 3.0)
 	Sound.sfx("roar", 0.0, 6.0)
 	Sound.sfx("fire", 0.0, 0.0)
-	b.shake(38)
-	b.cam(f.lerp(v.home, 0.45) + Vector2(0, -262), 0.86)
-	SpiritStrike.shock(b, v.position, one * 7.0, c, 0.6)
-	Bosses._break(b, v.position, one * 3.0, 6)
-	var hit := {"on": true}
-	for i in 104: # every star it took, thrown
-		Legends.soon(b, i * 0.0070, func():
-			var to := Vector2(f.x + randf_range(-0.55, 0.62) * w, f.y - randf_range(-34, 210))
-			if i % 4 == 3: to = f + Vector2(d * randf_range(300, 700), -randf_range(120, 520)) # some miss, and go on into the night
-			var from: Vector2 = (throat.call() as Vector2).lerp(lips.call(), randf_range(0.25, 0.9)) + Vector2(0, randf_range(-0.12, 0.12) * one)
-			var tone: Color = [Color("8a7cf0"), Color("b9b4ff"), Color("7f9cff"), Color("ffb878")][i % 4]
-			_star(b, from, to, tone, one * randf_range(0.26, 0.50), 0.17 + randf() * 0.08, i % 4 != 3))
-	var line := Bosses._lined(foes, -d)
-	for i in 9: Legends.soon(b, 0.17 + i * 0.075, func():
-		if not hit.on: return
-		b.shake(15)
-		if i % 2 == 0: Sound.sfx("land_fire", 0.1, -5.0)
-		for x: UnitView in line:
-			if x.dead: continue
-			x.flash()
-			x._stop()
-			x.position = x.home + Vector2(d * (8.0 + i * 8.5) + randf_range(-6, 6), 0))
+	b.shake(30)
+	b.cam(f.lerp(v.home, 0.52) + Vector2(0, -430), 0.70)
+	SpiritStrike.shock(b, v.position, one * 5.5, c, 0.6)
+	Bosses._break(b, v.position, one * 2.6, 5)
+	for x: UnitView in foes:
+		x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.25) # by the light of it they can see one another again
+		if not x.dead: x.move_to(x.home, 0.7, Tween.TRANS_SINE)
+	var tones := [Color("8a7cf0"), Color("b9b4ff"), Color("7f9cff"), Color("ffb878")]
+	for i in 120:
+		Legends.soon(b, i * 0.0062, func():
+			var from: Vector2 = (throat.call() as Vector2).lerp(lips.call(), randf_range(0.1, 0.8))
+			var way := ((lips.call() as Vector2) - (throat.call() as Vector2)).normalized().lerp(Vector2.UP, 0.55).normalized().rotated(randfn(0.0, 0.13))
+			_falling(b, from, from + way * 1250.0, tones[i % 4], one * randf_range(0.55, 1.25), 0.32 + randf() * 0.20, Callable()))
+	for i in 4: Legends.soon(b, i * 0.19, func(): b.shake(12))
 	await _till(b, v, 4.98)
 	if b.skipping: return
-	hit.on = false
-	for q in line.size():
-		var x: UnitView = line[q]
-		Legends.soon(b, q * 0.03, func():
-			Legends.boom(b, x.home + Vector2(16 * d, -90), 400.0, c, 0.65)
-			if x.dead: return
-			_toss(x, d, 74.0, 0.12, 0.03, 0.2)
-			Bosses._nudge(x, Vector2(104.0 * d, 0), 0.12, 0.5))
-	await b.wait(0.12)
+	# nothing. Then, very high up, they turn
+	Sound.hush(0.45)
+	b.cam(f.lerp(v.home, 0.34) + Vector2(0, -350), 0.80)
+	for i in 34: Legends.soon(b, 0.05 + randf() * 0.5, func():
+		var p := Vector2(f.x - d * 190.0 + randf_range(-0.8, 0.8) * w, f.y - randf_range(600, 800))
+		b.fx.spr("spark", p, tones[i % 4].lightened(0.45), b.fx.one(0.1), b.fx.one(randf_range(0.5, 1.0)), 0.45))
+	Legends.soon(b, 0.30, func(): Sound.sfx("wind", 0.0, 5.0))
+	await _till(b, v, 5.55)
 	if b.skipping: return
-	Bosses._strike(b, foes, f, c, "land_dark")
+	b.cam(f.lerp(v.home, 0.22) + Vector2(0, -235), 0.92)
+	# the first few one by one, then all of them
+	var fall := func(to: Vector2, k: float, i: int, heavy: bool):
+		var tone: Color = tones[i % 4]
+		var from := to + Vector2(-d * randf_range(300, 350), -1120)
+		_falling(b, from, to, tone, one * k * (1.5 if heavy else 1.25), 0.24, func(): _starfall(b, to, tone, one * k, f, heavy))
+	var alive := foes.filter(func(x: UnitView): return not x.dead)
+	if alive.is_empty(): alive = foes
+	const N := 46
+	for i in N:
+		var at := 1.02 * pow(float(i) / N, 0.62)
+		Legends.soon(b, at, func():
+			var to := Vector2(f.x + randf_range(-0.62, 0.62) * w, f.y + randf_range(-125, 62))
+			var heavy := i % 5 == 0
+			if heavy: # right beside one of them, never on their face
+				var x: UnitView = alive[(i / 5) % alive.size()]
+				to = x.home + Vector2(randf_range(-46, 46), 6)
+				Legends.soon(b, 0.24, func():
+					if x.dead: return
+					x.flash()
+					x._stop()
+					x._mv = x.create_tween()
+					x._mv.tween_property(x, "position", x.home + Vector2(randf_range(-24, 24), 0), 0.05)
+					x._mv.tween_property(x, "position", x.home, 0.16))
+			fall.call(to, randf_range(0.62, 0.80) if heavy else randf_range(0.30, 0.50), i, heavy))
+	await _till(b, v, 6.78)
+	if b.skipping: return
+	# and the last one is the largest
+	Sound.sfx("wind", 0.0, 8.0)
+	var mid := f + Vector2(0, 16)
+	_falling(b, mid + Vector2(-d * 330.0, -1120), mid, Color("9c90ff"), one * 3.4, 0.30, Callable())
+	await b.wait(0.29)
+	if b.skipping: return
+	Legends.light(b.fx, "starhit", mid + Vector2(0, -one * 1.55), Vector2(one * 6.6, one * 6.2), Color("a89cff"), 0.85)
+	SpiritStrike.shock(b, mid, one * 9.0, c, 0.75)
+	Grand.crater(b, mid, w * 1.15, c, 1.2)
+	Grand.rocks(b, mid, w * 0.9, 16, 300)
+	Grand.dust(b, mid, w * 1.2, 8, 0.9, Color(0.36, 0.33, 0.48), 1.0, false)
+	b.fx.burst("spark", mid, Color("dcd6ff"), 34, 900, 1.5, 0.45, 520, true, 130)
+	for x: UnitView in foes:
+		if x.dead: continue
+		_toss(x, d, 84.0, 0.14, 0.04, 0.22)
+		Bosses._nudge(x, Vector2(signf(x.home.x - f.x + d) * 58.0, 0), 0.14, 0.5)
+	Bosses._strike(b, foes, f, c, "land_dark", 260.0)
+
+## A star on its way from one point to another. k: how thick its light is.
+static func _falling(b: Control, from: Vector2, to: Vector2, c: Color, k: float, dur: float, land: Callable) -> void:
+	var s := Vector2(minf(k * 8.0, 900.0), k)
+	var q := SpiritStrike.light(b.fx, "starfall", Rect2(from, s), c, dur + 0.12, {"long": s.x / s.y})
+	q.pivot_offset = Vector2(s.x * 0.9, s.y / 2)
+	q.rotation = (to - from).angle()
+	q.position = from - q.pivot_offset
+	q.scale.x = 0.05
+	var t := q.create_tween()
+	t.tween_property(q, "position", to - q.pivot_offset, dur)
+	t.parallel().tween_property(q, "scale:x", 1.0, dur * 0.45) # it draws its wake out behind it
+	if land.is_valid(): t.tween_callback(land)
+	t.tween_property(q, "scale", Vector2(0.0, 0.5), 0.10) # and the wake runs into the ground after it
+
+## One star comes down: how the ground takes it. What falls behind the fighters stays behind them.
+static func _starfall(b: Control, p: Vector2, c: Color, k: float, f: Vector2, heavy: bool) -> void:
+	if b.skipping: return
+	var host: Node = Bosses._near(b, p, f + Vector2(0, 12))
+	var s := k * (5.0 if heavy else 4.2)
+	Legends.light(host, "starhit", p - Vector2(0, s * 0.25), Vector2(s, s), c, 0.62 if heavy else 0.48, {"strength": 1.0 if heavy else 0.85})
+	var ember: Sprite2D = b.fx.spr("glow", p, Color(c, 0.55), Vector2(k / 60.0, k / 190.0), Vector2(k / 34.0, k / 110.0), 1.5) # the floor goes on glowing
+	ember.reparent(b.back)
+	b.fx.burst("smoke", p, Color(0.34, 0.31, 0.44, 0.45), 2, 130, 0.6, 0.6, -30, true, 14, false)
+	b.fx.burst("spark", p, c.lightened(0.5), 3, 420, 0.9, 0.28, 620, true, 8)
+	Sound.sfx("land_fire" if heavy else "hit", 0.14, -1.0 if heavy else -9.0)
+	if not heavy: return
+	b.shake(13)
+	Grand.crater(b, p, 250.0, c, 0.9)
+	Grand.rocks(b, p, 110.0, 4, 150)
 
 ## One of the things it swallows: it bends towards the open jaws, goes in between the teeth and thins to nothing down the throat.
 static func _swallowed(b: Control, from: Vector2, lips: Callable, throat: Callable, one: float, hues: Array, thick: bool) -> void:
@@ -890,40 +953,4 @@ static func _swallowed(b: Control, from: Vector2, lips: Callable, throat: Callab
 			else: pts.append(gate.lerp(deep, (q - 0.80) / 0.20))
 		l.points = pts
 		l.modulate.a = smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.90, 1.0, u)), 0.0, 1.0, randf_range(0.55, 0.78))
-	t.tween_callback(l.queue_free)
-
-## A star thrown so hard that it is a line: a soft wake in its own colour, and in it a thin white one.
-static func _star(b: Control, from: Vector2, to: Vector2, c: Color, k: float, dur: float, lands: bool) -> void:
-	var l := Node2D.new()
-	var lines := []
-	for core in [false, true]:
-		var q := Line2D.new()
-		q.width = k * (0.30 if core else 1.05)
-		q.texture = Db.tex("fx/beam")
-		q.texture_mode = Line2D.LINE_TEXTURE_STRETCH
-		q.width_curve = Curve.new()
-		q.width_curve.add_point(Vector2(0, 0.1))
-		q.width_curve.add_point(Vector2(0.86, 1))
-		q.width_curve.add_point(Vector2(1, 0.45))
-		q.gradient = Gradient.new()
-		q.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-		q.gradient.colors = PackedColorArray([Color(c, 0.0), Color(c.lightened(0.3), 0.35), Color(1, 1, 1, 1)] if core else [Color(c.darkened(0.4), 0.0), Color(c, 0.35), Color(c, 0.95)])
-		q.material = CanvasItemMaterial.new()
-		q.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		l.add_child(q)
-		lines.append(q)
-	b.fx.add_child(l)
-	var bow := (to - from).orthogonal().normalized() * randf_range(-60, 60)
-	var t := l.create_tween()
-	t.tween_method(func(u: float):
-		var pts := PackedVector2Array()
-		for i in 9:
-			var q := clampf(u * 1.5 - 0.5 * (1.0 - i / 8.0), 0.0, 1.0)
-			pts.append(from.lerp(to, q) + bow * 4.0 * q * (1.0 - q))
-		for q: Line2D in lines: q.points = pts, 0.0, 1.0, dur)
-	if lands: t.tween_callback(func():
-		if b.skipping: return
-		Legends.light(b.fx, "blast", to, Vector2.ONE * k * 3.4, c, 0.42)
-		b.fx.burst("spark", to, c.lightened(0.5), 5, 520, 0.6, 0.4, 700, true, 14))
-	t.tween_property(l, "modulate:a", 0.0, 0.08)
 	t.tween_callback(l.queue_free)

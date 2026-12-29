@@ -187,17 +187,17 @@ const pw=q=>({paw_r:[-q[0],q[1],q[2]],paw_l:[q[0],q[1],q[2]]}),ft=q=>({foot_0r:[
 // The Great Devourer: it opens its jaws and swallows: light, stars and all, down its throat in one long pull, until its belly is full. It shuts its mouth, gulps, and holds it for a moment.
 // Then the mouth in its breast bursts open, and everything comes out again.
 const hands=(r,l)=>({paw_r:r,paw_l:l});
-BIG.devourer={s:6.8,fine:250,slow:27,edge:['chest',[0,2.05,.62],[0,3.05,.62]],edge2:['head',[0,3.10,1.12],[0,2.94,1.95]],add(t,o){
-  const w=span(.1,.6,6.2,6.7,t),inh=span(.95,1.35,3.20,3.34,t),out=span(4.16,4.22,4.95,5.35,t);
+BIG.devourer={s:7.9,fine:250,slow:27,edge:['chest',[0,2.05,.62],[0,3.05,.62]],edge2:['head',[0,3.10,1.12],[0,2.94,1.95]],add(t,o){
+  const w=span(.1,.6,7.2,7.8,t),inh=span(.95,1.35,3.20,3.34,t),out=span(4.12,4.18,4.85,5.05,t);
   for(let i=0;i<4;i++)more(o,'ta'+i,[.06*w*S(t*2.4-i*.9)*(1+out),(.12+.05*i)*w*(1+out)*S(t*2.2-i*.85),0]);
   // what it swallows goes down its neck, mouthful after mouthful, and the last one is the largest
   let g=0;for(const[a,k]of[[1.30,.5],[1.68,.6],[2.04,.7],[2.38,.8],[2.70,.9],[3.00,1],[3.40,1.7]])g+=k*span(a,a+.12,a+.14,a+.32,t);
-  const full=ramp(1.3,3.7,t)*(1-ramp(4.10,4.24,t)),beat=span(3.70,3.76,3.78,3.90,t)*.7+span(3.92,3.98,4.0,4.12,t);
+  const full=ramp(1.3,3.7,t)*(1-ramp(4.14,4.95,t)),beat=span(3.70,3.76,3.78,3.90,t)*.7+span(3.92,3.98,4.0,4.12,t);
   o.swell=[0,.26*g,.30*full+.10*beat];
   o.fire[0]+=.9*full+.9*beat;// its belly shines between the plates
   more(o,'head',[.02*inh*S(t*1.9),.05*inh*S(t*1.5),.03*inh*S(t*1.3)]);more(o,'neck',[0,.04*inh*S(t*1.5+.5),0]);
   const tr=.16*inh+.8*span(3.75,4.0,4.04,4.12,t)+1.1*out;if(tr>0){const q=S(t*61),u=S(t*47+1);more(o,'waist',[0,0,.008*tr*u,0,.010*tr*q,0]);more(o,'chest',[.016*tr*q,.012*tr*u,0]);more(o,'neck',[.018*tr*u,.014*tr*q,0]);more(o,'head',[.016*tr*q,.016*tr*u,0]);more(o,'jaw',[.05*tr*u,0,0])}
- },keys:whole(6.8,[
+ },keys:whole(7.9,[
  [.30,{waist:[.0,0,0,[0,-.05,-.04]],neck:[-.06,0,0],head:[.04,0,0],jaw:[.05,0,0],...hands([0,0,0],[0,0,0]),fire:0}],
  // the jaws open, and from here on its head only ever goes up, slowly, as it fills
  [.95,{waist:[-.10,0,0,[0,.03,.04]],chest:[-.06,0,0],neck:[.14,0,0,[0,.04,.18]],head:[-.40,0,0,[0,.04,.10]],jaw:[.30,0,0],fire:.0},'lin'],
@@ -206,13 +206,14 @@ BIG.devourer={s:6.8,fine:250,slow:27,edge:['chest',[0,2.05,.62],[0,3.05,.62]],ed
  [3.32,{waist:[-.25,0,0,[0,.11,.09]],chest:[-.21,0,0],neck:[-.28,0,0,[0,.20,.17]],head:[-.59,0,0,[0,.02,.06]],jaw:[-.56,0,0]},'lin'],
  // full, at its tallest
  [4.06,{waist:[-.32,0,0,[0,.08,.10]],chest:[-.30,0,0],neck:[-.50,0,0,[0,.26,.12]],head:[-.64,0,0,[0,.0,.02]],jaw:[-.56,0,0]},'lin'],
- // all of it, the way it came, from up there
- [4.20,{waist:[-.24,0,0,[0,.12,.26]],chest:[-.14,0,0],neck:[.02,0,0,[0,.22,.30]],head:[-.30,0,0,[0,.04,.14]],jaw:[.44,0,0],fire:1.0},'in'],
- [4.90,{waist:[-.22,0,0,[0,.11,.20]],chest:[-.13,0,0],neck:[.03,0,0,[0,.20,.26]],head:[-.29,0,0,[0,.03,.12]],jaw:[.42,0,0],fire:.9},'lin'],
- // empty again. It settles
- [5.40,{waist:[.00,0,0,[0,-.02,.10]],chest:[.04,0,0],neck:[.16,0,0,[0,0,0]],head:[.10,0,0,[0,0,0]],jaw:[.05,0,0],fire:.4}],
- [5.56,{waist:[.06,0,0,[0,-.08,.06]],chest:[.12,0,0],neck:[.22,0,0],head:[.12,0,0],fire:.2},'in'],
- [6.10,{waist:[.03,0,0,[0,-.04,.02]],chest:[.04,0,0],neck:[.08,0,0],head:[.02,0,0],jaw:[.0,0,0]}]])};
+ // and up it all goes. It never looks down for this
+ [4.17,{waist:[-.30,0,0,[0,.02,.06]],chest:[-.28,0,0],neck:[-.50,0,0,[0,.20,.12]],head:[-.70,0,0,[0,.04,.04]],jaw:[.34,0,0],fire:1.0},'in'],
+ [4.88,{waist:[-.31,0,0,[0,.04,.07]],chest:[-.29,0,0],neck:[-.52,0,0,[0,.24,.12]],head:[-.72,0,0,[0,.04,.04]],jaw:[.36,0,0],fire:.8},'lin'],
+ // empty. It watches them go
+ [5.20,{waist:[-.28,0,0,[0,.04,.06]],chest:[-.24,0,0],neck:[-.46,0,0,[0,.20,.12]],head:[-.62,0,0,[0,.02,.04]],jaw:[-.36,0,0],fire:.3},'io'],
+ // and then looks at the ones they are coming down on
+ [6.20,{waist:[-.06,0,0,[0,.0,.06]],chest:[.0,0,0],neck:[.06,0,0,[0,.04,.10]],head:[-.02,0,0,[0,0,.03]],jaw:[-.20,0,0],fire:.1},'io'],
+ [7.20,{waist:[-.03,0,0,[0,.0,.04]],chest:[.02,0,0],neck:[.08,0,0,[0,.02,.06]],head:[.02,0,0,[0,0,.0]],jaw:[.05,0,0]},'io']])};
 // The Bell That Walks: it stands up on its hind legs, throws its roof back like a jaw and rocks its whole tower until the bell inside it speaks, louder each time.
 // Then it whips the bell out over its own teeth on the chain, down on its mouth in front of them all, and drags it home again.
 BIG.belfry={s:6.1,fine:236,slow:27,edge:['bell',[0,3.38,.05],[0,4.21,.05]],edge2:['chest',[0,1.75,1.0],[0,3.2,1.0]],add(t,o){
