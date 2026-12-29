@@ -234,46 +234,41 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		return v.position + root + along * out - along.normalized().orthogonal() * d * drop * one
 	b.cam(f.lerp(v.home, 0.52) + Vector2(0, -258), 0.87)
 	Sound.sfx("roar", 0.0, -5.0)
-	for i in 2: # one claw into the floor, and the other
-		await _till(b, v, [0.60, 0.98][i])
-		if b.skipping: return
-		var claw := stand + Vector2(one * [1.5, 0.75][i] * d, 10)
-		Sound.sfx("heavy", 0.0, -1.0 + i * 3)
-		Sound.sfx("rock", 0.1, -2.0)
-		b.shake(9 + i * 5)
-		Bosses._break(b, claw, one * 1.5, 4)
-		SpiritStrike.shock(b, claw, one * (3.0 + i * 1.2), c, 0.45)
-	await _till(b, v, 1.20)
+	# a spark catches on the tip of its nose
+	await _till(b, v, 0.42)
 	if b.skipping: return
 	# it gathers
 	Sound.sfx("dark", 0.0, 2.0)
 	var full := one * 1.05 # half the width of the ball at its largest
-	var ball: ColorRect = Legends.light(b.fx, "bombcore", v.chest(), Vector2(4, 4), c, 3.40)
+	var ball: ColorRect = Legends.light(b.fx, "bombcore", v.chest(), Vector2(4, 4), c, 3.55)
 	var now := {"p": Vector2.ZERO, "r": 0.0, "ball": ball}
-	var hold := func() -> Vector2:
-		var m := v.position + v.sprite.point(0)
-		return m + (v.position + v.sprite.point(2) - m).normalized() * (now.r * 0.80 + one * 0.42)
+	var nose := func() -> Vector2: return jaws.call(0.0, 1.25)
+	var hold := func() -> Vector2: # it is born on the nose and moves away as it grows: there is always air between it and the face
+		var s: float = v.sprite._t / 24.0
+		return (nose.call() as Vector2) + Vector2(d, -0.10) * (now.r * 1.12 + one * 0.75 * smoothstep(0.70, 2.90, s))
 	now.p = hold.call()
 	var grow := v.create_tween()
 	grow.tween_method(func(_u: float):
 		var s: float = v.sprite._t / 24.0
-		var press := smoothstep(3.52, 3.78, s)
-		var g := 0.0
+		var press := smoothstep(3.04, 3.30, s)
+		var g := 0.05 * smoothstep(0.42, 0.75, s)
 		for i in 4: # it grows when the dragon pulls, overshoots, and settles
-			var k := clampf((s - 1.27 - i * 0.56) / 0.54, 0.0, 1.0)
-			g += [0.20, 0.23, 0.27, 0.30][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 5.0))
+			var k := clampf((s - 0.83 - i * 0.56) / 0.54, 0.0, 1.0)
+			g += [0.19, 0.22, 0.26, 0.28][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 5.0))
 		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.25, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
-		if s < 3.80: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
+		if s < 3.06: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
 		var mouth: Vector2 = jaws.call(0.42)
-		var at: Vector2 = (now.p as Vector2).lerp(mouth, smoothstep(3.92, 4.32, s)) # it drifts in from the front, and the head comes to meet it
-		at += Vector2(d * 0.95, 0.15) * one * sin(PI * smoothstep(3.88, 4.34, s))
-		now.r *= lerpf(1.0, 0.80, smoothstep(4.0, 4.32, s))
+		var at: Vector2 = (now.p as Vector2).lerp(mouth, smoothstep(3.56, 3.70, s)) # it hangs there until the jaws come for it
+		now.r *= lerpf(1.0, 0.85, smoothstep(3.56, 3.70, s))
 		if not is_instance_valid(now.ball): return
 		now.ball.size = Vector2.ONE * now.r / 0.44 * 2.0
 		now.ball.pivot_offset = now.ball.size / 2.0
 		now.ball.position = at - now.ball.size / 2.0
-		now.ball.modulate.a = 1.0 - smoothstep(4.43, 4.50, s)
-		now.ball.material.set_shader_parameter("crush", press), 0.0, 1.0, 3.4)
+		now.ball.modulate.a = 1.0 - smoothstep(3.75, 3.80, s)
+		now.ball.material.set_shader_parameter("crush", press), 0.0, 1.0, 3.55)
+	Legends.light(b.fx, "innerfire", nose.call(), Vector2.ONE * one * 1.6, c, 0.4)
+	await _till(b, v, 0.78)
+	if b.skipping: return
 	for i in 4: # the four pulls
 		Legends.soon(b, i * 0.56, func():
 			b.shake(6 + i * 4)
@@ -293,7 +288,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			var lit := Legends.light(b.back, "innerfire", Vector2(p.x, stand.y + 6), Vector2(one * (3.0 + i * 0.9), one * (0.8 + i * 0.1)), c, 0.60, {"power": 0.45 + 0.12 * i})
 			lit.create_tween().tween_property(lit, "modulate:a", 0.0, 0.60)
 			for x: UnitView in foes: Bosses._nudge(x, Vector2((-10 - i * 7) * d, 0), 0.16, 0.38))
-	await _till(b, v, 3.53)
+	await _till(b, v, 3.05)
 	if b.skipping: return
 	# the wings clap shut on it, and it is pressed together
 	Sound.sfx("wind", 0.0, 6.0)
@@ -304,28 +299,29 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		q.create_tween().tween_property(q, "scale", Vector2.ONE * 0.15, 0.27).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
 	b.cam((now.p as Vector2).lerp(f, 0.30) + Vector2(0, 30), 0.96)
 	# into its mouth, and the teeth shut on it: from here on it is a light behind them
-	await _till(b, v, 4.36)
+	await _till(b, v, 3.70)
 	if b.skipping: return
-	now.held = Legends.light(b.fx, "innerfire", v.position + v.sprite.point(0), Vector2.ONE * one, c, 0.78, {"power": 0.0})
+	now.held = Legends.light(b.fx, "innerfire", v.position + v.sprite.point(0), Vector2.ONE * one, c, 1.40, {"power": 0.0})
 	var keep := v.create_tween()
 	keep.tween_method(func(_u: float):
 		if not is_instance_valid(now.held): return
 		var s: float = v.sprite._t / 24.0
-		var full_ := smoothstep(4.55, 5.0, s)
+		var full_ := smoothstep(3.95, 4.95, s)
 		now.held.size = Vector2.ONE * one * lerpf(1.5, 2.9, full_) * (1.0 + 0.09 * sin(s * 58.0) * full_)
 		now.held.pivot_offset = now.held.size / 2.0
 		now.held.position = (jaws.call(0.28, 0.75) as Vector2) - now.held.size / 2.0
-		now.held.material.set_shader_parameter("power", smoothstep(4.38, 4.50, s) * lerpf(0.55, 0.95, full_)), 0.0, 1.0, 0.78)
-	await _till(b, v, 4.47)
+		now.held.material.set_shader_parameter("power", smoothstep(3.72, 3.80, s) * lerpf(0.55, 0.95, full_)), 0.0, 1.0, 1.40)
+	await _till(b, v, 3.76)
 	if b.skipping: return
 	Sound.sfx("hit", 0.0, 3.0)
 	Sound.sfx("rock", 0.0, 2.0)
-	b.shake(14)
-	await _till(b, v, 4.56)
+	b.shake(18)
+	b.fx.burst("spark", jaws.call(0.28, 1.0), Color("ffb060"), 12, 700, 0.6, 0.3, 500, true, 20)
+	await _till(b, v, 4.34)
 	if b.skipping: return
 	# it can hardly hold it, and the floor gives under it
 	Sound.sfx("dark", 0.0, 1.0)
-	for i in 6: Legends.soon(b, i * 0.075, func():
+	for i in 6: Legends.soon(b, i * 0.10, func():
 		b.shake(4 + i * 3)
 		if i % 2: Bosses._break(b, stand + Vector2(randf_range(-1, 1) * one, 4), one * 2, 3))
 	await _till(b, v, 5.05)
