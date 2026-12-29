@@ -349,7 +349,7 @@ const OWN={severin:{n:68,f(st,i){
  const legs=(a)=>{const s=Math.sin(a*OT),c=Math.cos(a*OT),up=x=>Math.max(0,x);return{L:[[.12,-1,.72*s+.16*up(c)],[.05,-1,.50*s-1.0*up(c)-.08]],R:[[-.13,-1,-.72*s+.16*up(-c)],[-.06,-1,-.50*s-1.0*up(-c)-.08]],hy:-.05-.075*Math.abs(s)}};
  const still=lv({L:[[.14,-1,.40],[.05,-1,.10]],R:[[-.16,-1,-.30],[-.08,-1,-.48]],hy:-.07});
  const cut={wface:[-.55,.85,0]};
- const coil=lv({...cut,hy:-.15,sp:[.06,-.66,0],ch:[.02,-.34,0],ne:[-.02,.44,0],he:[.05,.44,0],L:[[.14,-1,.66],[.05,-1,-.02]],R:[[-.20,-1,-.40],[-.10,-1,-.74]],ra:[-.78,.04,-.66],rf:[-.42,.12,-.60],w:[-.34,.06,-1],two:0,la:[.10,-.30,1],lf:[-.90,.10,.42],sway:.04,wind:.2});
+ const coil=lv({...cut,hy:-.15,sp:[.06,-.66,0],ch:[.02,-.34,0],ne:[-.02,.44,0],he:[.05,.44,0],L:[[.14,-1,.66],[.05,-1,-.02]],R:[[-.20,-1,-.40],[-.10,-1,-.74]],ra:[-.78,.04,-.66],rf:[-.42,.12,-.60],w:[-.34,.06,-1],two:-.40,la:[.10,-.30,1],lf:[-.90,.10,.42],sway:.04,wind:.2});
  const side=lv({...cut,hy:-.17,sp:[.08,-.30,0],ch:[.03,-.16,0],ne:[-.03,.22,0],he:[.03,.22,0],L:[[.18,-1,.72],[.08,-1,-.14]],R:[[-.20,-1,-.46],[-.12,-1,-.80]],ra:[-1,.0,.05],rf:[-.90,.06,.30],w:[-1,.03,.10],two:.26,sway:.20,wind:.6,exp:shout});
  const front=lv({...cut,hy:-.20,sp:[.12,.12,0],ch:[.04,.10,0],ne:[-.04,-.08,0],he:[.02,-.08,0],L:[[.20,-1,.82],[.10,-1,-.20]],R:[[-.20,-1,-.54],[-.12,-1,-.92]],ra:[-.40,-.06,.95],rf:[.06,.05,1],w:[-.10,.02,1],two:.28,sway:.40,wind:1,exp:shout});
  const through=lv({...cut,hy:-.21,sp:[.13,.46,0],ch:[.05,.26,0],ne:[-.04,-.32,0],he:[.02,-.30,0],L:[[.22,-1,.84],[.10,-1,-.20]],R:[[-.20,-1,-.56],[-.12,-1,-.94]],ra:[-.10,-.08,1],rf:[.36,.04,.95],w:[.55,.03,.90],two:.26,sway:.50,wind:1.15,exp:shout});
@@ -357,7 +357,7 @@ const OWN={severin:{n:68,f(st,i){
  let p;if(i<14)p=mixP(G,lv(a0),ease(i/13));else if(i<38)p=step((i-14)/24);else if(i<42)p=mixP(step(0),still,ease((i-37)/4));else if(i<48){const q=ease((i-41)/6)*2,by=mixP(side,still,.35);by.exp=ang;p=q<1?mixP(still,by,q):mixP(by,coil,q-1)}
  else if(i<52)p=[mixP(coil,side,.6),mixP(side,front,.3),front,mixP(front,through,.75)][i-48];else if(i<58)p=i<56?through:mixP(through,still,.12*(i-55));else p=mixP(through,step(0),ease(.3+.7*(i-57)/10));
  // from the moment it goes back the edge leads the cut, tilted a little so that it can be seen
- const pose=fin(p);if(i>38){const w=nz(pose.wdir),k=i<47?(i-38)/9:i<57?1:Math.max(0,1-(i-57)/9);pose.flat=1;pose.wface=[w[2]*k,1-.62*k,-w[0]*k]}
+ const pose=fin(p),w=nz(pose.wdir),k=i<=38?0:i<47?(i-38)/9:i<57?1:Math.max(0,1-(i-57)/9);pose.flat=1;pose.wface=i<14?[-.25*w[1],-w[2],w[1]]:[w[2]*k,-1+.62*k,-w[0]*k]
  return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}}};
 const HUNG=new Set(['halo','wings','tails','tail','peacock','dragon','arms','lotus','cloud','orbit']);
 function hungBy(C){return/^(god|wings)/.test(C.st)||!!C.saint?.wings||!!C.hung||!!C.warlord?.molten||(C.x||[]).some(e=>HUNG.has(e.t||e))}

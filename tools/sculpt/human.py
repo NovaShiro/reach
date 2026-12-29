@@ -173,7 +173,12 @@ def severin():
     for e in PM: horn_([HC + V(e * .20, .12, -.02), HC + V(e * .44, .34, -.22), HC + V(e * .50, .74, -.26), HC + V(e * .34, 1.08, -.04)], .095, head); [B.quad(HC + V(e * .22, .02 - .07 * i, -.06), HC + V(e * .22, -.05 - .07 * i, -.06), HC + V(e * (.58 - .05 * i), .10 - .16 * i, -.44), HC + V(e * (.66 - .05 * i), .24 - .16 * i, -.50), th=.014, mat=IRON, tex=4) for i in range(3)]
     for i in range(10): # every sword that was ever broken against him
         e = 1 if i % 2 else -1; j = i // 2; b = B.joint(f'x_{i}', chest, (e * .14, 3.5 - .06 * j, -.36)); d = U(V(e * (.35 + .42 * j), 1.15 - .42 * j, -.22)); o = V(e * .14, 3.5 - .06 * j, -.38); l = 1.35 - .10 * j; x, y, z = basis(d); s = U(np.cross(d, (0, 0, 1))); B.fib(o, o + d * .34, .026, .026, mat=C1, tex=1, bone=b); B.curve([o + d * .34 - s * .16, o + d * .36, o + d * .34 + s * .16], lambda u: .030, 5, mat=GOLD, tex=4, bone=b); B.ell(o - d * .02, (.045,) * 3, mat=GOLD, tex=0, bone=b)
-        for k in range(6): a, c = k / 6, (k + 1) / 6; W = lambda t: .062 * (1 - t ** 4) * (1 + .12 * math.sin(t * 30 + i)) + .003; [B.quad(o + d * (.36 + l * a) + s * q * W(a), o + d * (.36 + l * c) + s * q * W(c), o + d * (.36 + l * c), o + d * (.36 + l * a), th=.012, mat=PLATE, tex=4, bone=b, k=.006) for q in PM]; B.fib(o + d * (.36 + l * a), o + d * (.36 + l * c), .015, .012, mat=GLOW if k < 4 else PLATE, tex=0, bone=b, k=.003)
+        # a straight blade with a ridge down the middle, snapped off slantwise; the crack in it still glows
+        n = np.cross(d, s); W = lambda t: .074 - .016 * t; end = lambda q: 1.0 if q > 0 else .80 - .05 * (i % 3)
+        for q in PM:
+            for z_ in PM:
+                for k in range(5): a, c = k / 5 * end(q), (k + 1) / 5 * end(q); B.quad(o + d * (.36 + l * a) + s * q * W(a), o + d * (.36 + l * c) + s * q * W(c), o + d * (.36 + l * min(c, .92)) + n * z_ * .030, o + d * (.36 + l * min(a, .92)) + n * z_ * .030, th=.010, mat=PLATE, tex=0, bone=b, k=.002)
+        for z_ in PM: B.curve([o + d * (.36 + l * t) + n * z_ * .036 + s * .012 * math.sin(t * 40 + i) for t in (.60, .68, .76, .84, .90)], lambda u: .0085, 8, mat=GLOW, tex=0, bone=b)
     wound(3.04, 3.46, .16, .36, IRON); shoulders(IRON, 4, 5, .21, .46, IRON); bracers(IRON, 4, 4, .28, IRON)
-    return {IRON: ('#2c3044', '#0a0a12', '#8c94b4', .9, '#3c1418', .5), PLATE: ('#5c6078', '#181824', '#d8dcf0', .95, '#4c1c1c', .4), C1: ('#3a1418', '#100406', '#7c4040', .2, None, 0)}
+    return {IRON: ('#282c3e', '#0a0a12', '#666e8c', .9, None, 0), PLATE: ('#343a50', '#10111c', '#747c98', .95, None, 0), C1: ('#3a1418', '#100406', '#7c4040', .2, None, 0)}
 if __name__ == '__main__': make(B, 'x_' + NAME, globals()[NAME](), HEART, REACH, VEINS, h=.0095)

@@ -71,6 +71,6 @@ lastangel:[{g:'#ffc850',g2:'#fffbe8',e:'#ffe090',rim:'#b8b4d0'},{head:[]}],
 inquisitor:[{g:'#ff5a3c',g2:'#ffe4c8',e:'#ff9a6c',rim:'#b07c80'},{head:['mitre']}],
 namekeeper:[{g:'#9c88ff',g2:'#f4f0ff',e:'#d8ccff',rim:'#8c88b8'},{head:['hood']}],
 mapmaker:[{g:'#c8c0b4',g2:'#ffffff',e:'#f8f4ec',rim:'#a0a0a8'},{head:['hat'],beard:0,hair:0}],
-severin:[{g:'#ff4a34',g2:'#ffd8c0',e:'#ff7a58',rim:'#8c94c8'}],
+severin:[{g:'#f0381c',g2:'#ffb078',e:'#ff7a50',rim:'#5c6488'}],
 second:[{g:'#5ca0ff',g2:'#ecf6ff',e:'#b8e0ff',rim:'#90a4d8'}]};
-for(const[k,[col,v]]of Object.entries(G)){const c=CAST[k],o=c.vest||c.saint;Object.assign(c,{graft:{sub:'x_'+k,col,size:c.fem?.94:1},...(k==='second'?{}:{hide:'Face|HAIR|Hair|Eye|EYE',skin:{dragonfather:'#6c5c64',champion:'#4c7c84',ashcommander:'#5c4c4c',goldcaptain:'#a07c40',orderking:'#a8884c',inquisitor:'#8c6464'}[k]||'#7c7480'})});if(c.vest)c.vest={...c.vest,...v};if(k==='severin')c.saint={...c.saint,helm:0}}}
+for(const[k,[col,v]]of Object.entries(G)){const c=CAST[k],o=c.vest||c.saint;Object.assign(c,{graft:{sub:'x_'+k,col,size:c.fem?.94:1,...(k==='severin'?{far:.17}:{})},...(k==='second'?{}:{hide:'Face|HAIR|Hair|Eye|EYE',skin:{dragonfather:'#6c5c64',champion:'#4c7c84',ashcommander:'#5c4c4c',goldcaptain:'#a07c40',orderking:'#a8884c',inquisitor:'#8c6464'}[k]||'#7c7480'})});if(c.vest)c.vest={...c.vest,...v};if(k==='severin')c.saint={...c.saint,helm:0}}}
