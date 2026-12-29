@@ -80,6 +80,12 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.0
+- After a win the story map already has the next stage chosen, so Fight can be pressed at once. Elite does the same when the next stage is open to it. Formation after a win prepares the next stage too. Trials open again on the place you came from.
+- Five bosses fight with their whole body, each in its own way (`tools/models/big.js`, `src/battle/bodies.gd`): the Colossus, the Harvest Guard, the Great Hart, the Forged Dragon, the Harbour-Eater. Creatures on four legs keep their feet on the ground.
+- Asahiko's sword made anew (`tools/models/sunsword.js`), richer with each rebirth. His hair and eyes keep their colour through every form, and the flames around him are real flames.
+Not yet tried on a real phone.
+
 ## 0.17.0
 - Boss attacks remade. Each of the 21 bosses that shared one recipe has its own great blow, made of its own body or weapon (`src/battle/bosses.gd`).
 - Everything thrown, dropped or pushed out of the ground is carved like the bosses (`tools/sculpt/props.py`, `tools/sculpt/props.mjs`): rocks, broken ground, weapons, bell, claws, jaws, roots, sea arms, bone, glass, gravestones.

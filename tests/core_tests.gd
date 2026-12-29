@@ -1017,6 +1017,14 @@ func _new_story() -> void:
 	for ch in Db.chapters:
 		ok(ch.roads.size() == 4, ch.name + " has four roads")
 		for x in ch.roads: ok(x.spots.size() == 10 and FileAccess.file_exists("res://assets/%s.webp.import" % x.map), x.name + " is painted")
+	# after a win the road leads on; a stage that is still shut never gets chosen
+	var had: Dictionary = Game.s.cleared
+	Game.s.cleared = {"1-1": 3}
+	ok(Game.stage_after("1-1") == "1-2" and Game.stage_after("1-2") == "1-2", "a won stage hands over to the next one")
+	ok(Game.stage_after("1-1", true) == "1-1", "elite waits for the story")
+	for st in Db.stages: Game.s.cleared[st.id] = 3
+	ok(Game.stage_after("1-40") == "2-1" and Game.stage_after("1-10", true) == "1-11" and Game.stage_after(Db.stages[-1].id) == Db.stages[-1].id, "the road goes on across chapters and ends at the last stage")
+	Game.s.cleared = had
 	# levels that were known before come back four times as fast, and only those
 	Game.new_game(1)
 	Game.s.heroes.toma.merge({"lv": 1, "exp": 0, "reborn": 1}, true)

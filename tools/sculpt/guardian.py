@@ -1,6 +1,6 @@
 """The Guardian: the great stag of the wood, dead for years and still walking its path. Something that glows has moved into its ribs."""
 from kit import *
-B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 2.0, -1.1)); chest = B.joint('chest', waist, (0, 2.1, -.2)); neck = B.joint('neck', chest, (0, 2.35, .45)); head = B.joint('head', neck, (0, 3.15, 1.0)); jaw = B.joint('jaw', head, (0, 3.05, 1.05)); TA = [B.joint('ta0', root, (0, 2.1, -1.45))]; TA.append(B.joint('ta1', TA[0], (0, 1.9, -1.9)))
+B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 2.0, -1.1)); chest = B.joint('chest', waist, (0, 2.1, -.2)); neck = B.joint('neck', chest, (0, 2.35, .45)); head = B.joint('head', neck, (0, 3.15, 1.0)); jaw = B.joint('jaw', head, (0, 3.05, 1.05)); TA = [B.joint('ta0', waist, (0, 2.1, -1.45))]; TA.append(B.joint('ta1', TA[0], (0, 1.9, -1.9)))
 R = np.random.default_rng(3)
 def cap(p, n, r, bone=None): # a fungus, lit from under its hood
     p, n = V(*p), U(n); x, y, z = basis(n); B.fib(p - n * r * .5, p + n * r * 1.1, r * .22, r * .16, k=.02, mat=PALE, tex=0, bone=bone); B.ell(p + n * r * 1.2, (r, r, r * .62), k=.01, mat=PALE, tex=0, bone=bone); B.p[-1][22:31] = np.array([x, y, z]).ravel(); B.ell(p + n * r * .72, (r * 1.02, r * 1.02, r * .50), k=.008, op=1, mat=GLOW, tex=0, bone=bone); B.p[-1][22:31] = np.array([x, y, z]).ravel()
@@ -34,7 +34,7 @@ def leg(e, z, front):
     b = chest if front else root; s = 'r' if e < 0 else 'l'
     pts = [(e * .40, 2.05, z), (e * .50, 1.32, z + (-.16 if front else .30)), (e * .46, .62, z + (.06 if front else -.26)), (e * .46, .16, z + .02)]
     if front: u = B.joint('up_' + s, b, pts[0]); f = B.joint('fo_' + s, u, pts[1]); h = B.joint('ha_' + s, f, pts[2]); bs = [u, f, h]
-    else: bs = [root] * 3
+    else: u = B.joint('th_' + s, waist, pts[0]); f = B.joint('sh_' + s, u, pts[1]); h = B.joint('ft_' + s, f, pts[2]); bs = [u, f, h]
     B.ell(pts[0], (.20, .40, .30), k=.08, bone=bs[0]); limb(B, pts, (.23, .125, .085, .075), bs, thorns=1, knob=BONE)
     for q in (-1, 1): B.curve([V(*pts[3]) + V(q * .035, .06, -.02), V(*pts[3]) + V(q * .075, -.06, .10), V(*pts[3]) + V(q * .06, -.14, .30)], lambda u: .078 * (1 - u) ** .4 + .008, 8, k=.01, mat=HORN, tex=2, bone=bs[-1])
     for i in range(3): rag(B, V(*pts[1]) + V(e * .10, .20 - .22 * i, 0), V(*pts[1]) + V(e * .16, -.20 - .22 * i, -.12), .16, 2, (.3, 0, 1), LEAF, .011, bone=bs[min(1, i)], seed=i + 20, flare=.6)

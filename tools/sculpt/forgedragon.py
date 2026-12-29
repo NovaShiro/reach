@@ -1,7 +1,7 @@
 """The Forge Dragon: armour riveted onto a living furnace. The plates have split, and what is under them is still molten."""
 from kit import *
 B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 1.95, -1.25)); chest = B.joint('chest', waist, (0, 2.1, -.3)); neck = B.joint('neck', chest, (0, 2.55, .55)); nk2 = B.joint('neck2', neck, (0, 3.25, .85)); head = B.joint('head', nk2, (0, 3.75, 1.15)); jaw = B.joint('jaw', head, (0, 3.66, 1.2)); TA = []
-for i, q in enumerate(((0, 1.85, -1.5), (.15, 1.45, -2.15), (.45, 1.05, -2.65), (.95, 1.0, -2.95))): TA.append(B.joint(f'ta{i}', TA[-1] if TA else root, q))
+for i, q in enumerate(((0, 1.85, -1.5), (.15, 1.45, -2.15), (.45, 1.05, -2.65), (.95, 1.0, -2.95))): TA.append(B.joint(f'ta{i}', TA[-1] if TA else waist, q))
 def plate(c, half, n, up=(0, 1, 0), bone=None, thorn=0):
     z, y, x = U(n), None, None; x, y, z = basis(n, up); B.box(c, half, axes=[x, y, z], rnd=.02, k=.006, mat=PLATE, tex=4, bone=bone)
     for a in (-1, 1):
@@ -42,8 +42,8 @@ for e, s in ((-1, 'r'), (1, 'l')):
             c = lerp(a, b, .18 + .29 * i)
             for q in (-.8, .15, 1.1): n = x * e * math.cos(q) + y * math.sin(q); plate(c + n * (r + .015 - .015 * i), (.115, .125, .028), n, -d, bn)
     for i in range(3): spike(B, sh + V(e * (.10 + .10 * i), .24 - .05 * i, -.05), (e * .5, 1, -.25), .50 - .09 * i, .085, (e * .3, .1, -.1), bone=u)
-    B.bone = root; hp, kn, an = V(e * .46, 1.80, -1.20), V(e * .72, 1.18, -.78), V(e * .74, .62, -1.42); ft = V(e * .74, .16, -1.20); B.ell(hp, (.36, .46, .44), k=.08); limb(B, [hp, kn, an, ft], (.36, .22, .14, .13), [root] * 3, knob=IRON); fs = [root] * 4; hand(B, ft + V(0, .04, 0), (0, -.1, 1), e, 1.35, root, fs, curl=.6)
-    for i in range(3): c = lerp(hp, kn, .15 + .3 * i); plate(c + V(e * (.36 - .04 * i), .05, 0), (.15, .16, .03), (e, .25, .1), (0, 1, 0), root)
+    hp, kn, an = V(e * .46, 1.80, -1.20), V(e * .72, 1.18, -.78), V(e * .74, .62, -1.42); th = B.joint('th_' + s, waist, hp); sn = B.joint('sh_' + s, th, kn); hk = B.joint('ft_' + s, sn, an); B.bone = th; ft = V(e * .74, .16, -1.20); B.ell(hp, (.36, .46, .44), k=.08); limb(B, [hp, kn, an, ft], (.36, .22, .14, .13), [th, sn, hk], knob=IRON); fs = [hk] * 4; hand(B, ft + V(0, .04, 0), (0, -.1, 1), e, 1.35, hk, fs, curl=.6)
+    for i in range(3): c = lerp(hp, kn, .15 + .3 * i); plate(c + V(e * (.36 - .04 * i), .05, 0), (.15, .16, .03), (e, .25, .1), (0, 1, 0), th)
     wr_ = V(e * 1.55, 4.55, -.95); wing(B, s, chest, (e * .42, 2.62, -.20), (e * 1.02, 3.50, -.62), wr_, [(e * 2.55, 4.55, -1.45), (e * 2.70, 3.55, -1.70), (e * 2.25, 2.65, -1.75), (e * 1.60, 2.55, -1.35)], e, .085, seed=5 + e, bone_mat=PLATE, holes=.5, claw=.45)
 tail(B, [(0, 1.95, -1.45), (.02, 1.62, -1.95), (.25, 1.12, -2.45), (.70, .88, -2.85), (1.25, 1.15, -3.0)], lambda u: .34 * (1 - u) ** .8 + .06, TA, spines=8, l=.42); B.bone = TA[-1]
 for e in (-1, 0, 1): B.curve([(1.12, 1.06, -2.99), (1.34 + .05 * e, 1.40, -2.98 + .24 * e), (1.42 + .02 * e, 1.92 - .22 * abs(e), -2.92 + .42 * e)], horn(.13, .8), 12, mat=IRON, tex=4)

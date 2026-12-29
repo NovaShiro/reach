@@ -1,4 +1,4 @@
-import {glaive} from './glaive.js';import {rifle} from './rifle.js';
+import {glaive} from './glaive.js';import {rifle} from './rifle.js';import {sunsword} from './sunsword.js';
 // The armoury: every weapon as sculpted parts in the same drawn metal as the armour. Metres; the hand is at 0,0, y runs up
 // the weapon, x towards its edge. A = the painters of arms.js (cloth leaves of fans, streamers), k.fx: r rank, m emblem, g light.
 import * as T from 'three';
@@ -144,6 +144,7 @@ export function smith(g,k,H,A){const{put,glow,mem,tube,taper,loft,leaf,metalM,cv
    for(const d of[1,-1])thorn([[e*.05,.60+d*.10,0],[e*.085,.60+d*.17,0],[e*.075,.60+d*.24,0],[e*.115,.60+d*.30,0]],.015,goldD)}
   for(const e of[1,-1])blade([[e*.004,.80],[e*.040,.90],[e*.028,1.02],[0,1.14]],[[0,.80],[0,.90],[0,1.02],[0,1.141]],.013,{n:14,etch:0,wr:.03,core:null});
   lathe([[.024,-.24],[.044,-.21],[.034,-.15],[.052,-.08],[.052,.08],[.034,.15],[.044,.21],[.020,.25]],.60,goldE,.0022);medal(0,.60,.070,.054);crown(.83,.020,.085);crown(.36,.0205);chain(V(.04,.42,.03),V(-.04,.42,.03),.09);tassel(0,.34,.26,.05,.022);return[[.05,.4],[.33,.7]]}
+ if(k.t==='sunblade')return sunsword(g,k,{T,V,put,glow,mem,taper,loft,leaf,cv2,ctex,metalM,mix,GL,gold,goldM,goldL,goldD,goldE,stone,curl,thorn,beads,tassel,lathe,lac,blade,bind,torus});
  if(k.t==='rifle')return rifle(g,k,{T,V,put,glow,mem,taper,loft,leaf,cv2,ctex,metalM,mix,GL,gold,goldM,goldL,goldD,goldE,stone,curl,lac});
  if(k.t==='glaive')return glaive(g,k,{T,V,put,glow,mem,taper,loft,leaf,cv2,ctex,metalM,mix,GL,gold,goldM,goldL,goldD,goldE,stone,curl,thorn,crown,petals,torus,beads,tassel,lathe,pole,lac,cloth9,sFold});
  if(k.t==='spear'||k.t==='halberd'){const hb=k.t==='halberd';pole(-.86,.64);const w=.066+.003*r;for(const e of[1,-1])blade([[e*w*.42,.76],[e*w*.55,.82],[e*w*1.08,.95],[e*w*.86,1.12],[e*w*.42,1.27],[0,1.40]],[[0,.76],[0,.82],[0,.95],[0,1.12],[0,1.27],[0,1.401]],.0165,{n:24,bv:.42,rd:.80,iw:.0026,wr:.05,end:3});

@@ -11,16 +11,16 @@ static func play(b: Control, id: String, v: UnitView, foes: Array) -> void:
 	match id.trim_suffix("_big"):
 		"warden": await road(b, v, foes, f, w)
 		"judge": await gavel(b, v, foes, f, w)
-		"harvester": await harvest(b, v, foes, f, w)
+		"harvester": await Bodies.shears(b, v, foes, f, w)
 		"goldcaptain": await ranks(b, v, foes, f, w)
 		"failed": await person(b, v, foes, f, w)
 		"orderking": await order(b, v, foes, f, w)
 		"rootgate": await forest(b, v, foes, f, w)
-		"guardian": await stampede(b, v, foes, f, w)
+		"guardian": await Bodies.gallop(b, v, foes, f, w)
 		"hunter": await saved(b, v, foes, f, w)
 		"ashcommander": await bone(b, v, foes, f, w)
-		"forgedragon": await forge(b, v, foes, f, w)
-		"swallower": await harbours(b, v, foes, f, w)
+		"forgedragon": await Bodies.breath(b, v, foes, f, w)
+		"swallower": await Bodies.swallow(b, v, foes, f, w)
 		"champion": await watch(b, v, foes, f, w)
 		"deeplantern": await heard(b, v, foes, f, w)
 		"colossus": await glass(b, v, foes, f, w)
@@ -254,59 +254,6 @@ static func gavel(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Grand.dust(b, f, w * 1.4, 6, 0.42, Color(0.72, 0.68, 0.8), 1.1)
 	_strike(b, foes, f, c, "land_rock", 420)
 
-# ---- The Harvester: Harvest Home ----
-## It lifts both its reaping legs. A blade goes through the field one way, a blade comes back the other, and the field lies down.
-static func harvest(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("ffcf70")
-	_begin(b, v, f, Color("0c0702"), 0.66, "attack", 13.0)
-	Sound.sfx("roar", 0.0, -3.0)
-	for x: UnitView in foes: # a field, for a moment
-		for i in 9:
-			var p := x.home + Vector2(randf_range(-110, 110), randf_range(-16, 20))
-			b.fx.spr("spark", p, Color(1, 0.8, 0.4, 0.8), Vector2(0.2, 0.4), Vector2(0.24, 2.4), 0.9, 0.0, 0.0, randf() * 0.3)
-	await b.wait(0.4)
-	for i in 2:
-		if b.skipping: return
-		var way: float = b._dir * (1.0 if i == 0 else -1.0)
-		var y := f.y + (30 if i == 0 else -14)
-		var s := Grand.put(b.fx if i == 0 else b.back, "b_scythe", Vector2(f.x - way * (w * 0.32 + 190), y - 30), Vector2(-0.64 * way, 0.64))
-		s.offset = Vector2(-60, -330)
-		s.rotation = -0.1 * way
-		var t := s.create_tween().set_parallel()
-		t.tween_property(s, "position:x", f.x + way * (w * 0.1), 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		t.tween_property(s, "rotation", 1.62 * way, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		t.tween_property(s, "modulate", Color(1.7, 1.5, 1.2, 0.0), 0.16).set_delay(0.33)
-		t.chain().tween_callback(s.queue_free)
-		for q in 4: # the air it leaves behind
-			var g := Grand.put(b.back, "b_scythe", s.position, s.scale)
-			g.offset = s.offset
-			g.modulate = Color(1.5, 1.1, 0.5, 0.0)
-			var e := g.create_tween().set_parallel()
-			var late := 0.03 + q * 0.026
-			e.tween_property(g, "modulate:a", 0.3 - q * 0.06, 0.06).set_delay(late)
-			e.tween_property(g, "position:x", f.x + way * (w * 0.1), 0.36).from(s.position.x).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(late)
-			e.tween_property(g, "rotation", 1.62 * way, 0.36).from(-0.1 * way).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(late)
-			e.tween_property(g, "modulate:a", 0.0, 0.1).set_delay(late + 0.3)
-			e.chain().tween_callback(g.queue_free)
-		Sound.sfx("slash", 0.0, 2.0)
-		Sound.sfx("wind", 0.0, -4.0)
-		var line := _lined(foes, way)
-		for q in line.size():
-			var x: UnitView = line[q]
-			Legends.soon(b, 0.12 + 0.16 * q / maxf(1, line.size() - 1), func():
-				x.flash()
-				_nudge(x, Vector2(26 * way, 0), 0.08, 0.3)
-				var cut := x.home + Vector2(0, -x.tall * 0.3)
-				Legends._scar(b, cut - Vector2(190 * way, -16), cut + Vector2(190 * way, -26), 8, 0.35)
-				b.fx.burst("petal", cut, Color("e8b850"), 12, 460, 0.9, 0.5, 500, true, 50))
-		b.shake(9)
-		await b.wait(0.36)
-		if i == 0: v.sprite.play("attack", 22.0, false, 4)
-	if b.skipping: return
-	var cut := f + Vector2(0, -60)
-	Legends._scar(b, cut - Vector2(w * 0.62, 0), cut + Vector2(w * 0.62, 0), 16, 0.5)
-	_strike(b, foes, f, c, "land_cut")
-
 # ---- The Gold Captain: The King's Peace ----
 ## He brings down his halberd, and the king's guard answers from under the ground: rank after rank of blades, marching.
 static func ranks(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
@@ -446,50 +393,6 @@ static func forest(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		b.fx.burst("petal", x.chest(), Color("7aa040"), 12, 420, 1.0, 0.5, 300, true, 60)
 	_strike(b, foes, f, c, "land_rock")
 
-# ---- The Guardian: The Silence Answers ----
-## No sound at all. Then the whole herd it used to run with comes out of its own shape, and goes through.
-static func stampede(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("b89aff")
-	var d: float = b._dir
-	_begin(b, v, f, Color("05060a"), 0.8, "cast", 10.0)
-	b.fx.gather(v.chest(), v.home, c, 0.4)
-	await b.wait(0.55)
-	var far: float = f.x + (w * 0.5 + 420) * d
-	for i in 5:
-		if b.skipping: return
-		var lane: float = [6, -58, 44, -26, 20][i]
-		var e := Legends.double(b, v, v.home + Vector2(-40 * d, lane), Color(1.25, 1.15, 2.2, 0.0) if i < 4 else Color(1.5, 1.4, 2.0, 0.0))
-		e.scale *= [0.7, 0.66, 0.8, 0.72, 1.05][i]
-		e.z_index = 1 if lane > 0 else 0
-		e.play("attack", 17.0, false, 3)
-		var run := 0.62 if i < 4 else 0.5
-		var t := e.create_tween().set_parallel()
-		t.tween_property(e, "modulate:a", 0.85 if i < 4 else 1.0, 0.12)
-		t.tween_property(e, "position:x", far, run).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		var y0 := e.position.y
-		t.tween_method(func(u: float): # three leaps
-			e.position.y = y0 - absf(sin(u * PI * 3.0)) * 62
-			e.rotation = -cos(u * PI * 6.0) * 0.09 * d, 0.0, 1.0, run)
-		t.tween_property(e, "modulate:a", 0.0, 0.14).set_delay(run - 0.12)
-		t.chain().tween_callback(e.queue_free)
-		for q in 3: Legends.soon(b, 0.15 + q * 0.12, func(): if is_instance_valid(e): e.ghost(Color(0.6, 0.5, 1.2, 0.35), 0.2))
-		for q in 4:
-			var u := (q + 1) / 4.0
-			Legends.soon(b, run * sqrt(u), func(): _break(b, Vector2(lerpf(v.home.x, far, u), v.home.y + lane + 6), 120, 2))
-		for x: UnitView in foes:
-			var at := sqrt(clampf(absf(x.home.x - v.home.x) / absf(far - v.home.x), 0.0, 1.0)) * run
-			Legends.soon(b, at, func():
-				x.flash()
-				b.shake(8 + i)
-				if i == 4: _nudge(x, Vector2(46 * d, -20), 0.1, 0.5)
-				else: _nudge(x, Vector2(16 * d, 0), 0.05, 0.2))
-		Sound.sfx("rock", 0.15, -7.0)
-		await b.wait(0.12 if i < 3 else 0.2)
-	await b.wait(0.2)
-	if b.skipping: return
-	Grand.dust(b, f, w * 1.4, 6, 0.4, Color(0.62, 0.58, 0.78), 1.1)
-	_strike(b, foes, f, c, "land_dark")
-
 # ---- The Hunter: The Shot He Saved ----
 ## He has one left. He marks every one of them, draws back, and throws it through all of them.
 static func saved(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
@@ -574,99 +477,6 @@ static func bone(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	Grand.rocks(b, f, w * 0.8, 10, 320)
 	Grand.dust(b, f, w * 1.3, 5, 0.4, Color(0.6, 0.42, 0.38), 1.1)
 	_strike(b, foes, f, c, "land_fire", 400)
-
-# ---- The Forge Dragon: Somebody Else's Fire ----
-## It coughs up what was put into it: lumps of white-hot iron, thrown high, coming down like a hammer on an anvil. The last is the heart of the forge.
-static func forge(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("ff6a1e")
-	var d: float = b._dir
-	_begin(b, v, f, Color("0c0301"), 0.68, "cast", 10.0)
-	Sound.sfx("roar")
-	var maw := v.home + Vector2(150 * d, -v.tall * 0.72)
-	Legends.light(b.fx, "inhale", maw, Vector2(380, 380), c, 0.5, {"power": 0.8})
-	await b.wait(0.46)
-	var n := maxi(5, foes.size())
-	for i in n + 1:
-		if b.skipping: return
-		var last := i == n
-		var p: Vector2 = f + Vector2(0, 8) if last else foes[(i * 2) % foes.size()].home + Vector2(randf_range(-46, 46), randf_range(-10, 16))
-		var top := maw.lerp(p, 0.5) + Vector2(0, -430 if last else -300)
-		var size := Vector2(620, 310) if last else Vector2(300, 150)
-		var dur := 0.52 if last else 0.4
-		if last:
-			await b.wait(0.12)
-			if b.skipping: return
-			v.sprite.play("attack", 26.0, false, 3)
-		var q := Legends.light(b.fx, "comet", maw, size, c, dur + 0.03)
-		q.pivot_offset = Vector2(size.x * 0.8, size.y / 2)
-		b.fx.burst("flame", maw, c, 6, 380, 0.5, 0.5, -60, true, 16)
-		var path := func(u: float) -> Vector2: return maw.lerp(top, u).lerp(top.lerp(p, u), u)
-		q.create_tween().tween_method(func(u: float):
-			var at: Vector2 = path.call(u * u * 0.4 + u * 0.6)
-			var ahead: Vector2 = path.call(minf(1.0, u * u * 0.4 + u * 0.6 + 0.02))
-			q.position = at - q.pivot_offset
-			if at.distance_to(ahead) > 1: q.rotation = (ahead - at).angle(), 0.0, 1.0, dur)
-		Sound.sfx("fire", 0.1, -5.0)
-		if last: break
-		Legends.soon(b, dur, func():
-			Sound.sfx("block", 0.05, -2.0)
-			b.shake(12)
-			Grand.crater(b, p, 330, c, 0.5)
-			Legends.light(b.back, "blast", p + Vector2(0, -90), Vector2(320, 320), c, 0.6)
-			_break(b, p, 170, 4)
-			for x: UnitView in foes:
-				if x.home.distance_to(p) < 150: x.flash())
-		await b.wait(0.13)
-	await b.wait(0.52)
-	if b.skipping: return
-	Legends.light(b.fx, "blast", f + Vector2(0, -160), Vector2(760, 760), c, 0.95)
-	Grand.crater(b, f + Vector2(0, 8), maxf(800, w), c)
-	Grand.rocks(b, f, w * 0.8, 12, 340)
-	for x: UnitView in foes: Vfx.energy(b.back, x.home, Vector2(230, 360), c, 0.9, 0.7, 1.0)
-	_strike(b, foes, f, c, "land_fire", 420)
-
-# ---- The Harbour Swallower: Three Harbours Deep ----
-## The floor under them turns to water and begins to turn. Something is at the bottom of it, coming up with its mouth open.
-static func harbours(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("2f88b8")
-	_begin(b, v, f, Color("00060c"), 0.78, "cast", 7.0, 0.93)
-	Sound.sfx("water")
-	var wide := maxf(820, w * 1.15)
-	Legends.light(b.back, "whirl", f + Vector2(0, 10), Vector2(wide, wide * 0.36), c, 2.1)
-	for x: UnitView in foes: # they are drawn towards the middle
-		x._stop()
-		x._mv = x.create_tween()
-		x._mv.tween_property(x, "position", x.home.lerp(f, 0.24) + Vector2(0, 14), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		x._mv.tween_interval(0.5)
-		x._mv.tween_property(x, "position", x.home, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await b.wait(0.72)
-	if b.skipping: return
-	Sound.sfx("roar", 0.0, 3.0)
-	b.shake(16)
-	var k := clampf(wide / 1000.0, 0.8, 1.15)
-	var tall := 1000.0 / Painted.SHARP * k
-	var low := rise(b, "b_jaw_low", f + Vector2(0, 58), k, 0.24, 0.62, {"near": true, "deep": 0.42})
-	var top := Grand.put(b.back, "b_jaw_top", f + Vector2(0, -tall * 0.1), Vector2(k, k * 0.2)) # the upper jaw comes up behind them
-	top.modulate = Color(0.7, 0.8, 0.9, 0.0)
-	var t := top.create_tween()
-	t.tween_property(top, "modulate", Color.WHITE, 0.08)
-	t.parallel().tween_property(top, "position:y", f.y - 380 * k, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(top, "scale:y", k, 0.2)
-	for i in 5: Legends.splash(b, f + Vector2((i - 2) * wide * 0.17, 8), 0.26, 0.34 + 0.08 * (i % 2))
-	await b.wait(0.4)
-	if b.skipping: return
-	top.reparent(b.fx) # and shuts in front of them
-	t = top.create_tween()
-	t.tween_property(top, "position:y", f.y - tall * 0.36, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_interval(0.34)
-	t.tween_property(top, "position:y", f.y + 60, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(top, "modulate:a", 0.0, 0.2).set_delay(0.06)
-	t.tween_callback(top.queue_free)
-	low.create_tween().tween_property(low, "position:y", low.position.y - tall * 0.1, 0.1)
-	await b.wait(0.1)
-	if b.skipping: return
-	for i in 5: Legends.splash(b, f + Vector2((i - 2) * wide * 0.2, 20), 0.34, 0.5 - 0.06 * absf(i - 2))
-	_strike(b, foes, f, c.lightened(0.3), "land_ice", 400)
 
 # ---- The Champion of the Deep: Seventh Watch ----
 ## He strikes the stone with his trident, once for every watch. An arm of the sea stands up each time. At the seventh they all come down.

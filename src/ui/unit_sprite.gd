@@ -26,6 +26,7 @@ var _trail: Node2D
 var _cut := "tip" # what the sheet calls the blade
 var _life := TRAIL
 var _pts: Array = [] # [inner, tip, age]
+var _pts2: Array = [] # the same for a second blade
 
 func _init(id: String, kind := "sheet") -> void:
 	sheet = Db.sheets[id + "_" + kind]
@@ -87,15 +88,21 @@ func _process(dt: float) -> void:
 ## Samples the blade several times between frames so the ribbon stays round at any frame rate.
 func _age_trail(dt: float, was: float) -> void:
 	if _pts.is_empty() and not trailing: return
-	for p in _pts: p[2] += dt
-	while not _pts.is_empty() and _pts[0][2] > _life: _pts.pop_front()
+	for l: Array in [_pts, _pts2]:
+		for p in l: p[2] += dt
+		while not l.is_empty() and l[0][2] > _life: l.pop_front()
 	if trailing and not _loop:
 		var n := 6 if _cut == "tip" else 12
 		for k in range(1, n + 1):
 			var at := lerpf(was, _t, float(k) / n)
-			if at < _count - 1: _pts.append([_blade(at, 0), _blade(at, 2), dt * (1.0 - float(k) / n)])
+			if at >= _count - 1: continue
+			_pts.append([_blade(at, 0), _blade(at, 2), dt * (1.0 - float(k) / n)])
+			if (sheet[_cut][0] as Array).size() > 4: _pts2.append([_blade(at, 4), _blade(at, 6), dt * (1.0 - float(k) / n)])
 	_trail.scale.x = -1 if flip else 1
 	_trail.queue_redraw()
+
+## Where the marked part of the body is now (a mouth, a blade's tip), measured from this sprite's parent.
+func point(o := 2) -> Vector2: return position + _blade(minf(_t, _count - 1), o) * Vector2(-1 if flip else 1, 1) * scale
 
 func _blade(at: float, o: int) -> Vector2:
 	var i := int(at)
@@ -107,10 +114,10 @@ func _blade(at: float, o: int) -> Vector2:
 
 ## The wake of a great blade: a white-hot line just behind the edge, fire after it, nothing hard at the rim.
 const WAKE := [[-0.04, 0.0, 0.0], [0.05, 1.0, 1.0], [0.18, 1.0, 0.45], [0.5, 0.62, 0.0], [1.0, 0.0, 0.0]] # [how far in, strength, how white]
-func _draw_wake() -> void:
-	for i in range(1, _pts.size()):
-		var a: Array = _pts[i - 1]
-		var b: Array = _pts[i]
+func _draw_wake(pts: Array) -> void:
+	for i in range(1, pts.size()):
+		var a: Array = pts[i - 1]
+		var b: Array = pts[i]
 		var ka := 1.0 - float(a[2]) / _life
 		var kb := 1.0 - float(b[2]) / _life
 		if ka <= 0.0 or kb <= 0.0: continue
@@ -128,7 +135,9 @@ func _draw_wake() -> void:
 			_trail.draw_primitive([v[0], v[2], v[3]], [cs[0], cs[2], cs[3]], [])
 
 func _draw_trail() -> void:
-	if _cut == "edge": return _draw_wake()
+	if _cut == "edge":
+		_draw_wake(_pts)
+		return _draw_wake(_pts2)
 	for i in range(1, _pts.size()):
 		var a: Array = _pts[i - 1]
 		var b: Array = _pts[i]

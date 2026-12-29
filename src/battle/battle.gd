@@ -34,6 +34,7 @@ var order: Array = []
 var turn_i := -1
 var skipping := false
 var over := false
+var beaten := false # won, so the road leads on
 var _shake := 0.0
 var _spread := 1.0
 var _dir := 0.0
@@ -247,12 +248,20 @@ func on_back() -> void:
 
 func _leave() -> void:
 	if run.mode == "side": Nav.go("ui/quests", {"id": run.id})
-	elif run.mode in ["story", "elite"]: Nav.go("ui/map", {"id": run.id, "elite": run.mode == "elite"})
+	elif run.mode in ["story", "elite"]:
+		var elite: bool = run.mode == "elite"
+		Nav.go("ui/map", {"id": Game.stage_after(run.id, elite) if beaten else run.id, "elite": elite})
 	elif run.mode == "tower": Nav.go("ui/tower")
 	elif run.mode == "trial": Nav.go("ui/rebirth", {"id": run.id})
 	elif run.mode in ["boss", "forge", "featured"]: Nav.go("ui/events", {"tab": run.mode})
 	elif run.mode in ["arena", "maze"]: Nav.go("ui/" + run.mode)
-	else: Nav.go("ui/trials")
+	else: Nav.go("ui/trials", {"at": run.id if run.mode == "dungeon" else run.mode})
+
+## What Formation prepares after a battle: the next stage of the story once this one is won.
+func coming() -> Dictionary:
+	if not beaten or not run.mode in ["story", "elite"]: return run
+	var elite: bool = run.mode == "elite"
+	return Game.story_run(Game.stage_after(run.id, elite), elite)
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_PAUSED and is_inside_tree() and not over and not get_tree().paused and Nav.overlays.is_empty(): on_back()
@@ -1255,6 +1264,7 @@ func _finish() -> void:
 	if more:
 		_between(res, all)
 		return
+	beaten = won
 	if won:
 		var total := _sum(all)
 		var pay: Dictionary = {} if run.mode == "trial" else Game.finish(run, total)

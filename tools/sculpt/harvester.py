@@ -33,12 +33,12 @@ B.tor((0, 3.40, .24), .25, .045, (0, 1, -.1), 1.5, mat=GOLD)
 for e in (-1, 1): B.curve([(e * .20, 3.40, .22), (e * .52, 3.52, .08), (e * .74, 3.42, .32), (e * .70, 3.30, .66)], horn(.085, .85), 18, mat=HORN, tex=2, f=.75, n=(0, 1, 0))
 # four legs like a harvest spider, hung with what they walked through
 for ex, ez in ((-1, 1), (1, 1), (-1, -1), (1, -1)):
-    h, k, f = V(ex * .40, 1.52, ez * .32), V(ex * 1.02, 1.98, ez * .92 - .05), V(ex * 1.28, .10, ez * 1.18); m = lerp(k, f, .5) + V(ex * .10, 0, ez * .08); limb(B, [h, k, m, f], (.13, .11, .085, .03), [root] * 3, mat=IRON, tex=4, knob=GOLD, n=4)
-    for a, b, r in ((h, k, .15), (k, m, .15), (m, f, .11)):
+    h, k, f = V(ex * .40, 1.52, ez * .32), V(ex * 1.02, 1.98, ez * .92 - .05), V(ex * 1.28, .10, ez * 1.18); m = lerp(k, f, .5) + V(ex * .10, 0, ez * .08); s = ('f' if ez > 0 else 'b') + ('r' if ex < 0 else 'l'); th = B.joint('th_' + s, waist, h); sn = B.joint('sh_' + s, th, k); ft = B.joint('ft_' + s, sn, f); limb(B, [h, k, m, f], (.13, .11, .085, .03), [th, sn, sn], mat=IRON, tex=4, knob=GOLD, n=4)
+    for a, b, r, bn in ((h, k, .15, th), (k, m, .15, sn), (m, f, .11, sn)):
         x, y, d = basis(b - a)
-        for i in range(3): c = lerp(a, b, .25 + .22 * i) + y * r * .55; B.box(c, (r * .72, .035, L_(b - a) * .13), axes=[x, y, d], rnd=.02, mat=GOLD, tex=4, bone=root); spike(B, c, y + d * .4, r * 1.3, r * .24, mat=IRON, tex=4, bone=root, seg=5)
-    B.curve([m, lerp(m, f, .5) + V(ex * .08, 0, 0), f + V(ex * .02, -.06, .08)], horn(.10, .6), 10, mat=IRON, tex=4, f=.45, n=(0, 0, 1), bone=root)
-    for i in range(3): rag(B, lerp(h, k, .3 + .25 * i), lerp(h, k, .3 + .25 * i) + V(.03, -.55 - .1 * i, 0), .20, 3, (.6, 0, ez), CLOTH, .012, bone=root, seed=i + int(9 * ex + ez) + 12, flare=.9)
+        for i in range(3): c = lerp(a, b, .25 + .22 * i) + y * r * .55; B.box(c, (r * .72, .035, L_(b - a) * .13), axes=[x, y, d], rnd=.02, mat=GOLD, tex=4, bone=bn); spike(B, c, y + d * .4, r * 1.3, r * .24, mat=IRON, tex=4, bone=bn, seg=5)
+    B.curve([m, lerp(m, f, .5) + V(ex * .08, 0, 0), f + V(ex * .02, -.06, .08)], horn(.10, .6), 10, mat=IRON, tex=4, f=.45, n=(0, 0, 1), bone=sn)
+    for i in range(3): rag(B, lerp(h, k, .3 + .25 * i), lerp(h, k, .3 + .25 * i) + V(.03, -.55 - .1 * i, 0), .20, 3, (.6, 0, ez), CLOTH, .012, bone=th, seed=i + int(9 * ex + ez) + 12, flare=.9)
 # the scythes: they are its forearms now
 for e, s in ((-1, 'r'), (1, 'l')):
     sh, el, wr = V(e * .72, 2.58, .02), V(e * 1.22, 1.98, -.06), V(e * 1.18, 1.86, .70); u, f, h = arm(B, s, chest, sh, el, wr, (0, 0, 1), e, (.17, .13, .10), mat=IRON, tex=4, n=0, knob=GOLD, thorns=2, strandsn=4)

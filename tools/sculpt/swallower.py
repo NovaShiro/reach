@@ -1,6 +1,6 @@
 """The Swallower: it took the fleet in one bite and never spat out the wood. The wreck grows out of its back."""
 from kit import *
-B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 1.3, -1.6)); chest = B.joint('chest', waist, (0, 1.6, -.6)); head = B.joint('head', chest, (0, 1.75, -.1)); jaw = B.joint('jaw', head, (0, 1.12, -.35)); lure = B.joint('lure', head, (0, 2.75, .5)); TA = [B.joint('ta0', root, (0, 1.3, -1.9))]; TA.append(B.joint('ta1', TA[0], (.2, 1.4, -2.7)))
+B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 1.3, -1.6)); chest = B.joint('chest', waist, (0, 1.6, -.6)); head = B.joint('head', chest, (0, 1.75, -.1)); jaw = B.joint('jaw', head, (0, 1.12, -.35)); lure = B.joint('lure', head, (0, 2.75, .5)); TA = [B.joint('ta0', waist, (0, 1.3, -1.9))]; TA.append(B.joint('ta1', TA[0], (.2, 1.4, -2.7)))
 R = np.random.default_rng(8); W = .95
 B.bone = chest; B.fib((0, 1.45, -1.9), (0, 1.62, -.5), .62, .98, .06, k=.2, mat=SKIN); B.bone = head; B.fib((0, 1.78, -.5), (0, 1.86, .75), .98, .66, .02, k=.15); B.ell((0, 1.78, 1.05), (.62, .40, .55), k=.15)
 B.box((0, .75, .95), (1.4, .72, 1.35), (.10, 0, 0), rnd=.1, op=1, k=.08, mat=FLESH, tex=1); B.ell((0, 1.42, .30), (.70, .52, 1.20), k=.06, op=1, mat=FLESH, tex=1)

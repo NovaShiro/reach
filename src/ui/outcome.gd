@@ -48,7 +48,7 @@ func _ready() -> void:
 		_beast(low, r.get("blade_got", {}))
 	var go := func(): Nav.go("battle/battle", {"run": run})
 	var x := 690.0
-	for b in [["Full Log", fight._full_log, "dark", 190], ["Fighters", func(): Nav.go("ui/fighter"), "dark", 190], ["Formation", func(): Nav.go("ui/team", {"run": run} if not run.mode in ["survival", "boss", "trial"] else {}), "dark", 190], ["Continue", fight._leave, "red", 262] if won else ["Try Again", go, "red", 262]]:
+	for b in [["Full Log", fight._full_log, "dark", 190], ["Fighters", func(): Nav.go("ui/fighter"), "dark", 190], ["Formation", func(): Nav.go("ui/team", {"run": fight.coming()} if not run.mode in ["survival", "boss", "trial"] else {}), "dark", 190], ["Continue", fight._leave, "red", 262] if won else ["Try Again", go, "red", 262]]:
 		page.add_child(Kit.button(b[0], Vector2(x, 646), Vector2(b[3], 60), b[1], b[2], 23))
 		x += b[3] + 16
 

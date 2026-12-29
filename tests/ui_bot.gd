@@ -237,6 +237,8 @@ func battle() -> void:
 	await w(0.3)
 	await press("Continue")
 	check("story win saved", Game.s.cleared.has("1-1") and Save.read(0).cleared.size() == 1)
+	check("the next stage is chosen after a win", Nav.name_now == "ui/map" and Nav.screen.sel == "1-2" and find("Fight") != null)
+	await shot("13c_next")
 	# Same seed watched at speed 3 and skipped must agree.
 	var ends := []
 	for skip in [false, true]:
@@ -299,7 +301,16 @@ func boss() -> void:
 	await shot("2%s_end" % OS.get_environment("STAGE"))
 	get_tree().quit()
 ## Film strips of real moves. SHOTS: frames, at 30 per second of game time.
+var raw := []
 func film() -> void:
+	if OS.has_environment("RAW"): # RAW=1 shows freshly drawn sheets before they have been imported
+		for i in range(1, 12):
+			var file := "res://assets/units/%s_sheet%s.webp" % [OS.get_environment("STAGE"), "" if i == 1 else str(i)]
+			var at := ProjectSettings.globalize_path(file)
+			if not FileAccess.file_exists(at): break
+			var pic := ImageTexture.create_from_image(Image.load_from_file(at))
+			pic.take_over_path(file)
+			raw.append(pic)
 	wipe()
 	await get_tree().process_frame
 	Game.new_game(0)

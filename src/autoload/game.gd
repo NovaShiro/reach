@@ -313,6 +313,13 @@ func unlocked(stage_id: String) -> bool:
 	var i := Db.stage_index(stage_id)
 	return i == 0 or s.cleared.has(Db.stages[i - 1].id)
 
+## The stage to have ready after this one: the next along the road, or this one again while the next is still shut.
+func stage_after(id: String, elite := false) -> String:
+	var i := Db.stage_index(id) + 1
+	if i >= Db.stages.size(): return id
+	var n: String = Db.stages[i].id
+	return n if unlocked(n) and (not elite or s.cleared.has(n)) else id
+
 func next_stage() -> Dictionary:
 	for st in Db.stages: if not s.cleared.has(st.id): return st
 	return {}
