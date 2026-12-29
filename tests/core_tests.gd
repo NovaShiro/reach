@@ -491,6 +491,7 @@ func _shrine() -> void:
 	for id in Db.heroes:
 		var h: Dictionary = Db.heroes[id]
 		ok(int(h.rarity) in UI.RARITY and Db.sheets.has(id + "_sheet") and FileAccess.file_exists("res://assets/units/%s_full.webp.import" % id), "%s has a rank and art" % id)
+		ok(guards(id), id + " can guard")
 		for r in h.ai: ok(h.skills.has(r.use), "%s only plans moves it knows" % id)
 		for k in h.skills + h.get("awake", {}).values(): ok(Db.skills.has(k) and FileAccess.file_exists("res://assets/icons/sk_%s.webp.import" % k), "%s has an icon" % k)
 
@@ -819,6 +820,7 @@ func _reborn() -> void:
 		for k in [2, 3]:
 			var n := "%s_%d" % [id, k]
 			ok(Db.sheets.has(n + "_sheet") and Db.looks.has(n) and FileAccess.file_exists("res://assets/units/%s_full.webp.import" % n) and FileAccess.file_exists("res://assets/units/%s_face.webp.import" % n), n + " is painted")
+			ok(guards(n), n + " can guard")
 
 # Gold, login, funds, shards, stars and every event
 func _events() -> void:
@@ -1298,3 +1300,8 @@ func _tower_top() -> void:
 				for k in Game.s.heroes[h].skills: Game.s.heroes[h].skills[k] = clampi(int(run.lv) / 4, 1, 10)
 			line += "  %d:%3d%%" % [n, series(run.fights[0], 12, 10)[0]]
 		print(line)
+
+## Six pictures of the guard, on a page of their own that the game can load, each inside that page.
+func guards(id: String) -> bool:
+	var g: Dictionary = Db.sheets.get(id + "_guard", {})
+	return g.has("fr") and (g.fr as Array).size() == 6 and (g.tip as Array).size() == 6 and FileAccess.file_exists("res://assets/units/%s_guard.webp.import" % id)

@@ -843,6 +843,8 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var p := Vector2(f.x - d * 190.0 + randf_range(-0.8, 0.8) * w, f.y - randf_range(600, 800))
 		b.fx.spr("spark", p, tones[i % 4].lightened(0.45), b.fx.one(0.1), b.fx.one(randf_range(0.5, 1.0)), 0.45))
 	Legends.soon(b, 0.30, func(): Sound.sfx("wind", 0.0, 5.0))
+	for x: UnitView in foes: # they see it, and up go their guards
+		Legends.soon(b, 0.16 + randf() * 0.20, func(): if not x.dead: x.guard())
 	await _till(b, v, 5.55)
 	if b.skipping: return
 	b.cam(f.lerp(v.home, 0.22) + Vector2(0, -235), 0.92)
@@ -854,19 +856,33 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var from := to + Vector2(-d * randf_range(300, 350), -1120)
 		_falling(b, from, to, tone, one * k * (1.5 if heavy else 1.25), 0.24, func():
 			_starfall(b, to, tone, one * k, f, heavy)
-			for x: UnitView in alive: # whoever is near is thrown aside by it
+			for x: UnitView in alive: # what strikes the ground beside them pushes at them, too
 				var gap := ((x.position - to) * Vector2(1.0, 1.7)).length()
-				var reach := 150.0 if heavy else 105.0
-				if gap < reach: x.stagger(to, (1.0 if heavy else 0.62) * (1.0 - 0.45 * gap / reach)))
-	const N := 46
+				if heavy and gap < 120.0: x.block(d, 0.35))
+	const N := 54
+	var turn := 0
 	for i in N:
 		var at := 1.02 * pow(float(i) / N, 0.62)
+		if i % 4 == 1: # straight at one of them: it breaks on the raised weapon
+			var x: UnitView = alive[turn % alive.size()]
+			turn += 1
+			Legends.soon(b, at, func():
+				var to := x.shield()
+				var tone: Color = tones[turn % 4]
+				var k := one * randf_range(0.62, 0.78)
+				_falling(b, to + Vector2(-d * 325.0, -1120), to, tone, k * 1.4, 0.24, func():
+					if b.skipping: return
+					var p := x.shield()
+					x.block(d, 1.0)
+					Legends.light(b.fx, "starhit", p - Vector2(0, k * 0.9), Vector2.ONE * k * 3.6, tone, 0.42, {"air": 1.0, "strength": 0.9})
+					b.fx.burst("spark", p, tone.lightened(0.5), 9, 620, 0.55, 0.34, 700, true, 10)
+					b.fx.burst("smoke", x.position + Vector2(0, 6), Color(0.40, 0.37, 0.48, 0.5), 2, 150, 0.45, 0.5, -10, true, 20, false)
+					Sound.sfx("tap", 0.14, 3.0)
+					b.shake(9)))
+			continue
 		Legends.soon(b, at, func():
 			var to := Vector2(f.x + randf_range(-0.62, 0.62) * w, f.y + randf_range(-125, 62))
-			var heavy := i % 5 == 0
-			if heavy: # right beside one of them, never on their face
-				var x: UnitView = alive[(i / 5) % alive.size()]
-				to = x.position + Vector2((1.0 if randf() < 0.5 else -1.0) * randf_range(26, 52), 6)
+			var heavy := i % 9 == 0
 			fall.call(to, randf_range(0.62, 0.80) if heavy else randf_range(0.30, 0.50), i, heavy))
 	await _till(b, v, 6.78)
 	if b.skipping: return
@@ -882,13 +898,13 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Grand.rocks(b, mid, w * 0.9, 16, 300)
 	Grand.dust(b, mid, w * 1.2, 8, 0.9, Color(0.36, 0.33, 0.48), 1.0, false)
 	b.fx.burst("spark", mid, Color("dcd6ff"), 34, 900, 1.5, 0.45, 520, true, 130)
-	for x: UnitView in foes: # nobody stays standing
-		var gap := clampf(absf(x.home.x - mid.x) / (w * 0.5), 0.0, 1.0)
-		x.blow_away(mid, lerpf(215.0, 130.0, gap) * randf_range(0.9, 1.1), lerpf(96.0, 64.0, gap), func():
-			if b.skipping: return
-			Sound.sfx("hit", 0.12, -5.0)
-			b.shake(7)
-			b.fx.burst("smoke", x.position + Vector2(0, 6), Color(0.40, 0.37, 0.48, 0.6), 4, 200, 0.55, 0.7, -20, true, 26, false))
+	for x: UnitView in foes: # it breaks through every guard, and drives them back
+		var told := [0.0]
+		x.driven(d, randf_range(86.0, 124.0), func(k: float):
+			if b.skipping or k < told[0]: return
+			told[0] += 0.13
+			b.fx.burst("smoke", x.position + Vector2(-d * 10.0, 6), Color(0.40, 0.37, 0.48, 0.55), 2, 130, 0.5, 0.55, -20, true, 16, false)
+			b.fx.burst("spark", x.position + Vector2(-d * 8.0, 6), Color("cfc8ff"), 1, 240, 0.4, 0.25, 500, true, 8))
 	Bosses._strike(b, foes, f, c, "land_dark", 260.0)
 
 ## A star on its way from one point to another. k: how thick its light is.

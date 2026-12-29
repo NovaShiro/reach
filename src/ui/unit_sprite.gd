@@ -18,6 +18,7 @@ var trailing := false
 var frozen := 0.0 # seconds left of an impact freeze
 var frame := 0
 var _t := 0.0
+static var _whole := {} # sheets with the guard's page added to them
 var _fps := 9.0
 var _loop := true
 var _start := 0
@@ -36,6 +37,19 @@ func _init(id: String, kind := "sheet") -> void:
 	pages = [tex]
 	starts = sheet.get("splits", [sheet.split] if sheet.has("split") else [])
 	for i in starts.size(): pages.append(Db.tex("units/%s_sheet%d" % [id, i + 2]))
+	if kind == "sheet" and Db.sheets.has(id + "_guard"): # their guard lies on a page of its own
+		var n: int = (sheet.fr as Array).size()
+		if not _whole.has(id):
+			var g: Dictionary = Db.sheets[id + "_guard"]
+			var all := sheet.duplicate()
+			all.fr = sheet.fr + g.fr
+			all.tip = sheet.tip + g.tip
+			all.an = sheet.an.duplicate()
+			all.an.guard = [n, (g.fr as Array).size()]
+			_whole[id] = all
+		sheet = _whole[id]
+		starts = starts + [n]
+		pages.append(Db.tex("units/%s_guard" % id))
 	field = kind == "field"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var form := id.get_slice("_", 0)
@@ -65,6 +79,20 @@ func play(a: String, fps := 9.0, loop := true, from := 0) -> void:
 	frame = _start + mini(int(_at(_t)), _count - 1)
 	queue_redraw()
 
+func guards() -> bool: return sheet.an.has("guard")
+
+## One picture of the guard, held until something else plays: 0 and 1 on the way up, 2 the guard, 3 and 4 under a blow, 5 rising again.
+func hold(i: int) -> void:
+	anim = "guard"
+	_when = []
+	_start = int(sheet.an.guard[0])
+	_count = int(sheet.an.guard[1])
+	_fps = 0.0
+	_loop = false
+	_t = i
+	frame = _start + i
+	queue_redraw()
+
 ## Which frame belongs to this moment, with how far it is on the way to the next.
 func _at(t: float) -> float:
 	if _when.is_empty(): return t
@@ -78,7 +106,7 @@ func rate(a: String) -> float: return float(sheet.get("rate", {}).get(a, 1.0))
 func length(a: String) -> int: return roundi(float(sheet.when[-1])) + 1 if a == "big" and sheet.has("when") else roundi((int(sheet.an[a][1]) - 1) / rate(a)) + 1
 
 ## Seconds until this move has played to its end.
-func left() -> float: return maxf(0.0, (_end() - _t) / _fps)
+func left() -> float: return maxf(0.0, (_end() - _t) / maxf(0.01, _fps))
 
 ## The frame on which this move lands.
 func hit_frame(a: String) -> int: return int(sheet.hit[a])

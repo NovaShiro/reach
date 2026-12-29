@@ -6,6 +6,7 @@ uniform vec4 col : source_color;
 uniform float prog = 0.0;
 uniform float seed = 0.0;
 uniform float strength = 1.0;
+uniform float air = 0.0; // 1: it breaks on something held up, not on the floor
 float hash(float n) { return fract(sin(n * 91.7 + seed * 57.0) * 4375.5); }
 float crown(vec2 p, float cells, float shift, float g, float reach) {
 	float a = atan(p.x, -p.y); // 0 is straight up
@@ -42,6 +43,9 @@ void fragment() {
 	float heart = exp(-length(p * vec2(1.0, 1.5) + vec2(0.0, 0.03)) * 8.0) * first * 1.7;
 	float flare = exp(-abs(p.x) * mix(26.0, 90.0, prog * 4.0)) * exp(-max(-p.y, 0.0) * 1.9) * up * first;
 	float edge = (1.0 - smoothstep(0.86, 1.0, abs(p.x))) * smoothstep(0.0, 0.08, UV.y);
+	ring *= 1.0 - air;
+	skirt *= 1.0 - air;
+	scar *= 1.0 - air;
 	vec3 c = mix(col.rgb, vec3(1.0), 0.62 * pow(1.0 - prog, 2.0)) * s;
 	c += mix(col.rgb, vec3(1.0), 0.25) * ring * 0.8 + col.rgb * skirt * 0.45 + col.rgb * scar * 0.9;
 	c += mix(col.rgb, vec3(1.0), 0.6) * (heart * 0.8 + flare * 0.7);

@@ -14,10 +14,10 @@ SKIP = ('assets/bg/flats.webp', 'assets/places/map2.webp') # not shown until the
 KEEP = ('icons', 'ui', 'menu', 'fx') # small crisp things stay exactly as they are
 S = json.load(open('data/sheets.json'))
 def sized(f):
-    m = re.match(r'assets/units/(.+_sheet)\d*\.webp$', f)
+    m = re.match(r'assets/units/(.+_(?:sheet|guard))\d*\.webp$', f)
     return bool(m) and ('tip' in S.get(m[1], {}) or m[1] in SEA)
 def small(k): return BIG.get(k, K)
-def scale(f): return small(re.match(r'assets/units/(.+_sheet)', f)[1]) if sized(f) else KF if f.endswith('_field.webp') else 1
+def scale(f): return small(re.match(r'assets/units/(.+_(?:sheet|guard))', f)[1]) if sized(f) else KF if f.endswith('_field.webp') else 1
 def newer(a, b): return not os.path.exists(b) or os.path.getmtime(a) > os.path.getmtime(b)
 def stale(f, o): # done again when the picture is newer, or was made at another size
     if newer(f, o): return True
@@ -34,7 +34,7 @@ def one(f):
             im.save(o, lossless=True, method=1)
         else: shutil.copy(f, o)
     t = open(f + '.import').read()
-    if sized(f) and 'edge' in S.get(re.match(r'assets/units/(.+_sheet)', f)[1], {}): pass # many pages at once: these stay packed in memory, a quarter of what they would take
+    if sized(f) and 'edge' in S.get(re.match(r'assets/units/(.+_(?:sheet|guard))', f)[1], {}): pass # many pages at once: these stay packed in memory, a quarter of what they would take
     elif (sized(f) or not f.endswith('_sheet.webp')) and f.split('/')[1] not in KEEP:
         t = re.sub(r'compress/mode=\d', 'compress/mode=1', t)
         t = re.sub(r'compress/lossy_quality=\S+', 'compress/lossy_quality=' + ('0.81' if sized(f) else '0.86'), t)
@@ -63,8 +63,8 @@ if __name__ == '__main__':
         if k.endswith('_field'):
             for a in ('w', 'h', 'px', 'py', 'ppm'): v[a] *= KF
             v['w'], v['h'] = round(v['w']), round(v['h'])
-        if not (k.endswith('_sheet') and ('tip' in v or k in SEA)): continue
+        if not (k.endswith(('_sheet', '_guard')) and ('tip' in v or k in SEA)): continue
         if k in SEA: v['ppm0'] = v['ppm'] # what the game's sizes for creatures were made for
-        for a in ('py', 'ppm'): v[a] *= small(k)
+        for a in [a for a in ('py', 'ppm') if a in v]: v[a] *= small(k)
         for a in [a for a in ('fr', 'tip', 'edge') if a in v]: v[a] = [[round(x * small(k), 3) for x in q] for q in v[a]]
     json.dump(S, open(OUT + 'data/sheets.json', 'w'))
