@@ -1,7 +1,7 @@
 """The Great Devourer: hunger given a body. It has a mouth for what it sees, a mouth for what it smells, and one that opens in its breast for what it wants."""
 from kit import *
 B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, 1.5, -1.45)); chest = B.joint('chest', waist, (0, 2.2, -.5)); neck = B.joint('neck', chest, (0, 2.95, .35)); head = B.joint('head', neck, (0, 3.2, .85)); jaw = B.joint('jaw', head, (0, 3.05, .95)); ml, mr = B.joint('maw_l', chest, (.62, 2.0, .15)), B.joint('maw_r', chest, (-.62, 2.0, .15)); TA = []
-for i, q in enumerate(((0, 1.35, -1.75), (-.1, 1.0, -2.4), (-.1, 1.25, -2.95), (0, 1.95, -3.1))): TA.append(B.joint(f'ta{i}', TA[-1] if TA else root, q))
+for i, q in enumerate(((0, 1.35, -1.75), (-.1, 1.0, -2.4), (-.1, 1.25, -2.95), (0, 1.95, -3.1))): TA.append(B.joint(f'ta{i}', TA[-1] if TA else waist, q))
 B.bone = waist; B.fib((0, 1.45, -1.55), (0, 2.25, -.45), .42, .62, k=.15); B.bone = chest; B.ell((0, 2.40, -.15), (.86, .86, .74), (-.3, 0, 0), k=.15); B.ell((0, 2.95, -.12), (.66, .46, .52), k=.12)
 for e in (-1, 1):
     for i in range(5): B.fib((e * .20, 1.62 + .10 * i, -1.35 + .1 * i), (e * (.86 - .05 * i), 2.65 + .06 * i, -.15 - .16 * i), .07, .17, .07, k=.03, bone=chest if i > 1 else waist)
@@ -9,6 +9,8 @@ for e in (-1, 1):
     for i in range(5): y = 1.95 - .10 * i; B.fib((e * .80, y + .42, -.12), (e * .36, y - .20, -.30 - .1 * i), .08, .06, .03, k=.02)
 # the mouth in its breast: two rows of ribs that have learned to be teeth, and a night full of light behind them
 B.ell((0, 2.05, .50), (.44, .72, .52), k=.05, op=1, mat=FLESH, tex=1); B.ell((0, 2.10, .20), (.36, .56, .30), k=.03, op=1, mat=FLESH); B.ell((0, 2.08, .10), (.25, .44, .22), k=.02, mat=GLOW, tex=0)
+for i in range(22): # a second ring of teeth, further in
+    a = i / 22 * 2 * math.pi; p = V(math.sin(a) * .39, 2.08 + math.cos(a) * .60, .33); q = V(math.sin(a) * .20, 2.08 + math.cos(a) * .36, .47); B.curve([p, lerp(p, q, .5) + V(0, 0, .06), q], horn(.040, .6), 6, mat=TOOTH, tex=0, k=.01)
 for i in range(9): a = i * .7; B.curve([(math.sin(a) * .42, 2.06 + math.cos(a) * .66, .20), (math.sin(a + .5) * .26, 2.06 + math.cos(a + .4) * .40, .36), (math.sin(a + 1.4) * .16, 2.06 + math.cos(a + 1.2) * .26, .40)], lambda u: .042 - .026 * u, 9, mat=FLESH, tex=5)
 for e, b in ((-1, mr), (1, ml)):
     B.curve([(e * .24, 2.86, .50), (e * .54, 2.52, .52), (e * .62, 2.05, .52), (e * .50, 1.55, .42), (e * .14, 1.20, .28)], lambda u: .10 + .03 * math.sin(math.pi * u), 14, k=.05, mat=FLESH, tex=1, bone=b)
@@ -36,7 +38,7 @@ for e, s in ((-1, 'r'), (1, 'l')):
     for i in range(4): spike(B, sh + V(e * (.0 + .13 * i), .30 - .05 * i, -.10), (e * .45, 1, -.4), .72 - .12 * i, .105, (e * .2, .2, -.2), bone=u)
     B.curve([el + V(0, 0, -.1), el + V(e * .16, .10, -.45), el + V(e * .08, .42, -.78)], horn(.13, .8), 12, mat=HORN, tex=2, bone=f)
     for i in range(3): eye(B, lerp(sh, el, .25 + .22 * i) + V(e * .20, .10, .12), (e * .7, .3, .7), .045 - .008 * i, bone=u)
-    B.bone = root; hp, kn, an, ft = V(e * .36, 1.40, -1.55), V(e * .80, 1.02, -1.10), V(e * .84, .48, -1.70), V(e * .86, .14, -1.45); B.ell(hp, (.30, .36, .38), k=.08); limb(B, [hp, kn, an, ft], (.28, .19, .12, .11), [root] * 3, thorns=1); hand(B, ft + V(0, .04, 0), (e * .1, -.1, 1), e, 1.3, root, [root] * 4, curl=.6)
+    hp, kn, an, ft = V(e * .36, 1.40, -1.55), V(e * .80, 1.02, -1.10), V(e * .84, .48, -1.70), V(e * .86, .14, -1.45); th = B.joint('th_' + s, waist, hp); sn = B.joint('sh_' + s, th, kn); hk = B.joint('ft_' + s, sn, an); B.bone = th; B.ell(hp, (.30, .36, .38), k=.08); limb(B, [hp, kn, an, ft], (.28, .19, .12, .11), [th, sn, hk], thorns=1); hand(B, ft + V(0, .04, 0), (e * .1, -.1, 1), e, 1.3, hk, [hk] * 4, curl=.6)
 tail(B, [(0, 1.5, -1.65), (-.05, 1.02, -2.15), (-.15, 1.05, -2.75), (-.05, 1.70, -3.15), (.10, 2.45, -2.95)], lambda u: .30 * (1 - u) ** .7 + .09, TA, spines=9, l=.45)
 B.bone = TA[-1]; c = V(.12, 2.58, -2.86)  # even the tail bites
 for i in range(4):

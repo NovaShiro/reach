@@ -42,6 +42,7 @@ var _effect := ""
 var _tone := Color.WHITE
 var _actor: UnitView
 var _moved := false
+var _tail := 0.0 # until this moment of its great movement a boss is left alone, even after the blow has landed
 var _big := false
 var _swings := false # the current skill is a weapon attack
 var _multi := false # it lands several blows
@@ -944,6 +945,8 @@ func _end_action(pause := true) -> void:
 	if _actor == null: return
 	if _skill.get("sig", "") in ["fire_wheel", "voyage", "conquest"] and _moved: await wait(0.4) # he stands in the blow for a moment
 	if _skill.get("sig", "") in ["last_word", "final_stitch"]: await wait(0.95) # what it leaves behind is worth a look
+	if _tail > 0.0 and _actor.sprite.anim == "big" and not skipping: await wait(maxf(0.0, _tail - _actor.sprite._t / 24.0))
+	_tail = 0.0
 	var v := _actor
 	if v == null: return
 	_actor = null

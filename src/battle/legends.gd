@@ -30,8 +30,8 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 		"seraphine_u": await Awaken.judgement(b, v, at, f, wide)
-		"devourer_big": await Awaken.starless(b, v, at, f, wide)
-		"belfry_big": await Awaken.collapse(b, v, at, f, wide)
+		"devourer_big": await Bodies.devour(b, v, at, f, wide)
+		"belfry_big": await Bodies.tolls(b, v, at, f, wide)
 		"kael_u": await Later.deaths(b, v, at, f, wide)
 		"draeven_u": await Later.breath(b, v, at, f, wide)
 		"elyndra_u": await Later.futures(b, v, at, f, wide)
@@ -73,7 +73,7 @@ static func unveil(b: Control) -> void:
 static func put(host: Node, n: String, p: Vector2, s := Vector2.ONE, glow := false) -> Painted: return SpiritStrike.piece(host, "/" + n, p, s, glow)
 
 ## The whole scene takes on a colour behind the fighters. play() lets it go at the end.
-static func veil(b: Control, c: Color, a: float) -> void:
+static func veil(b: Control, c: Color, a: float, over := 0.25) -> void:
 	var r := ColorRect.new()
 	r.color = Color(c, 0.0)
 	r.size = Vector2(4000, 2000)
@@ -82,7 +82,7 @@ static func veil(b: Control, c: Color, a: float) -> void:
 	b.back.add_child(r)
 	b.back.move_child(r, 0)
 	r.add_to_group("veil")
-	r.create_tween().tween_property(r, "color:a", a, 0.25)
+	r.create_tween().tween_property(r, "color:a", a, over)
 
 ## A blink of light over everything.
 static func blink(b: Control, c: Color, a := 0.7, dur := 0.25) -> void:
