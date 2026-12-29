@@ -184,40 +184,35 @@ BIG.guardian={s:5.5,fine:176,edge:['head',[-.86,4.62,1.08],[-.95,5.1,1.2]],edge2
 const ARM={waist:2.6,root:2.6,hips:2.6,chest:2.0,neck:1.4,neck2:1.0,head:.7,wi_r:2.2,wi_l:2.2,wf_r:1.2,wf_l:1.2,up_r:1.2,up_l:1.2,fo_r:.8,fo_l:.8,ta0:1.0,ta1:.7};
 // Both hands, and both fore feet, mirrored: [out, up, forward].
 const pw=q=>({paw_r:[-q[0],q[1],q[2]],paw_l:[q[0],q[1],q[2]]}),ft=q=>({foot_0r:[-q[0],q[1],q[2]],foot_0l:[q[0],q[1],q[2]]});
-// The Great Devourer: it stands up over them, the mouth in its breast tears open and breathes in, light, stars and all. It shuts on what it has, holds it for one heartbeat, and gives it back.
-const maw=(k,up=0)=>({maw_l:[0,k*.85,-k*.16,[k*.34,up,k*.10]],maw_r:[0,-k*.85,k*.16,[-k*.34,up,k*.10]]}),hands=(r,l)=>({paw_r:r,paw_l:l});
-BIG.devourer={s:6.8,fine:250,slow:27,edge:['chest',[0,2.08,.55],[0,3.05,.62]],edge2:['head',[0,3.2,1.7],[0,3.6,1.7]],add(t,o){
-  const w=span(.1,.6,6.2,6.7,t),inh=span(1.05,1.35,3.30,3.44,t),out=span(4.16,4.22,4.95,5.35,t);
-  for(let i=0;i<4;i++)more(o,'ta'+i,[.09*w*S(t*3.6-i*.9)*(1+out),(.14+.05*i)*w*(1+inh*.6+out)*S(t*(3.0)-i*.85),0]);
-  // the breath in comes in three great draughts
-  let g=0;for(let i=0;i<3;i++)g+=(.6+.2*i)*span(1.10+i*.72,1.46+i*.72,1.52+i*.72,1.84+i*.72,t);
-  more(o,'waist',[-.05*g,0,0,0,.05*g,-.10*g]);more(o,'chest',[-.10*g,0,0]);more(o,'neck',[.12*g,.04*S(t*3)*inh,0]);more(o,'maw_l',[0,.22*g+.05*inh*S(t*31),0,.07*g,0,0]);more(o,'maw_r',[0,-.22*g-.05*inh*S(t*31+1),0,-.07*g,0,0]);more(o,'jaw',[.10*g,0,0]);
-  // it can hardly hold it; and the shout shakes it to the tail
-  const tr=.30*inh+1.0*span(3.62,4.0,4.04,4.12,t)+1.1*out;if(tr>0){const q=S(t*61),u=S(t*47+1);more(o,'waist',[0,0,.008*tr*u,0,.012*tr*q,0]);more(o,'chest',[.018*tr*q,.014*tr*u,0]);more(o,'neck',[.022*tr*u,.016*tr*q,0]);more(o,'head',[.020*tr*q,.020*tr*u,0]);more(o,'jaw',[.05*tr*u,0,0])}
-  o.swell=[0,0,.10*g+.26*span(3.44,3.62,4.08,4.20,t)];
+// The Great Devourer: it opens its jaws and swallows: light, stars and all, down its throat in one long pull, until its belly is full. It shuts its mouth, gulps, and holds it for a moment.
+// Then the mouth in its breast bursts open, and everything comes out again.
+const hands=(r,l)=>({paw_r:r,paw_l:l});
+BIG.devourer={s:6.8,fine:250,slow:27,edge:['chest',[0,2.05,.62],[0,3.05,.62]],edge2:['head',[0,3.10,1.12],[0,2.94,1.95]],add(t,o){
+  const w=span(.1,.6,6.2,6.7,t),inh=span(.95,1.35,3.20,3.34,t),out=span(4.16,4.22,4.95,5.35,t);
+  for(let i=0;i<4;i++)more(o,'ta'+i,[.06*w*S(t*2.4-i*.9)*(1+out),(.12+.05*i)*w*(1+out)*S(t*2.2-i*.85),0]);
+  // what it swallows goes down its neck, mouthful after mouthful, and the last one is the largest
+  let g=0;for(const[a,k]of[[1.30,.5],[1.68,.6],[2.04,.7],[2.38,.8],[2.70,.9],[3.00,1],[3.40,1.7]])g+=k*span(a,a+.12,a+.14,a+.32,t);
+  const full=ramp(1.3,3.7,t)*(1-ramp(4.10,4.24,t)),beat=span(3.70,3.76,3.78,3.90,t)*.7+span(3.92,3.98,4.0,4.12,t);
+  o.swell=[0,.26*g,.30*full+.10*beat];
+  o.fire[0]+=.9*full+.9*beat;// its belly shines between the plates
+  more(o,'head',[.02*inh*S(t*1.9),.05*inh*S(t*1.5),.03*inh*S(t*1.3)]);more(o,'neck',[0,.04*inh*S(t*1.5+.5),0]);
+  const tr=.16*inh+.8*span(3.75,4.0,4.04,4.12,t)+1.1*out;if(tr>0){const q=S(t*61),u=S(t*47+1);more(o,'waist',[0,0,.008*tr*u,0,.010*tr*q,0]);more(o,'chest',[.016*tr*q,.012*tr*u,0]);more(o,'neck',[.018*tr*u,.014*tr*q,0]);more(o,'head',[.016*tr*q,.016*tr*u,0]);more(o,'jaw',[.05*tr*u,0,0])}
  },keys:whole(6.8,[
- // it sinks, and looks at them
- [.40,{waist:[.08,0,0,[0,-.26,.06]],chest:[.06,0,0],neck:[-.10,0,0],head:[.06,0,0],jaw:[.12,0,0],...maw(-.12),...hands([-.10,0,.05],[.10,0,.05]),fire:.3}],
- // up
- [.88,{waist:[-.56,0,0,[0,.34,.02]],chest:[-.16,0,0],neck:[.26,0,0],head:[.10,0,0],jaw:[.55,0,0],...maw(.35),...hands([-.75,1.75,.30],[.75,2.05,.10]),fire:.9},'out'],
- // the breast tears open
- [1.08,{waist:[-.62,0,0,[0,.38,-.04]],chest:[-.26,0,0],neck:[.10,0,0],head:[-.26,0,0],jaw:[.75,0,0],...maw(1.0),...hands([-1.05,1.95,-.05],[1.05,2.25,-.25]),fire:1.5},'in'],
- // it leans into it, clawing the air toward itself
- [1.60,{waist:[-.50,.04,0,[0,.24,.16]],chest:[-.16,.03,0],neck:[.22,0,0],head:[-.06,0,0],...maw(1.05),...hands([-.70,1.35,.55],[.95,1.75,.25]),fire:1.4}],
- [2.30,{waist:[-.48,-.05,0,[0,.22,.20]],chest:[-.14,-.03,0],neck:[.24,0,0],head:[-.04,0,.05],...maw(1.12),...hands([-.95,1.75,.20],[.70,1.30,.55]),fire:1.6}],
- [3.02,{waist:[-.52,.03,0,[0,.26,.14]],chest:[-.18,.02,0],neck:[.20,0,0],head:[-.10,0,-.05],...maw(1.22),...hands([-.85,1.55,.45],[.95,1.70,.40]),fire:1.8}],
- [3.30,{waist:[-.60,0,0,[0,.36,-.06]],chest:[-.26,0,0],neck:[.06,0,0],head:[-.26,0,0],jaw:[.85,0,0],...maw(1.30),...hands([-1.10,1.95,.05],[1.15,2.15,-.05]),fire:1.9},'out'],
- // shut, and both arms round it
- [3.44,{waist:[-.26,0,0,[0,.02,.22]],chest:[.12,0,0],neck:[.34,0,0],head:[.24,0,0],jaw:[.0,0,0],...maw(-.30),...hands([.35,1.05,.55],[-.30,1.25,.75]),fire:.2},'in'],
- [3.62,{waist:[-.14,0,0,[0,-.16,.04]],chest:[.24,0,0],neck:[.44,0,0],head:[.34,0,0],...maw(-.34),...hands([.55,.95,.35],[-.45,1.15,.55]),fire:.0},'out'],
- [4.04,{waist:[-.10,0,0,[0,-.24,-.10]],chest:[.30,0,0],neck:[.50,0,0],head:[.40,0,0],...maw(-.30),...hands([.60,.88,.25],[-.50,1.08,.45]),fire:.9},'lin'],
- // all of it
- [4.18,{waist:[-.40,0,0,[0,.16,.62]],chest:[-.34,0,0],neck:[-.10,0,0],head:[-.44,0,0],jaw:[.95,0,0],...maw(1.45),...hands([-1.05,1.05,-.45],[1.10,1.25,-.65]),foot_r:[-.10,0,0],foot_l:[.10,0,0],fire:1.9},'in'],
- [4.90,{waist:[-.34,0,0,[0,.10,.40]],chest:[-.30,0,0],neck:[-.06,0,0],head:[-.38,0,0],jaw:[.90,0,0],...maw(1.40),...hands([-1.10,1.15,-.55],[1.15,1.30,-.75]),fire:1.8},'lin'],
- // empty again. It comes down on its hands
- [5.40,{waist:[-.06,0,0,[0,-.10,.16]],chest:[.04,0,0],neck:[.16,0,0],head:[.10,0,0],jaw:[.35,0,0],...maw(.35),...hands([-.15,.10,.15],[.15,.30,.10]),fire:.5}],
- [5.56,{waist:[.12,0,0,[0,-.30,.12]],chest:[.12,0,0],neck:[.22,0,0],head:[.12,0,0],...hands([-.12,0,.10],[.12,0,.08]),...maw(.10),fire:.2},'in'],
- [6.10,{waist:[.06,0,0,[0,-.18,.02]],chest:[.04,0,0],neck:[.08,0,0],head:[.02,0,0],jaw:[.25,0,0],...maw(.18)}]])};
+ [.30,{waist:[.0,0,0,[0,-.05,-.04]],neck:[-.06,0,0],head:[.04,0,0],jaw:[.05,0,0],...hands([0,0,0],[0,0,0]),fire:0}],
+ // the jaws open, and from here on its head only ever goes up, slowly, as it fills
+ [.95,{waist:[-.10,0,0,[0,.03,.04]],chest:[-.06,0,0],neck:[.14,0,0,[0,.04,.18]],head:[-.40,0,0,[0,.04,.10]],jaw:[.30,0,0],fire:.0},'lin'],
+ [3.12,{waist:[-.24,0,0,[0,.10,.10]],chest:[-.20,0,0],neck:[-.24,0,0,[0,.18,.20]],head:[-.56,0,0,[0,.03,.10]],jaw:[.40,0,0]},'lin'],
+ // it shuts on the last of it, still rising
+ [3.32,{waist:[-.25,0,0,[0,.11,.09]],chest:[-.21,0,0],neck:[-.28,0,0,[0,.20,.17]],head:[-.59,0,0,[0,.02,.06]],jaw:[-.56,0,0]},'lin'],
+ // full, at its tallest
+ [4.06,{waist:[-.32,0,0,[0,.08,.10]],chest:[-.30,0,0],neck:[-.50,0,0,[0,.26,.12]],head:[-.64,0,0,[0,.0,.02]],jaw:[-.56,0,0]},'lin'],
+ // all of it, the way it came, from up there
+ [4.20,{waist:[-.24,0,0,[0,.12,.26]],chest:[-.14,0,0],neck:[.02,0,0,[0,.22,.30]],head:[-.30,0,0,[0,.04,.14]],jaw:[.44,0,0],fire:1.0},'in'],
+ [4.90,{waist:[-.22,0,0,[0,.11,.20]],chest:[-.13,0,0],neck:[.03,0,0,[0,.20,.26]],head:[-.29,0,0,[0,.03,.12]],jaw:[.42,0,0],fire:.9},'lin'],
+ // empty again. It settles
+ [5.40,{waist:[.00,0,0,[0,-.02,.10]],chest:[.04,0,0],neck:[.16,0,0,[0,0,0]],head:[.10,0,0,[0,0,0]],jaw:[.05,0,0],fire:.4}],
+ [5.56,{waist:[.06,0,0,[0,-.08,.06]],chest:[.12,0,0],neck:[.22,0,0],head:[.12,0,0],fire:.2},'in'],
+ [6.10,{waist:[.03,0,0,[0,-.04,.02]],chest:[.04,0,0],neck:[.08,0,0],head:[.02,0,0],jaw:[.0,0,0]}]])};
 // The Bell That Walks: it stands up on its hind legs, throws its roof back like a jaw and rocks its whole tower until the bell inside it speaks, louder each time.
 // Then it whips the bell out over its own teeth on the chain, down on its mouth in front of them all, and drags it home again.
 BIG.belfry={s:6.1,fine:236,slow:27,edge:['bell',[0,3.38,.05],[0,4.21,.05]],edge2:['chest',[0,1.75,1.0],[0,3.2,1.0]],add(t,o){
