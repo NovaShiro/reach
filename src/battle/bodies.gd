@@ -306,11 +306,12 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Sound.sfx("rock", 0.0, 2.0)
 	Sound.sfx("wind", 0.0, 2.0)
 	b.shake(18)
-	for i in 4: _vent(b, jaws.call(0.30, 0.15 + i * 0.32), Vector2(d * (0.2 + i * 0.3), 0.5 - i * 0.35), 1.0, one)
-	for i in 34: Legends.soon(b, 0.05 + i * 0.030, func():
-		var full_ := smoothstep(10.0, 33.0, i) # it can hardly hold it
+	var snout := func() -> Vector2: return (v.sprite.point(2) - v.sprite.point(0)).normalized()
+	for i in 5: _vent(b, jaws.call(0.30, 0.1 + i * 0.28), (snout.call() as Vector2).rotated((i - 2) * 0.55), 0.8, one)
+	for i in 40: Legends.soon(b, 0.03 + i * 0.023, func():
+		var full_ := smoothstep(12.0, 38.0, i) # it can hardly hold it
 		var side := randf_range(-0.9, 0.9)
-		_vent(b, jaws.call(0.28, randf_range(0.05, 1.15)), Vector2(d * (0.75 + side * 0.4), side), 0.35 + 0.65 * full_, one)
+		_vent(b, jaws.call(0.28, randf_range(0.05, 1.15), v.sprite._t + 2.2), (snout.call() as Vector2).rotated(side), 0.45 + 0.40 * full_, one)
 		if i % 6 == 0: b.shake(3 + full_ * 14)
 		if i % 11 == 5: Sound.sfx("wind", 0.1, -5.0 + full_ * 5.0))
 	await _till(b, v, 5.05)
@@ -392,33 +393,33 @@ static func _vent(b: Control, p: Vector2, way: Vector2, k: float, one: float) ->
 		var c := CPUParticles2D.new()
 		c.texture = Db.tex("fx/smoke")
 		c.position = p
-		c.amount = 3 if steam else 2
+		c.amount = 7 if steam else 2
 		c.one_shot = true
-		c.explosiveness = 0.5
-		c.lifetime = 0.42 if steam else 0.95
+		c.explosiveness = 0.85
+		c.lifetime = 0.40 if steam else 0.90
 		c.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 		c.emission_sphere_radius = one * 0.06
 		c.direction = way
 		c.spread = 9.0 if steam else 40.0
-		var v := one * (6.0 if steam else 1.6) * (0.6 + 0.6 * k)
+		var v := one * (5.2 if steam else 1.3) * (0.6 + 0.6 * k)
 		c.initial_velocity_min = v * 0.6
 		c.initial_velocity_max = v
-		c.damping_min = v * 1.4
-		c.damping_max = v * 1.8
-		c.gravity = Vector2(0, -one * (1.0 if steam else 2.6))
+		c.damping_min = v * 2.2
+		c.damping_max = v * 3.0
+		c.gravity = Vector2(0, -one * (1.4 if steam else 4.6))
 		c.angle_max = 360.0
 		c.angular_velocity_min = -50.0
 		c.angular_velocity_max = 50.0
-		var s := (0.20 if steam else 0.34) * (0.7 + 0.5 * k)
+		var s := (0.50 if steam else 0.95) * (0.7 + 0.5 * k)
 		c.scale_amount_min = s * 0.55
 		c.scale_amount_max = s
 		var grow := Curve.new()
-		grow.add_point(Vector2(0, 0.25))
+		grow.add_point(Vector2(0, 0.22))
 		grow.add_point(Vector2(1, 1))
 		c.scale_amount_curve = grow
 		var g := Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
-		g.colors = PackedColorArray([Color(1.0, 0.90, 0.80, 0.0), Color(0.90, 0.85, 0.82, 0.62), Color(0.78, 0.76, 0.78, 0.0)] if steam else [Color(0.30, 0.22, 0.20, 0.0), Color(0.25, 0.21, 0.21, 0.60), Color(0.20, 0.18, 0.19, 0.0)])
+		g.offsets = PackedFloat32Array([0.0, 0.07, 1.0])
+		g.colors = PackedColorArray([Color(1.0, 0.72, 0.45, 0.0), Color(0.86, 0.76, 0.70, 0.42), Color(0.60, 0.57, 0.58, 0.0)] if steam else [Color(0.50, 0.36, 0.28, 0.0), Color(0.44, 0.38, 0.36, 0.34), Color(0.34, 0.31, 0.32, 0.0)])
 		c.color_ramp = g
 		b.fx.add_child(c)
 		c.emitting = true
