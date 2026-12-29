@@ -1099,7 +1099,7 @@ static func _arc(b: Control, p: Vector2, r: Vector2, d: float) -> void:
 		t.tween_method(func(k: float):
 			var o := PackedVector2Array()
 			for i in 30: o.append(way.call(lerpf(maxf(0.0, k - 0.8) * 0.6, k, i / 29.0)))
-			l.points = o, 0.05, 1.0, 0.12)
+			l.points = o, 0.30, 1.0, 0.07)
 		t.tween_property(l, "modulate:a", 0.0, 0.30).set_ease(Tween.EASE_IN)
 		t.parallel().tween_property(l, "width", q[0] * 0.25, 0.30)
 		t.tween_callback(l.queue_free)
