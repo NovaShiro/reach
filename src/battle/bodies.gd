@@ -255,16 +255,16 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		for i in 4: # it grows when the dragon pulls, overshoots, and settles
 			var k := clampf((s - 0.83 - i * 0.56) / 0.54, 0.0, 1.0)
 			g += [0.19, 0.22, 0.26, 0.28][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 5.0))
-		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.29, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
+		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.27, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
 		if s < 3.12: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
 		var mouth: Vector2 = jaws.call(0.42)
 		# it stays up there and shrinks to the very place where the jaws are going to close; from then on it is in the mouth
-		var at: Vector2 = (now.p as Vector2).lerp(jaws.call(0.40, 0.55, 3.88 * 24.0), press).lerp(jaws.call(0.40, 0.55), smoothstep(3.80, 3.88, s))
+		var at: Vector2 = (now.p as Vector2).lerp(jaws.call(0.62, 0.12, 3.88 * 24.0), press).lerp(jaws.call(0.62, 0.12), smoothstep(3.80, 3.88, s))
 		if not is_instance_valid(now.ball): return
 		now.ball.size = Vector2.ONE * now.r / 0.44 * 2.0
 		now.ball.pivot_offset = now.ball.size / 2.0
 		now.ball.position = at - now.ball.size / 2.0
-		now.ball.modulate.a = 1.0 - smoothstep(3.95, 4.0, s)
+		now.ball.modulate.a = 1.0 - smoothstep(3.90, 3.95, s)
 		now.ball.material.set_shader_parameter("crush", press), 0.0, 1.0, 3.75)
 	Legends.light(b.fx, "innerfire", nose.call(), Vector2.ONE * one * 1.6, c, 0.4)
 	await _till(b, v, 0.78)
@@ -291,37 +291,28 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	await _till(b, v, 3.12)
 	if b.skipping: return
 	# it shrinks, and he stretches up to it with his jaws wide
+	var bite: Vector2 = jaws.call(0.62, 0.12, 3.88 * 24.0)
 	Sound.sfx("wind", 0.0, 6.0)
 	Sound.sfx("dark", 0.0, 5.0)
 	for i in 3: Legends.soon(b, i * 0.13, func():
-		var q := Legends.light(b.fx, "innerfire", now.p, Vector2.ONE * one * (5.8 - i), c, 0.42, {"power": 0.32})
+		var q := Legends.light(b.fx, "innerfire", (now.p as Vector2).lerp(bite, 0.4 + i * 0.25), Vector2.ONE * one * (5.8 - i), c, 0.42, {"power": 0.32})
 		q.scale = Vector2.ONE * 1.25
 		q.create_tween().tween_property(q, "scale", Vector2.ONE * 0.15, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
-	b.cam((now.p as Vector2).lerp(f, 0.30) + Vector2(0, 30), 0.96)
-	# into its mouth, and the teeth shut on it: from here on it is a light behind them
-	await _till(b, v, 3.88)
-	if b.skipping: return
-	now.held = Legends.light(b.fx, "innerfire", v.position + v.sprite.point(0), Vector2.ONE * one, c, 1.22, {"power": 0.0})
-	var keep := v.create_tween()
-	keep.tween_method(func(_u: float):
-		if not is_instance_valid(now.held): return
-		var s: float = v.sprite._t / 24.0
-		var full_ := smoothstep(4.15, 4.95, s)
-		now.held.size = Vector2.ONE * one * lerpf(1.5, 2.9, full_) * (1.0 + 0.09 * sin(s * 58.0) * full_)
-		now.held.pivot_offset = now.held.size / 2.0
-		now.held.position = (jaws.call(0.28, 0.75) as Vector2) - now.held.size / 2.0
-		now.held.material.set_shader_parameter("power", smoothstep(3.90, 4.0, s) * lerpf(0.55, 0.95, full_)), 0.0, 1.0, 1.22)
-	await _till(b, v, 3.96)
+	b.cam(bite.lerp(f, 0.36) + Vector2(0, 10), 0.94)
+	# into its mouth, and the teeth shut on it: nothing more is seen of it but what hisses out between them
+	await _till(b, v, 3.95)
 	if b.skipping: return
 	Sound.sfx("hit", 0.0, 3.0)
 	Sound.sfx("rock", 0.0, 2.0)
+	Sound.sfx("wind", 0.0, 2.0)
 	b.shake(18)
-	b.fx.burst("spark", jaws.call(0.28, 1.0), Color("ffb060"), 12, 700, 0.6, 0.3, 500, true, 20)
-	await _till(b, v, 4.42)
-	if b.skipping: return
-	# it can hardly hold it
-	Sound.sfx("dark", 0.0, 1.0)
-	for i in 6: Legends.soon(b, i * 0.10, func(): b.shake(4 + i * 3))
+	for i in 4: _vent(b, jaws.call(0.30, 0.15 + i * 0.32), Vector2(d * (0.2 + i * 0.3), 0.5 - i * 0.35), 1.0, one)
+	for i in 34: Legends.soon(b, 0.05 + i * 0.030, func():
+		var full_ := smoothstep(10.0, 33.0, i) # it can hardly hold it
+		var side := randf_range(-0.9, 0.9)
+		_vent(b, jaws.call(0.28, randf_range(0.05, 1.15)), Vector2(d * (0.75 + side * 0.4), side), 0.35 + 0.65 * full_, one)
+		if i % 6 == 0: b.shake(3 + full_ * 14)
+		if i % 11 == 5: Sound.sfx("wind", 0.1, -5.0 + full_ * 5.0))
 	await _till(b, v, 5.05)
 	if b.skipping: return
 	# out: first a needle, then all of it
@@ -394,6 +385,46 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	await b.wait(0.12)
 	if b.skipping: return
 	Bosses._strike(b, foes, f, c, "land_fire")
+
+## Steam in a hard jet from between its teeth, and smoke that hangs behind and climbs.
+static func _vent(b: Control, p: Vector2, way: Vector2, k: float, one: float) -> void:
+	for steam in [false, true]:
+		var c := CPUParticles2D.new()
+		c.texture = Db.tex("fx/smoke")
+		c.position = p
+		c.amount = 3 if steam else 2
+		c.one_shot = true
+		c.explosiveness = 0.5
+		c.lifetime = 0.42 if steam else 0.95
+		c.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		c.emission_sphere_radius = one * 0.06
+		c.direction = way
+		c.spread = 9.0 if steam else 40.0
+		var v := one * (6.0 if steam else 1.6) * (0.6 + 0.6 * k)
+		c.initial_velocity_min = v * 0.6
+		c.initial_velocity_max = v
+		c.damping_min = v * 1.4
+		c.damping_max = v * 1.8
+		c.gravity = Vector2(0, -one * (1.0 if steam else 2.6))
+		c.angle_max = 360.0
+		c.angular_velocity_min = -50.0
+		c.angular_velocity_max = 50.0
+		var s := (0.20 if steam else 0.34) * (0.7 + 0.5 * k)
+		c.scale_amount_min = s * 0.55
+		c.scale_amount_max = s
+		var grow := Curve.new()
+		grow.add_point(Vector2(0, 0.25))
+		grow.add_point(Vector2(1, 1))
+		c.scale_amount_curve = grow
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+		g.colors = PackedColorArray([Color(1.0, 0.90, 0.80, 0.0), Color(0.90, 0.85, 0.82, 0.62), Color(0.78, 0.76, 0.78, 0.0)] if steam else [Color(0.30, 0.22, 0.20, 0.0), Color(0.25, 0.21, 0.21, 0.60), Color(0.20, 0.18, 0.19, 0.0)])
+		c.color_ramp = g
+		b.fx.add_child(c)
+		c.emitting = true
+		var t := c.create_tween()
+		t.tween_interval(c.lifetime * 1.6 + 0.2)
+		t.tween_callback(c.queue_free)
 
 ## A small ball of the same stuff winds its way in and is swallowed by the large one.
 static func _joins(b: Control, now: Dictionary, c: Color, r: float, turn: float, far: float) -> void:
