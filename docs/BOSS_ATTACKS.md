@@ -34,53 +34,18 @@ Team: chins lift away from the edge; on the cut all jerk back half a step, guard
 Rhythm/direction: measured steps, one cut; front, level.
 Unlike: restraint; no wind-up, no leap, never turns his back.
 
-**warden, The Lamp Carrier**
-Idea: they follow him, and he shuts the lamp where the road ends.
-Why: a guide who kept leading people after there was nowhere left.
-- 0–1.0s: he lifts the lantern beside his face and opens its little door. A narrow strip of warm light runs along the ground to the team's feet.
-- 1.0–1.8: he turns his back and looks over his shoulder once.
-- 1.8–3.8: he walks away, slow even steps, lamp held out ahead. The strip shortens behind him.
-- 3.8–4.1: he stops. His free hand snaps the door shut.
-- 4.1–5.5: the road under them goes black and they drop as if off a kerb in the dark. He turns, opens the lamp a crack and walks back.
-Team: each takes two stiff, unwilling steps after him, heads fixed on the lamp; falls to one knee; rises slowly (Slow).
-Rhythm/direction: slow footfalls, one snap; from underfoot.
-Unlike: the boss moves away and the victims come to him.
+**warden, The Lamp Carrier** (agreed with the game director; replaces the walking-away idea)
+A guide, not a fighter: he hardly moves, the light does the harm. He raises the lantern, everything else goes dark, the team stands in its glow and their shadows
+stretch out long behind them. He tilts the staff; the lantern swings, and the shadows swing with it, then rise and drag the team down. He closes his hand over the light and every candle on his head goes out.
 
-**kael_foe, Kael**
-Idea: he remembers one death, and it happens to them.
-Why: he remembers dying but not who killed him; the name and face were cut out.
-- 0–1.0s: sword stays sheathed. He lowers his hands and closes his eyes. The smile goes.
-- 1.0–2.4: his shadow lengthens along the ground and forks, one branch behind each of them.
-- 2.4–3.4: from each branch a flat, faceless silhouette stands up behind that person, drawing the shape of Kael's own blade. No sound.
-- 3.4–3.8: all thrust together. Kael flinches at the same instant, hand to his side.
-- 3.8–5.0: silhouettes fold down, shadow returns. He stays bent a moment, then straightens without looking at them.
-Team: they glance down, turn their heads too late, arch at the thrust, then clutch the same side he does (Bleed).
-Rhythm/direction: long silence, one blow; from behind, out of their shadows.
-Unlike: he never attacks; he is visibly hurt by his own memory.
+**kael_foe, Kael** (agreed)
+Fast and precise: slips through the team from one to the next, a different cut for each (low, spinning, backhand, thrust), ends behind them with his back turned; as he lowers the sword all the cuts land together.
 
-**judge, The Judge of the Dead**
-Idea: the verdict comes down as slowly as his hammer, and they sink with it.
-Why: the matter is sealed; he presses the seal on them.
-- 0–1.0s: both hands raise the hammer straight over his head, horns and beard still.
-- 1.0–3.6: he lowers it in front of him, arms straight, without a pause. Its height is their height: a dull teal weight-line above their heads descends in step.
-- 3.6–4.0: an inch from the floor, he holds.
-- 4.0–4.3: the head touches. One dry knock. A round seal is printed in the ground under the team, cracking it.
-- 4.3–5.5: he leans on the haft, lifts the hammer once from the seal and stands upright.
-Team: shoulders drop, then knees, then hands on the floor; some push back up and are pressed down again. A few stay down (Stun).
-Rhythm/direction: one unbroken descent; from above.
-Unlike: no swing at all; the slowness is the attack.
+**judge, The Judge of the Dead** (agreed)
+Slow, heavy, final, like a courtroom: he stands and strikes the ground three times, each harder. They stagger; they drop to their knees; they are flattened as a huge glowing seal stamps into the ground beneath them.
 
-**pageeater, The Page Eater**
-Idea: it reads them, then turns the page.
-Why: it runs a finger under a line, enjoying a word, and what it reads stops existing.
-- 0–0.8s: it bends its long neck low over the ground, as over a book.
-- 0.8–3.0: one claw touches the floor beside the first hero and draws a line under all of them, unhurried, head following. Under the line the ground is now pale paper.
-- 3.0–3.6: as the claw passes, each loses colour to flat ink. It pauses on the last, savouring.
-- 3.6–4.2: it pinches the paper's far corner and turns it over in one flick, wrapping their feet and legs, never faces.
-- 4.2–5.5: the page slaps flat and empty; ink runs along the claw into the split belly. They are left standing, pale.
-Team: look down at the line, try to step off it, stagger as the ground flips; colour stays dim (Hollow).
-Rhythm/direction: smooth drag, one flick; sideways along the ground.
-Unlike: fine, small movement from a huge body.
+**pageeater, The Page Eater** (agreed)
+A creature, so it feeds: it dives into the ground like a worm through a book, the floor turns to paper as it tunnels under them; it bursts up with all its arms, grabs them, tears out the page they stand on and stuffs it in its mouth. They drop out of the air.
 
 ## The rest
 

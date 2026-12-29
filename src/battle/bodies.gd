@@ -1162,3 +1162,160 @@ static func _front(foes: Array, d: float) -> float:
 	for q: UnitView in foes: if q.home.x * d < x * d: x = q.home.x
 	return x
 
+# ---- The Lamp Carrier: The Road That Ends ----
+## He is a guide, he does not fight. He lifts the lantern and there is no other light in the world; their own shadows lie long behind them.
+## It swings, and the shadows swing with it. He draws it down, and they stand up. Then his hand closes over the light.
+static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var c := Color("ffb050")
+	var d: float = b._dir
+	v._stop()
+	v.pulled = true
+	b._walks = true
+	v.aura.visible = false
+	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
+	var light := func() -> Vector2: return v.position + v.sprite.point(2)
+	b.cam(f.lerp(v.home, 0.46) + Vector2(0, -205), 1.0)
+	# he lifts it
+	v.sprite.create_tween().tween_method(show, 0.0, 9.9, 0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	Sound.sfx("light", 0.0, -8.0)
+	Legends.veil(b, Color("05030a"), 0.80, 0.55)
+	var others: Array = b.views.filter(func(x): return x != v and not x in foes and not x.dead)
+	for x: UnitView in others: x.sprite.create_tween().tween_property(x.sprite, "modulate", Color(0.24, 0.22, 0.34), 0.5)
+	for x: UnitView in foes: x.sprite.create_tween().tween_property(x.sprite, "modulate", Color(1.12, 0.98, 0.80), 0.5)
+	# the only light there is: about the lantern, on the ground, and on the air behind them
+	var glow: Array[Sprite2D] = []
+	for q in [["glow", b.fx, 0.55, Color(1.0, 0.72, 0.36, 0.75)], ["glow", b.back, 2.6, Color(1.0, 0.46, 0.14, 0.26)]]:
+		var s := _light(q[1], q[0], q[3])
+		s.scale = b.fx.one(q[2])
+		glow.append(s)
+	var pool := _light(b.back, "glow", Color(1.0, 0.56, 0.22, 0.62))
+	pool.position = f + Vector2(-20 * d, 12)
+	pool.scale = Vector2((w + 620.0) / 210.0, 1.1)
+	var air := _light(b.back, "glow", Color(1.0, 0.46, 0.16, 0.46))
+	air.position = f + Vector2(30 * d, -120)
+	air.scale = Vector2((w + 520.0) / 210.0, 2.5)
+	for s: Sprite2D in glow + [pool, air]: s.create_tween().tween_property(s, "modulate:a", s.modulate.a, 0.5).from(0.0)
+	var shades: Array[Shade] = []
+	for x: UnitView in foes:
+		var s := Shade.new()
+		s.of = x
+		s.side = signf(d)
+		b.back.add_child(s)
+		shades.append(s)
+		var t := s.create_tween().set_parallel()
+		t.tween_property(s, "long", 1.75, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		t.tween_property(s, "dark", 0.88, 0.40)
+	# light and shadows follow the lantern, wherever it is
+	var rest := [INF]
+	var sway := glow[0].create_tween().set_loops()
+	sway.tween_callback(func():
+		var p: Vector2 = light.call()
+		for s in glow: s.position = p
+		if rest[0] == INF: return
+		var off := clampf((p.x - rest[0]) / 125.0, -1.25, 1.25) * d
+		pool.position.x = f.x - 20 * d + off * 46.0 * d
+		for s in shades:
+			if not is_instance_valid(s) or s.stand > 0.0: continue
+			s.toward = off * 0.95 + (s.of.home.y - f.y) * 0.0035
+			s.long = 1.75 - 0.40 * off).set_delay(0.001)
+	await b.wait(0.56)
+	if b.skipping: return
+	rest[0] = light.call().x
+	await b.wait(0.14)
+	if b.skipping: return
+	# it swings, far one way and far the other
+	v.sprite.create_tween().tween_method(show, 10.0, 33.9, 1.16)
+	Sound.sfx("wind", 0.0, -9.0)
+	b._later(0.42, func(): if not b.skipping: Sound.sfx("wind", 0.0, -6.0))
+	b._later(0.86, func(): if not b.skipping: Sound.sfx("wind", 0.0, -3.0))
+	b._later(0.30, func(): if not b.skipping: b.cam(f.lerp(v.home, 0.42) + Vector2(0, -180), 1.05))
+	await b.wait(1.14)
+	if b.skipping: return
+	# he draws it down, and what lies behind them stands up
+	v.sprite.create_tween().tween_method(show, 34.0, 41.0, 0.36)
+	Sound.sfx("dark", 0.0, 3.0)
+	b.shake(6)
+	air.create_tween().tween_property(air, "modulate", Color(1.0, 0.52, 0.20, 0.95), 0.34)
+	air.create_tween().tween_property(air, "position:y", f.y - 190, 0.34)
+	for i in shades.size():
+		var s := shades[i]
+		var t := s.create_tween().set_parallel()
+		t.tween_property(s, "grown", 1.60, 0.40).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * 0.03)
+		t.tween_property(s, "stand", 1.0, 0.34).from(0.01).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(i * 0.03)
+		t.tween_property(s, "dark", 1.0, 0.2)
+		t.tween_property(s, "eyes", 1.0, 0.12).set_delay(0.26 + i * 0.03)
+	await b.wait(0.62)
+	if b.skipping: return
+	# his hand closes
+	v.sprite.create_tween().tween_method(show, 41.0, 46.0, 0.16)
+	for i in shades.size():
+		var s := shades[i]
+		s.reparent(b.fx)
+		s.create_tween().tween_property(s, "over", 1.0, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		var x: UnitView = foes[i]
+		x.coming = "guard" # dragged down where they stand
+		Later._press(x, 0.62, 0.17)
+	Sound.sfx("swing", 0.0, 0.0)
+	await b.wait(0.09)
+	if b.skipping: return
+	for s: Sprite2D in glow + [pool, air]: s.create_tween().tween_property(s, "modulate:a", 0.0, 0.08)
+	var night := ColorRect.new()
+	night.color = Color(0.008, 0.004, 0.016, 0.0)
+	night.size = Vector2(5000, 2600)
+	night.position = Vector2(-2400, -1000)
+	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	night.z_index = 2
+	b.fx.add_child(night)
+	night.create_tween().tween_property(night, "color:a", 0.965, 0.09)
+	var head := v.position + Vector2(18 * d, -v.tall * 0.95)
+	for i in 5: b.fx.burst("smoke", head + Vector2(randf_range(-22, 22), 0), Color(0.5, 0.46, 0.44, 0.5), 1, 40, 0.9, 0.28, -60, true, 4, false)
+	await b.wait(0.10)
+	if b.skipping: return
+	sway.kill()
+	for s in shades: s.queue_free()
+	# for a moment there is nothing, only his eyes, and the sound of them going down
+	for e in [-1.0, 1.0]:
+		var s := _light(b.fx, "glow", Color(1.0, 0.74, 0.30, 0.95))
+		s.position = v.position + Vector2(17.0 * d + e * 9.0, -v.tall * 0.84 - e * 1.5 * d)
+		s.scale = Vector2(0.075, 0.05)
+		s.z_index = 3
+		var t := s.create_tween()
+		t.tween_interval(0.30)
+		t.tween_property(s, "modulate:a", 0.0, 0.2)
+		t.tween_callback(s.queue_free)
+	Sound.sfx("heavy", 0.0, 4.0)
+	await b.wait(0.20)
+	if b.skipping: return
+	Sound.sfx("land_dark", 0.0, 3.0)
+	var t := night.create_tween()
+	t.tween_property(night, "color:a", 0.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(night.queue_free)
+	b.shake(24)
+	for x: UnitView in foes:
+		b.fx.burst("smoke", x.home + Vector2(0, -10), Color(0.05, 0.02, 0.07, 0.85), 5, 300, 0.9, 1.0, -40, true, 40, false)
+		b.fx.burst("smoke", x.home + Vector2(0, -60), Color(0.05, 0.02, 0.07, 0.7), 3, 160, 0.9, 1.1, -90, true, 30, false)
+	for s in glow: s.queue_free()
+	pool.queue_free()
+	air.queue_free()
+	_relight(b, v, others, show)
+
+## The lights come back: first the lantern, then the candles.
+static func _relight(b: Control, v: UnitView, others: Array, show: Callable) -> void:
+	await b.wait(0.30)
+	if not b.skipping and not v.dead:
+		for x: UnitView in others: if not x.dead: x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.5)
+		v.sprite.create_tween().tween_method(show, 47.0, 57.9, 0.60)
+		await b.wait(0.62)
+	if not b.skipping and not v.dead:
+		v.settle()
+		v.idle()
+	b._walks = false
+
+static func _light(host: Node, n: String, c: Color) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = Db.tex("fx/" + n)
+	s.modulate = c
+	s.material = CanvasItemMaterial.new()
+	s.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	host.add_child(s)
+	return s

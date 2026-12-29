@@ -367,7 +367,25 @@ const OWN={severin:{n:58,f(st,i){
  let p;if(i>7&&i<20)p=gait((i-8)/12);else{let k=0;while(K[k+1][0]<i)k++;const[a,A]=K[k],[b,B]=K[k+1],u=(i-a)/(b-a);p=mixP(A||plant,B||plant,b-a>2?ease(u):u);p.exp=(u<.5?A||plant:B).exp}
  if(i===37)p.hy-=.02;
  const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the axe stays towards us
- return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}}};
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
+// The Lamp Carrier: he lifts the lantern high and it brightens (0-9); it swings, far one way, far the other, and back (10-33); he draws it down to himself (34-40);
+// his hand closes over it, and every candle goes out (41-46); he straightens in the dark, and the lights come back (47-57).
+warden:{n:58,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[-.67,0,.74]},ease=t=>t*t*(3-2*t),PI=Math.PI;
+ const P=o=>({...mk({exp:calm,sway:.12,wind:.25,...LG.stand,...o}),wmix:1});
+ const hold=(s,o={})=>P({hy:.02-.05*Math.abs(s),sp:[-.10,.10*s,-.10*s],ch:[-.06,.08*s,-.06*s],ne:[.02,-.10*s,.06*s],he:[-.10,-.10*s,.06*s],L:[[.15,-1,.24+.10*s],[.05,-1,-.02]],R:[[-.17,-1,-.20+.10*s],[-.08,-1,-.36]],ra:[-.42-.30*s,.62,.62+.30*s],rf:[-.10-.42*s,1,.30+.46*s],w:[-.10-.42*s,1,.12+.44*s],wface:[-.67,0,.74],two:-.40,sway:.12+.25*Math.abs(s),wind:.35,...o});
+ const drawn=P({hy:-.16,sp:[.16,-.14,0],ch:[.08,-.08,0],ne:[-.06,.12,0],he:[-.02,.12,0],L:[[.15,-1,.50],[.05,-1,-.10]],R:[[-.19,-1,-.40],[-.10,-1,-.62]],ra:[-.80,-.80,-.20],rf:[-.40,-.66,.50],w:[-.02,1,.14],wface:[-.60,0,.80],two:0,la:[.20,-.20,1],lf:[-.62,.50,.80],sway:.2,wind:.5});
+ const shut={...drawn,hy:-.24,rot:{...drawn.rot,spine:[.26,-.20,0],chest:[.14,-.12,0],neck:[-.12,.16,0],head:[-.04,.14,0]},v:{...drawn.v,la:nz([-.14,.04,1]),lf:nz([-.74,.40,.72])}};
+ const a=(x,x0,x1)=>Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
+ // where the staff leans and, a moment later, where the lantern hangs
+ const sw=u=>u<0?0:u<.26?-.62*Math.sin(u/.26*PI/2):u<.62?lp(-.62,1,ease((u-.26)/.36)):u<1?lp(1,-1,ease((u-.62)/.38)):-1;
+ const u=(i-10)/23,s=i<10?0:i<34?sw(u):-1;let p,h,lamp=1;
+ if(i<10){p=mixP(G,hold(0),ease(i/9));h=.30*Math.sin(i/9*PI)*(i<9?1:0);lamp=1+.45*ease(i/9)}
+ else if(i<34){p=hold(s);h=sw(u-.07)*1.25-(sw(u+.02)-sw(u-.12))*.9;lamp=1.5}
+ else if(i<41){const q=ease((i-33)/7);p=mixP(hold(-1),drawn,q);h=lp(-1.0,.42,ease(a(i,33,37)))*(1-a(i,38,41));lamp=1.6}
+ else if(i<47){p=mixP(drawn,shut,ease(a(i,41,44)));h=0;lamp=Math.max(.07,1.6*(1-a(i,41,43.5)))}
+ else{const q=ease((i-47)/10);p=mixP(shut,G,q);h=.10*Math.sin(q*PI);lamp=lp(.07,1,ease(a(i,50,57)))}
+ const pose=fin(p);pose.flat=1;return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1,hang:[-.67*h,-1,.74*h],lamp,snuff:i>42&&i<52?1:0}}}};
 const HUNG=new Set(['halo','wings','tails','tail','peacock','dragon','arms','lotus','cloud','orbit']);
 function hungBy(C){return/^(god|wings)/.test(C.st)||!!C.saint?.wings||!!C.hung||!!C.warlord?.molten||(C.x||[]).some(e=>HUNG.has(e.t||e))}
 function heroFrame(st,an,i,hung){const S=ST[st];if(an==='fall'){const{p,roll,rise}=fall(st,i,hung);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/20,roll,rise,ground:roll||rise?0:1,air:roll>0||rise>0?1:0}}if(st==='admiral'&&an==='cast')return voyage(i);if(st==='warlord'&&an==='cast')return conquest(i);if(st==='marksman'&&an==='cast')return lastword(i);if(st==='weaver'&&(an==='cast'||an==='attack'))return weave(an,i);if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='guard'||an==='brace'||an==='root')p=guard(st,i,an);else if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:(AT[an]?at(AT[an],i):i/(n-1)),an==='dash'?0:.07)}
