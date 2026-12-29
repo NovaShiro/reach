@@ -42,7 +42,6 @@ var _effect := ""
 var _tone := Color.WHITE
 var _actor: UnitView
 var _moved := false
-var _light := false # a great skill that opens guards and sweeps nobody off their feet
 var _walks := false # he is still on his way back, on foot
 var _tail := 0.0 # until this moment of its great movement a boss is left alone, even after the blow has landed
 var _big := false
@@ -558,6 +557,7 @@ const BELOW := ["yorunagi_u", "shijima_u", "hoshimi_u", "elyndra_u", "vaelthar_u
 ## Which guard stands against this skill.
 func threat(id: String, v: UnitView) -> String:
 	var s: Dictionary = Db.skills[id]
+	if id == "severin_4" and Legends.has(id): return "guard" # blades from all sides: they drop where they stand
 	for k in [Legends.called(id), s.get("sig", "")]:
 		if k in ABOVE: return "guard"
 		if k in BELOW: return "root"
@@ -609,7 +609,6 @@ func _begin_action(h: Dictionary) -> void:
 	_tone = Db.tint(v.u)
 	_effect = s.fx
 	_big = s.kind == "ult" or str(h.id).ends_with("_big") or Legends.AS.has(h.id) or h.id == "severin_4" and Legends.has(h.id)
-	_light = h.id == "severin_4" # it opens guards, it does not knock down
 	_hits = 0
 	_swings = s.anim == "attack"
 	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
@@ -1122,7 +1121,7 @@ func _play(ev: Array) -> void:
 					var force := 2.0 if _big and not _multi else (1.5 if e.get("crit", false) else (0.6 if _multi else 1.0))
 					var side := 1.0 if v.u.side == 1 else -1.0
 					var held := v.able() and not v.pulled
-					var down: bool = _big and not _light and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
+					var down: bool = _big and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
 					v.hurt(side, force, down, fell)
 					if held and v.on_guard(): _clash(v.shield(), side, clampf(force * 0.62, 0.3, 1.0))
 					fx.impact(v.shield() if held and v.on_guard() else v.chest(), side, _tone, minf(force, 1.6))

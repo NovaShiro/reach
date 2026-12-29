@@ -341,7 +341,7 @@ const FALLS={};function fall(st,i,hung){const key=st+(hung?'+':'');if(!FALLS[key
   :[L[0],mid(0,1,.5),L[1],mid(1,2,.5),L[2],mid(2,3,.5),L[3],L[4],mid(4,5,.6),L[5],mid(5,6,.5),L[6],mid(6,7,.5,-.06),L[7],mid(7,8,.5,-.17),L[8],mid(8,9,.5),L[9],L[10],L[11]]}return FALLS[key][i]}
 // Great attacks of enemies who are people, on pages of their own (_big). n pictures; f(st,i) is one of them.
 // Severin: the halberd comes up level at throat height (0-13) and never dips again; two exact steps, over and over (14-37); he stops, it goes back past his shoulder (38-47);
-// one flat cut with the whole body (48-57); level again (58-67). He walks back with the steps in reverse.
+// one flat cut with the whole body (48-57); the ten swords on his back tear loose while it comes up (5-13), and are home again when it is down; level again (58-67). He walks back with the steps in reverse.
 const OT=Math.PI*2;
 const OWN={severin:{n:68,f(st,i){
  const G=ST[st].idle,ease=t=>t*t*(3-2*t);
@@ -358,7 +358,7 @@ const OWN={severin:{n:68,f(st,i){
  else if(i<52)p=[mixP(coil,side,.6),mixP(side,front,.3),front,mixP(front,through,.75)][i-48];else if(i<58)p=i<56?through:mixP(through,still,.12*(i-55));else p=mixP(through,step(0),ease(.3+.7*(i-57)/10));
  // from the moment it goes back the edge leads the cut, tilted a little so that it can be seen
  const pose=fin(p),w=nz(pose.wdir),k=i<=38?0:i<47?(i-38)/9:i<57?1:Math.max(0,1-(i-57)/9);pose.flat=1;pose.wface=i<14?[-.25*w[1],-w[2],w[1]]:[w[2]*k,-1+.62*k,-w[0]*k]
- return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}}};
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1,loose:Math.min(1,i/13)}}}};
 const HUNG=new Set(['halo','wings','tails','tail','peacock','dragon','arms','lotus','cloud','orbit']);
 function hungBy(C){return/^(god|wings)/.test(C.st)||!!C.saint?.wings||!!C.hung||!!C.warlord?.molten||(C.x||[]).some(e=>HUNG.has(e.t||e))}
 function heroFrame(st,an,i,hung){const S=ST[st];if(an==='fall'){const{p,roll,rise}=fall(st,i,hung);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/20,roll,rise,ground:roll||rise?0:1,air:roll>0||rise>0?1:0}}if(st==='admiral'&&an==='cast')return voyage(i);if(st==='warlord'&&an==='cast')return conquest(i);if(st==='marksman'&&an==='cast')return lastword(i);if(st==='weaver'&&(an==='cast'||an==='attack'))return weave(an,i);if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='guard'||an==='brace'||an==='root')p=guard(st,i,an);else if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:(AT[an]?at(AT[an],i):i/(n-1)),an==='dash'?0:.07)}

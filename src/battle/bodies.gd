@@ -973,12 +973,13 @@ static func _swallowed(b: Control, from: Vector2, lips: Callable, throat: Callab
 	t.tween_callback(l.queue_free)
 
 # ---- Severin: Sentence Passed ----
-## He swore never to lower his blade. It comes up level with their throats and does not dip again: exact steps, no hurry, and he stops.
-## Then one flat cut. For a moment there is only a line, and nothing happens. Then it opens. He walks back the way he came, still facing them.
-static func sentence(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("ff5a48")
+## He swore never to lower his blade; every sword that broke against him serves him now. The halberd comes up level with their throats
+## while the ten tear loose from his back. With each of his three steps more of them go over and stop, points to their necks. He stops.
+## He cuts once, and all ten cut with him. For a moment there are only lines. Then he draws the blade back, and the lines open.
+## He walks back the way he came, still facing them, and the swords come home behind him.
+static func sentence(b: Control, v: UnitView, foes: Array, f: Vector2, _w: float) -> void:
 	var d: float = b._dir
-	Legends.veil(b, Color("1a0508"), 0.22, 0.5)
+	Legends.veil(b, Color("1a0508"), 0.26, 0.5)
 	v._stop()
 	v.aura.visible = false # no fire about him now, only the edge
 	v.pulled = true
@@ -987,92 +988,145 @@ static func sentence(b: Control, v: UnitView, foes: Array, f: Vector2, w: float)
 	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
 	var front: float = _front(foes, d)
 	var stand := Vector2(front - 128.0 * d, f.y + 30.0) # nearer to us than they are: the blade passes before their throats
-	b.cam(f.lerp(v.home, 0.5) + Vector2(0, -170), 1.0)
-	Sound.sfx("blades", 0.0, -5.0)
-	var t := v.sprite.create_tween()
-	t.tween_method(show, 0.0, 13.9, 0.62)
-	# a thread of light on the edge, for as long as it is raised
-	var edge := Line2D.new()
-	edge.width = 3.5
-	edge.default_color = Color(1.0, 0.42, 0.32, 0.0)
-	edge.material = CanvasItemMaterial.new()
-	edge.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	b.fx.add_child(edge)
-	var tip := func() -> Vector2: return v.position + v.sprite.point(2)
-	var trail := edge.create_tween()
-	trail.tween_property(edge, "default_color:a", 0.75, 0.6).set_delay(0.25)
-	var lay := edge.create_tween().set_loops()
-	lay.tween_callback(func():
-		edge.add_point(tip.call())
-		if edge.get_point_count() > 9: edge.remove_point(0)).set_delay(0.016)
-	await b.wait(0.80)
+	b.cam(f.lerp(v.home, 0.6) + Vector2(0, -180), 1.0)
+	Sound.sfx("blades", 0.0, -4.0)
+	v.sprite.create_tween().tween_method(show, 0.0, 13.9, 0.74)
+	# they work loose one after the other, just as they vanish from his back in the pictures
+	var ten: Array[Oathblade] = []
+	for i in 10:
+		var x := Oathblade.new()
+		x.texture = Db.tex("grand/b_oath_" + "abc"[i % 3])
+		x.modulate = Color(1.04, 1.0, 0.98)
+		x.visible = false
+		ten.append(x)
+		b.back.add_child(x)
+		b._later((4.0 + i * 0.95) / 13.9 * 0.74, _loose.bind(b, v, x, i, d))
+	await b.wait(1.02)
 	if b.skipping: return
-	# three steps
+	# three steps; the swords go over with them
 	var from := v.position
 	var pace := 0.47
+	var turn := 0
 	for i in 3:
 		var a := 14.0 + (i % 2) * 12.0
 		v.sprite.create_tween().tween_method(show, a, a + 11.9, pace)
 		v._mv = v.create_tween()
 		v._mv.tween_property(v, "position", from.lerp(stand, (i + 1) / 3.0), pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if i == 1: b.cam(f.lerp(stand, 0.45) + Vector2(0, -165), 1.14)
 		await b.wait(pace * 0.55)
 		if b.skipping: return
 		Sound.sfx("tap", 0.05, 3.0)
 		Sound.sfx("heavy", 0.05, -13.0)
 		b.fx.burst("smoke", v.position + Vector2(24 * d, 4), Color(0.42, 0.36, 0.38, 0.45), 3, 110, 0.4, 0.42, -18, true, 14, false)
 		b.shake(3)
+		for k in [3, 3, 4][i]:
+			b._later(k * 0.055, _send.bind(b, ten[9 - turn], foes, turn, d))
+			turn += 1
 		await b.wait(pace * 0.45)
 		if b.skipping: return
-	# he stops
-	b.cam(f.lerp(stand, 0.45) + Vector2(0, -160), 1.16)
+	# he stops, and nothing moves but the steel
 	v.sprite.create_tween().tween_method(show, 38.0, 41.9, 0.14)
-	await b.wait(0.50)
+	await b.wait(0.34)
 	if b.skipping: return
-	edge.queue_free()
-	v.sprite.create_tween().tween_method(show, 42.0, 47.9, 0.24)
+	Legends.veil(b, Color("0a0206"), 0.30, 0.3)
+	for x in ten:
+		x.shiver = 1.3
+		b.fx.spr("glow", x.position + x.way * 62.0, Color(1.0, 0.62, 0.50, 0.9), b.fx.one(0.05), b.fx.one(0.24), 0.22)
+	v.sprite.create_tween().tween_method(show, 42.0, 47.9, 0.30)
 	Sound.sfx("wind", 0.0, -8.0)
-	await b.wait(0.36)
+	await b.wait(0.46)
 	if b.skipping: return
-	# the cut
+	# one cut, eleven blades
 	v.sprite.create_tween().tween_method(show, 48.0, 52.9, 0.13)
 	Sound.sfx("swing", 0.0, 3.0)
 	Sound.sfx("slash", 0.0, 2.0)
-	var neck := f + Vector2(0, -foes[0].tall * 0.80)
 	_arc(b, stand + Vector2(0, -v.tall * 0.66), Vector2(285.0, 62.0), d)
-	await b.wait(0.09)
+	await b.wait(0.07)
 	if b.skipping: return
-	# only a line
-	for q in [[13.0, Color(1.0, 0.25, 0.18, 0.55)], [3.0, Color(1.0, 0.95, 0.92, 1.0)]]:
+	Sound.sfx("blades", 0.0, 2.0)
+	var cuts := []
+	for x in ten:
+		x.goal = Callable()
+		x.shiver = 0.0
+		var p := x.position
+		var q := p + x.way * 330.0
+		x.create_tween().tween_property(x, "position", q, 0.09).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		cuts.append([p + x.way * 10.0, q + x.way * 40.0])
+		_line(b, p - x.way * 40.0, q + x.way * 90.0, 0.62)
+	b.shake(9)
+	await b.wait(0.56)
+	if b.skipping: return
+	# he draws it back, and the lines open
+	v.sprite.create_tween().tween_method(show, 57.0, 67.9, 0.26)
+	Sound.sfx("land_cut", 0.0, 4.0)
+	Sound.sfx("crit", 0.0, -1.0)
+	for i in cuts.size():
+		var m: Vector2 = (cuts[i][0] + cuts[i][1]) * 0.5
+		var way: Vector2 = ten[i].way
+		SpiritStrike.slash(b, m, Vector2(470, 130), way.angle(), Color("e8281c"), 0.36, 0.0)
+		b.fx.burst("spark", m, Color("ffb8a0"), 7, 620, 0.5, 0.36, 700, true, 24)
+	for x: UnitView in foes: x.flash()
+	SpiritStrike.great_blow(b, f + Vector2(0, -110), Color(1.0, 0.42, 0.34, 0.5), 24.0)
+	_leave(b, v, from, stand, ten)
+
+## A sword comes off his back and takes its place in the fan behind him.
+static func _loose(b: Control, v: UnitView, x: Oathblade, i: int, d: float) -> void:
+	if b.skipping or not is_instance_valid(x): return
+	var g := _back(v, i, d)
+	x.position = g[0]
+	x.rotation = g[1]
+	x.scale = Vector2.ONE * 0.21
+	x.visible = true
+	x.goal = _fan.bind(v, i, d)
+	x.tight = 8.5
+	x.create_tween().tween_property(x, "scale", Vector2.ONE * 0.30, 0.35)
+	b.fx.burst("spark", x.position, Color("ff9070"), 3, 260, 0.35, 0.26, 500, true, 8)
+	if i % 2 == 0: Sound.sfx("block", 0.18, -13.0)
+
+static func _back(v: UnitView, i: int, d: float) -> Array: # as they are carved: five to each side, from nearly upright to low
+	var a := deg_to_rad((17.0 + 24.0 * (i / 2)) * (1 if i % 2 else -1))
+	return [v.position + Vector2(-d * 12.0, -v.tall * 0.66) + Vector2.UP.rotated(a) * 58.0, a]
+
+static func _fan(v: UnitView, i: int, d: float) -> Array:
+	var k := (i / 2 + 0.5) * (1 if i % 2 else -1) # the same side it came from, so that none has to cross over
+	var a := deg_to_rad(k * 19.0)
+	return [v.position + Vector2(-d * 16.0, -v.tall * 0.58) + Vector2.UP.rotated(a) * (168.0 + 14.0 * absf(sin(i * 2.4))), a]
+
+## It goes over and stops with its point at a throat.
+static func _send(b: Control, x: Oathblade, foes: Array, i: int, d: float) -> void:
+	if b.skipping or not is_instance_valid(x): return
+	var n := foes.size()
+	var foe: UnitView = foes[i % n]
+	var each := ceili((10 - i % n) / float(n))
+	var a := deg_to_rad([-28.0, -64.0, 16.0, -118.0, -44.0, 34.0][i % n] + (i / n) * 360.0 / each) # where it comes from; 0 is the side he stands on
+	var side := Vector2(cos(a) * -d, sin(a))
+	var neck: Vector2 = foe.home + Vector2(0, -foe.tall * 0.76)
+	x.foe = foe
+	x.way = -side
+	x.reparent(b.fx)
+	x.tight = 11.0
+	x.create_tween().tween_property(x, "scale", Vector2.ONE * 0.35, 0.3)
+	x.goal = func() -> Array: return [neck + side * 116.0, x.way.angle() + PI * 0.5]
+	Sound.sfx("swing", 0.15, -10.0)
+	b._later(0.30, func(): if is_instance_valid(x) and not b.skipping: b.fx.spr("glow", neck + side * 42.0, Color(1, 0.8, 0.7, 0.8), b.fx.one(0.04), b.fx.one(0.16), 0.16))
+
+## The mark of a cut that has not opened yet: hair thin, red about it.
+static func _line(b: Control, a: Vector2, z: Vector2, stay: float) -> void:
+	var thin := Curve.new()
+	for k in [[0.0, 0.0], [0.5, 1.0], [1.0, 0.0]]: thin.add_point(Vector2(k[0], k[1]))
+	for q in [[13.0, Color(1.0, 0.16, 0.10, 0.50)], [3.0, Color(1.0, 0.92, 0.88, 1.0)]]:
 		var l := Line2D.new()
 		l.width = q[0]
 		l.default_color = q[1]
+		l.width_curve = thin
 		l.material = CanvasItemMaterial.new()
 		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		var a := Vector2(front - 70.0 * d, neck.y)
-		var z := neck + Vector2((w * 0.5 + 420) * d, 0)
-		l.points = PackedVector2Array([a, a])
-		var thin := Curve.new()
-		for k in [[0.0, 0.0], [0.5, 1.0], [1.0, 0.0]]: thin.add_point(Vector2(k[0], k[1]))
-		l.width_curve = thin
 		b.fx.add_child(l)
 		var g := l.create_tween()
-		g.tween_method(func(k: float): l.points = PackedVector2Array([a, a.lerp(z, k * 0.5), a.lerp(z, k)]), 0.0, 1.0, 0.07)
-		g.tween_interval(0.30)
-		g.tween_property(l, "width", 0.0, 0.16)
+		g.tween_method(func(k: float): l.points = PackedVector2Array([a, a.lerp(z, k * 0.5), a.lerp(z, k)]), 0.15, 1.0, 0.07)
+		g.tween_interval(maxf(0.01, stay - 0.17))
+		g.tween_property(l, "width", 0.0, 0.10)
 		g.tween_callback(l.queue_free)
-	await b.wait(0.36)
-	if b.skipping: return
-	# and it opens
-	Sound.sfx("land_cut", 0.0, 3.0)
-	Sound.sfx("crit", 0.0, -2.0)
-	b.shake(22)
-	for i in foes.size():
-		var x: UnitView = foes[i]
-		x.flash()
-		var p := Vector2(x.home.x, neck.y + (x.home.y - f.y))
-		SpiritStrike.slash(b, p, Vector2(400, 150), 0.0, c, 0.34, 0.0)
-		b.fx.burst("spark", p, Color("ffd0c0"), 12, 640, 0.5, 0.38, 700, true, 24)
-	_leave(b, v, from, stand)
 
 static func _front(foes: Array, d: float) -> float:
 	var x: float = foes[0].home.x
@@ -1104,25 +1158,44 @@ static func _arc(b: Control, p: Vector2, r: Vector2, d: float) -> void:
 		t.parallel().tween_property(l, "width", q[0] * 0.25, 0.30)
 		t.tween_callback(l.queue_free)
 
-## Back to his place, step by step, his face to them; only there does the halberd stand upright again.
-static func _leave(b: Control, v: UnitView, from: Vector2, stand: Vector2) -> void:
+## Back to his place, step by step, his face to them; the swords come after him, and are on his back again when the halberd stands upright.
+static func _leave(b: Control, v: UnitView, from: Vector2, stand: Vector2, ten: Array[Oathblade]) -> void:
 	var gone := func() -> bool: return b.skipping or v.dead or not is_instance_valid(v)
 	var show := func(q: float): if not gone.call(): v.sprite.hold(int(q), "big")
-	await b.wait(0.34)
-	if not gone.call(): v.sprite.create_tween().tween_method(show, 57.0, 67.9, 0.34)
-	await b.wait(0.36)
+	var d: float = b._dir
+	await b.wait(0.62)
 	b.cam_reset()
+	for i in 10:
+		b._later(i * 0.05, func():
+			if gone.call() or not is_instance_valid(ten[i]): return
+			ten[i].reparent(b.back)
+			ten[i].tight = 6.5
+			ten[i].goal = _fan.bind(v, i, d))
+	Sound.sfx("wind", 0.0, -9.0)
 	for i in 3:
 		if gone.call(): break
 		var a := 14.0 + ((i + 1) % 2) * 12.0
-		v.sprite.create_tween().tween_method(show, a + 11.9, a, 0.33)
+		v.sprite.create_tween().tween_method(show, a + 11.9, a, 0.36)
 		v._mv = v.create_tween()
-		v._mv.tween_property(v, "position", stand.lerp(from, (i + 1) / 3.0), 0.33).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await b.wait(0.33)
+		v._mv.tween_property(v, "position", stand.lerp(from, (i + 1) / 3.0), 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await b.wait(0.36)
 		Sound.sfx("tap", 0.05, 0.0)
 	if not gone.call():
-		v.sprite.create_tween().tween_method(show, 13.9, 0.0, 0.36)
-		await b.wait(0.38)
+		v.sprite.create_tween().tween_method(show, 13.9, 0.0, 0.50)
+		for i in 10: # the last one out is the first one in
+			var home := (9.9 - i * 0.95) / 13.9 * 0.50
+			var x := ten[i]
+			b._later(maxf(0.0, home - 0.13), func():
+				if is_instance_valid(x):
+					x.goal = _back.bind(v, i, d)
+					x.tight = 26.0
+					x.create_tween().tween_property(x, "scale", Vector2.ONE * 0.21, 0.12))
+			b._later(home + 0.01, func():
+				if is_instance_valid(x):
+					if i % 3 == 0: Sound.sfx("block", 0.18, -14.0)
+					x.queue_free())
+		await b.wait(0.53)
+	for x in ten: if is_instance_valid(x): x.queue_free()
 	if not gone.call():
 		v.settle()
 		v.idle()
