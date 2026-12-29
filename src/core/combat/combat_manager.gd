@@ -210,15 +210,15 @@ func summon(id: String, side: int, row: int, slot: int, lv: int) -> void:
 			return
 
 # ---- results of effects ----
-func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool, pierce: bool, melee: bool) -> void:
+func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool, pierce: bool, melee: bool, part := false) -> bool:
 	if t.has("dodge"): # one attack slips past, then the image is gone
 		StatusEffectManager.remove(self, t, "dodge")
 		emit("miss", {"src": u.idx, "dst": t.idx})
-		return
+		return false
 	var r := DamageCalculator.roll(self, u, t, e, boost, wide, pierce)
 	if r.miss:
 		emit("miss", {"src": u.idx, "dst": t.idx})
-		return
+		return false
 	if t.max_resolve > 0 and not t.broken:
 		var chip := 1
 		if int(e.get("hits", 1)) == 1: chip += (1 if r.tone > 1.0 else 0) + int(e.get("resolve", 0)) + int(CharacterStats.mod(self, u, "resolve"))
@@ -227,7 +227,7 @@ func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool,
 	hurt(u, t, r.amount, {"crit": r.crit, "weak": r.tone > 1.0, "strong": r.tone < 1.0, "type": e.type})
 	if tied: _down_the_thread(u, t, r.amount, e.type)
 	if t.alive():
-		energy(t, 8)
+		if not part: energy(t, 8)
 		if t.max_resolve > 0 and t.resolve <= 0 and not t.broken:
 			t.broken = true
 			t.status.erase("charge")
@@ -236,13 +236,19 @@ func strike(u: Combatant, t: Combatant, e: Dictionary, boost: float, wide: bool,
 			StatusEffectManager.apply(self, u, t, {"id": "stun", "turns": 1}, true)
 	var steal := CharacterStats.mod(self, u, "lifesteal", t)
 	if steal > 0: heal(u, u, int(r.amount * steal))
-	if t.alive():
-		PassiveAbilityManager.trigger(self, u, "on_hit", [t])
-		PassiveAbilityManager.trigger(self, t, "on_damaged", [u], {"melee": melee})
+	if t.alive() and not part:
+		answer(u, t, melee)
 		if melee and t.has("counter") and u.alive() and StatusEffectManager.prevented(self, t, "act") == "":
 			emit("counter", {"src": t.idx, "dst": u.idx})
 			var c := DamageCalculator.expected(self, t, u, {"type": "phys", "coef": db.statuses.counter.counter})
 			hurt(t, u, maxi(1, int(c)), {"type": "phys"})
+	return true
+
+## What being struck sets off.
+func answer(u: Combatant, t: Combatant, melee: bool, gain := false) -> void:
+	if gain: energy(t, 8)
+	PassiveAbilityManager.trigger(self, u, "on_hit", [t])
+	PassiveAbilityManager.trigger(self, t, "on_damaged", [u], {"melee": melee})
 
 ## Fighters who are Sewn Together share the pain: a part of every hit is split between the others on the thread.
 func _down_the_thread(u: Combatant, t: Combatant, amount: int, type: String) -> void:

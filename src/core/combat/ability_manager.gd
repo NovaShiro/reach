@@ -102,11 +102,27 @@ static func _react_to_inflicted(b: CombatManager, u: Combatant) -> void:
 	var landed := b.inflicted.duplicate()
 	for a in b.living(u.side): PassiveAbilityManager.trigger(b, a, "on_inflict", landed.values(), {"inflicted": landed.keys()})
 
+## One attack that burns on over several hits: the same damage in smaller pieces. An image only slips past one of them. Being struck counts once,
+## at the end, and whoever has just been kept or brought back from death is not struck again by the same beam.
+static func _beam(b: CombatManager, u: Combatant, a: Dictionary, e: Dictionary, list: Array, boost: float, wide: bool) -> void:
+	var spared := {}
+	var met := {}
+	for h in int(e.hits):
+		for t: Combatant in list:
+			if not t.alive() or not u.alive() or spared.has(t.idx): continue
+			var was := [t.endured, t.risen, b.team_rise]
+			if b.strike(u, t, e, boost, wide, a.get("target", {}).get("pierce", false), false, true): met[t.idx] = t
+			if [t.endured, t.risen, b.team_rise] != was: spared[t.idx] = true
+	for t: Combatant in met.values(): if t.alive(): b.answer(u, t, false, true)
+
 static func _damage(b: CombatManager, u: Combatant, a: Dictionary, e: Dictionary, list: Array, boost: float) -> void:
 	var random: bool = not e.has("to") and a.get("target", {}).get("shape", "") == "random"
 	var again: bool = not e.has("to") and a.get("target", {}).get("shape", "") == "again" and list.size() == 1
 	var wide := list.size() > 1 and not random
 	var melee: bool = a.get("move", false)
+	if e.get("beam", false):
+		_beam(b, u, a, e, list, boost, wide)
+		return
 	for h in int(e.get("hits", 1)):
 		var now := list
 		if random:

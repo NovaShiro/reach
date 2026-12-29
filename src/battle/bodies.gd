@@ -227,6 +227,11 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	var d: float = b._dir
 	var one := _start(b, v, Color("0b0301"), 0.42, Color(1.0, 0.50, 0.16))
 	var stand := v.home
+	# between its jaws: the sheets know the line of the upper jaw, the opening lies under it
+	var jaws := func(drop: float, out := 0.5) -> Vector2:
+		var root := v.sprite.point(0)
+		var along := v.sprite.point(2) - root
+		return v.position + root + along * out - along.normalized().orthogonal() * d * drop * one
 	b.cam(f.lerp(v.home, 0.52) + Vector2(0, -258), 0.87)
 	Sound.sfx("roar", 0.0, -5.0)
 	for i in 2: # one claw into the floor, and the other
@@ -259,8 +264,9 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			g += [0.20, 0.23, 0.27, 0.30][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 5.0))
 		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.25, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
 		if s < 3.80: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
-		var mouth: Vector2 = v.position + (v.sprite.point(0) + v.sprite.point(2)) / 2.0
-		var at: Vector2 = (now.p as Vector2).lerp(mouth, smoothstep(3.92, 4.32, s)) # it drifts in, and the head comes to meet it
+		var mouth: Vector2 = jaws.call(0.42)
+		var at: Vector2 = (now.p as Vector2).lerp(mouth, smoothstep(3.92, 4.32, s)) # it drifts in from the front, and the head comes to meet it
+		at += Vector2(d * 0.95, 0.15) * one * sin(PI * smoothstep(3.88, 4.34, s))
 		now.r *= lerpf(1.0, 0.80, smoothstep(4.0, 4.32, s))
 		if not is_instance_valid(now.ball): return
 		now.ball.size = Vector2.ONE * now.r / 0.44 * 2.0
@@ -308,7 +314,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var full_ := smoothstep(4.55, 5.0, s)
 		now.held.size = Vector2.ONE * one * lerpf(1.5, 2.9, full_) * (1.0 + 0.09 * sin(s * 58.0) * full_)
 		now.held.pivot_offset = now.held.size / 2.0
-		now.held.position = v.position + v.sprite.point(0).lerp(v.sprite.point(2), 0.30) - now.held.size / 2.0
+		now.held.position = (jaws.call(0.28, 0.75) as Vector2) - now.held.size / 2.0
 		now.held.material.set_shader_parameter("power", smoothstep(4.38, 4.50, s) * lerpf(0.55, 0.95, full_)), 0.0, 1.0, 0.78)
 	await _till(b, v, 4.47)
 	if b.skipping: return
@@ -317,11 +323,10 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	b.shake(14)
 	await _till(b, v, 4.56)
 	if b.skipping: return
-	# smoke between its teeth, and the floor gives under it
+	# it can hardly hold it, and the floor gives under it
 	Sound.sfx("dark", 0.0, 1.0)
 	for i in 6: Legends.soon(b, i * 0.075, func():
 		b.shake(4 + i * 3)
-		b.fx.burst("smoke", v.position + v.sprite.point(0), Color(0.30, 0.24, 0.24, 0.75), 3, 240, 0.55, 0.6, -160, true, 22, false)
 		if i % 2: Bosses._break(b, stand + Vector2(randf_range(-1, 1) * one, 4), one * 2, 3))
 	await _till(b, v, 5.05)
 	if b.skipping: return
@@ -339,7 +344,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	pierce.tween_method(func(u: float):
 		if not is_instance_valid(now.beam): return
 		var s: float = v.sprite._t / 24.0
-		var m := v.position + v.sprite.point(0)
+		var m: Vector2 = jaws.call(0.34, 0.3)
 		# it comes in along the floor and climbs into them
 		var aimed := Vector2(f.x, f.y - lerpf(8.0, 96.0, smoothstep(5.10, 5.60, s)) - 10.0 * sin(u * TAU))
 		var to := m + (aimed - m).normalized() * (absf(f.x - m.x) + w * 0.5 + 760.0)
@@ -353,6 +358,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			now.flare.pivot_offset = now.flare.size / 2.0
 			now.flare.position = m - now.flare.size / 2.0, 0.0, 1.0, pour)
 	var line := Bosses._lined(foes, d)
+	for i in 5: Legends.soon(b, 0.24 + i * 0.28, func(): b.tick(i)) # it hurts for as long as it burns; the sixth hit is the end of it
 	var burnt := {"on": true}
 	for i in 19: Legends.soon(b, 0.16 + i * 0.082, func():
 		if not burnt.on: return
@@ -361,6 +367,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		if i % 3 == 1: Sound.sfx("heavy", 0.1, -4.0)
 		for q in line.size():
 			var x: UnitView = line[q]
+			if x.dead: continue
 			x.flash()
 			x.position.x = x.home.x + (14 + i * 4.8) * d + randf_range(-6, 6)
 			b.fx.burst("flame", Vector2(x.position.x, f.y + 8), c, 4, 560, 0.9, 0.5, -240, true, 60)
@@ -384,6 +391,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var x: UnitView = line[q]
 		Legends.soon(b, q * 0.035, func():
 			Legends.light(b.fx, "blast", x.home + Vector2(20 * d, -100), Vector2(400, 440), c, 0.7)
+			if x.dead: return
 			_toss(x, d, 80, 0.12, 0.03, 0.2)
 			Bosses._nudge(x, Vector2(96 * d, 0), 0.12, 0.5)
 			b.fx.burst("smoke", x.home, Color(0.32, 0.25, 0.25, 0.7), 5, 260, 0.9, 1.0, -120, true, 60, false))

@@ -46,6 +46,8 @@ var _big := false
 var _swings := false # the current skill is a weapon attack
 var _multi := false # it lands several blows
 var _hits := 0
+var _ahead: Array = [] # what a beam is about to do, so that its hits can be shown while it burns
+var _told := 0 # how much of it has been shown
 var _bar: Control
 var _skill := {}
 var _cam := Vector2(0, 360) # the point of the field in the middle of the screen
@@ -379,7 +381,13 @@ func _run() -> void:
 				_timeline()
 				_actor = views[e.src]
 				_actor.ring.modulate.a = 1.0
-			"skill": await _begin_action(e)
+			"skill":
+				_told = 0
+				_ahead = []
+				for k in range(i + 1, ev.size()):
+					if ev[k].t in ["round", "turn", "skill", "end", "blade", "blade_end"]: break
+					_ahead.append(ev[k])
+				await _begin_action(e)
 			"end": await _end_action()
 			"blade": await _spirit(e, ev, i)
 			"blade_end":
@@ -394,7 +402,9 @@ func _run() -> void:
 					i += 1
 					group.append(ev[i])
 					_note(ev[i])
-				await _play(group)
+				await _play(group.slice(_told))
+				_told = 0
+				_ahead = []
 		i += 1
 	await _finish()
 
@@ -547,7 +557,7 @@ func _begin_action(h: Dictionary) -> void:
 	_swings = s.anim == "attack"
 	fx.gain = 0.45 if h.targets.size() > 2 else (0.7 if h.targets.size() == 2 else 1.0)
 	Vfx.gain = fx.gain
-	_multi = s.effects.any(func(e): return int(e.get("hits", 1)) > 1)
+	_multi = s.effects.any(func(e): return int(e.get("hits", 1)) > 1 and not e.get("beam", false))
 	if _multi: # fast cuts overlap
 		fx.gain = minf(fx.gain, 0.6)
 		Vfx.gain = fx.gain
@@ -974,6 +984,30 @@ func cam_reset() -> void:
 func _stack(d: Dictionary, k: int) -> int:
 	d[k] = d.get(k, -1) + 1
 	return d[k] % 4
+
+## One hit of a beam that is still burning: everyone in it, small numbers climbing. Anything out of the ordinary waits until the beam is over.
+func tick(n: int) -> void:
+	var seen := {}
+	while _told < _ahead.size():
+		var e: Dictionary = _ahead[_told]
+		if not e.t in ["dmg", "miss", "death", "heal"]: return
+		var v := views[e.dst]
+		var blow: bool = e.t in ["dmg", "miss"] and not e.has("sewn") and not e.has("dot") and not e.has("burst")
+		if blow and seen.has(e.dst): return
+		if e.t == "death" and not views.any(func(x): return x != v and x.u.side == v.u.side and x.state.hp > 0): return # the last one falls when it ends
+		if blow: seen[e.dst] = true
+		_told += 1
+		v.show_state(e.s)
+		_team(v)
+		match e.t:
+			"dmg":
+				var hard: bool = e.get("crit", false)
+				_pop(v, str(e.amt), Color("ff7a86") if e.has("sewn") else (Color("ffc890") if hard else Color.WHITE), 28 if e.has("sewn") else (48 if hard else 38), 10.0 - (n % 3) * 38.0, true)
+				v.flash()
+				if seen.size() == 1: Sound.sfx("crit" if hard else "hit", 0.08, -4.0)
+			"miss": _pop(v, "Dodge", Color("d8f0ff"), 26, 10.0 - (n % 3) * 34.0)
+			"heal": if e.amt > 0: _pop(v, "+%d" % e.amt, Color("8aff9a"), 26)
+			"death": v.die()
 
 ## Shows a group of events. Hits on different targets land together; repeat hits are spaced out.
 func _play(ev: Array) -> void:

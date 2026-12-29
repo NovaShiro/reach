@@ -80,6 +80,11 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.3
+- The Forged Dragon's fire is slower throughout, and nothing is swallowed: the ball goes between its jaws, the teeth shut on it, it burns behind them, and it fires.
+- The ball, the light and the beam now sit in the opening of its mouth instead of on its snout.
+- The beam strikes six times, five of them while it burns. The damage is the same in all.
+
 ## 0.18.2
 - The Forged Dragon does one thing, and does it with its whole body: it digs in its claws, breathes all the fire into one ball in four pulls, claps its wings shut on it, eats it, and fires it in two pushes. The flight and the claws are gone.
 - The ball has a crust of molten plates; small ones wind their way in.

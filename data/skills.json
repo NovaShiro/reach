@@ -9117,7 +9117,7 @@
  },
  "forgedragon_big": {
   "name": "Somebody Else's Fire",
-  "desc": "Deals 195% spiritual damage to all enemies. Inflicts Burn for 2 turns.",
+  "desc": "Deals 195% spiritual damage to all enemies, spread over 6 hits. Inflicts Burn for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -9128,7 +9128,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.95,
+    "coef": 0.325, "hits": 6, "beam": true,
     "type": "spirit"
    },
    {

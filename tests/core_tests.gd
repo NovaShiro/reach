@@ -319,6 +319,33 @@ func _combos() -> void:
 	b.units[2].status.clear()
 	b.strike(b.units[0], b.units[1], {"type": "phys", "coef": 1.0}, 1.0, false, false, false)
 	ok(b.units[2].hp == 1000 - int(lost * 0.3), "a cut thread carries nothing")
+	# a beam: one attack in six pieces
+	var whole := 0
+	var parts := 0
+	for i in 40:
+		for beam in [false, true]:
+			var c := mk([dummy("a")], [dummy("x", 0, 0, {"stats": {"hp": 90000}}), dummy("y", 0, 1, {"stats": {"hp": 90000}})], {"seed": i + 1})
+			var ray := {"do": "damage", "type": "spirit", "coef": 1.8 / (6 if beam else 1)}
+			if beam: ray.merge({"hits": 6, "beam": true})
+			AbilityManager.effect(c, c.units[0], {}, "", ray, [c.units[1], c.units[2]])
+			var lost_: int = 90000 - c.units[1].hp
+			if beam: parts += lost_
+			else: whole += lost_
+			if beam and i == 0:
+				ok(c.events.filter(func(q): return q.t in ["dmg", "miss"]).map(func(q): return q.dst).slice(0, 4) == [1, 2, 1, 2], "a beam strikes everyone, then everyone again")
+				ok(c.units[1].energy == 8 or c.units[1].energy == int(8 * maxf(0.2, 1.0 + CharacterStats.mod(c, c.units[1], "energy_gain"))), "being in a beam counts as being struck once")
+	ok(absf(parts / float(whole) - 1.0) < 0.12, "a beam does the same damage in all: %d and %d" % [parts, whole])
+	var kept := mk([dummy("a", 0, 0, {"stats": {"satk": 9000}})], [dummy("x")])
+	StatusEffectManager.apply(kept, kept.units[0], kept.units[1], {"id": "dodge", "turns": 2}, true)
+	AbilityManager.effect(kept, kept.units[0], {}, "", {"do": "damage", "type": "spirit", "coef": 0.001, "hits": 6, "beam": true}, [kept.units[1]])
+	ok(kept.units[1].hp < 1000 and not kept.units[1].has("dodge"), "an image slips past one hit of a beam, not all of it")
+	kept = mk([dummy("a", 0, 0, {"stats": {"satk": 9000, "acc": 200}})], [dummy("x"), dummy("y", 1)])
+	kept.db = kept.db.duplicate()
+	kept.db.passives = kept.db.passives.duplicate()
+	kept.db.passives._last = {"name": "", "when": "endure", "pct": 30}
+	kept.units[1].passives.append("_last")
+	AbilityManager.effect(kept, kept.units[0], {}, "", {"do": "damage", "type": "spirit", "coef": 9.0, "hits": 6, "beam": true}, [kept.units[1]])
+	ok(kept.units[1].alive() and kept.units[1].hp == 300, "whoever survives a killing blow is not finished off by the same beam: %d" % kept.units[1].hp)
 	var hurt_friend := false
 	for i in 30:
 		var c := mk([dummy("a")], [dummy("x", 0), dummy("y", 0, 1)], {"seed": i + 1})

@@ -300,6 +300,50 @@ func boss() -> void:
 	await until_result()
 	await shot("2%s_end" % OS.get_environment("STAGE"))
 	get_tree().quit()
+## A real fight, from the moment the Forged Dragon fires: the beam must hurt while it burns, and end where the rules say.
+func beam() -> void:
+	wipe()
+	await w(0.5)
+	Game.new_game(0)
+	grow(60)
+	var st: Dictionary = Db.stages.filter(func(x): return x.foes.any(func(k): return k[0] == "forgedragon"))[0]
+	await Nav.go("battle/battle", {"run": Game.story_run(st.id), "seed": 5, "demo": true})
+	var b: Control = Nav.screen
+	while not Nav.overlays.is_empty(): Nav.close(Nav.overlays.back())
+	var all: Array = b.core.events
+	var at := -1
+	for i in all.size(): if at < 0 and all[i].t == "skill" and all[i].id == "forgedragon_big": at = i
+	check("the dragon fires in %s" % st.id, at > 0)
+	if at < 0:
+		print(all.size(), " ", b.views.size(), " ", all.filter(func(e): return e.t == "skill").map(func(e): return e.id))
+		get_tree().quit()
+		return
+	var end := at + 1
+	while end < all.size() and not all[end].t in ["round", "turn", "skill", "end", "blade", "blade_end"]: end += 1
+	var part := all.slice(at, end)
+	print("events ", part.map(func(e): return e.t + str(e.get("dst", "")) + ":" + str(e.get("amt", ""))))
+	for e in all.slice(0, at): if e.has("s") and e.has("dst"): # everyone as they stood when it began
+		b.views[e.dst].show_state(e.s, true)
+		if e.t == "death": b.views[e.dst].die()
+	var ours := func() -> int: return b.views.filter(func(v): return v.u.side == 0).reduce(func(m, v): return m + maxi(0, int(v.state.hp)), 0)
+	var before: int = ours.call()
+	b.core.events = part
+	RenderingServer.render_loop_enabled = false # only the rules are looked at here
+	b._run()
+	var steps := {}
+	var told := 0
+	for i in 1500:
+		await w(0.02)
+		if b._actor != null and b._told > 0: steps[ours.call()] = 1
+		told = maxi(told, b._told)
+		if told > 0 and b._told == 0: break
+	await w(0.3)
+	print("health ", before, " by steps ", steps.keys(), " then ", ours.call(), ", shown during the beam: ", told, " of ", part.size() - 1)
+	check("it hurts while it burns", steps.size() >= 2)
+	var want := {}
+	for e in part: if e.has("s") and e.has("dst"): want[e.dst] = int(e.s.hp)
+	check("and everyone ends as the rules say", want.keys().all(func(k): return int(b.views[k].state.hp) == want[k]))
+	get_tree().quit()
 ## Film strips of real moves. SHOTS: frames, at 30 per second of game time.
 var raw := []
 func film() -> void:
@@ -346,6 +390,10 @@ func film() -> void:
 		var ev := []
 		for i in tg:
 			for h in (s.effects.reduce(func(m, e): return maxi(m, int(e.get("hits", 1))), 1) as int): ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": h == 3, "s": b.views[i].state})
+		if s.effects.any(func(e): return e.get("beam", false)): # everyone at once, again and again
+			var n: int = s.effects[0].hits
+			ev = []
+			for h in n: for i in tg: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 62 + (h * 7 + i * 5) % 13, "crit": (h * 3 + i) % 7 == 0, "s": b.views[i].state})
 		if s.target.shape == "again":
 			tg = [foes[-1]]
 			ev = [foes[-1], foes[0]].map(func(i): return {"t": "dmg", "src": src.u.idx, "dst": i, "amt": 486, "crit": false, "s": b.views[i].state})
@@ -462,8 +510,12 @@ func gods() -> void:
 	await shot("42_end_" + OS.get_environment("STAGE"))
 	get_tree().quit()
 func _run_move(b: Control, e: Dictionary, ev: Array) -> void:
+	b._told = 0
+	b._ahead = ev
 	await b._begin_action(e)
-	await b._play(ev)
+	await b._play(ev.slice(b._told))
+	b._told = 0
+	b._ahead = []
 	await b._end_action()
 ## Shop, Trial Tower and Survival. STAGE=a menus, b tower fight against fighters, c a survival run with a fallen fighter.
 func climb() -> void:
