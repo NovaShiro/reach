@@ -80,6 +80,9 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.4
+- The Forged Dragon no longer stamps before it breathes. A spark catches on its nose and drifts away as it grows, so its face stays clear; it snaps the ball out of the air, tucks its head between its forelegs, then swings up and fires.
+
 ## 0.18.3
 - The Forged Dragon's fire is slower throughout, and nothing is swallowed: the ball goes between its jaws, the teeth shut on it, it burns behind them, and it fires.
 - The ball, the light and the beam now sit in the opening of its mouth instead of on its snout.

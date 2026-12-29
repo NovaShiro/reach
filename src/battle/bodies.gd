@@ -258,7 +258,8 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.25, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
 		if s < 3.06: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
 		var mouth: Vector2 = jaws.call(0.42)
-		var at: Vector2 = (now.p as Vector2).lerp(mouth, smoothstep(3.56, 3.70, s)) # it hangs there until the jaws come for it
+		var hung := (now.p as Vector2) + Vector2(0, one * 2.5 * smoothstep(3.28, 3.68, s)) # heavy now, it sinks
+		var at: Vector2 = hung.lerp(mouth, smoothstep(3.56, 3.70, s)) # it hangs there until the jaws come for it
 		now.r *= lerpf(1.0, 0.85, smoothstep(3.56, 3.70, s))
 		if not is_instance_valid(now.ball): return
 		now.ball.size = Vector2.ONE * now.r / 0.44 * 2.0
@@ -319,11 +320,9 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	b.fx.burst("spark", jaws.call(0.28, 1.0), Color("ffb060"), 12, 700, 0.6, 0.3, 500, true, 20)
 	await _till(b, v, 4.34)
 	if b.skipping: return
-	# it can hardly hold it, and the floor gives under it
+	# it can hardly hold it
 	Sound.sfx("dark", 0.0, 1.0)
-	for i in 6: Legends.soon(b, i * 0.10, func():
-		b.shake(4 + i * 3)
-		if i % 2: Bosses._break(b, stand + Vector2(randf_range(-1, 1) * one, 4), one * 2, 3))
+	for i in 6: Legends.soon(b, i * 0.10, func(): b.shake(4 + i * 3))
 	await _till(b, v, 5.05)
 	if b.skipping: return
 	# out: first a needle, then all of it
@@ -399,7 +398,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 
 ## A small ball of the same stuff winds its way in and is swallowed by the large one.
 static func _joins(b: Control, now: Dictionary, c: Color, r: float, turn: float, far: float) -> void:
-	var o := {"q": Legends.light(b.fx, "bombcore", now.p, Vector2.ONE * r * 4.5, c, 0.62, {"cells": 2.6, "hot": 1.0})}
+	var o := {"q": Legends.light(b.back, "bombcore", now.p, Vector2.ONE * r * 4.5, c, 0.62, {"cells": 2.6, "hot": 1.0})}
 	var go: Tween = o.q.create_tween()
 	go.tween_method(func(u: float):
 		var k := u * u
