@@ -17,7 +17,8 @@ BOSS BIG-ATTACK DESIGNS (nothing changed; read-only)
 - Severin, version 1 (three slow steps, one cut): "a bit basic".
 - Severin, version 2 (his ten broken swords fly over and cut with him): "worse". Too many things about him, and he himself did little.
 - Severin, version 3 (drags the axe, charges, rising cut, overhead chop, the ground splits): approved. In the game.
-- So: the boss's own body does the work, every effect comes off the weapon or the body, one blow flows into the next, no slow walking, no waiting about, about two seconds from the first move to the hit.
+- That worked because he is an armoured executioner with a huge axe. It is NOT a recipe for the others. In the game director's words: "It depends on the weapon and what they look like, everything needs to match who and what they are individually."
+- So for each boss, start from the picture: what is he, what does he carry, how would that thing really hurt somebody? A lantern does not fight like an axe, and a beast does not fight like a judge.
 
 ## First five
 
