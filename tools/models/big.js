@@ -83,61 +83,58 @@ BIG.swallower={s:4.1,edge:['head',[0,1.0,1.0],[0,1.0,2.0]],add(t,o){const g=span
  [3.12,{head:[-.36,0,0],jaw:[.60,0,0],root:[-.08,0,0,[0,.08,-.10]],lure:[-.3,0,0],fire:1.9},'out'],
  [3.42,{head:[-.30,0,0],jaw:[.55,0,0],root:[-.02,0,0,[0,.0,.25]],fire:1.5}],
  [3.70,{head:[.08,0,0],jaw:[-.02,0,0],lure:[.15,0,0],fire:.3}]])};
-// The Forged Dragon does one thing. It digs itself in, claw by claw; it breathes the fire of the whole hall into one ball, four long pulls with its whole body behind them;
-// it claps its wings shut on it, bites it out of the air, gets it down, can hardly hold it; and lets it go, and then gives it the rest.
+// The Forged Dragon does one thing, and takes its time over it. It digs itself in, claw by claw; it breathes the fire of the whole hall into one ball, four long pulls
+// with its whole body behind them; it claps its wings shut on it, takes it between its jaws, shuts them; and lets it go, and then gives it the rest.
 const wings=(o,f,h,g)=>{for(const[a,e]of[['r',-1],['l',1]]){more(o,'wi_'+a,[0,e*.14*f*g,-e*(.66*f+.04)*g]);more(o,'wf_'+a,[0,0,-e*.52*h*g])}};
 const wi=(y,z,w=0)=>({wi_r:[0,y,-z],wi_l:[0,-y,z],wf_r:[0,0,-w],wf_l:[0,0,w]}); // both wings alike: y forward, z up, w the hand
-BIG.forgedragon={s:5.6,fine:244,slow:30,edge:['head',[0,3.62,1.55],[0,3.62,2.15]],edge2:['ha_l',[.92,.62,.45],[.92,.10,1.05]],edge3:['chest',[0,2.0,.75],[0,2.72,.80]],add(t,o){
-  const hump=(c,w)=>Math.exp(-(((t-c)/w)**2)),both=(n,q)=>{for(const[a,e]of[['r',-1],['l',1]])more(o,n+a,[q[0],e*q[1],e*q[2]])};
+BIG.forgedragon={s:7.8,fine:284,slow:27,edge:['head',[0,3.62,1.55],[0,3.62,2.15]],edge2:['ha_l',[.92,.62,.45],[.92,.10,1.05]],edge3:['chest',[0,2.0,.75],[0,2.72,.80]],add(t,o){
+  const both=(n,q)=>{for(const[a,e]of[['r',-1],['l',1]])more(o,n+a,[q[0],e*q[1],e*q[2]])};
   // the pulls: each one deeper than the last. First the breast fills and the neck is drawn back, then the wings follow and press the air in
-  let pull=0,fan=0;for(let i=0;i<4;i++){const s=.78+i*.36,k=.55+.15*i;pull+=k*span(s,s+.15,s+.19,s+.37,t);fan+=k*span(s+.05,s+.22,s+.24,s+.42,t)}
-  more(o,'waist',[-.07*pull,0,0,0,.09*pull,-.16*pull]);more(o,'chest',[-.13*pull,0,0]);more(o,'neck',[-.22*pull,.05*S(t*5.2)*Math.min(1,fan+pull),0]);more(o,'neck2',[-.12*pull,0,0]);more(o,'head',[.44*pull,0,.05*S(t*5.2+1)*Math.min(1,pull+fan)]);
+  let pull=0,fan=0;for(let i=0;i<4;i++){const s=1.24+i*.56,k=.55+.15*i;pull+=k*span(s,s+.25,s+.30,s+.58,t);fan+=k*span(s+.08,s+.34,s+.38,s+.64,t)}
+  more(o,'waist',[-.07*pull,0,0,0,.09*pull,-.16*pull]);more(o,'chest',[-.13*pull,0,0]);more(o,'neck',[-.22*pull,.05*S(t*3.6)*Math.min(1,fan+pull),0]);more(o,'neck2',[-.12*pull,0,0]);more(o,'head',[.44*pull,0,.05*S(t*3.6+1)*Math.min(1,pull+fan)]);
   both('wi_',[0,-.62*fan,-.34*fan]);both('wf_',[0,-.20*fan,.42*fan]);
   for(const a of['r','l'])for(let i=0;i<5;i++)more(o,'f'+i+'_'+a,[.22*pull,0,0]);
   // the tail winds up with every pull and lashes when it lets go
-  const w=span(.05,.3,5.1,5.5,t),hard=1+.9*span(3.55,3.7,4.6,4.9,t)+.5*pull;for(let i=0;i<4;i++)more(o,'ta'+i,[(.07*S(t*7.4-i*.9)+.08*pull)*w,(.13+.05*i)*w*hard*S(t*(6.0)-i*.85),0]);
-  // the pull shakes it, the weight inside shakes it harder, the beam hardest of all
-  const tr=.40*span(1.3,2.2,2.44,2.52,t)+.75*span(3.10,3.45,3.50,3.58,t)+span(3.62,3.68,4.58,4.80,t);
+  const w=span(.05,.4,7.2,7.7,t),hard=1+.9*span(5.0,5.2,6.6,7.0,t)+.4*pull;for(let i=0;i<4;i++)more(o,'ta'+i,[(.07*S(t*5.0-i*.9)+.08*pull)*w,(.13+.05*i)*w*hard*S(t*4.2-i*.85),0]);
+  // the pull shakes it, what it holds in its mouth shakes it harder, the beam hardest of all
+  const tr=.35*span(2.2,3.5,3.9,4.0,t)+.65*span(4.45,4.90,4.94,5.02,t)+span(5.08,5.16,6.60,6.90,t);
   if(tr>0){const q=S(t*61),u=S(t*47+1);more(o,'waist',[0,0,.008*tr*u,0,.012*tr*q,0]);more(o,'chest',[.018*tr*q,.014*tr*u,0]);more(o,'neck2',[.020*tr*u,.016*tr*q,0]);more(o,'head',[.018*tr*q,.018*tr*u,0]);more(o,'jaw',[.05*tr*u,0,0]);both('wf_',[0,.05*tr*q,.10*tr*u])}
   // spent, it heaves for breath
-  const br=span(4.85,5.0,5.2,5.55,t)*S((t-4.85)*2*PI*2.4);more(o,'chest',[-.05*br,0,0]);more(o,'neck',[.07*br,0,0]);more(o,'waist',[0,0,0,0,.05*br,0]);
+  const br=span(6.95,7.1,7.3,7.75,t)*S((t-6.95)*2*PI*1.7);more(o,'chest',[-.05*br,0,0]);more(o,'neck',[.07*br,0,0]);more(o,'waist',[0,0,0,0,.05*br,0]);
   o.jaw[0]=Math.max(-.03,Math.min(.52,o.jaw[0]))-.04-.42*Math.min(1.9,o.fire[0]); // a key says how far the jaws stand open, whatever the fire does: 0 shut, .52 as far as they go
-  // what goes down its throat, and what comes up again: once to let go, and once more to give it the rest
-  o.swell=[.42*hump(2.78,.075)+.34*hump(3.57,.05)+.32*hump(4.21,.05),.38*hump(2.90,.08)+.34*hump(3.52,.05)+.32*hump(4.16,.05),.12*pull+.18*span(2.93,3.06,3.52,3.60,t)+.08*hump(3.02,.06)+.10*hump(4.10,.09)];
- },keys:whole(5.6,[
+  o.swell=[0,0,.12*pull];
+ },keys:whole(7.8,[
  // it digs itself in: one claw, the other
- [.14,{waist:[.08,0,0,[0,-.16,-.12]],chest:[.05,0,0],neck:[.26,.06,0],neck2:[0,0,0],head:[-.16,0,0],jaw:[.1,0,0],paw_r:[0,0,0],paw_l:[0,0,0],foot_r:[0,0,0],foot_l:[0,0,0],...wi(.1,.25),fire:.4}],
- [.29,{waist:[-.16,.14,.03,[0,.05,-.08]],chest:[-.10,.08,0],neck:[-.10,-.10,0],head:[.12,-.05,0],jaw:[.35,0,0],paw_r:[-.10,.80,.40,-.3],...wi(.05,.60,.2),fire:.6},'out'],
- [.38,{waist:[.08,.04,0,[0,-.30,.12]],chest:[.08,0,0],neck:[.24,0,0],head:[-.26,0,0],jaw:[.1,0,0],paw_r:[-.18,0,.42],...wi(0,.10,-.1)},'in'],
- [.52,{waist:[-.10,-.15,-.03,[0,-.04,-.04]],chest:[-.08,-.08,0],neck:[-.08,.10,0],head:[.10,.05,0],jaw:[.4,0,0],paw_l:[.10,.72,.25,-.3],...wi(.05,.62,.2),fire:.8},'out'],
- [.61,{waist:[.12,0,0,[0,-.40,.06]],chest:[.10,0,0],neck:[.34,0,0],head:[-.36,0,0],jaw:[.12,0,0],paw_l:[.18,0,.12],foot_r:[-.10,0,-.10],foot_l:[.10,0,-.25],...wi(0,.05,-.15),fire:1.0},'in'],
+ [.22,{waist:[.08,0,0,[0,-.16,-.12]],chest:[.05,0,0],neck:[.26,.06,0],neck2:[0,0,0],head:[-.16,0,0],jaw:[.1,0,0],paw_r:[0,0,0],paw_l:[0,0,0],foot_r:[0,0,0],foot_l:[0,0,0],...wi(.1,.25),fire:.4}],
+ [.46,{waist:[-.16,.14,.03,[0,.05,-.08]],chest:[-.10,.08,0],neck:[-.10,-.10,0],head:[.12,-.05,0],jaw:[.35,0,0],paw_r:[-.10,.80,.40,-.3],...wi(.05,.60,.2),fire:.6},'out'],
+ [.60,{waist:[.08,.04,0,[0,-.30,.12]],chest:[.08,0,0],neck:[.24,0,0],head:[-.26,0,0],jaw:[.1,0,0],paw_r:[-.18,0,.42],...wi(0,.10,-.1)},'in'],
+ [.84,{waist:[-.10,-.15,-.03,[0,-.04,-.04]],chest:[-.08,-.08,0],neck:[-.08,.10,0],head:[.10,.05,0],jaw:[.4,0,0],paw_l:[.10,.72,.25,-.3],...wi(.05,.62,.2),fire:.8},'out'],
+ [.98,{waist:[.12,0,0,[0,-.40,.06]],chest:[.10,0,0],neck:[.34,0,0],head:[-.36,0,0],jaw:[.12,0,0],paw_l:[.18,0,.12],foot_r:[-.10,0,-.10],foot_l:[.10,0,-.25],...wi(0,.05,-.15),fire:1.0},'in'],
  // the jaws open
- [.80,{waist:[-.10,0,0,[0,-.26,-.02]],chest:[-.10,0,0],neck:[-.06,0,0],neck2:[.02,0,0],head:[.24,0,0],jaw:[1.05,0,0],...wi(-.10,.62,.25),fire:1.4},'out'],
- [1.50,{waist:[-.15,.04,0,[0,-.22,-.12]],chest:[-.12,.02,0],neck:[-.12,-.04,0],head:[.36,-.02,0],...wi(-.12,.72,.3),fire:1.6}],
- [2.20,{waist:[-.24,0,0,[0,-.14,-.30]],chest:[-.18,0,0],neck:[-.26,0,0],head:[.60,0,0],...wi(-.15,.86,.35),fire:1.8}],
+ [1.30,{waist:[-.10,0,0,[0,-.26,-.02]],chest:[-.10,0,0],neck:[-.06,0,0],neck2:[.02,0,0],head:[.24,0,0],jaw:[1.05,0,0],...wi(-.10,.62,.25),fire:1.4}],
+ [2.35,{waist:[-.15,.04,0,[0,-.22,-.12]],chest:[-.12,.02,0],neck:[-.12,-.04,0],head:[.36,-.02,0],...wi(-.12,.72,.3),fire:1.6}],
+ [3.46,{waist:[-.24,0,0,[0,-.14,-.30]],chest:[-.18,0,0],neck:[-.26,0,0],head:[.60,0,0],...wi(-.15,.86,.35),fire:1.8}],
  // the wings clap shut on it, and it is pressed together
- [2.33,{waist:[-.30,0,0,[0,-.12,-.42]],chest:[-.22,0,0],neck:[-.50,0,0],neck2:[-.10,0,0],head:[.90,0,0],...wi(1.05,.42,-.25)},'in'],
- [2.49,{waist:[-.34,0,0,[0,-.10,-.52]],neck:[-.58,0,0],head:[1.00,0,0],...wi(1.12,.46,-.30)},'out'],
- // bitten out of the air
- [2.60,{waist:[.10,0,0,[0,-.34,.42]],chest:[.08,0,0],neck:[.44,0,0],neck2:[.18,0,0],head:[-.68,0,0],jaw:[1.15,0,0],...wi(-.10,.10,.1)},'in'],
- [2.63,{jaw:[-.02,0,0],fire:.8},'lin'],
- // the head goes up, and it goes down
- [2.84,{waist:[-.26,0,0,[0,-.02,-.06]],chest:[-.22,0,0],neck:[-.44,0,0],neck2:[-.30,0,0],head:[.24,0,0],paw_l:[.18,0,.12],...wi(0,.20,-.2),fire:.6},'out'],
- // its weight lands
- [3.02,{waist:[.06,0,.03,[0,-.50,-.02]],chest:[.04,0,0],neck:[-.02,.08,0],neck2:[-.05,0,0],head:[.10,.06,0],...wi(0,-.28,-.3),fire:1.1},'in'],
- // it can hardly hold it
- [3.28,{waist:[-.26,0,0,[0,-.16,-.44]],chest:[-.24,0,0],neck:[-.62,0,0],neck2:[-.40,0,0],head:[1.05,0,0],jaw:[.04,0,0],...wi(.10,.88,.35),fire:1.9},'out'],
- [3.51,{waist:[-.31,0,0,[0,-.13,-.54]],chest:[-.27,0,0],neck:[-.72,0,0],head:[1.15,0,0],jaw:[.14,0,0],...wi(.05,1.0,.4)},'lin'],
+ [3.64,{waist:[-.28,0,0,[0,-.12,-.40]],chest:[-.21,0,0],neck:[-.42,0,0],neck2:[-.08,0,0],head:[.82,0,0],...wi(1.05,.42,-.25)},'in'],
+ [3.88,{waist:[-.31,0,0,[0,-.11,-.46]],neck:[-.48,0,0],head:[.90,0,0],...wi(1.12,.46,-.30)},'out'],
+ // it reaches for it, slowly, and it is between its teeth
+ [4.26,{waist:[-.06,0,0,[0,-.24,.10]],chest:[-.05,0,0],neck:[.10,0,0],neck2:[.06,0,0],head:[-.02,0,0],jaw:[1.05,0,0],...wi(.10,.45,.1)}],
+ [4.30,{jaw:[.95,0,0]}],
+ // the jaws shut on it
+ [4.42,{jaw:[-.02,0,0],head:[-.10,0,0],neck:[.14,0,0],waist:[-.02,0,0,[0,-.30,.12]],fire:.9},'in'],
+ // it draws back with it, and it burns behind its teeth
+ [4.76,{waist:[-.22,0,0,[0,-.20,-.38]],chest:[-.18,0,0],neck:[-.30,0,0],neck2:[-.14,0,0],head:[.58,0,0],jaw:[.02,0,0],...wi(.10,.84,.35),fire:1.8},'io'],
+ [4.95,{waist:[-.26,0,0,[0,-.17,-.48]],chest:[-.21,0,0],neck:[-.38,0,0],head:[.70,0,0],jaw:[.08,0,0],...wi(.05,.95,.4)},'lin'],
  // out
- [3.62,{waist:[.18,0,0,[0,-.54,.52]],chest:[.16,0,0],neck:[.56,0,0],neck2:[.26,0,0],head:[-1.00,0,0],jaw:[1.10,0,0],...wi(-.25,-.22,-.25),fire:1.9},'in'],
- [3.86,{waist:[.12,0,0,[0,-.46,.20]],neck:[.46,.04,0],neck2:[.22,0,0],head:[-.74,0,0],...wi(-.10,.42,.2)},'out'],
+ [5.08,{waist:[.18,0,0,[0,-.54,.52]],chest:[.16,0,0],neck:[.56,0,0],neck2:[.26,0,0],head:[-1.00,0,0],jaw:[1.10,0,0],...wi(-.25,-.22,-.25),fire:1.9},'in'],
+ [5.45,{waist:[.12,0,0,[0,-.46,.20]],neck:[.46,.04,0],neck2:[.22,0,0],head:[-.74,0,0],...wi(-.10,.42,.2)},'out'],
  // it draws itself together under the beam, and gives it the rest
- [4.13,{waist:[.0,0,0,[0,-.32,-.12]],chest:[.04,0,0],neck:[.26,0,0],neck2:[.14,0,0],head:[-.26,0,0],...wi(.05,.80,.3)}],
- [4.23,{waist:[.17,0,0,[0,-.50,.48]],chest:[.14,0,0],neck:[.46,0,0],neck2:[.24,0,0],head:[-.92,0,0],...wi(-.28,-.26,-.25)},'in'],
- [4.70,{waist:[.09,0,0,[0,-.44,.12]],chest:[.12,0,0],neck:[.42,0,0],neck2:[.20,0,0],head:[-.62,0,0],jaw:[1.0,0,0],...wi(-.08,.36,.2),fire:1.6}],
+ [5.92,{waist:[.0,0,0,[0,-.32,-.12]],chest:[.04,0,0],neck:[.26,0,0],neck2:[.14,0,0],head:[-.26,0,0],...wi(.05,.80,.3)}],
+ [6.06,{waist:[.17,0,0,[0,-.50,.48]],chest:[.14,0,0],neck:[.46,0,0],neck2:[.24,0,0],head:[-.92,0,0],...wi(-.28,-.26,-.25)},'in'],
+ [6.72,{waist:[.09,0,0,[0,-.44,.12]],chest:[.12,0,0],neck:[.42,0,0],neck2:[.20,0,0],head:[-.62,0,0],jaw:[1.0,0,0],...wi(-.08,.36,.2),fire:1.6}],
  // spent
- [4.92,{waist:[.12,0,0,[0,-.46,.04]],chest:[.08,0,0],neck:[.68,.05,0],neck2:[.20,0,0],head:[-.26,0,0],jaw:[.42,0,0],...wi(0,-.22,-.25),fire:.35},'out'],
- [5.22,{waist:[.08,0,0,[0,-.30,.02]],neck:[.46,-.05,0],head:[-.26,.05,.03],jaw:[.25,0,0],paw_r:[-.18,0,.42],paw_l:[.18,0,.12]}]])};
+ [7.04,{waist:[.12,0,0,[0,-.46,.04]],chest:[.08,0,0],neck:[.68,.05,0],neck2:[.20,0,0],head:[-.26,0,0],jaw:[.42,0,0],...wi(0,-.22,-.25),fire:.35},'out'],
+ [7.40,{waist:[.08,0,0,[0,-.30,.02]],neck:[.46,-.05,0],head:[-.26,.05,.03],jaw:[.25,0,0],paw_r:[-.18,0,.42],paw_l:[.18,0,.12]}]])};
 // The Great Hart paws the ground, runs at them, heaves the whole line up on its antlers, wheels and kicks them out of the air with both hind legs.
 // Then it turns, stands to its full height and calls; and when its hooves come down the dead herd answers.
 BIG.guardian={s:5.5,fine:176,edge:['head',[-.86,4.62,1.08],[-.95,5.1,1.2]],edge2:['head',[.86,4.62,1.08],[.95,5.1,1.2]],add(t,o){
