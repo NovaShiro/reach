@@ -12,6 +12,13 @@ BOSS BIG-ATTACK DESIGNS (nothing changed; read-only)
 - Every big skill below is one hit on all enemies unless noted.
 - Not verified: rig support for the King's extra arms, the Seer's eyelids, the Failed's stitches and the Schism's neck reach. I looked at no renders.
 
+## What the game director liked and did not (read this first)
+
+- Severin, version 1 (three slow steps, one cut): "a bit basic".
+- Severin, version 2 (his ten broken swords fly over and cut with him): "worse". Too many things about him, and he himself did little.
+- Severin, version 3 (drags the axe, charges, rising cut, overhead chop, the ground splits): approved. In the game.
+- So: the boss's own body does the work, every effect comes off the weapon or the body, one blow flows into the next, no slow walking, no waiting about, about two seconds from the first move to the hit.
+
 ## First five
 
 **severin, Severin**

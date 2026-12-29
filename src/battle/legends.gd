@@ -4,7 +4,7 @@ class_name Legends
 
 const ALL := ["severin_4", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
 ## Finished but not yet approved: seen only in the films (WAITING=1), the game plays the old one.
-const WAITING := ["severin_4"]
+const WAITING: Array[String] = []
 static func has(id: String) -> bool: return called(id) in ALL and (not id in WAITING or OS.has_environment("WAITING"))
 ## Enemies who are people you know, or echoes of them, use the same great skills.
 const AS := {"dragonfather_big": "draeven_u", "kael_foe_big": "kael_u", "azrael_foe_big": "azrael_u", "vaelthar_foe_big": "vaelthar_u", "toma_foe_big": "toma_ux", "devourer_foe_big": "devourer_big", "echo_gouen_3": "gouen_u", "echo_reiha_3": "reiha_u", "echo_bankoku_3": "bankoku_u", "echo_amakaze_3": "amakaze_u", "echo_hoshimi_3": "hoshimi_u"}
