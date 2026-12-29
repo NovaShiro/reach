@@ -35,11 +35,11 @@ void fragment() {
 		float thick = (0.050 + 0.055 * near + m * 0.09) * slope;
 		float l = 1.0 - smoothstep(thick * 0.25, thick, abs(y - at));
 		float k = l * mix(0.75 * (1.0 - body), 0.80, near) * (1.0 - shut);
-		c = mix(c, mix(vec3(0.95, 0.24, 0.04), vec3(0.62, 0.085, 0.02), l), k * 0.40);
+		c = mix(c, mix(vec3(0.95, 0.24, 0.04), vec3(0.62, 0.085, 0.02), l), k * 0.20);
 		glowing += exp(-abs(abs(y - at) - thick * 0.8) * 34.0) * near * (1.0 - shut);
 		alpha = max(alpha, k);
 	}
-	c += col.rgb * glowing * 0.35 * alpha;
+	c += col.rgb * glowing * 0.18 * alpha;
 	float lick = texture(noise, vec2(x * 0.8 - t * 3.4, abs(y) * 0.7 - t * 0.5 + seed)).r;
 	float out_ = max(d - 1.0, 0.0) * w;
 	float flame = smoothstep(0.40, 0.70, lick + 0.24 - out_ * 1.7) * (1.0 - body) * (1.0 - shut);

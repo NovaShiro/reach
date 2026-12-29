@@ -242,7 +242,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	if b.skipping: return
 	# it gathers
 	Sound.sfx("dark", 0.0, 2.0)
-	var full := one * 1.12 # half the width of the ball at its largest
+	var full := one * 1.05 # half the width of the ball at its largest
 	var ball: ColorRect = Legends.light(b.fx, "bombcore", v.chest(), Vector2(4, 4), c, 1.90)
 	var now := {"p": Vector2.ZERO, "r": 0.0, "ball": ball}
 	var hold := func() -> Vector2:
@@ -256,7 +256,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var g := 0.0
 		for i in 4: # it grows when the dragon pulls, overshoots, and settles
 			var k := clampf((s - 0.80 - i * 0.36) / 0.34, 0.0, 1.0)
-			g += [0.20, 0.23, 0.27, 0.30][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 7.0))
+			g += [0.20, 0.23, 0.27, 0.30][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 5.0))
 		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.25, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
 		if s < 2.44: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
 		var mouth: Vector2 = v.position + (v.sprite.point(0) + v.sprite.point(2)) / 2.0
@@ -304,7 +304,8 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Sound.sfx("hit", 0.0, 5.0)
 	Sound.sfx("rock", 0.0, 3.0)
 	b.shake(20)
-	b.fx.burst("spark", jaws, Color("ffd890"), 26, 900, 0.32, 0.45, 900, true, 26)
+	var snap := Legends.light(b.fx, "innerfire", jaws, Vector2.ONE * one * 4.0, c, 0.16)
+	snap.create_tween().tween_property(snap, "scale", Vector2.ONE * 0.3, 0.15).from(Vector2.ONE * 1.1)
 	# it goes down: one light behind the teeth, in the throat, in the breast
 	now.lump = Legends.light(b.fx, "innerfire", jaws, Vector2.ONE * one * 1.6, c, 1.02, {"power": 0.0})
 	var down := v.create_tween()
@@ -376,7 +377,6 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		b.shake(16)
 		if i % 3 == 0: Sound.sfx("fire", 0.1, 1.0)
 		if i % 3 == 1: Sound.sfx("heavy", 0.1, -4.0)
-		b.fx.burst("spark", v.position + v.sprite.point(0), Color("ffd890"), 7, 820, 0.7, 0.35, 300, true, 20)
 		for q in line.size():
 			var x: UnitView = line[q]
 			x.flash()
@@ -413,7 +413,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 
 ## A small ball of the same stuff winds its way in and is swallowed by the large one.
 static func _joins(b: Control, now: Dictionary, c: Color, r: float, turn: float, far: float) -> void:
-	var o := {"q": Legends.light(b.fx, "bombcore", now.p, Vector2.ONE * r * 4.5, c, 0.40)}
+	var o := {"q": Legends.light(b.fx, "bombcore", now.p, Vector2.ONE * r * 4.5, c, 0.40, {"cells": 2.6, "hot": 1.0})}
 	var go: Tween = o.q.create_tween()
 	go.tween_method(func(u: float):
 		var k := u * u

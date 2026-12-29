@@ -80,6 +80,10 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.2
+- The Forged Dragon does one thing, and does it with its whole body: it digs in its claws, breathes all the fire into one ball in four pulls, claps its wings shut on it, eats it, and fires it in two pushes. The flight and the claws are gone.
+- The ball has a crust of molten plates; small ones wind their way in.
+
 ## 0.18.1
 - The Great Hart's attack is new: it paws the ground, gallops in, heaves the line up on its antlers, kicks them out of the air, rears and calls, and the dead herd runs through.
 - The Forged Dragon's attack is new: up through the roof, a burning pass across the hall, down on them, two rakes of its claws; then it gathers all the fire into one ball, eats it, and lets it go as a beam.
