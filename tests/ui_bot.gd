@@ -382,11 +382,11 @@ func film() -> void:
 	print("film ready")
 	for id in OS.get_environment("MOVES").split(","):
 		var s: Dictionary = Db.skills[id]
-		var tg: Array = [foes[0]] if s.target.shape in ["one", "random"] else foes.slice(0, 5)
+		var tg: Array = [foes[0]] if s.target.shape in ["one", "random"] else foes.slice(0, 6)
 		if OS.get_environment("ONLY") != "": tg = foes.slice(0, int(OS.get_environment("ONLY"))) # a big skill against few
 		if s.target.pick == "rear": tg = [foes.reduce(func(m, i): return i if int(b.views[i].u.row) > int(b.views[m].u.row) else m, foes[0])]
 		if OS.get_environment("CHAOS") != "": tg = [b.views.filter(func(v): return v.u.side == src.u.side and v != src)[0].u.idx]
-		if s.target.side == "ally": tg = b.views.filter(func(v): return v.u.side == src.u.side).map(func(v): return v.u.idx).slice(0, 1 if s.target.shape == "one" else 5)
+		if s.target.side == "ally": tg = b.views.filter(func(v): return v.u.side == src.u.side).map(func(v): return v.u.idx).slice(0, 1 if s.target.shape == "one" else 6)
 		var ev := []
 		for i in tg:
 			for h in (s.effects.reduce(func(m, e): return maxi(m, int(e.get("hits", 1))), 1) as int): ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 412, "crit": h == 3, "s": b.views[i].state})

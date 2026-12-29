@@ -746,7 +746,7 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	var warm := [Color("5a2c14"), Color("c07838"), Color("ffe2b0")]
 	var d: float = b._dir # the way it strikes
 	var one := _start(b, v, Color("04030c"), 0.35, c)
-	b._tail = 7.35
+	b._tail = 8.45 # and until they are back on their feet
 	# the sheets know the line of its upper jaw; the way in lies under it
 	var under := func(out: float, drop: float) -> Vector2:
 		var root := v.sprite.point(4)
@@ -847,12 +847,17 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	if b.skipping: return
 	b.cam(f.lerp(v.home, 0.22) + Vector2(0, -235), 0.92)
 	# the first few one by one, then all of them
+	var alive := foes.filter(func(x: UnitView): return not x.dead)
+	if alive.is_empty(): alive = foes
 	var fall := func(to: Vector2, k: float, i: int, heavy: bool):
 		var tone: Color = tones[i % 4]
 		var from := to + Vector2(-d * randf_range(300, 350), -1120)
-		_falling(b, from, to, tone, one * k * (1.5 if heavy else 1.25), 0.24, func(): _starfall(b, to, tone, one * k, f, heavy))
-	var alive := foes.filter(func(x: UnitView): return not x.dead)
-	if alive.is_empty(): alive = foes
+		_falling(b, from, to, tone, one * k * (1.5 if heavy else 1.25), 0.24, func():
+			_starfall(b, to, tone, one * k, f, heavy)
+			for x: UnitView in alive: # whoever is near is thrown aside by it
+				var gap := ((x.position - to) * Vector2(1.0, 1.7)).length()
+				var reach := 150.0 if heavy else 105.0
+				if gap < reach: x.stagger(to, (1.0 if heavy else 0.62) * (1.0 - 0.45 * gap / reach)))
 	const N := 46
 	for i in N:
 		var at := 1.02 * pow(float(i) / N, 0.62)
@@ -861,14 +866,7 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			var heavy := i % 5 == 0
 			if heavy: # right beside one of them, never on their face
 				var x: UnitView = alive[(i / 5) % alive.size()]
-				to = x.home + Vector2(randf_range(-46, 46), 6)
-				Legends.soon(b, 0.24, func():
-					if x.dead: return
-					x.flash()
-					x._stop()
-					x._mv = x.create_tween()
-					x._mv.tween_property(x, "position", x.home + Vector2(randf_range(-24, 24), 0), 0.05)
-					x._mv.tween_property(x, "position", x.home, 0.16))
+				to = x.position + Vector2((1.0 if randf() < 0.5 else -1.0) * randf_range(26, 52), 6)
 			fall.call(to, randf_range(0.62, 0.80) if heavy else randf_range(0.30, 0.50), i, heavy))
 	await _till(b, v, 6.78)
 	if b.skipping: return
@@ -884,10 +882,13 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Grand.rocks(b, mid, w * 0.9, 16, 300)
 	Grand.dust(b, mid, w * 1.2, 8, 0.9, Color(0.36, 0.33, 0.48), 1.0, false)
 	b.fx.burst("spark", mid, Color("dcd6ff"), 34, 900, 1.5, 0.45, 520, true, 130)
-	for x: UnitView in foes:
-		if x.dead: continue
-		_toss(x, d, 84.0, 0.14, 0.04, 0.22)
-		Bosses._nudge(x, Vector2(signf(x.home.x - f.x + d) * 58.0, 0), 0.14, 0.5)
+	for x: UnitView in foes: # nobody stays standing
+		var gap := clampf(absf(x.home.x - mid.x) / (w * 0.5), 0.0, 1.0)
+		x.blow_away(mid, lerpf(215.0, 130.0, gap) * randf_range(0.9, 1.1), lerpf(96.0, 64.0, gap), func():
+			if b.skipping: return
+			Sound.sfx("hit", 0.12, -5.0)
+			b.shake(7)
+			b.fx.burst("smoke", x.position + Vector2(0, 6), Color(0.40, 0.37, 0.48, 0.6), 4, 200, 0.55, 0.7, -20, true, 26, false))
 	Bosses._strike(b, foes, f, c, "land_dark", 260.0)
 
 ## A star on its way from one point to another. k: how thick its light is.
