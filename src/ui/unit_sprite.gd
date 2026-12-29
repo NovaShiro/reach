@@ -114,7 +114,7 @@ func _age_trail(dt: float, was: float) -> void:
 	_trail.queue_redraw()
 
 ## Where the marked part of the body is now (a mouth, a blade's tip), measured from this sprite's parent.
-func point(o := 2) -> Vector2: return position + _blade(minf(_at(_t), _count - 1), o) * Vector2(-1 if flip else 1, 1) * scale
+func point(o := 2, t := -1.0) -> Vector2: return position + _blade(minf(_at(_t if t < 0.0 else t), _count - 1), o) * Vector2(-1 if flip else 1, 1) * scale
 
 func _blade(at: float, o: int) -> Vector2:
 	var i := int(at)

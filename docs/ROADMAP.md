@@ -81,7 +81,7 @@ Old saves keep fighters, levels, items, Gold and everything unlocked; only story
 Not yet tried on a real phone.
 
 ## 0.18.4
-- The Forged Dragon no longer stamps before it breathes. A spark catches on its nose and drifts away as it grows, so its face stays clear; it snaps the ball out of the air, tucks its head between its forelegs, then swings up and fires.
+- The Forged Dragon no longer stamps before it breathes. A spark catches on its nose and drifts away as it grows, so its face stays clear; as the ball shrinks it reaches up with its jaws wide and shuts them round it, tucks its head between its forelegs, then swings up and fires.
 
 ## 0.18.3
 - The Forged Dragon's fire is slower throughout, and nothing is swallowed: the ball goes between its jaws, the teeth shut on it, it burns behind them, and it fires.

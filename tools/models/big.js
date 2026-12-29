@@ -84,7 +84,7 @@ BIG.swallower={s:4.1,edge:['head',[0,1.0,1.0],[0,1.0,2.0]],add(t,o){const g=span
  [3.42,{head:[-.30,0,0],jaw:[.55,0,0],root:[-.02,0,0,[0,.0,.25]],fire:1.5}],
  [3.70,{head:[.08,0,0],jaw:[-.02,0,0],lure:[.15,0,0],fire:.3}]])};
 // The Forged Dragon does one thing, and takes its time over it. A spark lights on its nose; it breathes the fire of the whole hall into it, four long pulls
-// with its whole body behind them; it claps its wings shut on it, snaps it out of the air, tucks its head between its legs; and lets it go, and then gives it the rest.
+// with its whole body behind them; it reaches up as it shrinks and shuts its jaws round it, tucks its head between its legs; and lets it go, and then gives it the rest.
 const wings=(o,f,h,g)=>{for(const[a,e]of[['r',-1],['l',1]]){more(o,'wi_'+a,[0,e*.14*f*g,-e*(.66*f+.04)*g]);more(o,'wf_'+a,[0,0,-e*.52*h*g])}};
 const wi=(y,z,w=0)=>({wi_r:[0,y,-z],wi_l:[0,-y,z],wf_r:[0,0,-w],wf_l:[0,0,w]}); // both wings alike: y forward, z up, w the hand
 BIG.forgedragon={s:7.8,fine:284,slow:27,edge:['head',[0,3.62,1.55],[0,3.62,2.15]],edge2:['ha_l',[.92,.62,.45],[.92,.10,1.05]],edge3:['chest',[0,2.0,.75],[0,2.72,.80]],add(t,o){
@@ -97,7 +97,7 @@ BIG.forgedragon={s:7.8,fine:284,slow:27,edge:['head',[0,3.62,1.55],[0,3.62,2.15]
   // the tail winds up with every pull and lashes when it lets go
   const w=span(.05,.4,7.2,7.7,t),hard=1+.9*span(5.0,5.2,6.6,7.0,t)+.4*pull;for(let i=0;i<4;i++)more(o,'ta'+i,[(.07*S(t*5.0-i*.9)+.08*pull)*w,(.13+.05*i)*w*hard*S(t*4.2-i*.85),0]);
   // the pull shakes it, what it holds in its mouth shakes it harder, the beam hardest of all
-  const tr=.35*span(1.8,2.9,3.4,3.5,t)+.75*span(4.10,4.80,4.94,5.02,t)+span(5.08,5.16,6.60,6.90,t);
+  const tr=.35*span(1.8,2.9,3.1,3.25,t)+.75*span(4.10,4.80,4.94,5.02,t)+span(5.08,5.16,6.60,6.90,t);
   if(tr>0){const q=S(t*61),u=S(t*47+1);more(o,'waist',[0,0,.008*tr*u,0,.012*tr*q,0]);more(o,'chest',[.018*tr*q,.014*tr*u,0]);more(o,'neck2',[.020*tr*u,.016*tr*q,0]);more(o,'head',[.018*tr*q,.018*tr*u,0]);more(o,'jaw',[.05*tr*u,0,0]);both('wf_',[0,.05*tr*q,.10*tr*u])}
   // spent, it heaves for breath
   const br=span(6.95,7.1,7.3,7.75,t)*S((t-6.95)*2*PI*1.7);more(o,'chest',[-.05*br,0,0]);more(o,'neck',[.07*br,0,0]);more(o,'waist',[0,0,0,0,.05*br,0]);
@@ -110,15 +110,17 @@ BIG.forgedragon={s:7.8,fine:284,slow:27,edge:['head',[0,3.62,1.55],[0,3.62,2.15]
  [.90,{waist:[-.04,0,0,[0,-.18,-.02]],chest:[-.05,0,0],neck:[.04,0,0],neck2:[.02,0,0],head:[.08,0,0],jaw:[.7,0,0],...wi(-.08,.52,.2),fire:1.2}],
  [1.90,{waist:[-.10,.03,0,[0,-.16,-.12]],chest:[-.09,.02,0],neck:[-.04,-.03,0],head:[.16,-.02,0],jaw:[1.0,0,0],...wi(-.12,.70,.3),fire:1.5}],
  [2.98,{waist:[-.18,0,0,[0,-.12,-.28]],chest:[-.14,0,0],neck:[-.16,0,0],head:[.30,0,0],...wi(-.15,.86,.35),fire:1.8}],
- // the wings clap shut, and it is pressed together
- [3.16,{waist:[-.22,0,0,[0,-.10,-.36]],chest:[-.17,0,0],neck:[-.28,0,0],neck2:[-.06,0,0],head:[.42,0,0],jaw:[.55,0,0],...wi(1.05,.42,-.25)},'in'],
- [3.40,{waist:[-.25,0,0,[0,-.10,-.42]],neck:[-.36,0,0],head:[.48,0,0],...wi(1.10,.45,-.30)},'out'],
- // it lunges and snaps it out of the air
- [3.66,{waist:[.14,0,0,[0,-.26,.50]],chest:[.10,0,0],neck:[.30,0,0],neck2:[.16,0,0],head:[-.42,0,0],jaw:[1.12,0,0],...wi(.0,.35,.0)},'in'],
- [3.74,{waist:[.17,0,0,[0,-.28,.56]],neck:[.34,0,0],jaw:[-.02,0,0],head:[-.40,0,0],fire:.9},'in'],
- [3.88,{waist:[.12,0,0,[0,-.28,.44]],neck:[.30,0,0],head:[-.34,0,0],jaw:[-.02,0,0]},'out'],
+ // a last breath, right back on its haunches
+ [3.14,{waist:[-.22,0,0,[0,-.12,-.36]],chest:[-.17,0,0],neck:[-.24,0,0],neck2:[-.05,0,0],head:[.34,0,0],jaw:[.7,0,0],...wi(-.18,.92,.38)},'out'],
+ // and as the ball shrinks it stretches up and out to it, the wings closing round, the jaws opening on either side of it
+ [3.70,{waist:[-.46,0,0,[0,.42,.72]],chest:[-.18,0,0],neck:[.16,0,0],neck2:[.10,0,0],head:[-.62,0,0],jaw:[1.25,0,0],paw_l:[.12,.55,.95,-.35],...wi(.80,.50,-.10)},'io'],
+ [3.82,{waist:[-.48,0,0,[0,.46,.82]],neck:[.20,0,0],head:[-.66,0,0],jaw:[1.25,0,0],paw_l:[.12,.62,1.05,-.4],...wi(1.05,.42,-.25)},'out'],
+ // shut
+ [3.90,{waist:[-.44,0,0,[0,.42,.86]],neck:[.24,0,0],head:[-.56,0,0],jaw:[-.02,0,0],fire:.9},'in'],
+ [4.02,{waist:[-.34,0,0,[0,.28,.66]],neck:[.18,0,0],head:[-.40,0,0],jaw:[-.02,0,0],paw_l:[.12,.40,.70,-.3],...wi(.5,.5,0)},'out'],
+ [4.24,{waist:[-.04,0,0,[0,-.12,.16]],chest:[.04,0,0],neck:[.56,0,0],neck2:[.26,0,0],head:[-.10,0,0],paw_l:[.12,0,.10],...wi(.2,.6,.2)},'in'],
  // it tucks its head down between its forelegs, with that in its mouth
- [4.42,{waist:[.10,0,0,[0,-.06,-.26]],chest:[.24,0,0],neck:[.94,0,0],neck2:[.46,0,0],head:[.26,0,0],jaw:[.02,0,0],...wi(.10,.88,.35),fire:1.7},'io'],
+ [4.50,{waist:[.10,0,0,[0,-.06,-.26]],chest:[.24,0,0],neck:[.94,0,0],neck2:[.46,0,0],head:[.26,0,0],jaw:[.02,0,0],...wi(.10,.88,.35),fire:1.7},'io'],
  [4.86,{waist:[.12,0,0,[0,-.02,-.38]],chest:[.28,0,0],neck:[1.02,0,0],neck2:[.50,0,0],head:[.36,0,0],jaw:[.08,0,0],...wi(.05,1.0,.42)},'lin'],
  // out
  [5.05,{waist:[.18,0,0,[0,-.54,.52]],chest:[.16,0,0],neck:[.56,0,0],neck2:[.26,0,0],head:[-1.00,0,0],jaw:[1.10,0,0],...wi(-.25,-.22,-.25),fire:1.9},'in'],
