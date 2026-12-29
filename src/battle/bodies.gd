@@ -252,9 +252,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var s: float = v.sprite._t / 24.0
 		var press := smoothstep(3.10, 3.78, s)
 		var g := 0.05 * smoothstep(0.42, 0.75, s)
-		for i in 4: # it grows when the dragon pulls, overshoots, and settles
-			var k := clampf((s - 0.83 - i * 0.56) / 0.54, 0.0, 1.0)
-			g += [0.19, 0.22, 0.26, 0.28][i] * (1.0 - pow(1.0 - k, 3.0) * cos(k * 5.0))
+		g += 0.95 * pow(smoothstep(0.75, 3.10, s), 0.85) # without a pause, and never smaller again until it is pressed
 		now.r = maxf(1.0, full * g * (1.0 + 0.03 * sin(s * 44.0) * g) * lerpf(1.0, 0.27, press) * (1.0 + 0.10 * sin(s * 70.0) * press))
 		if s < 3.12: now.p = (now.p as Vector2).lerp(hold.call(), 0.35)
 		var mouth: Vector2 = jaws.call(0.42)
@@ -269,12 +267,16 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Legends.light(b.fx, "innerfire", nose.call(), Vector2.ONE * one * 1.6, c, 0.4)
 	await _till(b, v, 0.78)
 	if b.skipping: return
-	for i in 4: # the four pulls
+	for x: UnitView in foes: # it draws them a little way in, and lets them go
+		x._stop()
+		x._mv = x.create_tween()
+		x._mv.tween_property(x, "position", x.home + Vector2(-34 * d, 0), 2.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		x._mv.tween_property(x, "position", x.home, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for i in 4: # one breath, stronger and stronger
 		Legends.soon(b, i * 0.56, func():
-			b.shake(6 + i * 4)
 			Sound.sfx("wind", 0.0, -2.0 + i * 2)
 			if i % 2: Sound.sfx("roar", 0.0, -8.0)
-			for q in 34: Legends.soon(b, q * 0.011, func():
+			for q in 34 + i * 4: Legends.soon(b, q * 0.56 / (34 + i * 4), func():
 				var from: Vector2
 				match q % 3:
 					0: from = v.position + v.sprite.point(8) + Vector2(randf_range(-30, 30), randf_range(-24, 24))
@@ -286,8 +288,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			for q in 1 + i / 2: Legends.soon(b, 0.06 + q * 0.09, func(): Legends.arc(b, now.p + Vector2(0, now.r * 0.96), Vector2(p.x + randf_range(-1.6, 1.6) * one, stand.y + randf_range(-10, 24)), Color("ff8a3a"), 120.0 + i * 20.0, 0.2))
 			Grand.rocks(b, Vector2(p.x, stand.y + 10), one * 3.4, 2 + i, 120, 60.0)
 			var lit := Legends.light(b.back, "innerfire", Vector2(p.x, stand.y + 6), Vector2(one * (3.0 + i * 0.9), one * (0.8 + i * 0.1)), c, 0.60, {"power": 0.45 + 0.12 * i})
-			lit.create_tween().tween_property(lit, "modulate:a", 0.0, 0.60)
-			for x: UnitView in foes: Bosses._nudge(x, Vector2((-10 - i * 7) * d, 0), 0.16, 0.38))
+			lit.create_tween().tween_property(lit, "modulate:a", 0.0, 0.60))
 	await _till(b, v, 3.12)
 	if b.skipping: return
 	# it shrinks, and he stretches up to it with his jaws wide
