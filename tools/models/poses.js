@@ -340,25 +340,34 @@ const FALLS={};function fall(st,i,hung){const key=st+(hung?'+':'');if(!FALLS[key
  FALLS[key]=hung?[L[0],mid(0,1,.5),L[1],mid(1,2,.5),L[2],mid(2,3,.55,-.16),L[3],mid(3,4,.6),L[4],L[5],mid(5,6,.6),L[6],mid(6,7,.5),L[7],mid(7,8,.5),L[8],mid(8,9,.6),L[9],L[10],L[11]]
   :[L[0],mid(0,1,.5),L[1],mid(1,2,.5),L[2],mid(2,3,.5),L[3],L[4],mid(4,5,.6),L[5],mid(5,6,.5),L[6],mid(6,7,.5,-.06),L[7],mid(7,8,.5,-.17),L[8],mid(8,9,.5),L[9],L[10],L[11]]}return FALLS[key][i]}
 // Great attacks of enemies who are people, on pages of their own (_big). n pictures; f(st,i) is one of them.
-// Severin: the halberd comes up level at throat height (0-13) and never dips again; two exact steps, over and over (14-37); he stops, it goes back past his shoulder (38-47);
-// one flat cut with the whole body (48-57); the ten swords on his back tear loose while it comes up (5-13), and are home again when it is down; level again (58-67). He walks back with the steps in reverse.
+// Severin: he sinks and the axe goes down behind him (0-7); he runs, low, dragging it through the ground (8-19, over and over); the front foot plants (20);
+// the axe is torn up through them and on over his head (21-29); it turns in his hands (29-33); it comes down with the whole body behind it (34-38);
+// it stays where it struck (39-46) and is wrenched out again (47-57).
 const OT=Math.PI*2;
-const OWN={severin:{n:68,f(st,i){
- const G=ST[st].idle,ease=t=>t*t*(3-2*t);
- const lv=(o={})=>mk({hy:-.05,sp:[.03,-.34,0],ch:[.0,-.20,0],ne:[-.02,.26,0],he:[.05,.26,0],...LG.stand,ra:[-.86,-.16,-.10],rf:[.10,.10,1],w:[.10,.02,1],two:.30,wface:[-1,0,.1],exp:ang,sway:.12,wind:.35,...o});
- const legs=(a)=>{const s=Math.sin(a*OT),c=Math.cos(a*OT),up=x=>Math.max(0,x);return{L:[[.12,-1,.72*s+.16*up(c)],[.05,-1,.50*s-1.0*up(c)-.08]],R:[[-.13,-1,-.72*s+.16*up(-c)],[-.06,-1,-.50*s-1.0*up(-c)-.08]],hy:-.05-.075*Math.abs(s)}};
- const still=lv({L:[[.14,-1,.40],[.05,-1,.10]],R:[[-.16,-1,-.30],[-.08,-1,-.48]],hy:-.07});
- const cut={wface:[-.55,.85,0]};
- const coil=lv({...cut,hy:-.15,sp:[.06,-.66,0],ch:[.02,-.34,0],ne:[-.02,.44,0],he:[.05,.44,0],L:[[.14,-1,.66],[.05,-1,-.02]],R:[[-.20,-1,-.40],[-.10,-1,-.74]],ra:[-.78,.04,-.66],rf:[-.42,.12,-.60],w:[-.34,.06,-1],two:-.40,la:[.10,-.30,1],lf:[-.90,.10,.42],sway:.04,wind:.2});
- const side=lv({...cut,hy:-.17,sp:[.08,-.30,0],ch:[.03,-.16,0],ne:[-.03,.22,0],he:[.03,.22,0],L:[[.18,-1,.72],[.08,-1,-.14]],R:[[-.20,-1,-.46],[-.12,-1,-.80]],ra:[-1,.0,.05],rf:[-.90,.06,.30],w:[-1,.03,.10],two:.26,sway:.20,wind:.6,exp:shout});
- const front=lv({...cut,hy:-.20,sp:[.12,.12,0],ch:[.04,.10,0],ne:[-.04,-.08,0],he:[.02,-.08,0],L:[[.20,-1,.82],[.10,-1,-.20]],R:[[-.20,-1,-.54],[-.12,-1,-.92]],ra:[-.40,-.06,.95],rf:[.06,.05,1],w:[-.10,.02,1],two:.28,sway:.40,wind:1,exp:shout});
- const through=lv({...cut,hy:-.21,sp:[.13,.46,0],ch:[.05,.26,0],ne:[-.04,-.32,0],he:[.02,-.30,0],L:[[.22,-1,.84],[.10,-1,-.20]],R:[[-.20,-1,-.56],[-.12,-1,-.94]],ra:[-.10,-.08,1],rf:[.36,.04,.95],w:[.55,.03,.90],two:.26,sway:.50,wind:1.15,exp:shout});
- const a0=legs(0);const step=k=>lv(legs(k));
- let p;if(i<14)p=mixP(G,lv(a0),ease(i/13));else if(i<38)p=step((i-14)/24);else if(i<42)p=mixP(step(0),still,ease((i-37)/4));else if(i<48){const q=ease((i-41)/6)*2,by=mixP(side,still,.35);by.exp=ang;p=q<1?mixP(still,by,q):mixP(by,coil,q-1)}
- else if(i<52)p=[mixP(coil,side,.6),mixP(side,front,.3),front,mixP(front,through,.75)][i-48];else if(i<58)p=i<56?through:mixP(through,still,.12*(i-55));else p=mixP(through,step(0),ease(.3+.7*(i-57)/10));
- // from the moment it goes back the edge leads the cut, tilted a little so that it can be seen
- const pose=fin(p),w=nz(pose.wdir),k=i<=38?0:i<47?(i-38)/9:i<57?1:Math.max(0,1-(i-57)/9);pose.flat=1;pose.wface=i<14?[-.25*w[1],-w[2],w[1]]:[w[2]*k,-1+.62*k,-w[0]*k]
- return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1,loose:Math.min(1,i/13)}}}};
+const OWN={severin:{n:58,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},ease=t=>t*t*(3-2*t);
+ const P=(o)=>({...mk({exp:ang,sway:.15,wind:.4,...LG.stand,...o}),wmix:1});
+ const run=k=>{const s=Math.sin(k*OT),c=Math.cos(k*OT),shin=(s,c)=>.10+.95*s-1.5*Math.max(0,c);return{L:[[.10,-1,.25+.95*s],[.04,-1,shin(s,c)]],R:[[-.12,-1,.25-.95*s],[-.05,-1,shin(-s,-c)]],hy:-.20+.05*Math.abs(c)}};
+ const drag={ra:[.10,-.95,.42],rf:[.80,-.50,.18],w:[.86,-.34,-.52],wface:[0,-1,.1],two:.30};
+ const low=P({...drag,hy:-.38,sp:[.62,.34,0],ch:[.24,.22,0],ne:[-.40,-.26,0],he:[-.30,-.22,0],L:[[.16,-.70,1],[.05,-1,-.24]],R:[[-.22,-1,-.60],[-.12,-.62,-1]],sway:.25,wind:.5});
+ const gait=k=>P({...drag,...run(k),sp:[.78,.30+.10*Math.sin(k*OT),0],ch:[.26,.18,0],ne:[-.46,-.22,0],he:[-.36,-.20,0],sway:.45,wind:1.1});
+ const plant=P({...drag,hy:-.44,sp:[.62,.62,0],ch:[.22,.34,0],ne:[-.38,-.48,0],he:[-.30,-.38,0],L:[[.18,-.50,1],[.05,-1,-.04]],R:[[-.22,-1,-.78],[-.12,-.50,-1]],sway:.2,wind:.5});
+ const legsUp={L:[[.15,-1,.62],[.05,-1,-.10]],R:[[-.20,-1,-.50],[-.10,-1,-.72]]};
+ const side=P({hy:-.38,sp:[.50,.22,0],ch:[.16,.12,0],ne:[-.30,-.18,0],he:[-.24,-.16,0],L:[[.18,-.56,1],[.05,-1,-.06]],R:[[-.22,-1,-.74],[-.12,-.60,-1]],ra:[-.10,-.80,.70],rf:[.35,-.55,.80],w:[.42,-.50,.80],wface:[-.5,.2,.6],two:.30,sway:.3,wind:.8,exp:shout});
+ const fore=P({hy:-.16,sp:[.0,-.16,0],ch:[-.06,-.10,0],ne:[.02,.10,0],he:[-.04,.10,0],...legsUp,ra:[-.30,-.05,1],rf:[-.05,.35,1],w:[-.22,.30,1],wface:[0,1,-.20],two:.30,sway:.4,wind:1,exp:shout});
+ const up=P({hy:-.02,sp:[-.14,.10,0],ch:[-.12,.06,0],ne:[.02,-.04,0],he:[-.12,-.04,0],...legsUp,ra:[-.34,1,.40],rf:[.16,1,.16],w:[-.04,1,.10],wface:[0,.10,-1],two:-.34,sway:.4,wind:.9,exp:shout});
+ const over=P({hy:.03,sp:[-.52,.0,0],ch:[-.30,0,0],ne:[.26,0,0],he:[.22,0,0],L:[[.15,-1,.42],[.05,-1,-.02]],R:[[-.19,-1,-.36],[-.10,-1,-.62]],ra:[-.40,1,-.08],rf:[.22,.92,-.46],w:[.04,.52,-1],wface:[.5,-.55,-.4],two:-.34,sway:.25,wind:.5});
+ const over2={...over,wface:[0,.9,.45]};
+ const top=P({hy:-.04,sp:[-.06,.04,0],ch:[.0,.02,0],ne:[.04,0,0],he:[.06,0,0],L:[[.16,-1,.74],[.05,-1,-.10]],R:[[-.19,-1,-.46],[-.10,-1,-.80]],ra:[-.34,1,.34],rf:[.16,.94,.40],w:[.0,1,.30],wface:[0,-.25,1],two:-.34,sway:.4,wind:.9,exp:shout});
+ const down=P({hy:-.30,sp:[.62,.06,0],ch:[.22,.04,0],ne:[-.24,0,0],he:[-.16,0,0],L:[[.17,-.80,.98],[.05,-1,-.12]],R:[[-.21,-1,-.62],[-.12,-.90,-.95]],ra:[-.26,.12,1],rf:[.12,.0,1],w:[.0,.18,1],wface:[0,-1,.18],two:-.34,sway:.5,wind:1.2,exp:shout});
+ const deep=P({hy:-.56,sp:[1.06,.06,0],ch:[.36,.04,0],ne:[-.58,0,0],he:[-.46,0,0],L:[[.20,-.30,1],[.05,-1,.02]],R:[[-.24,-.92,-1],[-.12,-.30,-1]],ra:[-.24,-.50,1],rf:[.12,-.42,1],w:[.0,-.36,1],wface:[0,-1,-.36],two:-.34,sway:.5,wind:1.3,exp:shout});
+ const rest={...deep,sway:.18,wind:.4,exp:ang};
+ const pull=P({hy:-.24,sp:[.18,-.20,0],ch:[.06,-.10,0],ne:[-.08,.14,0],he:[-.08,.12,0],L:[[.16,-.90,.72],[.05,-1,-.06]],R:[[-.21,-1,-.58],[-.12,-.92,-.92]],ra:[-.52,-.50,.40],rf:[-.10,.10,1],w:[-.16,.34,1],wface:[0,-1,.34],two:.30,sway:.3,wind:.5});
+ const K=[[0,G],[7,low],[8,null],[19,null],[20,plant],[21.4,mixP(plant,side,.55)],[22.8,side],[24.4,fore],[26.2,up],[29,over],[31,{...over,wface:[1,.1,0]}],[33,over2],[34.4,top],[35.6,down],[36.8,deep],[38,mixP(deep,rest,.5)],[40,rest],[46,rest],[51,pull],[57,G]];
+ let p;if(i>7&&i<20)p=gait((i-8)/12);else{let k=0;while(K[k+1][0]<i)k++;const[a,A]=K[k],[b,B]=K[k+1],u=(i-a)/(b-a);p=mixP(A||plant,B||plant,b-a>2?ease(u):u);p.exp=(u<.5?A||plant:B).exp}
+ if(i===37)p.hy-=.02;
+ const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the axe stays towards us
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}}};
 const HUNG=new Set(['halo','wings','tails','tail','peacock','dragon','arms','lotus','cloud','orbit']);
 function hungBy(C){return/^(god|wings)/.test(C.st)||!!C.saint?.wings||!!C.hung||!!C.warlord?.molten||(C.x||[]).some(e=>HUNG.has(e.t||e))}
 function heroFrame(st,an,i,hung){const S=ST[st];if(an==='fall'){const{p,roll,rise}=fall(st,i,hung);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/20,roll,rise,ground:roll||rise?0:1,air:roll>0||rise>0?1:0}}if(st==='admiral'&&an==='cast')return voyage(i);if(st==='warlord'&&an==='cast')return conquest(i);if(st==='marksman'&&an==='cast')return lastword(i);if(st==='weaver'&&(an==='cast'||an==='attack'))return weave(an,i);if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='guard'||an==='brace'||an==='root')p=guard(st,i,an);else if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:(AT[an]?at(AT[an],i):i/(n-1)),an==='dash'?0:.07)}

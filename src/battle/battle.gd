@@ -557,7 +557,6 @@ const BELOW := ["yorunagi_u", "shijima_u", "hoshimi_u", "elyndra_u", "vaelthar_u
 ## Which guard stands against this skill.
 func threat(id: String, v: UnitView) -> String:
 	var s: Dictionary = Db.skills[id]
-	if id == "severin_4" and Legends.has(id): return "guard" # blades from all sides: they drop where they stand
 	for k in [Legends.called(id), s.get("sig", "")]:
 		if k in ABOVE: return "guard"
 		if k in BELOW: return "root"

@@ -973,230 +973,192 @@ static func _swallowed(b: Control, from: Vector2, lips: Callable, throat: Callab
 	t.tween_callback(l.queue_free)
 
 # ---- Severin: Sentence Passed ----
-## He swore never to lower his blade; every sword that broke against him serves him now. The halberd comes up level with their throats
-## while the ten tear loose from his back. With each of his three steps more of them go over and stop, points to their necks. He stops.
-## He cuts once, and all ten cut with him. For a moment there are only lines. Then he draws the blade back, and the lines open.
-## He walks back the way he came, still facing them, and the swords come home behind him.
-static func sentence(b: Control, v: UnitView, foes: Array, f: Vector2, _w: float) -> void:
+## An execution, and all of it is him and the axe. He sinks, the axe goes into the ground behind him, and he runs, tearing a glowing furrow.
+## He rips it up through them and they leave the ground. The swing goes on over his head; it comes down as they fall, and the ground splits under them.
+static func sentence(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var c := Color("ff3a22")
 	var d: float = b._dir
-	Legends.veil(b, Color("1a0508"), 0.26, 0.5)
+	Legends.veil(b, Color("140406"), 0.34, 0.4)
 	v._stop()
-	v.aura.visible = false # no fire about him now, only the edge
+	v.aura.visible = false # no fire about him, only what the axe strikes out of the ground
 	v.pulled = true
 	v.z_index = 1
+	v.sprite.trail_color = Color(1.0, 0.24, 0.15)
+	b._moved = true
 	b._walks = true
 	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
-	var front: float = _front(foes, d)
-	var stand := Vector2(front - 128.0 * d, f.y + 30.0) # nearer to us than they are: the blade passes before their throats
-	b.cam(f.lerp(v.home, 0.6) + Vector2(0, -180), 1.0)
-	Sound.sfx("blades", 0.0, -4.0)
-	v.sprite.create_tween().tween_method(show, 0.0, 13.9, 0.74)
-	# they work loose one after the other, just as they vanish from his back in the pictures
-	var ten: Array[Oathblade] = []
-	for i in 10:
-		var x := Oathblade.new()
-		x.texture = Db.tex("grand/b_oath_" + "abc"[i % 3])
-		x.modulate = Color(1.04, 1.0, 0.98)
-		x.visible = false
-		ten.append(x)
-		b.back.add_child(x)
-		b._later((4.0 + i * 0.95) / 13.9 * 0.74, _loose.bind(b, v, x, i, d))
-	await b.wait(1.02)
+	var tip := func() -> Vector2: return v.position + v.sprite.point(2)
+	b.cam(f.lerp(v.home, 0.72) + Vector2(0, -150), 1.10)
+	# he sinks, and the axe bites
+	v.sprite.create_tween().tween_method(show, 0.0, 7.9, 0.36)
+	Sound.sfx("wind", 0.0, -6.0)
+	await b.wait(0.29)
 	if b.skipping: return
-	# three steps; the swords go over with them
+	Sound.sfx("heavy", 0.0, -3.0)
+	Sound.sfx("rock", 0.1, -6.0)
+	b.shake(7)
+	var bite := Vector2(tip.call().x, v.position.y + 6)
+	Grand.rocks(b, bite, 60, 3, 70)
+	b.fx.burst("spark", bite, Color("ffb070"), 9, 460, 0.6, 0.35, 800, true, 16)
+	await b.wait(0.20)
+	if b.skipping: return
+	# he runs
 	var from := v.position
-	var pace := 0.47
-	var turn := 0
-	for i in 3:
-		var a := 14.0 + (i % 2) * 12.0
-		v.sprite.create_tween().tween_method(show, a, a + 11.9, pace)
-		v._mv = v.create_tween()
-		v._mv.tween_property(v, "position", from.lerp(stand, (i + 1) / 3.0), pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		if i == 1: b.cam(f.lerp(stand, 0.45) + Vector2(0, -165), 1.14)
-		await b.wait(pace * 0.55)
+	var stand := Vector2(_front(foes, d) - 170.0 * d, f.y + 22.0)
+	var run := 0.50
+	Sound.sfx("roar", 0.0, -5.0)
+	b.cam(f.lerp(stand, 0.5) + Vector2(0, -160), 1.06)
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", stand, run).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	v.sprite.create_tween().tween_method(func(q: float): show.call(8.0 + fmod(q, 12.0)), 0.0, 17.9, run)
+	var scar := _scar(b, 0.75)
+	var cut := func(): # what the edge leaves behind it
+		var p := Vector2(tip.call().x, v.position.y + 6 + randf_range(-3, 3))
+		for l: Line2D in scar: l.add_point(p)
+		return p
+	cut.call()
+	var steps := int(run / 0.035)
+	for i in steps: b._later((i + 1) * 0.035, func():
 		if b.skipping: return
-		Sound.sfx("tap", 0.05, 3.0)
-		Sound.sfx("heavy", 0.05, -13.0)
-		b.fx.burst("smoke", v.position + Vector2(24 * d, 4), Color(0.42, 0.36, 0.38, 0.45), 3, 110, 0.4, 0.42, -18, true, 14, false)
-		b.shake(3)
-		for k in [3, 3, 4][i]:
-			b._later(k * 0.055, _send.bind(b, ten[9 - turn], foes, turn, d))
-			turn += 1
-		await b.wait(pace * 0.45)
+		var p: Vector2 = cut.call()
+		b.fx.burst("spark", p, Color("ffc080"), 3, 380 + i * 22, 0.55, 0.32, 760, true, 8)
+		if i % 2 == 0: b.fx.burst("smoke", p, Color(0.44, 0.36, 0.36, 0.5), 1, 90, 0.5, 0.5, -26, true, 10, false)
+		if i % 4 == 1: Grand.rocks(b, p, 34, 1, 80)
+		if i % 6 == 2:
+			Sound.sfx("tap", 0.08, 4.0)
+			Sound.sfx("rock", 0.15, -10.0)
+			b.shake(5))
+	await b.wait(run)
+	if b.skipping: return
+	# torn up through them
+	v.sprite.play("big", 40.0, false, 20)
+	v.sprite.trailing = true
+	Sound.sfx("swing", 0.0, 4.0)
+	b.fx.burst("smoke", v.position + Vector2(30 * d, 4), Color(0.44, 0.38, 0.38, 0.6), 5, 260, 0.5, 0.8, -30, true, 30, false)
+	await b.wait(0.085)
+	if b.skipping: return
+	cut.call()
+	Sound.sfx("slash", 0.0, 3.0)
+	Sound.sfx("land_cut", 0.0, 0.0)
+	b.shake(16)
+	b.cam(f + Vector2(-30 * d, -250), 1.0)
+	_crescent(b, stand + Vector2(70 * d, -v.tall * 0.45), f + Vector2(40 * d, -330), d)
+	var line := Bosses._lined(foes, d)
+	for q in line.size():
+		var x: UnitView = line[q]
+		var late := q * 0.022
+		b._later(late, func():
+			if b.skipping or x.dead: return
+			x.coming = "guard" # they will be driven down where they stand, not thrown back
+			x.flash()
+			_toss(x, d, 175.0 + (q % 3) * 34.0, 0.24, 0.31 - late, 0.11)
+			b.fx.burst("spark", x.chest(), Color("ffc0a0"), 9, 620, 0.6, 0.4, 800, true, 22)
+			Grand.rocks(b, x.home + Vector2(0, 6), 60, 2, 230))
+	Grand.dust(b, f + Vector2(0, 16), w, 3, 0.26, Color(0.62, 0.50, 0.50), 0.8)
+	await b.wait(0.14)
+	if b.skipping: return
+	# over his head, and it turns in his hands
+	v.sprite.trailing = false
+	v.sprite.create_tween().tween_method(show, 29.0, 33.4, 0.30)
+	Sound.sfx("wind", 0.1, -5.0)
+	await b.wait(0.31)
+	if b.skipping: return
+	# down
+	v.sprite.play("big", 46.0, false, 33)
+	v.sprite.trailing = true
+	Sound.sfx("swing", 0.0, 5.0)
+	b.cam(f + Vector2(-40 * d, -120), 1.12)
+	await b.wait(0.095)
+	if b.skipping: return
+	v.sprite.trailing = false
+	show.call(38.0)
+	var at := Vector2(tip.call().x, stand.y + 8)
+	Sound.sfx("heavy", 0.0, 5.0)
+	Sound.sfx("break", 0.0, 3.0)
+	b.shake(30)
+	b.fx.spr("glow", at, Color(1.0, 0.70, 0.48, 1.0), b.fx.one(0.5), b.fx.one(1.5), 0.16)
+	Grand.crater(b, at, 430, c, 1.1)
+	Grand.rocks(b, at, 150, 7, 250)
+	b.fx.burst("spark", at, Color("ffc890"), 22, 900, 0.8, 0.5, 900, true, 26)
+	var ends := _split(b, at, f + Vector2((w * 0.5 + 90) * d, 4), w)
+	await b.wait(0.10)
+	if b.skipping: return
+	# it opens under them just as they strike it
+	for i in ends.size(): b._later(i * 0.022, func():
 		if b.skipping: return
-	# he stops, and nothing moves but the steel
-	v.sprite.create_tween().tween_method(show, 38.0, 41.9, 0.14)
-	await b.wait(0.34)
-	if b.skipping: return
-	Legends.veil(b, Color("0a0206"), 0.30, 0.3)
-	for x in ten:
-		x.shiver = 1.3
-		b.fx.spr("glow", x.position + x.way * 62.0, Color(1.0, 0.62, 0.50, 0.9), b.fx.one(0.05), b.fx.one(0.24), 0.22)
-	v.sprite.create_tween().tween_method(show, 42.0, 47.9, 0.30)
-	Sound.sfx("wind", 0.0, -8.0)
-	await b.wait(0.46)
-	if b.skipping: return
-	# one cut, eleven blades
-	v.sprite.create_tween().tween_method(show, 48.0, 52.9, 0.13)
-	Sound.sfx("swing", 0.0, 3.0)
-	Sound.sfx("slash", 0.0, 2.0)
-	_arc(b, stand + Vector2(0, -v.tall * 0.66), Vector2(285.0, 62.0), d)
-	await b.wait(0.07)
-	if b.skipping: return
-	Sound.sfx("blades", 0.0, 2.0)
-	var cuts := []
-	for x in ten:
-		x.goal = Callable()
-		x.shiver = 0.0
-		var p := x.position
-		var q := p + x.way * 330.0
-		x.create_tween().tween_property(x, "position", q, 0.09).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		cuts.append([p + x.way * 10.0, q + x.way * 40.0])
-		_line(b, p - x.way * 40.0, q + x.way * 90.0, 0.62)
-	b.shake(9)
+		var p: Vector2 = ends[i]
+		var s := Vector2(250.0, 330.0 + 90.0 * (i % 2))
+		Legends.light(b.back if i % 2 else b.fx, "magma", p - Vector2(0, s.y * 0.5 - 8), s, Color("d8281a"), 0.66)
+		Grand.rocks(b, p, 90, 3, 300)
+		b.fx.burst("spark", p, Color("ff9a60"), 8, 760, 0.8, 0.5, 620, true, 24)
+		if i % 2 == 0: b.fx.burst("smoke", p, Color(0.40, 0.30, 0.30, 0.7), 3, 220, 0.8, 1.0, -60, true, 40, false))
+	Grand.dust(b, f + Vector2(0, 20), w * 1.2, 5, 0.36, Color(0.58, 0.44, 0.44), 0.95)
+	Bosses._strike(b, foes, f, c, "land_rock", 300)
+	_wrench(b, v, show)
+
+## The axe stays where it struck; then he wrenches it free, and only then goes home.
+static func _wrench(b: Control, v: UnitView, show: Callable) -> void:
+	v.sprite.create_tween().tween_method(show, 38.0, 46.0, 0.50)
 	await b.wait(0.56)
-	if b.skipping: return
-	# he draws it back, and the lines open
-	v.sprite.create_tween().tween_method(show, 57.0, 67.9, 0.26)
-	Sound.sfx("land_cut", 0.0, 4.0)
-	Sound.sfx("crit", 0.0, -1.0)
-	for i in cuts.size():
-		var m: Vector2 = (cuts[i][0] + cuts[i][1]) * 0.5
-		var way: Vector2 = ten[i].way
-		SpiritStrike.slash(b, m, Vector2(470, 130), way.angle(), Color("e8281c"), 0.36, 0.0)
-		b.fx.burst("spark", m, Color("ffb8a0"), 7, 620, 0.5, 0.36, 700, true, 24)
-	for x: UnitView in foes: x.flash()
-	SpiritStrike.great_blow(b, f + Vector2(0, -110), Color(1.0, 0.42, 0.34, 0.5), 24.0)
-	_leave(b, v, from, stand, ten)
+	if not b.skipping and not v.dead:
+		v.sprite.create_tween().tween_method(show, 46.0, 57.0, 0.34)
+		Sound.sfx("rock", 0.1, -8.0)
+		await b.wait(0.36)
+	v.z_index = 0
+	b._walks = false
 
-## A sword comes off his back and takes its place in the fan behind him.
-static func _loose(b: Control, v: UnitView, x: Oathblade, i: int, d: float) -> void:
-	if b.skipping or not is_instance_valid(x): return
-	var g := _back(v, i, d)
-	x.position = g[0]
-	x.rotation = g[1]
-	x.scale = Vector2.ONE * 0.21
-	x.visible = true
-	x.goal = _fan.bind(v, i, d)
-	x.tight = 8.5
-	x.create_tween().tween_property(x, "scale", Vector2.ONE * 0.30, 0.35)
-	b.fx.burst("spark", x.position, Color("ff9070"), 3, 260, 0.35, 0.26, 500, true, 8)
-	if i % 2 == 0: Sound.sfx("block", 0.18, -13.0)
-
-static func _back(v: UnitView, i: int, d: float) -> Array: # as they are carved: five to each side, from nearly upright to low
-	var a := deg_to_rad((17.0 + 24.0 * (i / 2)) * (1 if i % 2 else -1))
-	return [v.position + Vector2(-d * 12.0, -v.tall * 0.66) + Vector2.UP.rotated(a) * 58.0, a]
-
-static func _fan(v: UnitView, i: int, d: float) -> Array:
-	var k := (i / 2 + 0.5) * (1 if i % 2 else -1) # the same side it came from, so that none has to cross over
-	var a := deg_to_rad(k * 19.0)
-	return [v.position + Vector2(-d * 16.0, -v.tall * 0.58) + Vector2.UP.rotated(a) * (168.0 + 14.0 * absf(sin(i * 2.4))), a]
-
-## It goes over and stops with its point at a throat.
-static func _send(b: Control, x: Oathblade, foes: Array, i: int, d: float) -> void:
-	if b.skipping or not is_instance_valid(x): return
-	var n := foes.size()
-	var foe: UnitView = foes[i % n]
-	var each := ceili((10 - i % n) / float(n))
-	var a := deg_to_rad([-28.0, -64.0, 16.0, -118.0, -44.0, 34.0][i % n] + (i / n) * 360.0 / each) # where it comes from; 0 is the side he stands on
-	var side := Vector2(cos(a) * -d, sin(a))
-	var neck: Vector2 = foe.home + Vector2(0, -foe.tall * 0.76)
-	x.foe = foe
-	x.way = -side
-	x.reparent(b.fx)
-	x.tight = 11.0
-	x.create_tween().tween_property(x, "scale", Vector2.ONE * 0.35, 0.3)
-	x.goal = func() -> Array: return [neck + side * 116.0, x.way.angle() + PI * 0.5]
-	Sound.sfx("swing", 0.15, -10.0)
-	b._later(0.30, func(): if is_instance_valid(x) and not b.skipping: b.fx.spr("glow", neck + side * 42.0, Color(1, 0.8, 0.7, 0.8), b.fx.one(0.04), b.fx.one(0.16), 0.16))
-
-## The mark of a cut that has not opened yet: hair thin, red about it.
-static func _line(b: Control, a: Vector2, z: Vector2, stay: float) -> void:
-	var thin := Curve.new()
-	for k in [[0.0, 0.0], [0.5, 1.0], [1.0, 0.0]]: thin.add_point(Vector2(k[0], k[1]))
-	for q in [[13.0, Color(1.0, 0.16, 0.10, 0.50)], [3.0, Color(1.0, 0.92, 0.88, 1.0)]]:
+## A wound in the ground: black, red in the middle, and a thread of white heat. It cools and closes.
+static func _scar(b: Control, k: float, stay := 1.9) -> Array[Line2D]:
+	var o: Array[Line2D] = []
+	for q in [[26.0, Color(0.03, 0.01, 0.02, 0.92), false], [15.0, Color(0.92, 0.12, 0.05, 0.85), true], [4.5, Color(1.0, 0.80, 0.55, 1.0), true]]:
 		var l := Line2D.new()
-		l.width = q[0]
+		l.width = q[0] * k
 		l.default_color = q[1]
+		l.joint_mode = Line2D.LINE_JOINT_BEVEL
+		var thin := Curve.new()
+		for e in [[0.0, 0.1], [0.12, 1.0], [0.85, 0.8], [1.0, 0.1]]: thin.add_point(Vector2(e[0], e[1]))
 		l.width_curve = thin
-		l.material = CanvasItemMaterial.new()
-		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		b.fx.add_child(l)
-		var g := l.create_tween()
-		g.tween_method(func(k: float): l.points = PackedVector2Array([a, a.lerp(z, k * 0.5), a.lerp(z, k)]), 0.15, 1.0, 0.07)
-		g.tween_interval(maxf(0.01, stay - 0.17))
-		g.tween_property(l, "width", 0.0, 0.10)
-		g.tween_callback(l.queue_free)
+		if q[2]:
+			l.material = CanvasItemMaterial.new()
+			l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		b.back.add_child(l)
+		o.append(l)
+		var t := l.create_tween()
+		t.tween_interval(stay * (0.55 if q[2] else 0.8))
+		t.tween_property(l, "modulate:a", 0.0, 0.5)
+		t.tween_callback(l.queue_free)
+	return o
+
+## The ground splits from one point to another, jagged, with side cracks. Returns the places where it is widest.
+static func _split(b: Control, a: Vector2, z: Vector2, w: float) -> Array[Vector2]:
+	var way := PackedVector2Array()
+	for i in 15:
+		var u := i / 14.0
+		way.append(a.lerp(z, u) + Vector2(randf_range(-9, 9), (13.0 if i % 2 else -13.0) * randf_range(0.5, 1.2) * sin(minf(1.0, u * 4.0) * PI * 0.5)))
+	var grow := func(line: PackedVector2Array, k: float, wait: float, dur: float) -> void:
+		for l: Line2D in _scar(b, k):
+			var t := l.create_tween()
+			t.tween_interval(maxf(wait, 0.001))
+			t.tween_method(func(u: float): l.points = line.slice(0, maxi(2, int(ceilf(u * line.size())))), 0.0, 1.0, dur)
+	grow.call(way, 1.45, 0.0, 0.10)
+	for i in range(2, 13):
+		var side := -1.0 if i % 2 else 1.0
+		var s := PackedVector2Array([way[i]])
+		for k in 4: s.append(s[-1] + Vector2(signf(z.x - a.x) * randf_range(14, 40), side * randf_range(5, 17)))
+		grow.call(s, 0.62, 0.02 + i * 0.007, 0.08)
+	var o: Array[Vector2] = []
+	for i in [2, 4, 6, 8, 10, 12]: o.append(way[i])
+	return o
+
+## What the rising edge throws ahead of it.
+static func _crescent(b: Control, a: Vector2, z: Vector2, d: float) -> void:
+	for i in 2:
+		var q := Legends.light(b.fx, "slash", a, Vector2(620 - i * 130, 300 - i * 90), Color("ff3420") if i == 0 else Color("ffb090"), 0.34, {"bend": 0.9})
+		q.rotation = (-0.95 if d > 0 else 0.95) + (PI if d < 0 else 0.0)
+		q.create_tween().tween_property(q, "position", q.position + (z - a) * 0.8, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 static func _front(foes: Array, d: float) -> float:
 	var x: float = foes[0].home.x
 	for q: UnitView in foes: if q.home.x * d < x * d: x = q.home.x
 	return x
 
-## The way a blade went that was swung flat, seen from a little above: from behind him, past us, and out in front.
-static func _arc(b: Control, p: Vector2, r: Vector2, d: float) -> void:
-	var way := func(k: float) -> Vector2:
-		var a := lerpf(-0.35, PI * 1.12, k)
-		return p + Vector2(-cos(a) * r.x * d, sin(a) * r.y)
-	var thin := Curve.new()
-	for k in [[0.0, 0.0], [0.72, 1.0], [1.0, 0.12]]: thin.add_point(Vector2(k[0], k[1]))
-	for q in [[46.0, Color(0.85, 0.10, 0.08, 0.34)], [20.0, Color(1.0, 0.34, 0.22, 0.75)], [6.0, Color(1.0, 0.96, 0.90, 1.0)]]:
-		var l := Line2D.new()
-		l.width = q[0]
-		l.default_color = q[1]
-		l.width_curve = thin
-		l.joint_mode = Line2D.LINE_JOINT_ROUND
-		l.material = CanvasItemMaterial.new()
-		l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		b.fx.add_child(l)
-		var t := l.create_tween()
-		t.tween_method(func(k: float):
-			var o := PackedVector2Array()
-			for i in 30: o.append(way.call(lerpf(maxf(0.0, k - 0.8) * 0.6, k, i / 29.0)))
-			l.points = o, 0.30, 1.0, 0.07)
-		t.tween_property(l, "modulate:a", 0.0, 0.30).set_ease(Tween.EASE_IN)
-		t.parallel().tween_property(l, "width", q[0] * 0.25, 0.30)
-		t.tween_callback(l.queue_free)
-
-## Back to his place, step by step, his face to them; the swords come after him, and are on his back again when the halberd stands upright.
-static func _leave(b: Control, v: UnitView, from: Vector2, stand: Vector2, ten: Array[Oathblade]) -> void:
-	var gone := func() -> bool: return b.skipping or v.dead or not is_instance_valid(v)
-	var show := func(q: float): if not gone.call(): v.sprite.hold(int(q), "big")
-	var d: float = b._dir
-	await b.wait(0.62)
-	b.cam_reset()
-	for i in 10:
-		b._later(i * 0.05, func():
-			if gone.call() or not is_instance_valid(ten[i]): return
-			ten[i].reparent(b.back)
-			ten[i].tight = 6.5
-			ten[i].goal = _fan.bind(v, i, d))
-	Sound.sfx("wind", 0.0, -9.0)
-	for i in 3:
-		if gone.call(): break
-		var a := 14.0 + ((i + 1) % 2) * 12.0
-		v.sprite.create_tween().tween_method(show, a + 11.9, a, 0.36)
-		v._mv = v.create_tween()
-		v._mv.tween_property(v, "position", stand.lerp(from, (i + 1) / 3.0), 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await b.wait(0.36)
-		Sound.sfx("tap", 0.05, 0.0)
-	if not gone.call():
-		v.sprite.create_tween().tween_method(show, 13.9, 0.0, 0.50)
-		for i in 10: # the last one out is the first one in
-			var home := (9.9 - i * 0.95) / 13.9 * 0.50
-			var x := ten[i]
-			b._later(maxf(0.0, home - 0.13), func():
-				if is_instance_valid(x):
-					x.goal = _back.bind(v, i, d)
-					x.tight = 26.0
-					x.create_tween().tween_property(x, "scale", Vector2.ONE * 0.21, 0.12))
-			b._later(home + 0.01, func():
-				if is_instance_valid(x):
-					if i % 3 == 0: Sound.sfx("block", 0.18, -14.0)
-					x.queue_free())
-		await b.wait(0.53)
-	for x in ten: if is_instance_valid(x): x.queue_free()
-	if not gone.call():
-		v.settle()
-		v.idle()
-	b._walks = false

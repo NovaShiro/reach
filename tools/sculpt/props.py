@@ -260,33 +260,8 @@ def harpoon(B):
     B.curve([(1.35, 1, .07), (1.8, 1, .08), (2.3, 1, .05)], lambda u: .022, 10, op=1, k=.015, mat=GLOW, tex=0)
     rag(B, (.70, .97, .04), (-.15, .62, .1), .17, seed=4); rag(B, (.62, .98, .04), (-.35, .80, .1), .13, seed=9)
     skull(B, (1.12, 1.03, .06), (.3, 0, 1), .42, 0, 0, snout=.2, gape=.1, tongue=False, crown=False)
-def oath(seed, L):
-    """One of the swords that broke against Severin: point up, snapped off slantwise, the crack in it still hot."""
-    def f(B):
-        R = np.random.default_rng(seed); w = .150; end = {1: L, -1: L * .82}; n = 8; y0 = .64
-        for q in (1, -1):
-            for z in (1, -1):
-                for k in range(n):
-                    a, c = k / n * end[q], (k + 1) / n * end[q]; W = lambda y: (w - .022 * y) * q; I = lambda y: W(y) * .66; m = lambda y: min(y, L * .93)
-                    B.quad((W(a), y0 + a, 0), (W(c), y0 + c, 0), (I(c), y0 + c, z * .030), (I(a), y0 + a, z * .030), th=.007, mat=PALE, tex=0, k=.001)
-                    B.quad((I(a), y0 + a, z * .030), (I(c), y0 + c, z * .030), (0, y0 + m(c), z * .058), (0, y0 + m(a), z * .058), th=.010, mat=IRON, tex=0, k=.001)
-        for x in (.040, -.040): B.curve([(x, y0 + .06, .062), (x * .95, y0 + L * .3, .060), (x * .8, y0 + L * .52, .058)], lambda u: .009, 12, op=1, k=.004, mat=IRON, tex=0)
-        for i, (q, t) in enumerate(((1, .31), (-1, .44), (1, .62), (-1, .20))): B.box(((w - .022 * L * t) * q * 1.04, y0 + L * t, 0), (.020 + .008 * (i % 2), .020, .05), (0, 0, .78), op=1, mat=PALE, tex=0) # nicks
-        for i in range(4): t = i / 3; B.box((w * (1 - 2 * t) * .72, y0 + L * (1 - .18 * t) + .01, 0), (.032, .034 + .030 * (i % 2), .05), (0, 0, .5 + .3 * i), op=1, mat=PALE, tex=0) # where it broke
-        c = [(.030 * (1 if i % 2 else -1) + R.uniform(-.014, .014), y0 + L * t, .066) for i, t in enumerate(np.linspace(.50, .90, 7))]
-        for u, v in zip(c, c[1:]): B.fib(u, v, .008, .010, mat=GLOW, tex=0, k=.002)
-        for i in (1, 3, 5): e = 1 if i % 2 else -1; B.fib(c[i], (c[i][0] + e * .055, c[i][1] + .07, .040), .008, .003, mat=GLOW, tex=0, k=.002)
-        B.box((0, y0 - .02, 0), (.105, .055, .062), rnd=.02, mat=GOLD, tex=0)
-        for e in (1, -1):
-            B.curve([(e * .06, .61, 0), (e * .21, .59, 0), (e * .34, .64, 0), (e * .40, .76, 0)], horn(.050, .5), 16, mat=GOLD, tex=0)
-            for i in range(3): B.tor((e * (.13 + .065 * i), .60 + .006 * i * i, 0), .046 - .006 * i, .012, (1, .1 * i, 0), mat=GOLD, tex=0)
-        B.ell((0, .62, .066), (.040, .040, .022), mat=GLOW, tex=0); B.tor((0, .62, .066), .048, .012, (0, 0, 1), mat=GOLD, tex=0)
-        B.fib((0, .58, 0), (0, .12, 0), .040, .036, mat=CLOTH, tex=0); [B.tor((0, .155 + i * .046, 0), .040, .010, (.45, 1, 0), mat=CLOTH, tex=0) for i in range(9)]; B.tor((0, .115, 0), .044, .016, (0, 1, 0), mat=GOLD, tex=0); B.ell((0, .05, 0), (.062, .066, .058), mat=GOLD, tex=0); B.ell((0, .05, .055), (.022, .022, .012), mat=GLOW, tex=0)
-    return f
-P['oath_a'] = oath(3, 1.95); P['oath_b'] = oath(8, 1.50); P['oath_c'] = oath(12, 1.72)
-STEEL = {IRON: ('#30364c', '#12131e', '#7c86a8', .95, None, 0), PALE: ('#8088a2', '#2c3044', '#d4dcf0', .9, None, 0), CLOTH: ('#5a1a20', '#1c0608', '#94484a', .2, None, 0), GOLD: ('#7c5c30', '#1e130a', '#d0a866', .8, None, 0)}
-PAL = {'oath_a': STEEL, 'oath_b': STEEL, 'oath_c': STEEL, 'dialbone': {IRON: ('#322c48', '#0c0a18', '#c8bcf4', 1.0, None, 0)}, 'dialface': {IRON: ('#322c48', '#0c0a18', '#a89cd8', 1.0, None, 0)}, 'page': {PALE: ('#8e7e62', '#2c2218', '#e8dcc0', .3, '#5a4630', .7)}, 'lance': {IRON: ('#646a7c', '#12141c', '#e6ecff', 1.0, None, 0)}, 'icicle': {C2: ('#7c9cc0', '#1c2a4c', '#f0fbff', 1.0, None, 0)}, 'bell': {GOLD: ('#5c4524', '#120b06', '#c09656', .7, '#24443c', .75)}, 'slab': {IRON: ('#2a2422', '#080606', '#8c6a58', 1.0, '#5a2a14', .5)}, 'crystal': {C2: ('#5a7ca0', '#101a34', '#e4f6ff', 1.0, None, 0)}, 'tentacle': {SKIN: ('#16283c', '#040a14', '#5484a4', .8, None, 0)}, 'jaw_top': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'jaw_low': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'feather': {PALE: ('#8c8690', '#28222c', '#f0ecf4', .5, None, 0)}, 'crater': {STONE: ('#46424a', '#100e14', '#9c949c', .15, '#2a2630', .6)}}
+PAL = {'dialbone': {IRON: ('#322c48', '#0c0a18', '#c8bcf4', 1.0, None, 0)}, 'dialface': {IRON: ('#322c48', '#0c0a18', '#a89cd8', 1.0, None, 0)}, 'page': {PALE: ('#8e7e62', '#2c2218', '#e8dcc0', .3, '#5a4630', .7)}, 'lance': {IRON: ('#646a7c', '#12141c', '#e6ecff', 1.0, None, 0)}, 'icicle': {C2: ('#7c9cc0', '#1c2a4c', '#f0fbff', 1.0, None, 0)}, 'bell': {GOLD: ('#5c4524', '#120b06', '#c09656', .7, '#24443c', .75)}, 'slab': {IRON: ('#2a2422', '#080606', '#8c6a58', 1.0, '#5a2a14', .5)}, 'crystal': {C2: ('#5a7ca0', '#101a34', '#e4f6ff', 1.0, None, 0)}, 'tentacle': {SKIN: ('#16283c', '#040a14', '#5484a4', .8, None, 0)}, 'jaw_top': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'jaw_low': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'feather': {PALE: ('#8c8690', '#28222c', '#f0ecf4', .5, None, 0)}, 'crater': {STONE: ('#46424a', '#100e14', '#9c949c', .15, '#2a2630', .6)}}
 VEINS = {'slab': {IRON: (3.0, .035, .9)}, 'crystal': {C2: (3.6, .035, .5)}, 'claw': {SKIN: (4.4, .055, 1)}, 'crater': {STONE: (2.0, .04, .9)}, 'rock_a': {}, 'rock_b': {}, 'rock_c': {}}
-SIZE = {'oath_a': .0065, 'oath_b': .0065, 'oath_c': .0065, 'halo': .015, 'iris': .012, 'dialface': .015, 'crater': .016, 'lance': .011, 'wallpiece': .016, 'jaw_top': .016, 'jaw_low': .016, 'claw': .014, 'tentacle': .013, 'root': .013, 'scythe': .014, 'bell': .015, 'hammer': .013, 'axe': .013}
+SIZE = {'halo': .015, 'iris': .012, 'dialface': .015, 'crater': .016, 'lance': .011, 'wallpiece': .016, 'jaw_top': .016, 'jaw_low': .016, 'claw': .014, 'tentacle': .013, 'root': .013, 'scythe': .014, 'bell': .015, 'hammer': .013, 'axe': .013}
 if __name__ == '__main__':
     n = sys.argv[1]; h = float(sys.argv[2]) if len(sys.argv) > 2 else SIZE.get(n, .011); del sys.argv[1:]; B = Body(); B.joint('root', -1, (0, 0, 0)); P[n](B); make(B, 'p_' + n, PAL.get(n), (0, 1.2 if n != 'crater' else 0, .4), 3.0 if n != 'crater' else 2.0, VEINS.get(n, {}), h=h)
