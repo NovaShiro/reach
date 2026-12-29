@@ -335,7 +335,6 @@ static func _breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 	for i in 2:
 		await _till(b, v, [3.22, 3.48][i])
 		if b.skipping: return
-		v.sprite.trailing = i == 1
 		Sound.sfx("roar", 0.1, -3.0)
 		_go(v, land + Vector2((34 + 40 * i) * d, 0), 0.18, Tween.TRANS_QUAD, Tween.EASE_IN)
 		await _till(b, v, [3.35, 3.60][i])
