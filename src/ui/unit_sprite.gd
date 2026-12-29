@@ -25,8 +25,10 @@ var _count := 1
 var _trail: Node2D
 var _cut := "tip" # what the sheet calls the blade
 var _life := TRAIL
+var _when: Array = [] # the moment of every frame, for moves drawn often where they are fast and seldom where they rest
 var _pts: Array = [] # [inner, tip, age]
 var _pts2: Array = [] # the same for a second blade
+var second_only := false # only that one leaves a trail
 
 func _init(id: String, kind := "sheet") -> void:
 	sheet = Db.sheets[id + "_" + kind]
@@ -59,15 +61,24 @@ func play(a: String, fps := 9.0, loop := true, from := 0) -> void:
 	_fps = fps * fine
 	_loop = loop
 	_t = from * fine
-	frame = _start + mini(int(_t), _count - 1)
+	_when = sheet.when if a == "big" and sheet.has("when") else []
+	frame = _start + mini(int(_at(_t)), _count - 1)
 	queue_redraw()
+
+## Which frame belongs to this moment, with how far it is on the way to the next.
+func _at(t: float) -> float:
+	if _when.is_empty(): return t
+	var i := clampi(_when.bsearch(t, false) - 1, 0, _count - 2)
+	return minf(i + (t - float(_when[i])) / (float(_when[i + 1]) - float(_when[i])), _count - 1.0)
+
+func _end() -> float: return _count - 1.0 if _when.is_empty() else float(_when[-1])
 
 func rate(a: String) -> float: return float(sheet.get("rate", {}).get(a, 1.0))
 ## How many plain frames a move has.
-func length(a: String) -> int: return roundi((int(sheet.an[a][1]) - 1) / rate(a)) + 1
+func length(a: String) -> int: return roundi(float(sheet.when[-1])) + 1 if a == "big" and sheet.has("when") else roundi((int(sheet.an[a][1]) - 1) / rate(a)) + 1
 
 ## Seconds until this move has played to its end.
-func left() -> float: return maxf(0.0, (_count - 1 - _t) / _fps)
+func left() -> float: return maxf(0.0, (_end() - _t) / _fps)
 
 ## The frame on which this move lands.
 func hit_frame(a: String) -> int: return int(sheet.hit[a])
@@ -78,7 +89,7 @@ func _process(dt: float) -> void:
 		return
 	var was := _t
 	_t += dt * _fps
-	var i := int(_t)
+	var i := int(_at(_t))
 	var f := _start + (i % _count if _loop else mini(i, _count - 1))
 	if f != frame:
 		frame = f
@@ -95,14 +106,15 @@ func _age_trail(dt: float, was: float) -> void:
 		var n := 6 if _cut == "tip" else 12
 		for k in range(1, n + 1):
 			var at := lerpf(was, _t, float(k) / n)
-			if at >= _count - 1: continue
+			if at >= _end(): continue
+			at = _at(at)
 			_pts.append([_blade(at, 0), _blade(at, 2), dt * (1.0 - float(k) / n)])
 			if (sheet[_cut][0] as Array).size() > 4: _pts2.append([_blade(at, 4), _blade(at, 6), dt * (1.0 - float(k) / n)])
 	_trail.scale.x = -1 if flip else 1
 	_trail.queue_redraw()
 
 ## Where the marked part of the body is now (a mouth, a blade's tip), measured from this sprite's parent.
-func point(o := 2) -> Vector2: return position + _blade(minf(_t, _count - 1), o) * Vector2(-1 if flip else 1, 1) * scale
+func point(o := 2) -> Vector2: return position + _blade(minf(_at(_t), _count - 1), o) * Vector2(-1 if flip else 1, 1) * scale
 
 func _blade(at: float, o: int) -> Vector2:
 	var i := int(at)
@@ -136,7 +148,7 @@ func _draw_wake(pts: Array) -> void:
 
 func _draw_trail() -> void:
 	if _cut == "edge":
-		_draw_wake(_pts)
+		if not second_only: _draw_wake(_pts)
 		return _draw_wake(_pts2)
 	for i in range(1, _pts.size()):
 		var a: Array = _pts[i - 1]

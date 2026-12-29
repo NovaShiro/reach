@@ -304,7 +304,7 @@ func boss() -> void:
 var raw := []
 func film() -> void:
 	if OS.has_environment("RAW"): # RAW=1 shows freshly drawn sheets before they have been imported
-		for i in range(1, 12):
+		for i in range(1, 25):
 			var file := "res://assets/units/%s_sheet%s.webp" % [OS.get_environment("STAGE"), "" if i == 1 else str(i)]
 			var at := ProjectSettings.globalize_path(file)
 			if not FileAccess.file_exists(at): break

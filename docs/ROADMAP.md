@@ -80,6 +80,12 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.1
+- The Great Hart's attack is new: it paws the ground, gallops in, heaves the line up on its antlers, kicks them out of the air, rears and calls, and the dead herd runs through.
+- The Forged Dragon's attack is new: up through the roof, a burning pass across the hall, down on them, two rakes of its claws; then it gathers all the fire into one ball, eats it, and lets it go as a beam.
+- Both are drawn up to sixty times a second where they are fast. The dragon's wing skin bends instead of tearing.
+- Phone build: trails and breath now sit exactly on the weapon or mouth of the great bosses (they were a quarter off), and their pictures stay packed in memory.
+
 ## 0.18.0
 - After a win the story map already has the next stage chosen, so Fight can be pressed at once. Elite does the same when the next stage is open to it. Formation after a win prepares the next stage too. Trials open again on the place you came from.
 - Five bosses fight with their whole body, each in its own way (`tools/models/big.js`, `src/battle/bodies.gd`): the Colossus, the Harvest Guard, the Great Hart, the Forged Dragon, the Harbour-Eater. Creatures on four legs keep their feet on the ground.

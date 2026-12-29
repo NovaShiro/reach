@@ -34,7 +34,8 @@ def one(f):
             im.save(o, lossless=True, method=1)
         else: shutil.copy(f, o)
     t = open(f + '.import').read()
-    if (sized(f) or not f.endswith('_sheet.webp')) and f.split('/')[1] not in KEEP:
+    if sized(f) and 'edge' in S.get(re.match(r'assets/units/(.+_sheet)', f)[1], {}): pass # many pages at once: these stay packed in memory, a quarter of what they would take
+    elif (sized(f) or not f.endswith('_sheet.webp')) and f.split('/')[1] not in KEEP:
         t = re.sub(r'compress/mode=\d', 'compress/mode=1', t)
         t = re.sub(r'compress/lossy_quality=\S+', 'compress/lossy_quality=' + ('0.81' if sized(f) else '0.86'), t)
         if sized(f): t = re.sub(r'mipmaps/generate=\w+', 'mipmaps/generate=false', t) # already the size they are shown at
@@ -65,5 +66,5 @@ if __name__ == '__main__':
         if not (k.endswith('_sheet') and ('tip' in v or k in SEA)): continue
         if k in SEA: v['ppm0'] = v['ppm'] # what the game's sizes for creatures were made for
         for a in ('py', 'ppm'): v[a] *= small(k)
-        for a in [a for a in ('fr', 'tip') if a in v]: v[a] = [[round(x * small(k), 3) for x in q] for q in v[a]]
+        for a in [a for a in ('fr', 'tip', 'edge') if a in v]: v[a] = [[round(x * small(k), 3) for x in q] for q in v[a]]
     json.dump(S, open(OUT + 'data/sheets.json', 'w'))

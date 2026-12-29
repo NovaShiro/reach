@@ -246,7 +246,13 @@ def build(body, name, paint, h=.0115, pad=.12):
             for e in c: lo = np.minimum(lo, e - q); hi = np.maximum(hi, e + q)
     lo -= pad; hi += pad; n = [int(x) for x in np.ceil((hi - lo) / h)]; print(name, len(P), 'shapes', n, flush=True)
     g = fill(P, lo, h, *n); v, f, _, _ = marching_cubes(g, 0.0); v = v * h + lo; f = f[:, ::-1] if False else f
-    nor, ao, mat, J, W = study(P, g, lo, h, v, len(body.bones)); N = near(body.bones); J = J.astype(int); D = J[np.arange(len(v)), W.argmax(1)]; W = W * N[D[:, None], J]; W = W / W.sum(1, keepdims=True)
+    nor, ao, mat, J, W = study(P, g, lo, h, v, len(body.bones))
+    # The skin of a wing gives: near the arm it follows the arm, further out the hand, so it never tears away when the wing beats.
+    for k, q in enumerate(body.bones):
+        if not q['name'].startswith('wf_') or not body.bones[q['parent']]['name'].startswith('wi_'): continue
+        o, e = V(*body.bones[q['parent']]['at']), V(*q['at']); c = (J[:, 0] == k) & (W[:, 0] > .99) & (P[mat[:, 1], 18] == 6); u = np.clip(((v[c] - o) @ (e - o)) / ((e - o) @ (e - o)), 0, 1); d = np.linalg.norm(v[c] - o - u[:, None] * (e - o), axis=1); y = smooth(d, .06, .91)
+        y = np.maximum(y, np.clip((u - .72) / .28, 0, 1)); J[c] = 0; W[c] = 0; J[c, 0] = k; J[c, 1] = q['parent']; W[c, 0] = y; W[c, 1] = 1 - y
+    N = near(body.bones); J = J.astype(int); D = J[np.arange(len(v)), W.argmax(1)]; W = W * N[D[:, None], J]; W = W / W.sum(1, keepdims=True)
     f = f[N[D[f[:, 0]], D[f[:, 1]]] & N[D[f[:, 1]], D[f[:, 2]]] & N[D[f[:, 0]], D[f[:, 2]]]]
     col, extra = paint(v, nor, ao, mat, P)  # col 0..1 rgb; extra: glow, shine, sway
     with open(OUT + name + '.sculpt', 'wb') as o:
