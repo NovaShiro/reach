@@ -206,7 +206,7 @@ func battle() -> void:
 	wipe()
 	await w(0.5)
 	Game.new_game(0)
-	await Nav.go("battle/battle", {"run": Game.story_run("1-1")})
+	await Nav.go("battle/battle", {"run": Game.story_run("1-1"), "seed": 5})
 	while Nav.overlays.is_empty(): await w(0.1)
 	await w(0.4)
 	await skip_talk()

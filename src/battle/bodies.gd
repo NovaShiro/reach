@@ -747,7 +747,7 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	var one := _start(b, v, Color("04030c"), 0.35, c)
 	b._tail = 6.3
 	var maw := func() -> Vector2: return v.position + v.sprite.point(0)
-	b.cam(f.lerp(v.home, 0.55) + Vector2(0, -230), 0.90)
+	b.cam(f.lerp(v.home, 0.52) + Vector2(0, -285), 0.84)
 	Sound.sfx("roar", 0.0, -6.0)
 	await _till(b, v, 0.86)
 	if b.skipping: return
@@ -763,7 +763,7 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		var s: float = v.sprite._t / 24.0
 		now.p = maw.call()
 		if not is_instance_valid(hole): return
-		var k := one * (0.4 + 2.7 * smoothstep(0.92, 1.25, s) + 0.5 * smoothstep(1.3, 3.2, s) + 0.12 * sin(s * 23.0)) * (1.0 - smoothstep(3.34, 3.44, s))
+		var k := one * (0.3 + 1.75 * smoothstep(0.92, 1.25, s) + 0.35 * smoothstep(1.3, 3.2, s) + 0.12 * sin(s * 23.0)) * (1.0 - smoothstep(3.34, 3.44, s))
 		hole.size = Vector2.ONE * maxf(2.0, k)
 		hole.pivot_offset = hole.size / 2.0
 		hole.rotation = -0.5 * d
@@ -781,7 +781,7 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			if not held.on: return
 			var s: float = v.sprite._t / 24.0
 			var far := 0.0
-			for i in 3: far += [34.0, 52.0, 74.0][i] * smoothstep(1.12 + i * 0.72, 1.60 + i * 0.72, s) - 14.0 * smoothstep(1.62 + i * 0.72, 1.84 + i * 0.72, s)
+			for i in 3: far += [46.0, 74.0, 104.0][i] * smoothstep(1.12 + i * 0.72, 1.60 + i * 0.72, s) - 20.0 * smoothstep(1.62 + i * 0.72, 1.84 + i * 0.72, s)
 			var tug := smoothstep(1.0, 1.3, s)
 			x.position = x.home + Vector2(-d * far * slow + sin(s * 57.0 + x.home.y) * 1.8 * tug, 0)
 			x.sprite.rotation = d * lean * (0.10 + 0.035 * sin(s * 8.7 + x.home.x)) * tug, 0.0, 1.0, 2.62)
@@ -838,14 +838,14 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Sound.sfx("roar", 0.0, 6.0)
 	Sound.sfx("fire", 0.0, 0.0)
 	b.shake(38)
-	b.cam(f.lerp(v.home, 0.42) + Vector2(0, -205), 0.93)
+	b.cam(f.lerp(v.home, 0.45) + Vector2(0, -262), 0.86)
 	var m: Vector2 = maw.call()
 	Legends.light(b.fx, "nova", m, Vector2.ONE * one * 5.2, c, 0.62, {"strength": 0.8})
 	SpiritStrike.shock(b, v.position, one * 7.0, c, 0.6)
 	Bosses._break(b, v.position, one * 3.0, 6)
 	var hit := {"on": true}
-	for i in 74: # every star it took, thrown
-		Legends.soon(b, i * 0.0098, func():
+	for i in 104: # every star it took, thrown
+		Legends.soon(b, i * 0.0070, func():
 			var to := Vector2(f.x + randf_range(-0.55, 0.62) * w, f.y - randf_range(-34, 210))
 			if i % 4 == 3: to = f + Vector2(d * randf_range(300, 700), -randf_range(120, 520)) # some miss, and go on into the night
 			var from: Vector2 = (maw.call() as Vector2) + Vector2(0, randf_range(-0.42, 0.42) * one)
@@ -875,28 +875,35 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	if b.skipping: return
 	Bosses._strike(b, foes, f, c, "land_dark")
 
-## A star thrown so hard that it is a line: white at the head, its own colour behind.
+## A star thrown so hard that it is a line: a soft wake in its own colour, and in it a thin white one.
 static func _star(b: Control, from: Vector2, to: Vector2, c: Color, k: float, dur: float, lands: bool) -> void:
-	var l := Line2D.new()
-	l.width = k * 0.62
-	l.width_curve = Curve.new()
-	l.width_curve.add_point(Vector2(0, 0))
-	l.width_curve.add_point(Vector2(0.90, 1))
-	l.width_curve.add_point(Vector2(1, 0.0))
-	l.gradient = Gradient.new()
-	l.gradient.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
-	l.gradient.colors = PackedColorArray([Color(c.darkened(0.5), 0.0), Color(c, 0.75), Color(1.0, 0.98, 0.94, 1.0)])
-	l.material = CanvasItemMaterial.new()
-	l.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var l := Node2D.new()
+	var lines := []
+	for core in [false, true]:
+		var q := Line2D.new()
+		q.width = k * (0.30 if core else 1.05)
+		q.texture = Db.tex("fx/beam")
+		q.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+		q.width_curve = Curve.new()
+		q.width_curve.add_point(Vector2(0, 0.1))
+		q.width_curve.add_point(Vector2(0.86, 1))
+		q.width_curve.add_point(Vector2(1, 0.45))
+		q.gradient = Gradient.new()
+		q.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+		q.gradient.colors = PackedColorArray([Color(c, 0.0), Color(c.lightened(0.3), 0.35), Color(1, 1, 1, 1)] if core else [Color(c.darkened(0.4), 0.0), Color(c, 0.35), Color(c, 0.95)])
+		q.material = CanvasItemMaterial.new()
+		q.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		l.add_child(q)
+		lines.append(q)
 	b.fx.add_child(l)
 	var bow := (to - from).orthogonal().normalized() * randf_range(-60, 60)
 	var t := l.create_tween()
 	t.tween_method(func(u: float):
 		var pts := PackedVector2Array()
 		for i in 9:
-			var q := clampf(u * 1.35 - 0.35 * (1.0 - i / 8.0), 0.0, 1.0)
+			var q := clampf(u * 1.5 - 0.5 * (1.0 - i / 8.0), 0.0, 1.0)
 			pts.append(from.lerp(to, q) + bow * 4.0 * q * (1.0 - q))
-		l.points = pts, 0.0, 1.0, dur)
+		for q: Line2D in lines: q.points = pts, 0.0, 1.0, dur)
 	if lands: t.tween_callback(func():
 		if b.skipping: return
 		Legends.light(b.fx, "blast", to, Vector2.ONE * k * 3.4, c, 0.42)
