@@ -97,9 +97,10 @@ static func blink(b: Control, c: Color, a := 0.7, dur := 0.25) -> void:
 
 ## Takes a fighter off their feet: up, a moment in the air, and down again.
 static func lift(x: UnitView, h: float, up: float, hold: float, down: float) -> void:
-	if x.dead: return
+	if x.dead or x.thrown: return
 	var y := x.base_y
 	var t := x.sprite.create_tween()
+	x.loose.append(t)
 	t.tween_property(x.sprite, "position:y", y - h, up).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if hold > 0: t.tween_interval(hold)
 	t.tween_property(x.sprite, "position:y", y, down).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

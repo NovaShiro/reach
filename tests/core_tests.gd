@@ -1301,7 +1301,9 @@ func _tower_top() -> void:
 			line += "  %d:%3d%%" % [n, series(run.fights[0], 12, 10)[0]]
 		print(line)
 
-## Six pictures of the guard, on a page of their own that the game can load, each inside that page.
+## Three guards of six pictures and a fall of twenty, on pages the game can load.
 func guards(id: String) -> bool:
-	var g: Dictionary = Db.sheets.get(id + "_guard", {})
-	return g.has("fr") and (g.fr as Array).size() == 6 and (g.tip as Array).size() == 6 and FileAccess.file_exists("res://assets/units/%s_guard.webp.import" % id)
+	for k in {"guard": 18, "fall": 20}:
+		var g: Dictionary = Db.sheets.get(id + "_" + k, {})
+		if not g.has("fr") or (g.fr as Array).size() != {"guard": 18, "fall": 20}[k] or (g.tip as Array).size() != (g.fr as Array).size() or not FileAccess.file_exists("res://assets/units/%s_%s.webp.import" % [id, k]): return false
+	return true

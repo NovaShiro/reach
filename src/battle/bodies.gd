@@ -19,8 +19,12 @@ static func _go(v: UnitView, to: Vector2, dur: float, trans := Tween.TRANS_SINE,
 
 ## Thrown off their feet, turning over once a little.
 static func _toss(x: UnitView, d: float, h: float, up: float, hold: float, down: float) -> void:
+	if x.thrown: return
+	Bosses._nudge(x, Vector2.ZERO, 0.01, 0.01) # whatever moved them before ends here
 	Legends.lift(x, h, up, hold, down)
+	if x.falls(): x.sprite.hold(2, "fall") # off their feet
 	var t := x.sprite.create_tween()
+	x.loose.append(t)
 	t.tween_property(x.sprite, "rotation", 0.5 * d * (-1.0 if x.sprite.scale.x < 0 else 1.0), up).set_ease(Tween.EASE_OUT)
 	t.tween_interval(maxf(0.001, hold))
 	t.tween_property(x.sprite, "rotation", 0.0, down)
@@ -730,8 +734,9 @@ static func _reel(b: Control, x: UnitView, d: float, k: float) -> void:
 	x._mv.tween_method(func(u: float):
 		var gone := 1.0 - pow(1.0 - minf(1.0, u * 4.0), 2.0)
 		var come := smoothstep(0.45, 1.0, u)
-		x.position = x.home + Vector2(d * 62.0 * k * gone * (1.0 - come) + sin(u * 74.0) * 7.0 * k * (1.0 - u), 0.0), 0.0, 1.0, 0.62)
+		x.position = x.home + Vector2(d * (62.0 if x.coming == "brace" else 14.0) * k * gone * (1.0 - come) + sin(u * 74.0) * 7.0 * k * (1.0 - u), 0.0), 0.0, 1.0, 0.62)
 	x._mv.tween_callback(func(): x.position = x.home)
+	x.block(d, minf(1.0, k), false)
 	var s := -1.0 if x.sprite.scale.x < 0 else 1.0
 	var t := x.sprite.create_tween()
 	t.tween_property(x.sprite, "rotation", 0.13 * k * d * s, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -844,7 +849,7 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		b.fx.spr("spark", p, tones[i % 4].lightened(0.45), b.fx.one(0.1), b.fx.one(randf_range(0.5, 1.0)), 0.45))
 	Legends.soon(b, 0.30, func(): Sound.sfx("wind", 0.0, 5.0))
 	for x: UnitView in foes: # they see it, and up go their guards
-		Legends.soon(b, 0.16 + randf() * 0.20, func(): if not x.dead: x.guard())
+		Legends.soon(b, 0.16 + randf() * 0.20, func(): if not x.dead: x.guard("guard"))
 	await _till(b, v, 5.55)
 	if b.skipping: return
 	b.cam(f.lerp(v.home, 0.22) + Vector2(0, -235), 0.92)
@@ -898,13 +903,8 @@ static func devour(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Grand.rocks(b, mid, w * 0.9, 16, 300)
 	Grand.dust(b, mid, w * 1.2, 8, 0.9, Color(0.36, 0.33, 0.48), 1.0, false)
 	b.fx.burst("spark", mid, Color("dcd6ff"), 34, 900, 1.5, 0.45, 520, true, 130)
-	for x: UnitView in foes: # it breaks through every guard, and drives them back
-		var told := [0.0]
-		x.driven(d, randf_range(86.0, 124.0), func(k: float):
-			if b.skipping or k < told[0]: return
-			told[0] += 0.13
-			b.fx.burst("smoke", x.position + Vector2(-d * 10.0, 6), Color(0.40, 0.37, 0.48, 0.55), 2, 130, 0.5, 0.55, -20, true, 16, false)
-			b.fx.burst("spark", x.position + Vector2(-d * 8.0, 6), Color("cfc8ff"), 1, 240, 0.4, 0.25, 500, true, 8))
+	for x: UnitView in foes: # it breaks through every guard
+		x.knock(signf(x.home.x - mid.x) if absf(x.home.x - mid.x) > 70.0 and x.home.x * d > mid.x * d else d, randf_range(84.0, 120.0), b.fell)
 	Bosses._strike(b, foes, f, c, "land_dark", 260.0)
 
 ## A star on its way from one point to another. k: how thick its light is.

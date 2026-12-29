@@ -122,7 +122,7 @@ func _process(d: float) -> void:
 	if storm: _calm = move_toward(_calm, 0.0 if sprite.anim in ["attack", "attack2", "cast", "dash"] else 1.0, d * 6.0)
 	for r in storm:
 		Storm.fit(r, sprite.position - Vector2(0, base_y), tall)
-		r.material.set_shader_parameter("power", 0.0 if dead else (0.85 + flare * 0.5) * _calm)
+		r.material.set_shader_parameter("power", 0.0 if dead or thrown else (0.85 + flare * 0.5) * _calm)
 	aura.position = Vector2(-aura.size.x / 2, sprite.position.y - base_y - aura.size.y + 16)
 
 func chest() -> Vector2: return (position if pulled else home) + Vector2(0, -tall * 0.52)
@@ -133,6 +133,8 @@ func has(id: String) -> bool: return state.status.any(func(s): return s[0] == id
 
 func idle() -> void:
 	guarding = false
+	_held = false
+	if _pose: _pose.kill()
 	if not dead: sprite.play("idle", 13.0)
 
 func flash() -> void:
@@ -152,12 +154,15 @@ func move_to(p: Vector2, dur: float, trans := Tween.TRANS_QUAD, ease_ := Tween.E
 func _stop() -> void:
 	if _mv: _mv.kill()
 	if _pose: _pose.kill()
+	for t in loose: t.kill()
+	loose.clear()
 	thrown = false
 	guarding = false
 	ghosting = false
 	sprite.position = Vector2(0, base_y)
 	sprite.rotation = 0.0
 	aura.visible = _burns
+	aura.modulate.a = 1.0
 	sprite.scale = Vector2(_own, _own) # face the enemy again after striking from behind
 	hud.modulate.a = 1.0
 
@@ -167,6 +172,7 @@ func settle() -> void:
 	z_index = 0
 	sprite.trailing = false
 	position = home
+	if not dead and (on_guard() or sprite.anim == "fall"): idle()
 
 ## Runs in, leaving afterimages. Returns how long it takes.
 func dash_to(p: Vector2) -> float:
@@ -202,10 +208,22 @@ func swing(anim: String, fps := 38.0, from := 0) -> float:
 	sprite.rotation = 0.0
 	return maxf(0.03, (sprite.hit_frame(anim) - from) / fps)
 
-## Impact: a short freeze with a shiver, then a slide back and recovery. force 0.5 light, 1 normal, 2 heavy.
-func hurt(dir: float, force := 1.0) -> void:
+## Impact. Whoever has a guard takes it on the guard, or is knocked down if the blow is too much for them (fell). Everyone else: a short freeze
+## with a shiver, then a slide back and recovery. force 0.5 light, 1 normal, 2 heavy. landed: called when they strike the ground.
+func hurt(dir: float, force := 1.0, fell := false, landed := Callable()) -> void:
 	flash()
 	if dead or thrown: return
+	if able() or falls(): sprite.frozen = 0.0
+	if falls() and (pulled or fell and u.rank != "boss"):
+		if pulled: # they were already dragged off their feet
+			pulled = false
+			z_index = 0
+			knock(dir, 0.0, landed, position)
+		else: knock(dir, randf_range(96.0, 136.0), landed)
+		return
+	if able() and not pulled:
+		block(dir, clampf(force * 0.62, 0.3, 1.0))
+		return
 	sprite.play("hurt", 13.0, false)
 	if pulled:
 		get_up(0.16)
@@ -217,86 +235,153 @@ func hurt(dir: float, force := 1.0) -> void:
 	var from := position
 	_mv = create_tween()
 	for i in 2: _mv.tween_property(self, "position", from + Vector2(5 * force * (1 if i == 0 else -1), 0), stop / 2)
-	var back := home + Vector2(34 * force * dir * solid, 0)
+	var back := home + Vector2(34 * force * dir * solid if coming == "brace" else 0.0, 0)
 	_mv.tween_property(self, "position", back, 0.13).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if force >= 2 and solid == 1.0: _mv.parallel().tween_method(func(k: float): sprite.position.y = base_y - sin(k * PI) * 52, 0.0, 1.0, 0.3)
 	_mv.tween_property(self, "position", home, 0.26).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_mv.tween_callback(idle)
 
-var thrown := false # driven back by a great blow; nothing else moves them until they are up again
+var thrown := false # knocked down; nothing else moves them until they stand in line again
 var guarding := false
+var loose: Array[Tween] = [] # what lifts them off the ground; a new movement ends it
+var scrape := Callable() # (where, which way, how hard): the ground under feet or a back that is driven over it
+var coming := "brace" # where the attack comes from: only what comes straight at them (brace) moves them off their place
+var _how := "brace" # which guard: see UnitSprite.GUARDS
+var _held := false # until the attack is over, not only for this one blow
 var _pose: Tween
 
-## Shows pictures of the guard one after another: [picture, seconds], ...
-func _poses(list: Array, after := Callable()) -> void:
+func falls() -> bool: return sprite.sheet.an.has("fall") and not has("freeze")
+
+## Can they put up a guard at all?
+func able() -> bool: return sprite.guards() and not dead and not has("freeze") and not has("stun")
+
+func on_guard() -> bool: return sprite.anim in UnitSprite.GUARDS
+
+## Shows pictures of a guard or a fall one after another: [picture, seconds], ... It gives way to anything else that is played meanwhile.
+func _poses(what: String, list: Array, after := Callable()) -> void:
 	if _pose: _pose.kill()
-	_pose = sprite.create_tween()
-	for q in list:
-		_pose.tween_callback(sprite.hold.bind(q[0]))
-		_pose.tween_interval(q[1])
-	if after.is_valid(): _pose.tween_callback(after)
+	var t := sprite.create_tween()
+	_pose = t
+	sprite.hold(list[0][0], what)
+	for n in list.size():
+		if n > 0: t.tween_callback(func():
+			if sprite.anim != what: t.kill()
+			else: sprite.hold(list[n][0], what))
+		t.tween_interval(list[n][1])
+	if after.is_valid(): t.tween_callback(func(): if sprite.anim == what: after.call())
 
-## The weapon goes up; they wait for what is coming.
-func guard() -> void:
-	if dead or thrown or guarding: return
+## The guard that fits what is coming goes up, and stays up until the attack is over.
+func guard(how := "guard") -> void:
+	coming = how
+	if not able() or thrown or pulled or guarding and _how == how: return
+	var had := on_guard()
 	guarding = true
+	_held = true
+	_how = how
 	sprite.trailing = false
-	if sprite.guards(): _poses([[0, 0.06], [1, 0.07], [2, 0.01]])
-	else: sprite.play("hurt", 5.0, false)
+	_poses(how, [[1, 0.06], [2, 0.01]] if had else [[0, 0.05], [1, 0.06], [2, 0.01]])
 
-func lower() -> void:
-	if not guarding: return
+## Danger over: the weapon comes down, and they step back to their place. over false: the attack goes on, only this blow is past.
+func lower(over := true) -> void:
+	if over: coming = "brace"
+	if dead or thrown: return
+	if sprite.anim == "fall": return idle() # lifted, and then not struck
+	var up := on_guard()
+	if not guarding and not up: return
 	guarding = false
-	if dead: return
-	if sprite.guards(): _poses([[1, 0.08], [0, 0.08]], idle)
-	else: idle()
+	_held = false
+	if position.distance_to(home) > 1.0:
+		var at := position
+		_stop()
+		position = at
+		_mv = create_tween()
+		_mv.tween_property(self, "position", home, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if up: _poses(_how, [[1, 0.07], [0, 0.07]], idle)
+	if over: _how = "brace"
 
 ## Where the raised weapon is.
-func shield() -> Vector2: return position + (sprite.point(0).lerp(sprite.point(2), 0.45) if sprite.guards() else Vector2(0, -tall * 0.75))
+func shield() -> Vector2: return position + (sprite.point(0).lerp(sprite.point(2), 0.45) if on_guard() else Vector2(0, -tall * 0.75))
 
 ## A blow on the guard: the arms give, the feet slide back over the ground, and they push up against it again. way: where it pushes. k 0..1.
-func block(way: float, k: float) -> void:
-	if dead or thrown: return
-	guarding = true
-	var at := position
+## slide false: whoever calls this moves them.
+func block(way: float, k: float, slide := true) -> void:
+	if not able() or thrown: return
 	var tint := sprite.modulate
-	_stop()
+	if slide:
+		var at := position
+		_stop()
+		position = at
 	guarding = true
-	position = at
+	sprite.trailing = false
 	sprite.modulate = tint.lerp(Color(1.5, 1.45, 1.6), 0.6)
 	sprite.create_tween().tween_property(sprite, "modulate", _tint(), 0.18)
-	if sprite.guards(): _poses([[3, 0.03], [4, 0.07 + 0.08 * k], [5, 0.06], [2, 0.01]] if k > 0.4 else [[3, 0.09], [5, 0.05], [2, 0.01]])
-	else: sprite.play("hurt", 10.0, false)
-	var to := Vector2(home.x + clampf(at.x - home.x + way * (8.0 + 26.0 * k), -72.0, 72.0), home.y)
-	_mv = create_tween()
-	_mv.tween_property(self, "position", to, 0.16 + 0.08 * k).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-
-## Too much to hold: driven back across the ground behind the guard until it breaks, down on one knee, a breath, and back into line on foot.
-## Takes about 1.3 s. each: called while they slide, for the dust under their heels.
-func driven(way: float, far: float, each := Callable()) -> void:
-	if dead: return
+	var list := [[3, 0.03], [4, 0.07 + 0.08 * k], [5, 0.06], [2, 0.01]] if k > 0.4 else [[3, 0.09], [5, 0.05], [2, 0.01]]
+	if _held: _poses(_how, list)
+	else:
+		list[-1][1] = 0.16
+		_poses(_how, list, lower.bind(false))
+	if not slide: return
+	var solid := 0.4 if u.rank == "boss" else 1.0
+	var to := Vector2(home.x + clampf(position.x - home.x + way * (8.0 + 26.0 * k) * solid, -72.0, 72.0), home.y) if coming == "brace" else home
 	var at := position
-	_stop()
-	thrown = true
-	position = at
-	flash()
-	if sprite.guards(): _poses([[3, 0.03], [4, 0.40]])
-	else: sprite.play("hurt", 5.0, false)
-	var to := home + Vector2(way * far, 0)
 	_mv = create_tween()
+	for i in 2: _mv.tween_property(self, "position", at + Vector2((4.0 + 4.0 * k) * (way if i == 0 else -way * 0.5), 0), 0.016 + 0.012 * k) # weapon on weapon: neither gives
+	if scrape.is_valid(): _mv.tween_callback(func(): scrape.call(position, way, k))
+	_mv.tween_property(self, "position", to, 0.13 + 0.08 * k).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	if k > 0.7 and scrape.is_valid(): _mv.parallel().tween_callback(func(): scrape.call(position, way, k * 0.6)).set_delay(0.06)
+
+## Too much to hold. The guard breaks, they are swept off their feet, strike the ground, slide, lie there for a moment, and get up:
+## knees under them, over onto one knee, the weapon set down, and a run back into line. About 1.7 s.
+## far: how far it throws them. landed: called with the place where they strike the ground. to: where they come down, if not by far.
+func knock(way: float, far: float, landed := Callable(), to := Vector2.INF) -> void:
+	if thrown or not falls(): return
+	var at := position
+	var up := base_y - sprite.position.y # already in the air?
+	_stop()
+	position = at
+	thrown = true
+	aura.visible = false # knocked out of them; it comes back when they stand
+	var high := 48.0 + far * 0.46
+	var fly := 0.32 + minf(up, 120.0) * 0.0008
+	if to == Vector2.INF and coming != "brace": # from the sky it drives them into the ground where they stand; from the ground it throws them straight up
+		to = home
+		far = 0.0
+		high = 14.0 if coming == "guard" else 88.0
+		fly = 0.22 if coming == "guard" else 0.38
+	if to == Vector2.INF: to = Vector2(clampf(at.x + way * far, home.x - 150.0, home.x + 150.0), home.y)
+	_poses("fall", [[0, 0.07], [1, fly * 0.14 + 0.02], [2, fly * 0.24], [3, fly * 0.22], [4, fly * 0.24], [5, fly * 0.16], [6, 0.05], [7, 0.07], [8, 0.05], [9, 0.20 + randf() * 0.26]], _rise)
+	_mv = create_tween()
+	for i in 4: _mv.tween_property(self, "position", at + Vector2((10.0 - i * 2.0) * (way if i % 2 == 0 else -way), 0), 0.017) # the blow goes in
 	_mv.tween_method(func(k: float):
-		position = at.lerp(to, 1.0 - pow(1.0 - k, 2.6))
-		sprite.rotation = way * 0.05 * (1.0 - k)
-		if each.is_valid(): each.call(k), 0.0, 1.0, 0.44)
-	_mv.tween_callback(func(): if not dead: sprite.play("defeat", 15.0, false, 4)) # the knee goes
-	_mv.tween_interval(0.42)
-	_mv.tween_callback(func():
+		position = at.lerp(to, k)
+		sprite.position.y = base_y - up * (1.0 - k * k) - 4.0 * high * k * (1.0 - k), 0.0, 1.0, fly + 0.03)
+	_mv.tween_callback(func(): if landed.is_valid(): landed.call(position))
+	var told := [0.0]
+	_mv.tween_method(func(k: float): # a small bounce, and the slide runs out
+		if far > 0.0 and k >= told[0] and k < 0.7 and scrape.is_valid():
+			told[0] += 0.2
+			scrape.call(position, way, 0.5)
+		position = to + Vector2(way * (0.34 * far + 6.0) * (1.0 - pow(1.0 - k, 3.0)), 0)
+		sprite.position.y = base_y - (sin(minf(1.0, k * 2.4) * PI) * 13.0), 0.0, 1.0, 0.30)
+
+func _rise() -> void:
+	if dead: return
+	aura.visible = _burns
+	aura.modulate.a = 0.0
+	aura.create_tween().tween_property(aura, "modulate:a", 1.0, 0.5).set_delay(0.3)
+	_poses("fall", [[10, 0.045], [11, 0.06], [12, 0.045], [13, 0.07], [14, 0.045], [15, 0.09], [16, 0.045], [17, 0.06]], func():
 		if dead: return
-		if sprite.guards(): _poses([[1, 0.12], [0, 0.10]], idle)
-		else: idle())
-	_mv.tween_interval(0.14)
-	_mv.tween_property(self, "position", home, 0.30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_mv.tween_callback(func(): thrown = false)
+		var gap := absf(position.x - home.x)
+		var run: bool = gap > 40.0 and (home.x - position.x) * sprite.scale.x * (-1.0 if sprite.flip else 1.0) > 0.0
+		if run: sprite.play("dash", 18.0)
+		else: _poses("fall", [[18, 0.05], [19, 0.06]], idle)
+		var t := create_tween()
+		if _mv: _mv.kill()
+		_mv = t
+		t.tween_property(self, "position", home, 0.12 + gap * 0.0010).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT if not run else Tween.EASE_OUT)
+		t.tween_callback(func():
+			thrown = false
+			if run and not dead: _poses("fall", [[18, 0.05], [19, 0.06]], idle)))
 
 ## Lies there for a moment after being dragged, then leaps back into line.
 func get_up(lie := 0.05) -> void:
@@ -314,19 +399,28 @@ func get_up(lie := 0.05) -> void:
 
 func die() -> void:
 	if dead: return
+	var down: bool = falls() and u.rank != "boss"
+	if down: # they fall, and do not get up again
+		var y := sprite.anim
+		if thrown and (y != "fall" or sprite._t > 9.5): thrown = false # already on their way back
+		pulled = false
+		z_index = 0
+		knock(1.0 if u.side == 1 else -1.0, 84.0)
 	dead = true
-	if _pose: _pose.kill()
 	sprite.trailing = false
 	ghosting = false
 	sprite.set_process(true)
-	sprite.play("defeat", 12.0, false)
+	if not down:
+		if _pose: _pose.kill()
+		sprite.play("defeat", 12.0, false)
 	var t := create_tween()
-	t.tween_interval(0.62)
+	t.tween_interval(1.0 if down else 0.62)
 	t.tween_property(self, "modulate:a", 0.0, 0.45)
 	t.parallel().tween_property(hud, "modulate:a", 0.0, 0.4)
 
 func revive() -> void:
 	dead = false
+	_stop()
 	for n in [self, hud]: n.create_tween().tween_property(n, "modulate:a", 1.0, 0.4)
 	idle()
 

@@ -367,6 +367,11 @@ func film() -> void:
 		Game.add_hero(hero)
 		var row: int = FormationManager.CLASS_ROW[Db.heroes[hero]["class"]]
 		for t in Game.s.team: if int(t.col) == row and not Game.in_team(hero): t.id = hero
+	if OS.get_environment("TEAM") != "": # these stand in the team, in this order
+		var ids := OS.get_environment("TEAM").split(",")
+		for n in mini(ids.size(), Game.s.team.size()):
+			Game.add_hero(ids[n])
+			Game.s.team[n].id = ids[n]
 	if hero == "rin": for i in Game.s.team.size(): if Game.s.team[i].id == "toma": Game.s.team[i].id = "rin"
 	var beast := not Db.heroes.has(hero) and hero != "kuro"
 	var run := Game.story_run("1-39" if not beast else Db.stages.filter(func(x): return x.foes.any(func(k): return k[0] == hero))[-1].id)
@@ -397,6 +402,9 @@ func film() -> void:
 		if s.target.shape == "again":
 			tg = [foes[-1]]
 			ev = [foes[-1], foes[0]].map(func(i): return {"t": "dmg", "src": src.u.idx, "dst": i, "amt": 486, "crit": false, "s": b.views[i].state})
+		if OS.get_environment("CHECK") != "":
+			await _stances(b, id, src, tg, ev)
+			continue
 		_run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
 		var f := 0
 		while f < int(OS.get_environment("FRAMES")):
@@ -408,6 +416,34 @@ func film() -> void:
 			if OS.get_environment("REC") == "" and not blind: get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [out, id, f], 0.85)
 			f += 1
 	get_tree().quit()
+## CHECK=1: the move is played, not drawn. Who guarded, who fell, and is everyone back in their place and breathing afterwards?
+func _stances(b: Control, id: String, src: UnitView, tg: Array, ev: Array) -> void:
+	RenderingServer.render_loop_enabled = false
+	var seen := {}
+	var over := [false]
+	var go := func():
+		await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
+		over[0] = true
+	go.call()
+	var rest := 0
+	var n := 0
+	while rest < 75 and n < 900:
+		await get_tree().process_frame
+		n += 1
+		if over[0]: rest += 1
+		for i in tg:
+			var x: UnitView = b.views[i]
+			seen[x.sprite.anim if x.sprite.anim in ["guard", "brace", "root", "fall"] else "-"] = 1
+	var bad := []
+	for x: UnitView in b.views:
+		if x.dead: continue
+		if x.position.distance_to(x.home) > 1.5: bad.append("%s is %s away" % [x.u.id, x.position - x.home])
+		if x.thrown or x.guarding or x.pulled and x != src: bad.append(x.u.id + " never came back")
+		if x.sprite.anim != "idle" and not (x == src and x.rooted()): bad.append("%s stands in %s" % [x.u.id, x.sprite.anim])
+		if x.sprite.frozen > 0.0: bad.append(x.u.id + " is frozen")
+		if absf(x.sprite.position.y - x.base_y) > 1.0 or absf(x.sprite.position.x) > 1.0 or absf(x.sprite.rotation) > 0.01: bad.append(x.u.id + " hangs in the air")
+	print("STANCE %s %s %d frames: %s%s" % ["BAD" if bad else "ok", id, n, " ".join(seen.keys()), "".join(bad.map(func(q): return " | " + q))])
+
 ## The look of a new land: STAGE=background, FOE=its monster, HERO=a fighter who stands in front. Saves a few moments of a real battle.
 ## The new story's screens: title, chart, all four roads, the unwinnable battle and what follows it.
 func chapter1() -> void:

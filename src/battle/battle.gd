@@ -126,6 +126,7 @@ func _add_view(c: Dictionary) -> UnitView:
 	v.ceiling = LOW - size.y / _base
 	v.place(spot(c), scale_of(c))
 	views.append(v)
+	v.scrape = _scrape
 	if int(c.s.hp) <= 0: # fell in an earlier fight of this run
 		v.dead = true
 		v.visible = false
@@ -483,6 +484,7 @@ func _spirit(e: Dictionary, ev: Array, at: int) -> void:
 	_big = true
 	_multi = false
 	_swings = false
+	_on_guard(foes, "guard")
 	await _spirit_skill(e.id, foes, allies)
 	fx.gain = 1.0
 	Vfx.gain = 1.0
@@ -545,8 +547,59 @@ func _reach(v: UnitView, foes: Array) -> Vector2:
 	for i in foes: to += views[i].home
 	return to / foes.size() + Vector2(-(118 + 30 * views[foes[0]].u.scale) * _dir, 4)
 
+## Skills whose danger cannot be told from their numbers: what falls from above, what comes through the ground or from all around. All others come from the front.
+const ABOVE := ["asahiko_u", "homurei_u", "ikazu_u", "gouen_u", "amakaze_u", "seraphine_u", "shirotae_u", "azrael_u", "suiren_u", "itoha_u", "kael_u", "judge_big", "orderking_big", "ashcommander_big", "colossus_big", "lastangel_big", "schism_big",
+	"sunbeam", "moonfall", "sunfall", "thunder", "swords", "phantom_axe", "phoenix", "forge_king"]
+const BELOW := ["yorunagi_u", "shijima_u", "hoshimi_u", "elyndra_u", "vaelthar_u", "devourer_big", "belfry_big", "failed_big", "rootgate_big", "swallower_big", "champion_big", "deeplantern_big", "inquisitor_big", "namekeeper_big",
+	"mapmaker_big", "authority_big", "prisoner_big", "pageeater_big", "seer_big", "first_big", "toll", "toll_fire", "bell_dome", "heartbeat", "lotus", "frost_path", "hush", "swallow"]
+
+## Which guard stands against this skill.
+func threat(id: String, v: UnitView) -> String:
+	var s: Dictionary = Db.skills[id]
+	for k in [Legends.called(id), s.get("sig", "")]:
+		if k in ABOVE: return "guard"
+		if k in BELOW: return "root"
+	if s.kind == "ult" or id.ends_with("_big"):
+		if Grand.PLAN.has(id): return {"fall": "guard", "swing": "guard", "rain": "guard", "fireworks": "guard", "rise": "root", "tornado": "root"}.get(Grand.PLAN[id].get("great", ""), "brace")
+		return "brace"
+	if s.kind == "skill" and Bosses.OWN.has(v.u.look): return {"rise": "root", "drop": "guard"}.get(Bosses.OWN[v.u.look][1], "brace")
+	return {"rock": "root", "fire_pillar": "root", "ice_storm": "guard"}.get(s.fx, "brace") if s.kind != "basic" else "brace"
+
+func _on_guard(foes: Array, how: String) -> void:
+	for x: UnitView in foes: _later(randf() * 0.07, func(): if not skipping and not x.dead: x.guard(how))
+
+## Heels, or a back, driven over the ground: grit and dust fly the other way.
+func _scrape(p: Vector2, way: float, k: float) -> void:
+	if skipping: return
+	for i in 2: fx.burst("smoke", p + Vector2(-way * (8.0 + i * 16.0), 5), Color(0.50, 0.46, 0.48, 0.5), 1 + int(k * 2.0), 90.0 + 110.0 * k, 0.35, 0.34 + 0.24 * k, -24, true, 12, false)
+	fx.burst("spark", p + Vector2(-way * 10.0, 4), Color("ffdca8"), 2 + int(k * 4.0), 240.0 + 260.0 * k, 0.3, 0.28, 900, true, 12)
+
+## Weapon on weapon: a white flash where they meet, and sparks torn off in the direction of the blow.
+func _clash(p: Vector2, way: float, k: float) -> void:
+	fx.spr("glow", p, Color(1, 1, 1, 0.95), fx.one(0.25 + 0.4 * k), fx.one(0.7 + 0.7 * k), 0.10)
+	fx.spr("rays", p, Color(1, 0.96, 0.84), fx.one(0.10), fx.one(0.22 + 0.22 * k), 0.13, randf() * 6.0)
+	for i in 4 + int(6 * k):
+		var v := Vector2(way, 0).rotated(randf_range(-1.25, 0.9))
+		var s := fx.spr("beam", p + v * 14, Color(1.0, 0.86, 0.58), Vector2(0.10, 0.12), Vector2(0.24, 0.02), 0.22 + randf() * 0.12, v.angle())
+		s.create_tween().tween_property(s, "position", p + v * randf_range(70, 190) * (0.6 + 0.6 * k) + Vector2(0, 22), 0.30).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	Sound.sfx("block", 0.10, -3.0 + 5.0 * k)
+
+## Somebody strikes the ground.
+func fell(p: Vector2) -> void:
+	if skipping: return
+	fx.burst("smoke", p + Vector2(0, 6), Color(0.45, 0.42, 0.46, 0.6), 7, 300, 0.5, 0.85, -30, true, 46, false)
+	Grand.rocks(self, p + Vector2(0, 8), 110.0, 3, 90.0, 10.0)
+	fx.burst("spark", p + Vector2(0, 4), Color("e8dcc8"), 5, 360, 0.4, 0.35, 700, true, 30)
+	Sound.sfx("fall", 0.12, 2.0)
+	Sound.sfx("heavy", 0.12, -6.0)
+	shake(10)
+
 func _begin_action(h: Dictionary) -> void:
 	await _end_action(false)
+	var late := 0.0 # nobody acts, or is struck again, while still getting up
+	while late < 1.4 and not skipping and ([h.src] + h.targets).any(func(i): return views[i].thrown and not views[i].dead):
+		await get_tree().process_frame
+		late += get_process_delta_time()
 	var s: Dictionary = Db.skills[h.id]
 	var v := views[h.src]
 	_actor = v
@@ -586,6 +639,7 @@ func _begin_action(h: Dictionary) -> void:
 			_dir = way
 			v.sprite.scale.x = -absf(v.sprite.scale.x) # leap_home turns it back
 		_pop(v, "Bewildered!", Color("ff9ae0"), 24, -26)
+	if s.target.side == "enemy": _on_guard(foes.map(func(i): return views[i]), threat(h.id, v))
 	if _big and Grand.has(h.id) and (Grand.blesses(h.id) or not foes.is_empty()):
 		await Grand.play(self, h.id, v, (h.targets if Grand.blesses(h.id) else foes).map(func(i): return views[i]))
 		return
@@ -942,11 +996,13 @@ func _next_swing(v: UnitView) -> void:
 func _end_action(pause := true) -> void:
 	fx.gain = 1.0
 	Vfx.gain = 1.0
+	if _tail <= 0.0: for x: UnitView in views: x.lower()
 	if _actor == null: return
 	if _skill.get("sig", "") in ["fire_wheel", "voyage", "conquest"] and _moved: await wait(0.4) # he stands in the blow for a moment
 	if _skill.get("sig", "") in ["last_word", "final_stitch"]: await wait(0.95) # what it leaves behind is worth a look
 	if _tail > 0.0 and _actor.sprite.anim == "big" and not skipping: await wait(maxf(0.0, _tail - _actor.sprite._t / 24.0))
 	_tail = 0.0
+	for x: UnitView in views: if x != _actor: x.lower()
 	var v := _actor
 	if v == null: return
 	_actor = null
@@ -1007,6 +1063,7 @@ func tick(n: int) -> void:
 				var hard: bool = e.get("crit", false)
 				_pop(v, str(e.amt), Color("ff7a86") if e.has("sewn") else (Color("ffc890") if hard else Color.WHITE), 28 if e.has("sewn") else (48 if hard else 38), 10.0 - (n % 3) * 38.0, true)
 				v.flash()
+				v.block(1.0 if v.u.side == 1 else -1.0, 0.5, false)
 				if seen.size() == 1: Sound.sfx("crit" if hard else "hit", 0.08, -4.0)
 			"miss": _pop(v, "Dodge", Color("d8f0ff"), 26, 10.0 - (n % 3) * 34.0)
 			"heal": if e.amt > 0: _pop(v, "+%d" % e.amt, Color("8aff9a"), 26)
@@ -1056,9 +1113,12 @@ func _play(ev: Array) -> void:
 					_number(v, e.amt, e.get("crit", false), e.get("weak", false), e.get("strong", false))
 					var force := 2.0 if _big and not _multi else (1.5 if e.get("crit", false) else (0.6 if _multi else 1.0))
 					var side := 1.0 if v.u.side == 1 else -1.0
-					v.hurt(side, force)
-					fx.impact(v.chest(), side, _tone, minf(force, 1.6))
-					if _actor and _swings: _actor.sprite.frozen = maxf(_actor.sprite.frozen, 0.045 * force) # never lets go of a pose that is being held
+					var held := v.able() and not v.pulled
+					var down: bool = _big and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
+					v.hurt(side, force, down, fell)
+					if held and v.on_guard(): _clash(v.shield(), side, clampf(force * 0.62, 0.3, 1.0))
+					fx.impact(v.shield() if held and v.on_guard() else v.chest(), side, _tone, minf(force, 1.6))
+					if _actor and _swings: _actor.sprite.frozen = maxf(_actor.sprite.frozen, 0.055 * force) # never lets go of a pose that is being held
 					Sound.sfx("crit" if e.get("crit", false) else "hit")
 					shake(9 if e.get("crit", false) else 4)
 			"miss":

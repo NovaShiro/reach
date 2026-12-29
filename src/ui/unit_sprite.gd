@@ -18,7 +18,8 @@ var trailing := false
 var frozen := 0.0 # seconds left of an impact freeze
 var frame := 0
 var _t := 0.0
-static var _whole := {} # sheets with the guard's page added to them
+static var _whole := {} # sheets with the pages of the guards and the fall added to them
+const GUARDS := ["guard", "brace", "root"] # against what comes from above, from the front, through the ground
 var _fps := 9.0
 var _loop := true
 var _start := 0
@@ -37,19 +38,26 @@ func _init(id: String, kind := "sheet") -> void:
 	pages = [tex]
 	starts = sheet.get("splits", [sheet.split] if sheet.has("split") else [])
 	for i in starts.size(): pages.append(Db.tex("units/%s_sheet%d" % [id, i + 2]))
-	if kind == "sheet" and Db.sheets.has(id + "_guard"): # their guard lies on a page of its own
-		var n: int = (sheet.fr as Array).size()
+	if kind == "sheet" and Db.sheets.has(id + "_guard"): # how they guard, fall and rise lies on two pages of its own
 		if not _whole.has(id):
-			var g: Dictionary = Db.sheets[id + "_guard"]
 			var all := sheet.duplicate()
-			all.fr = sheet.fr + g.fr
-			all.tip = sheet.tip + g.tip
 			all.an = sheet.an.duplicate()
-			all.an.guard = [n, (g.fr as Array).size()]
+			var from := []
+			for k in ["_guard", "_fall"]:
+				if not Db.sheets.has(id + k): continue
+				var g: Dictionary = Db.sheets[id + k]
+				var n: int = (all.fr as Array).size()
+				from.append([n, id + k])
+				if k == "_fall": all.an.fall = [n, (g.fr as Array).size()]
+				else: for q in 3: all.an[GUARDS[q]] = [n + q * 6, 6]
+				all.fr = all.fr + g.fr
+				all.tip = all.tip + g.tip
+			all.more = from
 			_whole[id] = all
 		sheet = _whole[id]
-		starts = starts + [n]
-		pages.append(Db.tex("units/%s_guard" % id))
+		for m in sheet.more:
+			starts = starts + [m[0]]
+			pages.append(Db.tex("units/" + m[1]))
 	field = kind == "field"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var form := id.get_slice("_", 0)
@@ -81,12 +89,12 @@ func play(a: String, fps := 9.0, loop := true, from := 0) -> void:
 
 func guards() -> bool: return sheet.an.has("guard")
 
-## One picture of the guard, held until something else plays: 0 and 1 on the way up, 2 the guard, 3 and 4 under a blow, 5 rising again.
-func hold(i: int) -> void:
-	anim = "guard"
+## One picture of a guard or a fall, held until something else plays. A guard: 0 and 1 on the way up, 2 holds, 3 and 4 under a blow, 5 rising again.
+func hold(i: int, what := "guard") -> void:
+	anim = what
 	_when = []
-	_start = int(sheet.an.guard[0])
-	_count = int(sheet.an.guard[1])
+	_start = int(sheet.an[what][0])
+	_count = int(sheet.an[what][1])
 	_fps = 0.0
 	_loop = false
 	_t = i

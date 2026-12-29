@@ -87,6 +87,7 @@ static func fly(b: Control, n: String, from: Vector2, to: Vector2, k: Vector2, d
 	return p
 
 static func _nudge(x: UnitView, by: Vector2, there: float, back: float) -> void:
+	if x.thrown: return
 	x._stop()
 	x._mv = x.create_tween()
 	x._mv.tween_property(x, "position", x.home + by, there).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
