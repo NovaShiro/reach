@@ -49,6 +49,58 @@ def judge():
     wound(2.98, 3.50, .24, .42); shoulders(BONE, 3, 0, .20)
     for e in PM: small((e * .60, 3.80, .16), (e * .55, .1, 1), .22, chest); [horn_([(e * (.60 + q * .14), 3.94, .12), (e * (.60 + q * .30), 4.14, .02), (e * (.60 + q * .26), 4.34, .10)], .052, chest, n=10) for q in PM]
     bracers(BONE, 3, 5, .30); return {C1: ('#54504c', '#14100f', '#a8a094', .2, None, 0)}
+def failed():
+    """Number forty-one. They poured heaven into one side of him; it is still growing. The other side is a man, and he is holding on."""
+    G_, G2 = C1, C2; f_ = A['for'] ; O = lambda **k: {**dict(k=.03, mat=SKIN, tex=0), **k}
+    tip = lambda r, k=.75: (lambda u: r * max(0, 1 - u) ** k + .004)
+    spur = lambda pts, r, bone, mat=G_, n=22: B.curve(pts, tip(r), n, mat=mat, tex=0, bone=bone, k=.006)
+    line = lambda pts, r=.013, bone=None, n=12, mat=GLOW: B.curve(pts, lambda u: r * (1 - .5 * u), n, mat=mat, tex=0, bone=bone, k=.003)
+    def plate(c, n, up, w, h, th, bone, mat=G_, tip=.35): # a shard of black glass lying on him like a scale, its point away from up
+        c, n = V(*c), U(n); up = U(V(*up) - n * float(np.dot(V(*up), n))); x = np.cross(up, n)
+        a, b, m, q = c - up * h * .5, c + up * h * .62, c + n * th, n * th * .2
+        for e in PM: B.quad(a - x * e * w * .30, m - up * h * .15, b + n * th * tip, c + x * -e * w * .55, th=.020, mat=mat, tex=0, bone=bone, k=.004)
+    # irons that did not hold: a collar, a cuff, and what is left of the chains
+    B.bone = chest; f = A['fol']; B.tor((0, 3.90, -.01), .200, .034, (0, 1, .10), 1.7, mat=IRON, tex=0, k=.006); [B.ell((.215 * math.sin(a), 3.90 - .02 * math.cos(a), -.01 + .222 * math.cos(a)), (.020,) * 3, k=.003, mat=GOLD, tex=0) for a in np.linspace(-1.5, 1.5, 7)]
+    B.tor((1.50, 3.62, .035), .125, .034, (1, 0, .1), 1.9, mat=IRON, tex=0, bone=f, k=.006)
+    def chain(p, d, n, bone, r=.040):
+        for i in range(n): B.tor(V(*p) + V(.012 * math.sin(i * 1.7), 0, .010 * math.cos(i * 2.3)) + V(*d) * i * r * 1.75, r, .0125, (1, 0, .3) if i % 2 else (.3, 0, 1), mat=IRON, tex=0, bone=bone, k=.002)
+    c = B.joint('x_d', f, (1.50, 3.49, .04)); chain((1.50, 3.45, .04), (0, -1, 0), 9, c)
+    # the number they gave him, on a plate, on a chain
+    c = B.joint('x_c', chest, (.02, 3.84, .22)); chain((.02, 3.79, .275), (0, -1, .32), 3, c, .034); T_ = V(.02, 3.46, .405); B.box(T_, (.105, .125, .014), (-.10, 0, 0), rnd=.02, mat=IRON, tex=0, bone=c, k=.004)
+    for q in ([(-.030, .055), (-.070, -.020), (-.005, -.020)], [(-.022, .020), (-.022, -.060)], [(.030, .032), (.055, .055), (.055, -.060)]): B.curve([T_ + V(x, y, .020 + y * .10) for x, y in q], lambda u: .011, 10, mat=GLOW, tex=0, bone=c, k=.002)
+    # and the other one. Black glass, from the collarbone down, with the light they put in it showing through the cracks
+    u, f, h = A['upr'], A['for'], A['har']
+    for i in range(9): # it climbs onto his collarbone
+        a = (i % 3) / 2; q = i // 3; x = -.46 + .15 * q; plate((x, 3.86 - .19 * a - .05 * q, (.20, .31, .36)[q] - .10 * (1 - a)), (x * .5, .35 * (1 - a), 1), (-1, .35, 0), .17, .24, .055, chest, G_ if i % 2 else G2)
+    B.ell((-.60, 3.76, -.02), (.29, .27, .29), k=.04, mat=G_, tex=0, bone=chest)
+    for j in range(3): # the shoulder, three layers of it, like broken wings laid over one another
+        for i in range(7): a = lerp(-1.6, 1.6, i / 6); d = V(-.52 - .25 * j, .95 - .42 * j, 0) + V(0, 0, 1) * math.sin(a) * 1.1; d = U(d); plate(V(-.60 - .06 * j, 3.74 - .07 * j, -.02) + d * (.31 + .02 * j), d, (.75, .7, 0), .31, .46, .085, chest, G_ if (i + j) % 3 else G2, .9)
+    for p, l, r in (((-.52, 4.00, -.02), .82, .105), ((-.76, 3.96, .10), .58, .085), ((-.74, 3.94, -.18), .66, .085)): p = V(*p); spur([p, p + V(-.16, l * .45, -.10), p + V(-.12, l * .85, -.06), p + V(.10, l * 1.10, .06)], r, chest)
+    B.fib((-.52, 3.66, 0), (-.98, 3.62, 0), .185, .165, mat=G_, tex=0, bone=u, k=.03); B.ell((-.98, 3.62, .0), (.19, .19, .19), mat=G2, tex=0, bone=f, k=.02); B.fib((-1.0, 3.62, 0), (-1.30, 3.62, .02), .185, .250, mat=G_, tex=0, bone=f, k=.04); B.fib((-1.30, 3.62, .02), (-1.66, 3.62, .05), .245, .175, mat=G_, tex=0, bone=f, k=.04)
+    for j in range(4):
+        for i in range(7): a = i / 7 * 2 * math.pi + j * .45; d = V(-.30, math.cos(a), math.sin(a)); x = -1.06 - .16 * j; plate(V(x, 3.62, .02) + V(0, math.cos(a), math.sin(a)) * (.215 + .03 * math.sin(j * 1.1 + .4)), d, (1, 0, 0), .20, .30, .070, f, G_ if (i + j) % 3 else G2, 1.0)
+    for i in range(3): plate((-.66 - .13 * i, 3.80, .05), (0, 1, .3), (1, 0, 0), .20, .24, .06, u); plate((-.66 - .13 * i, 3.62, .19), (0, .1, 1), (1, 0, 0), .20, .24, .05, u, G2 if i == 1 else G_)
+    for i in range(4): p = V(-1.02 - .15 * i, 3.80 + .03 * math.sin(i), -.04); spur([p, p + V(.10, .22 - .02 * i, -.05), p + V(.30, .42 - .05 * i, -.04)], .062, f)
+    for a0 in (.5, 1.9, 3.4, 5.0): line([V(-.70 - .16 * k, 3.62 + math.cos(a0 + .35 * math.sin(k * 2)) * (.185, .175, .20, .245, .262, .235, .19)[k], .015 + math.sin(a0 + .35 * math.sin(k * 2)) * (.185, .175, .20, .245, .262, .235, .19)[k]) for k in range(2, 7)], .020, f, 18)
+    # the hand
+    W = V(-1.72, 3.60, .06); B.ell(W + V(-.14, 0, 0), (.27, .125, .235), mat=G_, tex=0, bone=h, k=.03); [plate(W + V(-.10 - .02 * i, .115, (i - 1) * .13), (-.1, 1, 0), (1, 0, 0), .15, .30, .06, h) for i in range(3)]
+    for i in range(5):
+        th = i == 4; z = (i - 1.5) * .125 if not th else .235; b = W + V(-.32 if not th else -.02, -.01, z); d = U((-1, -.05, (i - 1.5) * .17) if not th else (-.62, -.25, .75)); l = (.30, .35, .34, .28, .27)[i]; j = B.joint(f'f{i}_x', h, b)
+        k1 = b + d * l + V(0, .06, 0); k2 = k1 + d * l * .72 + V(0, -.20, 0); B.fib(b, k1, .078, .068, mat=G_, tex=0, bone=j, k=.02); B.ell(k1, (.082,) * 3, mat=G2, tex=0, bone=j, k=.012); B.fib(k1, k2, .066, .055, mat=G_, tex=0, bone=j, k=.014); spike(B, k1, d * -.5 + V(0, 1, 0), .15, .032, mat=G_, tex=0, bone=j)
+        t = k2 + d * .34 + V(0, -.56, 0); B.curve([k2 - d * .03 + V(0, .01, 0), k2 + d * .16 + V(0, -.10, 0), k2 + d * .30 + V(0, -.30, 0), t], tip(.070, .8), 20, mat=G2, tex=0, bone=j, k=.008); line([k2 + d * .03 + V(0, .056, 0), k2 + d * .18 + V(0, -.045, 0), k2 + d * .33 + V(0, -.22, 0)], .013, j, 8)
+    # it has not reached his face. A horn, out of his hair
+    B.bone = head
+    spur([HC + V(-.17, .20, .02), HC + V(-.46, .36, .0), HC + V(-.66, .74, .12), HC + V(-.50, 1.14, .38)], .115, head, n=30); spur([HC + V(-.22, .10, -.04), HC + V(-.52, .10, -.16), HC + V(-.68, .32, -.14)], .062, head)
+    for i in range(5): p = V(-.12 - .05 * i, 3.72 - .16 * i, -.26); spike(B, p, (-.35, .35, -1), .42 - .05 * i, .060, (0, .3, 0), mat=G_, tex=0, bone=chest)
+    # carved apart, so that nothing is torn where one piece bends against the next
+    kin = lambda q: q in (A['for'],) or (B.bones[q]['parent'] >= 0 and kin(B.bones[q]['parent']))
+    move = [-1.0 if kin(q) else -.85 if q == A['upr'] else 0 for q in range(len(B.bones))]
+    for r in B.p:
+        m = move[int(r[17])]; r[1] += m
+        if r[0] in (0, 3): r[4] += m
+        if r[0] == 3: r[22] += m
+    for q, m in enumerate(move): B.bones[q]['at'][0] += m
+    return {SKIN: ('#c8a294', '#744a54', '#ecd0c4', .10, None, 0), G_: ('#1c1826', '#07060c', '#6c6488', .95, None, 0), G2: ('#3a3450', '#120f1e', '#a49cc4', .98, None, 0), C3: ('#3c2a22', '#120b0a', '#84685a', .3, None, 0), PAPER: ('#948a7c', '#3c342e', '#d8d0c0', .05, None, 0), IRON: ('#3c3a42', '#100e14', '#8c8898', .8, None, 0), GOLD: ('#7c6438', '#281a0c', '#dcbc7c', .95, None, 0)}
 def goldcaptain():
     """Nobody gets past him. In the end there was no telling him from the gate."""
     ST_, DK = PLATE, IRON; O = lambda **k: {**dict(k=.008, tex=0), **k}
@@ -177,18 +229,22 @@ def lastangel():
     for i, (e, y, el, wr) in enumerate(((-1, 3.3, (-.86, 3.10, -.30), (-.62, 2.86, .30)), (1, 3.3, (.86, 3.10, -.30), (.62, 2.86, .30)))): extra(f'x{i}', e, (e * .28, y, -.30), el, wr, U((-e * .3, .3, 1)), .58, mat=PALE, nails=GOLD, thorns=0, curl=.5)
     return {PALE: ('#8c8894', '#2c2838', '#ece8f4', .8, '#54303c', .4), PLATE: ('#64667a', '#1c1c2a', '#d0d4e8', .9, '#4c2020', .4), FLESH: ('#38080e', '#120204', '#90383c', .85, None, 0)}
 def second():
-    """She said yes to it once, to save someone. Half of her has been saying no ever since."""
-    B.bone = head; F = HC + V(0, -.06, -.02)
-    shell(B, F, (.265, .37, .30), lambda u, v: u > .06 + .10 * math.sin(v * 8) + .04 * math.sin(v * 21) and v > -.86 and v < .92 and not ((u - .36) / .20) ** 2 + ((v - .02) / .10) ** 2 < 1, th=.020, bone=head, nu=36, nv=40, mat=C1); eye(B, F + V(.115, .01, .175), (.35, 0, 1), .080, lid=TAR, bone=head)
-    for i in range(5): x = .055 + .036 * i; B.curve([F + V(x, -.155 + .010 * i, .275 - .02 * i), F + V(x, -.215 + .010 * i, .27 - .02 * i)], horn(.015, .6), 4, mat=TOOTH, tex=0)
-    horn_([HC + V(.16, .18, .06), HC + V(.42, .42, -.06), HC + V(.52, .80, .0), HC + V(.34, 1.12, .16)], .105, head, mat=C1); horn_([HC + V(.22, .08, .0), HC + V(.48, .14, -.10), HC + V(.62, .38, -.04)], .062, head, mat=C1, n=12)
-    for i in range(26): # crystal, coming through the armour on one side only
-        p = V(R.uniform(.30, .72), R.uniform(3.48, 3.86), R.uniform(-.24, .26)); d = U(p - V(.10, 3.35, 0)); spike(B, p, d, R.uniform(.22, .62), R.uniform(.045, .085), mat=C2 if i % 3 else C1, tex=0, bone=chest, seg=2, e=1.0)
-    for i in range(16): x = .98 + .038 * i; a = i * 2.4; o = V(0, math.cos(a), math.sin(a)); spike(B, V(x, 3.62, .0) + o * .06, o + V(.4, .3, 0), .20 + .10 * (i % 3), .045, mat=C2 if i % 2 else C1, tex=0, bone=A['fol'], seg=2, e=1.0)
-    w = B.joint('x_w', chest, (.20, 3.62, -.36)); P = B.curve([(.16, 3.55, -.34), (.62, 4.10, -.62), (1.22, 4.38, -.66), (1.62, 4.10, -.60)], lambda u: .062 - .035 * u, 20, mat=C1, tex=3, bone=w)
-    for i in range(13): u = .16 + .84 * i / 12; p = P[int(u * 20)]; d = U(V(.25 + .75 * u, -1, -.05)); l = (1.10 - .35 * u) * (.75 + .25 * (i % 2)); s = U(np.cross(d, (0, 0, 1))); [B.quad(p + d * l * k / 4 + s * q * .075 * (1 - k / 4) ** .7, p + d * l * (k + 1) / 4 + s * q * .075 * (1 - (k + 1) / 4) ** .7, p + d * l * (k + 1) / 4, p + d * l * k / 4, th=.014, mat=C2 if i % 3 else C1, tex=0, bone=w, k=.008) for k in range(4) for q in PM]
-    wound(3.10, 3.46, .11, .30, C1, 5)
-    return {C1: ('#7c7884', '#242030', '#e4e0ec', .85, None, 0), C2: ('#344c80', '#0c1430', '#a4c4f4', .95, None, 0)}
+    """She said yes to it once, to save someone. It answered in the shape of her own armour: a wing, a crown of horn, a shoulder that will not come off."""
+    fin = lambda pts, r, bone, mat=C1, n=24: B.curve(pts, lambda u: r * max(0, 1 - u) ** .75 + .004, n, mat=mat, tex=0, bone=bone, k=.006)
+    def blade(p, d, l, w, bone, mat=C1, th=.020, n=6): # a feather of steel with a ridge down it
+        d = U(d); s = U(np.cross(d, (0, 0, 1))); z = np.cross(s, d); W = lambda t: w * (.62 + .9 * t) * (1 - t) ** .55 if t < 1 else 0
+        for q in PM:
+            for k in range(n): a, c = k / n, (k + 1) / n; B.quad(p + d * l * a + s * q * W(a), p + d * l * c + s * q * W(c), p + d * l * c + z * th, p + d * l * a + z * th, th=.010, mat=mat, tex=0, bone=bone, k=.003)
+        B.curve([p + z * th * 1.3, p + d * l * .5 + z * th * 1.3, p + d * l * .96 + z * th], lambda u: .011 * (1 - .6 * u), 8, mat=GOLD, tex=0, bone=bone, k=.002)
+    for e in PM: # a crown of two swept horns, the left one longer
+        k = 1.0 if e > 0 else .78; P = fin([HC + V(e * .235, .16, .02), HC + V(e * (.235 + .20 * k), .26, -.14), HC + V(e * (.235 + .27 * k), .16 + .40 * k, -.26), HC + V(e * (.235 + .16 * k), .16 + .74 * k, -.20)], .066, head); [B.tor(P[q], .066 - .0022 * q, .012, P[q + 1] - P[q - 1], 1.5, mat=GOLD, tex=0, bone=head) for q in (3, 7)]
+    B.ell((.52, 3.76, -.02), (.25, .20, .24), k=.02, mat=C1, tex=0, bone=chest); B.tor((.55, 3.68, -.02), .262, .018, U((.55, 1, 0)), mat=GOLD, tex=0, bone=chest)
+    for j in range(2):
+        for i in range(5): a = lerp(-1.25, 1.25, i / 4); d = U(V(.62 + .25 * j, .70 - .45 * j, math.sin(a) * .9)); blade(V(.50, 3.72, -.02) + d * .20, d + V(.25, .15, 0), .44 - .05 * j, .13, chest, C1 if (i + j) % 2 else C2)
+    w = B.joint('x_w', chest, (.20, 3.62, -.36)); P = fin([(.16, 3.52, -.34), (.62, 4.16, -.62), (1.26, 4.46, -.66), (1.74, 4.14, -.60)], .085, w); Q = [P[int(u * 23)] for u in (.15, .5)]; [B.tor(p, .072 - .026 * i, .016, (1, .8 - .7 * i, 0), 1.4, mat=GOLD, tex=0, bone=w) for i, p in enumerate(Q)]
+    for i in range(12): u = .12 + .84 * i / 11; p = P[int(u * 23)]; blade(p, (.18 + .85 * u, -1, -.04), (1.35 - .55 * u) * (1 - .10 * (i % 2)), .105, w, C1 if i % 3 else C2, .012)
+    for i in range(6): u = .15 + .7 * i / 5; p = P[int(u * 23)] + V(0, 0, .035); blade(p, (.18 + .85 * u, -1, .02), .46, .10, w, C2 if i % 2 else C1, .012)
+    return {C1: ('#787e98', '#2a2e44', '#c0c6dc', .70, None, 0), C2: ('#38446c', '#121830', '#8c9cc8', .60, None, 0), GOLD: ('#a89458', '#3c2c14', '#ecd8a0', .9, None, 0)}
 def inquisitor():
     """He asked the same question until there was no one left who could answer, and then he asked himself."""
     B.bone = head; B.ell(HC - V(0, .02, .07), (.23, .34, .23), mat=FLESH, tex=1); B.ell(HC + V(0, -.02, .09), (.10, .27, .11), mat=GLOW, tex=0, k=.004)

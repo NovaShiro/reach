@@ -28,6 +28,8 @@ ST.lantern=vary(ST.staff,{idle:{v:{ra:[-.9,-.7,.05],rf:[-.6,.1,.75],w:[-.2,1,.06
 ST.bow=vary(ST.sword,{idle:{v:{ra:[-.85,-.55,.35],rf:[-.35,-.1,1],w:[-.12,1,.12]},two:0,wface:[-.3,0,1]}});
 ST.pole=vary(ST.scythe,{idle:{v:{ra:[-.95,-.65,.1],rf:[-.65,.0,.8],w:[-.16,1,.08],la:[.55,-.95,.05],lf:[.05,-.3,.95]},two:0,wface:[-1,0,.5]}});
 // Aldric: planted across the gate, feet wide, chest out, chin down.
+// Number Forty-One stands bowed under the arm that is not his, and holds it down with the one that is.
+ST.burden=vary(ST.pole,{idle:{hy:-.13,rot:{spine:[.16,-.16,.05],chest:[.16,-.08,.05],neck:[-.10,.10,0],head:[-.06,.12,-.04]},v:{lu:[.42,-1,.34],ll:[.14,-1,-.30],ru:[-.42,-1,.05],rl:[-.16,-1,-.42],ra:[-.62,-1,.30],rf:[-.22,-1,.40],la:[.16,-1,.50],lf:[-.92,-.30,.52]},sway:.16,wind:.6}});
 ST.gate=vary(ST.pole,{idle:{hy:-.10,rot:{spine:[-.04,-.14,0],chest:[-.05,-.06,0],neck:[.06,.10,0],head:[.10,.12,0]},v:{lu:[.40,-1,.50],ll:[.10,-1,-.20],ru:[-.50,-1,-.20],rl:[-.18,-1,-.40],la:[.74,-.92,.02],lf:[-.02,-.52,.86]},sway:.16,wind:.6}});
 // The highest rank never stands on the ground.
 const hov={...LG.hover};
