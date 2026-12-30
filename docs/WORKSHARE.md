@@ -15,8 +15,8 @@ Latest state: branch `gouen-sample`. Released: `main`, 0.18.7. Nothing here has 
 ## Who does what
 | | Claude in `gouen-sample` | Sonnet in `sonnet-bosses` |
 |---|---|---|
-| Now | Number Forty-One: look and attack. Then King Osric. | **Attacks of chapter 4**: the Gatekeeper of Roots (`rootgate`), then the Seer (`seer`). Idea in three or four plain sentences to the director first, then build, then a video |
-| Next | Attacks of chapter 5 | **Looks** of the human bosses still made of lumpy bone and thin limbs, one at a time: Ash Commander, Champion, Inquisitor, Namekeeper, Mapmaker, Last Angel, Hunter |
+| Now | Number Forty-One: look and attack. Then King Osric. | **Attacks of chapter 5**: Vorgath (`dragonfather`), then Skarn and Varr (`ashcommander`, `hunter`) |
+| Next | Attacks of chapter 4 (`rootgate`, `seer`). **Looks** of the human bosses still made of lumpy bone: Ash Commander and Hunter first, so they are ready for their attacks, then Champion, Inquisitor, Namekeeper, Mapmaker, Last Angel | Attacks only, no looks (the director's choice) |
 | Always | Merges, tests, releases, version numbers | Looks at each picture and video of the other's before the director sees it, and says what is wrong with it |
 
 Approved and finished, leave alone: Severin, the Warden, Kael, the Judge, the Page Eater, the Harvester, Captain Aldric, Devourer, Belfry, Colossus, Swallower, Forge Dragon, Guardian.
