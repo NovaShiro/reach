@@ -1111,9 +1111,9 @@ static func _wrench(b: Control, v: UnitView, show: Callable) -> void:
 	b._walks = false
 
 ## A wound in the ground: black, red in the middle, and a thread of white heat. It cools and closes.
-static func _scar(b: Control, k: float, stay := 1.9) -> Array[Line2D]:
+static func _scar(b: Control, k: float, stay := 1.9, glow := Color(0.92, 0.12, 0.05, 0.85), hot := Color(1.0, 0.80, 0.55, 1.0)) -> Array[Line2D]:
 	var o: Array[Line2D] = []
-	for q in [[26.0, Color(0.03, 0.01, 0.02, 0.92), false], [15.0, Color(0.92, 0.12, 0.05, 0.85), true], [4.5, Color(1.0, 0.80, 0.55, 1.0), true]]:
+	for q in [[26.0, Color(0.03, 0.01, 0.02, 0.92), false], [15.0, glow, true], [4.5, hot, true]]:
 		var l := Line2D.new()
 		l.width = q[0] * k
 		l.default_color = q[1]
@@ -2263,3 +2263,314 @@ static func _blot(b: Control, v: UnitView, foes: Array, made: Array, state: Dict
 			_drop(x, 0.01)
 			x.lower()
 	if not v.dead: v.aura.visible = v._burns
+
+# ---- Number Forty-One: I Was a Person ----
+## The arm wants, and he does not. It wakes, he holds on to it with everything he has, and it breaks loose and drags him in: across them, back up through them,
+## and then it hauls him up by his own shoulder and comes down. The light they shut in him breaks out wherever it has torn. In the end he forces it down with his other hand.
+static func person(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var d: float = b._dir
+	var c := Color("ffd488")
+	Legends.veil(b, Color("07050c"), 0.52, 0.45)
+	v._stop()
+	v.aura.visible = false
+	v.pulled = true
+	v.z_index = 1
+	b._moved = true
+	b._walks = true
+	b.plain = true
+	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
+	var go := func(from: float, to: float, dur: float, how := Tween.TRANS_LINEAR, end := Tween.EASE_IN_OUT): v.sprite.create_tween().tween_method(show, from, to + 0.9, dur).set_trans(how).set_ease(end)
+	var tip := func() -> Vector2: return v.position + v.sprite.point(2)
+	var heart := func() -> Vector2: return v.position + Vector2(24 * d, -v.tall * 0.70)
+	var line := Bosses._lined(foes, d)
+	var rake := Rake.wake(b, v, c)
+	b.cam(v.home + Vector2(80 * d, -190), 1.26)
+	# it wakes, and wrenches at him
+	Sound.sfx("ice", 0.0, 0.0)
+	Sound.sfx("rock", 0.0, -5.0)
+	go.call(0.0, 6.0, 0.24, Tween.TRANS_QUAD, Tween.EASE_IN)
+	rake.create_tween().tween_property(rake, "heat", 0.7, 0.3)
+	b.shake(7)
+	await b.wait(0.24)
+	if b.skipping: return
+	b.fx.burst("spark", heart.call(), Color("fff0c8"), 10, 420, 0.8, 0.4, 300, true, 30)
+	# he throws his other hand on it and holds on
+	go.call(6.0, 12.0, 0.30, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	Sound.sfx("heavy", 0.0, -6.0)
+	_shiver(b, v, 0.52, 3.0)
+	for i in 5: b._later(0.06 + i * 0.09, func():
+		if b.skipping: return
+		Sound.sfx("ice", 0.15, -7.0 + i * 2.0)
+		b.shake(4 + i * 2)
+		b.fx.burst("spark", (v.position + v.sprite.point(0)).lerp(heart.call(), randf()), Color("fff0c8"), 5, 360, 1.0, 0.35, 300, true, 26))
+	rake.create_tween().tween_property(rake, "heat", 1.3, 0.5)
+	await b.wait(0.56)
+	if b.skipping: return
+	# it breaks loose
+	go.call(13.0, 17.0, 0.13, Tween.TRANS_QUAD, Tween.EASE_IN)
+	await b.wait(0.10)
+	if b.skipping: return
+	Sound.sfx("roar", 0.0, 4.0)
+	Sound.sfx("break", 0.0, 2.0)
+	Sound.sfx("light", 0.0, 0.0)
+	b.shake(26)
+	var burst: Vector2 = heart.call()
+	for i in 2:
+		var g: Sprite2D = b.fx.spr("glow", burst, Color(1.0, 0.84, 0.54, 0.95), b.fx.one(1.0 + i), b.fx.one(3.4 - i), 0.34 + 0.12 * i)
+		if i == 0: g.reparent(b.back)
+	b.fx.spr("rays", burst, Color(1.0, 0.92, 0.72, 0.7), b.fx.one(0.3), b.fx.one(1.5), 0.40, 0.3)
+	_shards(b, burst, 14, 760.0)
+	_tread(b, v.position + Vector2(0, 6), 330, c, 1.2)
+	Grand.dust(b, v.position + Vector2(0, 8), 320, 4, 0.30, Color(0.50, 0.46, 0.52), 0.8)
+	for x: UnitView in foes: if not x.dead: x.guard("brace")
+	_shiver(b, v, 0.26, 4.0)
+	await b.wait(0.30)
+	if b.skipping: return
+	# and he goes where it goes
+	v.sprite.hold(37, "big")
+	var reach := absf(v.sprite.point(2).x)
+	show.call(18.0)
+	var stand := Vector2(_front(foes, d) - (reach * 0.62 + 40.0) * d, f.y + 16.0)
+	var run := 0.44
+	b.cam(f.lerp(stand, 0.40) + Vector2(0, -150), 1.09)
+	_pass(v, stand, run, Tween.TRANS_QUAD, Tween.EASE_IN)
+	v.sprite.create_tween().tween_method(func(q: float): show.call(18.0 + fmod(q, 11.0)), 0.0, 10.9, run)
+	Sound.sfx("wind", 0.0, 2.0)
+	Sound.sfx("roar", 0.0, -4.0)
+	var furrows: Array = []
+	for i in 3: furrows.append(_scar(b, 0.42, 1.5, Color(0.62, 0.46, 0.20, 0.8), Color(1.0, 0.94, 0.78)))
+	for i in 15: b._later(0.05 + i * run / 16.0, func():
+		if b.skipping: return
+		var p: Vector2 = Vector2(tip.call().x, v.position.y)
+		for k in 3: for l: Line2D in furrows[k]: l.add_point(p + Vector2(0, -8 + k * 13 + randf_range(-3, 3)))
+		b.fx.burst("spark", p, Color("ffe6ac"), 4, 560, 0.9, 0.36, 700, true, 16)
+		if i % 3 == 0:
+			Sound.sfx("rock", 0.12, -6.0 + i * 0.3)
+			b.shake(5 + i)
+			Grand.rocks(b, p, 60, 2, 150))
+	await b.wait(run - 0.05)
+	if b.skipping: return
+	# across them
+	go.call(29.0, 33.0, 0.10)
+	await b.wait(0.10)
+	if b.skipping: return
+	rake.create_tween().tween_property(rake, "cutting", true, 0.0).set_delay(0.055)
+	Sound.sfx("swing", 0.0, 7.0)
+	_pass(v, v.position + Vector2(60 * d, 0), 0.16, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	go.call(34.0, 40.0, 0.17)
+	await b.wait(0.07)
+	if b.skipping: return
+	Sound.sfx("slash", 0.0, 5.0)
+	Sound.sfx("block", 0.0, 5.0)
+	Sound.sfx("ice", 0.0, 2.0)
+	b.shake(26)
+	var one := _rent(b, v.position.x + 105.0 * d, f + Vector2((w * 0.5 + 190.0) * d, -96), 330, 0.10, d, c, 0.62)
+	for x: UnitView in line: if not x.dead:
+		b._clash(x.shield(), d, 0.8)
+		x.block(d, 0.9)
+	b.tick(0)
+	b._later(0.17, func(): _give(b, one, foes, 0.7))
+	await b.wait(0.30)
+	if b.skipping: return
+	# back up through them; it all but takes him off his feet
+	Sound.sfx("roar", 0.0, 0.0)
+	Sound.sfx("swing", 0.0, 9.0)
+	go.call(42.0, 50.0, 0.21)
+	await b.wait(0.09)
+	if b.skipping: return
+	Sound.sfx("slash", 0.0, 7.0)
+	Sound.sfx("heavy", 0.0, 4.0)
+	Sound.sfx("ice", 0.0, 3.0)
+	b.shake(34)
+	var two := _rent(b, v.position.x + 95.0 * d, f + Vector2((w * 0.5 + 170.0) * d, -150), 390, -0.36, d, c, 0.85)
+	for x: UnitView in line: if not x.dead: # their guard is torn open
+		b._clash(x.shield(), -d, 1.0)
+		x.flash()
+		x.guarding = false
+		x._poses("brace", [[1, 0.10], [0, 0.9]])
+		_pass(x, x.position + Vector2(46 * d, 0), 0.24, Tween.TRANS_QUAD, Tween.EASE_OUT)
+		b._scrape(x.position, d, 0.9)
+	b.tick(1)
+	b._later(0.20, func(): _give(b, two, foes, 1.0))
+	await b.wait(0.16)
+	if b.skipping: return
+	rake.cutting = false
+	await b.wait(0.12)
+	if b.skipping: return
+	# it hauls him up by the shoulder, and everything they shut in him runs into it
+	Legends.veil(b, Color("040208"), 0.34, 0.4)
+	go.call(51.0, 68.0, 0.60, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	_pass(v, v.position + Vector2(20 * d, 0), 0.5, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	b.cam(f.lerp(v.position, 0.5) + Vector2(0, -215), 1.03)
+	rake.create_tween().tween_property(rake, "heat", 2.4, 0.7)
+	Sound.sfx("ult", 0.0, -1.0)
+	Sound.sfx("wind", 0.0, 2.0)
+	for i in 20: b._later(0.12 + i * 0.032, func():
+		if b.skipping: return
+		var p: Vector2 = [f + Vector2(randf_range(-0.6, 0.6) * w, -randf_range(0, 60)), v.position + Vector2(randf_range(-260, 200), -randf_range(0, 40)), heart.call()][i % 3]
+		_drawn(b, v, p, c))
+	await b.wait(0.62)
+	if b.skipping: return
+	_shiver(b, v, 0.22, 3.5)
+	b.fx.spr("glow", tip.call(), Color(1.0, 0.92, 0.72, 1.0), b.fx.one(2.6), b.fx.one(0.5), 0.22)
+	b.fx.spr("rays", tip.call(), Color(1.0, 0.90, 0.66, 0.8), b.fx.one(0.2), b.fx.one(1.0), 0.30, 0.6)
+	Sound.sfx("light", 0.0, 3.0)
+	b.shake(9)
+	await b.wait(0.24)
+	if b.skipping: return
+	# down
+	rake.cutting = true
+	Sound.sfx("swing", 0.0, 10.0)
+	go.call(69.0, 75.0, 0.16, Tween.TRANS_QUAD, Tween.EASE_IN)
+	_pass(v, v.position + Vector2(70 * d, 4), 0.13, Tween.TRANS_QUAD, Tween.EASE_IN)
+	b.cam(f + Vector2(-20 * d, -165), 1.10)
+	await b.wait(0.125)
+	if b.skipping: return
+	var at := Vector2(tip.call().x, f.y + 14)
+	Sound.sfx("heavy", 0.0, 9.0)
+	Sound.sfx("break", 0.0, 7.0)
+	Sound.sfx("rock", 0.0, 4.0)
+	Sound.sfx("light", 0.0, 5.0)
+	b.shake(52)
+	Legends.blink(b, Color("fff0d0"), 0.26, 0.16)
+	SpiritStrike.great_blow(b, at + Vector2(0, -30), Color("ffe0a8"), 30.0)
+	Grand.crater(b, at, 620, c, 2.0)
+	Grand.rocks(b, at, 340, 12, 420)
+	_shards(b, at + Vector2(0, -40), 20, 980.0)
+	# five tears run on through the floor, under all of them, and the light stands up out of them
+	var far := absf(f.x + (w * 0.5 + 190.0) * d - v.position.x)
+	_fanned(b, at, far, d)
+	for i in 2:
+		var m := Vfx.shade("risen", {"col": c, "seed": randf(), "power": [1.0, 0.62][i]})
+		var size := Vector2(w + [760.0, 620.0][i], [660.0, 260.0][i])
+		var q := Vfx.quad(m, size)
+		q.position = Vector2(f.x + 20.0 * d - size.x * 0.5, f.y + [26.0, 74.0][i] - size.y)
+		(b.back if i == 0 else b.fx).add_child(q)
+		var t := q.create_tween()
+		t.tween_method(func(u: float):
+			m.set_shader_parameter("up", u)
+			m.set_shader_parameter("t", u * 0.3), 0.0, 1.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_method(func(u: float): m.set_shader_parameter("t", u), 0.3, 1.1, 0.70)
+		q.create_tween().tween_method(func(u: float): m.set_shader_parameter("power", u), [1.0, 0.62][i], 0.0, 0.55).set_delay(0.38)
+		q.create_tween().tween_callback(q.queue_free).set_delay(0.95)
+	for i in 7: b._later(0.03 + i * 0.035, func():
+		if b.skipping: return
+		var p := Vector2(at.x + (0.12 + i / 6.5) * far * 0.8 * d, f.y + 14 + (14 if i % 2 else -10))
+		Grand.rocks(b, p, 110, 4, 380)
+		b.shake(30 - i * 2)
+		Sound.sfx("rock", 0.12, -2.0)
+		_shards(b, p, 4, 700.0)
+		b.fx.burst("spark", p, Color("fff0c4"), 10, 940, 0.6, 0.6, 520, true, 30))
+	Grand.dust(b, f + Vector2(0, 14), w * 1.4, 6, 0.38, Color(0.50, 0.46, 0.54), 1.0)
+	for x: UnitView in line: if not x.dead: x.flash()
+	_held_down(b, v, show, go, rake)
+
+## A place where the claws went through. It opens as they pass, and stays.
+static func _rent(b: Control, near: float, end: Vector2, tall: float, slope: float, d: float, c: Color, wide: float) -> Node2D:
+	var p := Vector2((near + end.x) * 0.5, end.y)
+	var s := Vector2(absf(end.x - near) / cos(slope), tall)
+	var m := Vfx.shade("rents", {"col": c, "seed": randf() * 9.0, "bend": 0.17, "dark": 0.55, "fan": 0.13})
+	var hold := Node2D.new()
+	hold.position = p
+	hold.scale.x = d
+	hold.rotation = slope * d
+	var q := Vfx.quad(m, s)
+	q.position = -s * 0.5
+	hold.add_child(q)
+	hold.set_meta("m", m)
+	hold.set_meta("size", s)
+	b.fx.add_child(hold)
+	hold.create_tween().tween_method(func(u: float): m.set_shader_parameter("head", u), 0.0, 1.25, 0.10)
+	hold.create_tween().tween_method(func(u: float): m.set_shader_parameter("open", u), 0.25, wide, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hold.create_tween().tween_method(func(u: float): m.set_shader_parameter("t", u), 0.0, 3.0, 3.0)
+	return hold
+
+## Five tears in the floor, from under the claw and out beneath all of them.
+static func _fanned(b: Control, from: Vector2, far: float, d: float) -> void:
+	for i in 5:
+		var way := PackedVector2Array()
+		var k := i - 2.0
+		var long: float = far * [0.84, 0.97, 1.0, 0.94, 0.80][i] - 60.0
+		for n in 13:
+			var u := n / 12.0
+			way.append(from + Vector2((-70.0 + long * u) * d + randf_range(-8, 8), k * lerpf(5.0, 34.0, pow(u, 0.7)) + randf_range(-4.5, 4.5) * minf(1.0, u * 5.0)))
+		for l: Line2D in _scar(b, 0.95 - 0.14 * absf(k), 2.0, Color(0.80, 0.58, 0.24, 0.9), Color(1.0, 0.95, 0.80)):
+			l.create_tween().tween_method(func(u: float): l.points = way.slice(0, maxi(2, int(ceilf(u * way.size())))), 0.0, 1.0, 0.10 + 0.02 * absf(k))
+
+## What was torn gives way: the light pushes it open and is gone.
+static func _give(b: Control, hold: Node2D, foes: Array, k: float) -> void:
+	if not is_instance_valid(hold): return
+	if b.skipping:
+		hold.queue_free()
+		return
+	var m: ShaderMaterial = hold.get_meta("m")
+	var s: Vector2 = hold.get_meta("size")
+	hold.create_tween().tween_method(func(u: float): m.set_shader_parameter("open", u), 0.8, 2.4 * k, 0.12).set_ease(Tween.EASE_OUT)
+	var t := hold.create_tween()
+	t.tween_interval(0.09)
+	t.tween_property(hold, "modulate:a", 0.0, 0.20)
+	t.tween_callback(hold.queue_free)
+	Sound.sfx("light", 0.05, -2.0 + 3.0 * k)
+	b.shake(14 * k)
+	for i in 6:
+		var p: Vector2 = hold.to_global(Vector2((i / 5.0 - 0.5) * s.x * 0.66, randf_range(-0.2, 0.2) * s.y))
+		p = b.fx.to_local(p)
+		b.fx.burst("spark", p, Color("fff0c4"), 7, 620 * k + 200, 1.6, 0.45, 260, true, 20)
+	for x: UnitView in foes: if not x.dead: b.fx.spr("glow", x.position + Vector2(0, -x.tall * 0.45), Color(1.0, 0.86, 0.56, 0.4 * k), b.fx.one(0.4), b.fx.one(1.1), 0.18)
+
+## Black glass, thrown.
+static func _shards(b: Control, p: Vector2, n: int, speed: float) -> void:
+	for i in n:
+		var way := Vector2.UP.rotated(randf_range(-1.35, 1.35))
+		var far := way * speed * randf_range(0.25, 0.55) + Vector2(0, randf_range(60, 200))
+		var s: Sprite2D = b.fx.spr("shard", p + way * 20.0, Color(0.36, 0.30, 0.50, 1.0), b.fx.one(randf_range(0.14, 0.34)), b.fx.one(0.05), 0.55, way.angle(), randf_range(-6, 6), 0.0, false)
+		s.create_tween().tween_property(s, "position", p + far, 0.55).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+
+## A thread of light on its way into the raised claw.
+static func _drawn(b: Control, v: UnitView, from: Vector2, c: Color) -> void:
+	var s: Sprite2D = b.fx.spr("glow", from, Color(c.lightened(0.3), 0.95), b.fx.one(0.26), b.fx.one(0.08), 0.34)
+	var side := Vector2(randf_range(-90, 90), -40)
+	s.create_tween().tween_method(func(u: float): s.position = from.lerp(v.position + v.sprite.point(2), u) + side * sin(u * PI), 0.0, 1.0, 0.33).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
+## He shakes with it: the feet stay, the body does not.
+static func _shiver(b: Control, v: UnitView, dur: float, far: float) -> void:
+	var x := v.sprite.position.x
+	var t := v.sprite.create_tween()
+	t.tween_method(func(u: float): v.sprite.position.x = x + (0.0 if u >= 1.0 or b.skipping else sin(u * dur * 95.0) * far * (0.5 + 0.5 * u)), 0.0, 1.0, dur)
+
+## It has not had enough: it heaves in the floor. He takes hold of it with the hand that is still his, and puts it down. For a moment there is only a man on his knees.
+static func _held_down(b: Control, v: UnitView, show: Callable, go: Callable, rake: Rake) -> void:
+	await b.wait(0.34)
+	if not b.skipping and not v.dead:
+		rake.cutting = false
+		go.call(76.0, 80.0, 0.14, Tween.TRANS_QUAD, Tween.EASE_OUT)
+		_pass(v, v.position - Vector2(170 * b._dir, 0), 0.42, Tween.TRANS_QUAD, Tween.EASE_OUT) # he drags it back off them
+		for i in 4: b._later(i * 0.09, func(): if not b.skipping: b._scrape(v.position, -b._dir, 0.8))
+		Sound.sfx("roar", 0.0, -5.0)
+		Sound.sfx("rock", 0.0, -4.0)
+		b.shake(9)
+		await b.wait(0.20)
+	if not b.skipping and not v.dead:
+		go.call(80.0, 86.0, 0.20, Tween.TRANS_QUAD, Tween.EASE_IN)
+		await b.wait(0.19)
+	if not b.skipping and not v.dead:
+		Sound.sfx("heavy", 0.0, 0.0)
+		b.shake(12)
+		_tread(b, Vector2((v.position + v.sprite.point(2)).x, v.position.y + 4), 200, Color("ffd488"), 0.6)
+		go.call(87.0, 95.0, 0.62)
+		_shiver(b, v, 0.62, 3.0)
+		rake.out(0.75)
+		for i in 4: b._later(i * 0.13, func(): if not b.skipping: Sound.sfx("ice", 0.15, -7.0 - i * 2.0))
+		await b.wait(0.66)
+	if not b.skipping and not v.dead:
+		go.call(96.0, 103.0, 0.34, Tween.TRANS_SINE)
+		await b.wait(0.56)
+	if not b.skipping and not v.dead:
+		go.call(103.0, 113.0, 0.42, Tween.TRANS_SINE)
+		await b.wait(0.44)
+	if is_instance_valid(rake): rake.queue_free()
+	if b.skipping and not v.dead:
+		v.settle()
+		v.idle()
+	v.z_index = 0
+	b._walks = false

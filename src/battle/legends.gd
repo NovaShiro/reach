@@ -2,7 +2,7 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
+const ALL := ["severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "failed_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
 ## Finished but not yet approved: seen only in the films (WAITING=1), the game plays the old one.
 const WAITING: Array[String] = ["failed_big"]
 static func ready(id: String) -> bool: return id in ALL and (not id in WAITING or OS.has_environment("WAITING"))
@@ -38,6 +38,7 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"judge_big": await Bodies.verdict(b, v, at, f, wide)
 		"kael_foe_big": await Bodies.heartbeat(b, v, at, f, wide)
 		"goldcaptain_big": await Bodies.peace(b, v, at, f, wide)
+		"failed_big": await Bodies.person(b, v, at, f, wide)
 		"devourer_big": await Bodies.devour(b, v, at, f, wide)
 		"belfry_big": await Bodies.tolls(b, v, at, f, wide)
 		"kael_u": await Later.deaths(b, v, at, f, wide)
