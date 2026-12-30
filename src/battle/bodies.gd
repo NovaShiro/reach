@@ -1513,8 +1513,8 @@ static func _wound(b: Control, at: Vector2, by: Array, d: float, by_whom: UnitVi
 	return s
 
 # ---- The Judge of the Dead: Nobody Leaves With That Story ----
-## A court, not a fight: he stays where he is and strikes the floor three times, each harder. Every stroke writes a part of the seal beneath them.
-## The first staggers them, the second puts them on their knees. With the third raised, the whole seal hangs over their heads; the gavel falls, and it falls.
+## One blow, and it is not meant for them. He strikes the air in front of him as if there were a door; the seal that locks it lights up under the gavel,
+## cracks, and falls out like glass. What was kept behind it comes out, straight through them, the greatest of them last. Then he shuts it again.
 static func verdict(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var c := Color("8ff0d0")
 	var d: float = b._dir
@@ -1524,182 +1524,156 @@ static func verdict(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 	b._walks = true
 	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
 	var move := func(from: float, to: float, dur: float, how := Tween.TRANS_SINE, end := Tween.EASE_IN_OUT): v.sprite.create_tween().tween_method(show, from, to + 0.9, dur).set_trans(how).set_ease(end)
-	var look := f.lerp(v.home, 0.46) + Vector2(0, -185)
-	var foot := f + Vector2(0, 8)
-	var wide := maxf(560.0, w + 330.0)
-	var way := d
+	var look := f.lerp(v.home, 0.50) + Vector2(0, -185)
 	b.cam(look, 0.98)
-	Legends.veil(b, Color("060a10"), 0.50, 0.5)
-	var floor_seal := Seal.new(wide, d)
-	floor_seal.position = foot
-	floor_seal.put("carve", 0.0)
-	b.back.add_child(floor_seal)
-	_dismiss(b, v, foes, floor_seal)
-	# one
-	move.call(0.0, 9.0, 0.46)
-	Sound.sfx("wind", 0.0, -9.0)
-	await b.wait(0.56)
+	Legends.veil(b, Color("060a10"), 0.50, 0.6)
+	var state := {"on": true}
+	_shut(b, v, foes, state)
+	# the gavel comes off his shoulder, goes all the way round, and stands over his head
+	move.call(0.0, 25.0, 0.86)
+	Sound.sfx("wind", 0.0, -5.0)
+	await b.wait(0.90)
 	if b.skipping: return
-	move.call(10.0, 14.0, 0.12, Tween.TRANS_QUAD, Tween.EASE_IN)
-	await b.wait(0.11)
+	move.call(26.0, 35.0, 0.34)
+	await b.wait(0.38)
 	if b.skipping: return
-	_rap(b, v, 0, c)
-	floor_seal.write(0, 0.42)
-	move.call(15.0, 20.0, 0.30)
-	await b.wait(0.10)
+	move.call(36.0, 40.0, 0.12, Tween.TRANS_QUAD, Tween.EASE_IN)
+	Sound.sfx("swing", 0.0, 6.0)
+	await b.wait(0.115)
 	if b.skipping: return
-	for x: UnitView in foes: b._later(absf(x.home.x - v.home.x) * 0.00012, func():
-		if b.skipping or x.dead: return
-		x.coming = "root"
-		if not x.on_guard(): x.guard("root")
-		x.block(way, 0.6)
-		b.fx.burst("smoke", x.home + Vector2(0, 5), Color(0.42, 0.46, 0.46, 0.6), 2, 130, 0.4, 0.5, -30, true, 14, false))
+	# the air holds
+	var at: Vector2 = v.position + v.sprite.point(2)
+	var high := maxf(440.0, v.tall * 1.55)
+	var gate := Gate.new(high, d)
+	gate.position = Vector2(at.x + 34.0 * d, v.home.y - high * 0.47)
+	gate.strike(at)
+	b.back.add_child(gate) # the gavel rests on it
+	Sound.sfx("heavy", 0.0, 5.0)
+	Sound.sfx("bell", 0.0, 0.0)
+	b.shake(20)
+	b.fx.spr("glow", at, Color(0.80, 1.0, 0.92, 0.95), b.fx.one(0.4), b.fx.one(1.5), 0.14)
+	b.fx.burst("spark", at, c.lightened(0.5), 14, 620, 0.9, 0.4, 500, true, 14)
+	b.cam(f.lerp(gate.position, 0.58) + Vector2(0, -20 if gate.position.y > -200 else 0), 1.03)
+	move.call(41.0, 46.0, 0.26, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	gate.light(0.30)
 	await b.wait(0.36)
 	if b.skipping: return
-	# two
-	move.call(20.0, 33.0, 0.56)
-	Sound.sfx("wind", 0.0, -6.0)
-	await b.wait(0.66)
-	if b.skipping: return
-	move.call(34.0, 40.0, 0.15, Tween.TRANS_QUAD, Tween.EASE_IN)
-	Sound.sfx("swing", 0.0, 0.0)
-	await b.wait(0.14)
-	if b.skipping: return
-	_rap(b, v, 1, c)
-	floor_seal.write(1, 0.46)
-	floor_seal.create_tween().tween_method(func(u: float): floor_seal.put("carve", u), 0.0, 0.45, 0.3)
-	move.call(41.0, 47.0, 0.34)
-	await b.wait(0.08)
-	if b.skipping: return
-	for x: UnitView in foes: b._later(absf(x.home.x - v.home.x) * 0.00010, func():
-		if b.skipping or x.dead: return
-		_kneel(b, x))
-	await b.wait(0.44)
-	if b.skipping: return
-	# three: all the way round, and up. The seal rises over them with it
-	move.call(47.0, 68.0, 0.80)
-	Sound.sfx("wind", 0.0, 0.0)
-	b.cam(look + Vector2(0, -34), 0.93)
-	var hang := -330.0
-	for x: UnitView in foes: hang = minf(hang, x.home.y - foot.y - x.tall * 1.45)
-	var over: Array[Seal] = []
-	for i in 4: # itself, and what the eye keeps of it as it falls
-		var s := Seal.new(wide * (1.0 - i * 0.012), d)
-		s.position = foot + Vector2(0, hang + 60.0)
-		s.put("a", 0.0)
-		s.whole(0.0)
-		b.fx.add_child(s)
-		over.append(s)
-	b._later(0.34, func():
+	# it cracks
+	for i in 3: b._later(i * 0.11, func():
 		if b.skipping: return
-		over[0].fade(0.62, 0.45)
-		over[0].create_tween().tween_property(over[0], "position:y", foot.y + hang, 0.60).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		Sound.sfx("dark", 0.0, -5.0))
-	await b.wait(0.84)
+		Sound.sfx("ice", 0.0, -3.0 + i * 3.0)
+		b.shake(5 + i * 4)
+		gate.crack([0.30, 0.62, 1.2][i]))
+	for x: UnitView in foes: b._later(0.10 + randf() * 0.14, func(): if not b.skipping and not x.dead: x.guard("brace"))
+	await b.wait(0.42)
 	if b.skipping: return
-	# silence, while it hangs there
-	move.call(69.0, 77.0, 0.52)
-	over[0].heat(0.0, 0.55, 0.5)
-	over[0].fade(0.95, 0.4)
-	for x: UnitView in foes: if not x.dead and x.sprite.anim == "fall": _shiver(x, 0.5)
-	await b.wait(0.58)
+	# it falls out
+	Sound.sfx("break", 0.0, 6.0)
+	Sound.sfx("dark", 0.0, 3.0)
+	b.shake(26)
+	gate.burst(b)
+	await b.wait(0.10)
 	if b.skipping: return
-	move.call(77.0, 83.0, 0.15, Tween.TRANS_QUAD, Tween.EASE_IN)
-	Sound.sfx("swing", 0.0, 6.0)
-	for i in over.size():
-		var s := over[i]
-		if i > 0: s.position.y = foot.y + hang
-		if i > 0: s.put("a", 0.34 - i * 0.08)
-		s.create_tween().tween_property(s, "position:y", foot.y, 0.12).set_delay(0.035 + i * 0.016).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await b.wait(0.145)
-	if b.skipping: return
-	_rap(b, v, 2, c)
-	b.cam(f.lerp(v.home, 0.34) + Vector2(0, -150), 1.04)
-	for s in over: s.fade(0.0, 0.10, true)
-	floor_seal.whole(1.0)
-	floor_seal.heat(1.0, 0.0, 0.9)
-	floor_seal.put("carve", 1.0)
-	b.shake(34)
-	Sound.sfx("break", 0.0, 4.0)
-	Sound.sfx("rock", 0.0, 3.0)
-	Sound.sfx("bell", 0.0, -3.0)
+	# and they come
+	Sound.sfx("roar", 0.0, 4.0)
+	Sound.sfx("wind", 0.0, 4.0)
+	_lean(v, show, b, state)
+	b.cam(f.lerp(gate.position, 0.40) + Vector2(0, -6), 1.0)
+	var mouth := gate.position
+	var far := f.x + (w * 0.5 + 620.0) * d
+	var long := absf(far - mouth.x)
+	var winds: Array = []
+	for i in 2:
+		var tall: float = [high * 1.25, high * 1.05][i]
+		var q := Vfx.quad(Vfx.shade("deadwind", {"seed": randf(), "dens": [0.95, 0.34][i], "mouth": 0.36}), Vector2(long, tall))
+		var hold := Node2D.new()
+		hold.position = mouth + Vector2(0, [6.0, 60.0][i])
+		hold.scale.x = d
+		q.position = Vector2(0, -tall * 0.5)
+		hold.add_child(q)
+		(b.back if i == 0 else b.fx).add_child(hold)
+		hold.add_to_group("deadwind")
+		winds.append(q.material)
+		hold.create_tween().tween_method(func(u: float): q.material.set_shader_parameter("head", u), 0.0, 1.35, 0.42)
+	for i in 34: b._later(0.02 + i * 0.043 + randf() * 0.03, func(): if not b.skipping: _soul(b, mouth, far, f, high, i))
+	var reach := func(x: UnitView) -> float: return 0.10 + 0.30 * absf(x.home.x - mouth.x) / long
 	for x: UnitView in foes:
+		for i in 5: b._later(reach.call(x) + i * 0.27 + randf() * 0.05, func():
+			if b.skipping or x.dead: return
+			x.coming = "brace"
+			x.block(d, 0.22 + i * 0.10)
+			b.fx.burst("spark", x.shield(), c.lightened(0.4), 3, 380, 0.5, 0.25, 200, true, 10))
+	for i in 12: b._later(i * 0.13, func():
+		if b.skipping: return
+		b.shake(9)
+		b.fx.burst("smoke", f + Vector2(randf_range(-0.5, 0.5) * w, 10), Color(0.30, 0.42, 0.40, 0.45), 2, 330, 0.4, 0.5, -20, true, 26, false))
+	await b.wait(1.36)
+	if b.skipping: return
+	# the greatest of them last
+	Sound.sfx("roar", 0.0, 7.0)
+	var king := Wraith.new()
+	king.kind = 2
+	king.size = high * 0.78
+	var goal := Vector2(far, f.y - 118.0)
+	king.way = func(u: float) -> Vector2: return mouth.lerp(goal, u) + Vector2(0, sin(u * PI * 1.2) * 24.0)
+	b.fx.add_child(king)
+	king.fly(0.62)
+	b.cam(f + Vector2(-40.0 * d, -150), 1.05)
+	await b.wait(0.62 * clampf(absf(f.x - mouth.x) / long, 0.1, 0.8))
+	if b.skipping: return
+	b.shake(32)
+	Sound.sfx("heavy", 0.0, 6.0)
+	Sound.sfx("land_dark", 0.0, 3.0)
+	for x: UnitView in foes:
+		x.coming = "brace"
 		x.flash()
-		_flatten(b, x)
-	for i in 14: # the floor gives all along its rim
-		var a := TAU * (i + 0.5) / 14.0
-		var p := foot + Vector2(cos(a) * wide * 0.5, sin(a) * wide * 0.5 * Seal.FLAT)
-		Grand.rocks(b, p, 60, 1 + i % 2, 120.0 + 60.0 * (i % 3))
-		b.fx.burst("smoke", p, Color(0.36, 0.42, 0.42, 0.6), 2, 240, 0.7, 0.8, -40, true, 26, false)
-		if i % 2 == 0: b.fx.burst("spark", p, c, 3, 420, 0.5, 0.4, 500, true, 12)
-	_adjourn(b, v, show, floor_seal)
+		b.fx.burst("spark", x.chest(), c.lightened(0.4), 12, 760, 0.6, 0.45, 500, true, 24)
+		b.fx.burst("smoke", x.home + Vector2(0, 4), Color(0.30, 0.42, 0.40, 0.6), 4, 360, 0.5, 0.7, -30, true, 30, false)
+	for m: ShaderMaterial in winds: b.create_tween().tween_method(func(u: float): m.set_shader_parameter("tail", u), 0.0, 1.5, 0.75)
+	_close(b, v, show, gate, state)
 
-## The gavel meets the floor: n 0, 1, 2, each worse than the one before.
-static func _rap(b: Control, v: UnitView, n: int, c: Color) -> void:
-	var at := Vector2(v.position.x + v.sprite.point(2).x, v.home.y + 8)
-	var k: float = [0.5, 0.75, 1.25][n]
-	Sound.sfx("heavy", 0.0, [0.0, 3.0, 6.0][n])
-	Sound.sfx("rock", 0.0, [-8.0, -3.0, 2.0][n])
-	b.shake([8, 15, 30][n])
-	b.fx.spr("glow", at, Color(0.80, 1.0, 0.92, 0.9), b.fx.one(0.3 * k), b.fx.one(1.1 * k), 0.14)
-	Grand.crater(b, at, 330.0 * k, c, 0.9, Color(0.42, 0.86, 0.74)) # his light in the cracks, not fire
-	Grand.rocks(b, at, 130.0 * k, 3 + n * 2, 130.0 + 90.0 * n)
-	b.fx.burst("smoke", at, Color(0.42, 0.46, 0.46, 0.6), 4 + n * 3, 300 + 120 * n, 0.6, 0.7, -30, true, 26, false)
-	b.fx.burst("spark", at, c.lightened(0.5), 8 + n * 6, 520 + 160 * n, 0.6, 0.45, 800, true, 18)
-	SpiritStrike.shock(b, at, 420.0 * k + 160.0, c, 0.5)
+## One of the many: out of the gate, a bend or two, through them and gone.
+static func _soul(b: Control, mouth: Vector2, far: float, f: Vector2, high: float, i: int) -> void:
+	var s := Wraith.new()
+	s.kind = i % 3
+	var low := i % 5 == 4 # these pass in front of them
+	s.size = high * (randf_range(0.31, 0.40) if not low else randf_range(0.36, 0.43))
+	var a := mouth + Vector2(0, randf_range(-0.24, 0.22) * high)
+	var e := Vector2(far, f.y + (randf_range(-300.0, -40.0) if not low else randf_range(-6.0, 34.0)))
+	var bend := randf_range(-60.0, 60.0)
+	var beat := randf_range(0.8, 1.5)
+	s.way = func(u: float) -> Vector2: return Vector2(lerpf(a.x, e.x, u), lerpf(a.y, e.y, smoothstep(0.0, 0.8, u)) + sin(u * PI * beat) * bend)
+	s.modulate = Color.WHITE if low else Color(0.86, 0.90, 0.90)
+	(b.fx if low or i % 2 else b.back).add_child(s)
+	s.fly(randf_range(0.62, 0.82))
+	if i % 4 == 0: Sound.sfx("wind", 0.3, -4.0)
 
-## Down on one knee under a weight nobody sees.
-static func _kneel(b: Control, x: UnitView) -> void:
-	x.flash()
-	b.fx.burst("smoke", x.home + Vector2(0, 6), Color(0.42, 0.46, 0.46, 0.6), 3, 170, 0.5, 0.6, -30, true, 18, false)
-	Grand.rocks(b, x.home + Vector2(0, 8), 80, 2, 70)
-	if not x.falls(): return Later._press(x, 0.9, 0.08)
-	x._stop()
-	x.position = x.home
-	x._poses("fall", [[18, 0.03], [17, 0.04], [16, 0.05], [15, 30.0]])
+## He leans against what comes past him; his robe tears at him.
+static func _lean(v: UnitView, show: Callable, b: Control, state: Dictionary) -> void:
+	var q := 0.0
+	while state.on and not b.skipping and not v.dead:
+		show.call(47.0 + fmod(q, 16.0))
+		await b.get_tree().process_frame
+		q += v.get_process_delta_time() * 22.0
 
-static func _shiver(x: UnitView, dur: float) -> void:
-	var t := x.sprite.create_tween()
-	x.loose.append(t)
-	t.tween_method(func(u: float): x.sprite.position.x = sin(u * 70.0) * 1.6 * u, 0.0, 1.0, dur)
-	t.tween_property(x.sprite, "position:x", 0.0, 0.01)
-
-## Pressed flat where they are; they lie there a moment, and get up.
-static func _flatten(b: Control, x: UnitView) -> void:
-	b.fx.burst("spark", x.home + Vector2(0, -10), Color("d8fff0"), 8, 520, 0.6, 0.4, 700, true, 26)
-	b.fx.burst("smoke", x.home + Vector2(0, 6), Color(0.42, 0.46, 0.46, 0.65), 5, 300, 0.6, 0.8, -30, true, 34, false)
-	if x.dead: return
-	if not x.falls(): return Later._press(x, 0.7, 0.16)
-	x._stop()
-	x.position = x.home
-	x.guarding = false
-	x._held = false
-	x.thrown = true
-	x.aura.visible = false
-	x.sprite.position.x = 0.0
-	x._poses("fall", [[13, 0.025], [11, 0.025], [9, 0.62 + randf() * 0.24]], x._rise)
-
-## If he is interrupted, everyone is let go.
-static func _dismiss(b: Control, v: UnitView, foes: Array, s: Seal) -> void:
-	while is_instance_valid(s) and not b.skipping: await b.get_tree().process_frame
-	if not b.skipping: return
-	if is_instance_valid(s): s.queue_free()
-	for q in b.fx.get_children(): if q is Seal: q.queue_free()
-	for x: UnitView in foes:
-		if x.dead: continue
-		x.sprite.position.x = 0.0
-		if x.sprite.anim == "fall": x.lower()
-
-## He leaves it lying there until everyone has read it, and puts the gavel back on his shoulder.
-static func _adjourn(b: Control, v: UnitView, show: Callable, s: Seal) -> void:
-	v.sprite.create_tween().tween_method(show, 84.0, 92.9, 0.55)
-	await b.wait(0.85)
+static func _close(b: Control, v: UnitView, show: Callable, gate: Gate, state: Dictionary) -> void:
+	await b.wait(0.62)
 	if not b.skipping:
-		s.fade(0.0, 0.9, true)
-		if not v.dead: v.sprite.create_tween().tween_method(show, 93.0, 106.9, 0.62)
-		Sound.sfx("rock", 0.1, -10.0)
-		await b.wait(0.64)
+		state.on = false
+		Sound.sfx("dark", 0.0, -2.0)
+		if is_instance_valid(gate): gate.shut()
+		if not v.dead: v.sprite.create_tween().tween_method(show, 63.0, 77.9, 0.70)
+		b._later(0.26, func(): if not b.skipping: Sound.sfx("bell", 0.0, -5.0))
+		await b.wait(0.72)
+	state.on = false
 	if not v.dead:
 		v.settle()
 		v.idle()
 	b._walks = false
+
+## If he is interrupted, nothing of it stays.
+static func _shut(b: Control, _v: UnitView, foes: Array, state: Dictionary) -> void:
+	while state.on and not b.skipping: await b.get_tree().process_frame
+	if not b.skipping: return
+	for host: Node in [b.fx, b.back]: for q in host.get_children(): if q is Gate or q is Wraith or q.is_in_group("deadwind"): q.queue_free()
+	for x: UnitView in foes: if not x.dead: x.lower()
