@@ -368,6 +368,34 @@ const OWN={severin:{n:58,f(st,i){
  if(i===37)p.hy-=.02;
  const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the axe stays towards us
  return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
+// Captain Aldric: he lowers the halberd (0-8), runs (9-20), the point goes in (21-26), he drives them before him (27-38), plants his foot (39-43),
+// tears it free and coils (44-52), one wide low sweep (53-68), it runs out (69-75), he rises and grounds the shaft (76-87).
+goldcaptain:{n:88,cut:44,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},ease=t=>t*t*(3-2*t),S=Math.sin,C=Math.cos,rad=Math.PI/180;
+ const P=o=>({...mk({exp:ang,sway:.2,wind:.6,...LG.stand,...o}),wmix:1});
+ const level={ra:[-.62,-.80,-.42],rf:[.10,-.30,1],w:[.10,-.03,1],wface:[0,-1,0],two:.40};
+ const low=P({...level,hy:-.24,sp:[.20,-.42,0],ch:[.08,-.18,0],ne:[-.10,.34,0],he:[-.10,.24,0],L:[[.17,-.80,.86],[.05,-1,-.12]],R:[[-.24,-1,-.56],[-.12,-.92,-.80]]});
+ const run=k=>{const s=S(k*OT),c=C(k*OT),shin=(s,c)=>.10+.95*s-1.6*Math.max(0,c);return P({...level,L:[[.10,-1,.22+.98*s],[.04,-1,shin(s,c)]],R:[[-.12,-1,.22-.98*s],[-.05,-1,shin(-s,-c)]],hy:-.19+.05*Math.abs(c),sp:[.44,-.36+.06*s,0],ch:[.14,-.14,0],ne:[-.26,.30,0],he:[-.22,.20,0],sway:.5,wind:1.2})};
+ const thrust=P({hy:-.34,sp:[.52,.30,0],ch:[.18,.20,0],ne:[-.32,-.26,0],he:[-.24,-.18,0],L:[[.16,-.46,1],[.05,-1,-.08]],R:[[-.20,-.96,-1],[-.10,-.56,-1]],ra:[-.20,-.52,.92],rf:[.10,-.12,1],w:[.06,.02,1],wface:[0,-1,0],two:.34,sway:.5,wind:1.2,exp:shout});
+ const brunt={...thrust,hy:-.36,rot:{spine:[.60,.10,0],chest:[.20,.06,0],neck:[-.38,-.08,0],head:[-.28,-.06,0]},v:{...thrust.v,ra:nz([-.40,-.80,.40]),rf:nz([.14,-.12,1])}};
+ const drive=k=>{const s=S(k*OT),c=C(k*OT);return P({hy:-.43+.04*Math.abs(c),sp:[.86,.10+.12*s,0],ch:[.26,.06,0],ne:[-.56,-.10,0],he:[-.40,-.06,0],L:[[.14,-.86,-.02+.66*s],[.05,-1,-.62+.40*s-.6*Math.max(0,c)]],R:[[-.17,-.86,-.02-.66*s],[-.06,-1,-.62-.40*s-.6*Math.max(0,-c)]],ra:[-.36,-.62,.72+.06*c],rf:[.13,.02,1],w:[.06,.06,1],wface:[0,-1,0],two:.34,sway:.35,wind:.7,exp:shout})};
+ const plant=P({hy:-.44,sp:[.56,.26,0],ch:[.18,.16,0],ne:[-.34,-.22,0],he:[-.26,-.16,0],L:[[.20,-.34,1],[.05,-1,.02]],R:[[-.24,-.86,-1],[-.12,-.46,-1]],ra:[-.22,-.50,.92],rf:[.10,-.10,1],w:[.06,.04,1],wface:[0,-1,0],two:.34,sway:.2,wind:.4,exp:shout});
+ const free=P({hy:-.28,sp:[.02,-.40,0],ch:[-.04,-.20,0],ne:[.0,.34,0],he:[-.06,.22,0],L:[[.18,-.78,.84],[.05,-1,-.04]],R:[[-.24,-.96,-.66],[-.12,-.70,-.90]],ra:[-.70,-.60,-.40],rf:[-.10,-.14,1],w:[-.12,.10,1],wface:[-.4,-1,0],two:.20,sway:.4,wind:.9});
+ // a: where the axe points: from behind him on his left (130), where we see it, through in front (0) to his right (-105)
+ const cut=(a,o={})=>{const r=a*rad,q=Math.max(-1,Math.min(1,a/115));return P({hy:-.52-.08*(1-q*q),sp:[.50+.20*(1-q*q),.74*q,0],ch:[.12,.40*q,0],ne:[-.32,-.44*q,0],he:[-.24,-.34*q,0],L:[[.50,-.30-.12*q,.90],[.14,-1,.16]],R:[[-.60,-.62+.16*q,-.55-.10*q],[-.26,-.62,-.95]],ra:[S(r*.62)-.22,-.62,C(r*.62)*.9],rf:[S(r*.92),-.34,C(r*.92)],w:[S(r),-.33,C(r)],wface:[-C(r),-.10,S(r)],two:-.32,sway:.5,wind:1.3,exp:shout,...o})};
+ const coil=cut(134,{sway:.2,wind:.6,exp:ang});
+ const done=cut(-100,{sway:.35,wind:.7}),rise=P({hy:-.12,sp:[.10,-.24,0],ch:[.04,-.10,0],ne:[-.06,.16,0],he:[-.06,.10,0],L:[[.24,-1,.40],[.08,-1,-.06]],R:[[-.30,-1,-.24],[-.14,-1,-.44]],ra:[-.80,-.60,.20],rf:[-.50,.0,.86],w:[-.50,.62,.60],wface:[-.4,0,1],two:-.20,sway:.25,wind:.5});
+ const seq=(K,x)=>{let k=0;while(k<K.length-2&&K[k+1][0]<=x)k++;const[a,A]=K[k],[b,B]=K[k+1],u=Math.max(0,Math.min(1,(x-a)/(b-a))),e=b-a>2?ease(u):u,p=mixP(A,B,e);p.two=lp(A.two,B.two,e);p.exp=(u<.5?A:B).exp;return p};
+ let p;
+ if(i<9)p=seq([[0,G],[6,low],[8,{...low,hy:-.29}]],i);
+ else if(i<21)p=run((i-9)/12);
+ else if(i<27)p=seq([[20,run(0)],[22,thrust],[23,thrust],[26,brunt]],i);
+ else if(i<39)p=drive((i-27)/12);
+ else if(i<53)p=seq([[38,drive(0)],[41,plant],[43,plant],[47,free],[52,coil]],i);
+ else if(i<69){const u=(i-52)/16;p=cut(134-234*(u<.5?2*u*u*.9+.1*u:1-(1-u)*(1-u)*1.8-.1*(1-u)))}
+ else p=seq([[68,done],[75,cut(-108,{sway:.12,wind:.4,exp:ang})],[81,rise],[87,G]],i);
+ const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]);
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
 // The Lamp Carrier: he lifts the lantern high and it brightens (0-9); slowly he draws it down to himself (10-40);
 // his hand closes over it, and every candle goes out (41-46); he straightens in the dark, and the lights come back (47-57).
 warden:{n:58,f(st,i){

@@ -1512,6 +1512,167 @@ static func _wound(b: Control, at: Vector2, by: Array, d: float, by_whom: UnitVi
 	b.fx.add_child(s)
 	return s
 
+# ---- Captain Aldric: The King's Peace ----
+## Nobody gets past him. A soldier's attack, and nothing in it but the man and his halberd: he lowers it, runs, the point meets their guard,
+## and he goes on walking, all of them in front of it. He plants his foot, tears it free, and one low sweep takes the legs from under them.
+static func peace(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var d: float = b._dir
+	Legends.veil(b, Color("0c0806"), 0.30, 0.4)
+	v._stop()
+	v.aura.visible = false
+	v.pulled = true
+	v.z_index = 1
+	v.sprite.trail_color = Color(0.92, 0.84, 0.66)
+	b._moved = true
+	b._walks = true
+	b.plain = true # steel, dust and sparks; no rings of light
+	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
+	var tip := func() -> Vector2: return v.position + v.sprite.point(2)
+	var line := Bosses._lined(foes, d)
+	b.cam(f.lerp(v.home, 0.70) + Vector2(0, -150), 1.10)
+	# he lowers it, and sets his feet
+	v.sprite.create_tween().tween_method(show, 0.0, 8.9, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	Sound.sfx("swing", 0.0, -8.0)
+	await b.wait(0.30)
+	if b.skipping: return
+	Sound.sfx("tap", 0.0, 4.0)
+	Sound.sfx("rock", 0.1, -12.0)
+	b.fx.burst("smoke", v.position + Vector2(-24 * d, 4), Color(0.50, 0.46, 0.44, 0.5), 3, 130, 0.5, 0.5, -20, true, 16, false)
+	for x: UnitView in foes: if not x.dead: x.guard("brace")
+	await b.wait(0.24)
+	if b.skipping: return
+	# he runs. The point stops where the first of them stands
+	v.sprite.hold(23, "big")
+	var reach := absf(v.sprite.point(2).x)
+	show.call(9.0)
+	var stand := Vector2(_front(foes, d) - (reach + 78.0) * d, f.y + 16.0)
+	var run := 0.46
+	Sound.sfx("roar", 0.0, -7.0)
+	b.cam(f.lerp(stand, 0.42) + Vector2(0, -150), 1.10)
+	_pass(v, stand, run, Tween.TRANS_QUAD, Tween.EASE_IN)
+	v.sprite.create_tween().tween_method(func(q: float): show.call(9.0 + fmod(q, 12.0)), 0.0, 14.9, run)
+	for i in 4: b._later(0.05 + i * 0.11, func():
+		if b.skipping: return
+		Sound.sfx("tap", 0.10, 1.0 + i)
+		b.shake(2 + i)
+		b.fx.burst("smoke", v.position + Vector2(-16 * d, 4), Color(0.50, 0.46, 0.44, 0.5), 2, 120, 0.5, 0.55, -20, true, 12, false))
+	await b.wait(run - 0.03)
+	if b.skipping: return
+	# steel on steel
+	v.sprite.create_tween().tween_method(show, 21.0, 24.9, 0.07)
+	await b.wait(0.045)
+	if b.skipping: return
+	Sound.sfx("block", 0.0, 6.0)
+	Sound.sfx("heavy", 0.0, 3.0)
+	b.shake(24)
+	var hit := Vector2(tip.call().x, tip.call().y)
+	b._clash(hit, d, 1.0)
+	b.fx.burst("spark", hit, Color("ffe2b0"), 18, 820, 0.7, 0.36, 800, true, 16)
+	for x: UnitView in line: if not x.dead: x.pulled = true # from here on he moves them
+	b.tick(0)
+	await b.wait(0.07) # for a moment nothing gives
+	if b.skipping: return
+	# and he goes on walking
+	var push := 0.98
+	var far := 190.0
+	b.cam(f + Vector2(10 * d, -145), 1.08) # it stays where it is: they are the ones who move
+	var at := v.position
+	var from := {}
+	for x: UnitView in line: from[x] = x.position.x
+	if v._mv: v._mv.kill()
+	v._mv = v.create_tween()
+	v._mv.tween_method(func(u: float):
+		if b.skipping: return
+		var gone := far * (0.72 * u + 0.28 * (1.0 - pow(1.0 - u, 3.0))) + 5.0 * sin(u * TAU * 2.0) # it goes step by step
+		v.position.x = at.x + gone * d
+		for i in line.size():
+			var x: UnitView = line[i]
+			if x.dead or x.thrown: continue
+			var late := clampf(gone - i * 15.0, 0.0, far) # the first runs into the second, and so on
+			x.position = Vector2(from[x] + late * d + randf_range(-1.5, 1.5), x.home.y), 0.0, 1.0, push)
+	v.sprite.create_tween().tween_method(func(q: float): show.call(27.0 + fmod(q, 12.0)), 0.0, 23.9, push)
+	for i in 8: b._later(0.03 + i * 0.115, func():
+		if b.skipping: return
+		b.shake(7)
+		if i % 2 == 0:
+			Sound.sfx("rock", 0.12, -7.0)
+			Sound.sfx("tap", 0.10, 3.0)
+			b.fx.burst("smoke", v.position + Vector2(-46 * d, 5), Color(0.50, 0.46, 0.44, 0.6), 3, 190, 0.5, 0.65, -24, true, 16, false)
+		if i % 3 == 1: Sound.sfx("block", 0.12, -8.0)
+		b.fx.burst("spark", tip.call(), Color("ffe2b0"), 4, 460, 0.5, 0.26, 800, true, 12)
+		for x: UnitView in line: if not x.dead and not x.thrown: b._scrape(x.position, d, 0.55))
+	for i in 3: b._later(0.18 + i * 0.29, func(): if not b.skipping: for x: UnitView in line: if not x.dead: x.block(d, 0.5, false))
+	await b.wait(push)
+	if b.skipping: return
+	# his foot comes down, and everything stops
+	v.sprite.create_tween().tween_method(show, 39.0, 43.0, 0.09)
+	Sound.sfx("heavy", 0.0, 0.0)
+	b.shake(12)
+	Grand.rocks(b, v.position + Vector2(44 * d, 8), 50, 3, 80)
+	b.fx.burst("smoke", v.position + Vector2(44 * d, 6), Color(0.50, 0.46, 0.44, 0.6), 5, 240, 0.5, 0.7, -24, true, 24, false)
+	await b.wait(0.17)
+	if b.skipping: return
+	# torn free, and back
+	Sound.sfx("blades", 0.0, 2.0)
+	b.fx.burst("spark", tip.call(), Color("ffe2b0"), 10, 620, 0.6, 0.32, 800, true, 12)
+	v.sprite.create_tween().tween_method(show, 44.0, 52.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	b.cam(f + Vector2(far * 0.50 * d, -125), 1.17)
+	for x: UnitView in line: if not x.dead and not x.thrown: # what they were leaning on is gone
+		x.guarding = false
+		x._poses("brace", [[1, 0.08], [0, 0.4]])
+		_pass(x, x.position + Vector2(-16 * d, 0), 0.16, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	Sound.sfx("wind", 0.0, -4.0)
+	await b.wait(0.42)
+	if b.skipping: return
+	# low, and all the way round
+	v.sprite.play("big", 34.0, false, 52)
+	v.sprite.trailing = true
+	_pass(v, v.position + Vector2(minf(w * 0.42, 150.0) * d, 6), 0.30, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
+	Sound.sfx("swing", 0.0, 7.0)
+	await b.wait(0.225)
+	if b.skipping: return
+	_scythed(b, v, d)
+	var ground := f + Vector2((far - 10.0) * d, 12)
+	Sound.sfx("slash", 0.0, 4.0)
+	Sound.sfx("heavy", 0.0, 6.0)
+	b.shake(30)
+	for i in 7: # what the edge takes along with it off the floor
+		var p := ground + Vector2((i / 6.0 - 0.5) * (w + 120.0), 18.0 * sin(i * 1.1))
+		b.fx.burst("smoke", p, Color(0.50, 0.46, 0.44, 0.6), 3, 260, 0.6, 0.8, -40, true, 30, false)
+		b.fx.burst("spark", p, Color("ffe2b0"), 3, 620, 0.6, 0.34, 800, true, 14)
+	Grand.rocks(b, ground, w, 5, 120)
+	for x: UnitView in line: if not x.dead:
+		x.flash()
+		b.fx.burst("spark", x.position + Vector2(0, -24), Color("ffe8c0"), 8, 620, 0.6, 0.34, 800, true, 16)
+	_at_ease(b, v, show)
+
+## The way the axe went: one flat, clean stroke of light just over the ground.
+static func _scythed(b: Control, v: UnitView, d: float) -> void:
+	var at := v.position + Vector2(60 * d, -58)
+	for i in 2:
+		var q := Legends.light(b.fx, "slash", at, Vector2(620 - i * 60, 250 - i * 60), Color("c8b48c") if i == 0 else Color("fff4dc"), 0.26, {"bend": 0.9})
+		q.rotation = 0.10 * d + (PI if d < 0 else 0.0)
+
+## The swing runs out; he straightens and sets the halberd down beside him. Then he goes back to his door.
+static func _at_ease(b: Control, v: UnitView, show: Callable) -> void:
+	await b.wait(0.28)
+	if not b.skipping and not v.dead:
+		v.sprite.trailing = false
+		v.sprite.create_tween().tween_method(show, 68.0, 75.0, 0.34)
+		await b.wait(0.46)
+	if not b.skipping and not v.dead:
+		v.sprite.create_tween().tween_method(show, 75.0, 87.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await b.wait(0.40)
+	if not b.skipping and not v.dead:
+		Sound.sfx("tap", 0.0, 5.0)
+		await b.wait(0.16)
+	if b.skipping and not v.dead:
+		v.settle()
+		v.idle()
+	v.sprite.trailing = false
+	v.z_index = 0
+	b._walks = false
+
 # ---- The Judge of the Dead: Nobody Leaves With That Story ----
 ## One blow, and it is not meant for them. He strikes the air in front of him as if there were a door; the seal that locks it lights up under the gavel,
 ## cracks, and falls out like glass. What was kept behind it comes out, straight through them, the greatest of them last. Then he shuts it again.

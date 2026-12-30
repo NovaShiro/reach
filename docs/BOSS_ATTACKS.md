@@ -52,41 +52,16 @@ The director on its body: "the ribcage proportions are off" (nine equal ribs dow
 
 ## The rest
 
-**goldcaptain, Captain Aldric**
-Idea: he moves them on, the way a guard clears a crowd.
-Why: he has never drawn in anger; keeping the peace is all he knows.
-- 0–1.0s: salute.
-- 1.0–1.6: halberd turned crosswise, both hands, like a barrier.
-- 1.6–4.0: four drill steps forward, each shoving the line back.
-- 4.0–4.6: both arms punch straight out.
-- 4.6–5.8: about-face, march back to his door.
-Team: heels skid, they bump together, are thrown back, guards open (Defence Down).
-Rhythm/direction: strict march count; pushed from the front.
-Unlike: the blade never touches anyone.
+The director on the first ideas for chapter 3 (ghost guards, exploding glass, giant hands): "Too far fetched and there's no real meaning or realism they sound more like comedy skits". On the ones below: "Love it much better". Lesson: ask how this person would really fight with this weapon, and why; effects are sparks, dust and a clean trail, and every hit lands when the weapon does.
 
-**failed, Number Forty-One**
-Idea: the half taken to heaven tries to leave, and the stitches go.
-Why: raised halfway; the other half noticed.
-- 0–1.0s: one knuckle knocks the floor once. Tiny.
-- 1.0–2.8: the wing side strains up and back; the other hand claws the ground. The gold seam stretches.
-- 2.8–3.8: stitches snap, faster and faster.
-- 3.8–4.3: the last one goes; glass splinters fly out low from the open seam.
-- 4.3–5.5: both arms pull the halves together.
-Team: flinch at each snap, shield faces at the burst, keep a pale cut-glass glint (Marked).
-Rhythm/direction: one knock, accelerating snaps; outward burst.
-Unlike: it hurts itself to do it.
+**goldcaptain, Captain Aldric** (agreed): nobody gets past him. A career soldier who guards a door.
+Lowers the halberd, sets his feet, charges straight, point first; it slams into their guard and he keeps driving, the whole line forced back with dragging heels; plants a foot, rips it free, and one wide low sweep of the axe head takes their legs.
 
-**orderking, King Osric**
-Idea: he puts everyone in their place.
-Why: perfect order, nothing out of line.
-- 0–1.0s: all six hands open, one aimed at each hero.
-- 1.0–3.0: hand by hand, a small sideways flick slides that hero along the ground into an evenly spaced, ruler-straight row. Thin gold lines from fingers.
-- 3.0–3.6: he inspects, and corrects one by an inch.
-- 3.6–4.0: all hands close at once; the lines cinch.
-- 4.0–5.0: hands fold.
-Team: dragged stiffly upright, unable to bend; freeze (Stun).
-Rhythm/direction: clicks, then unison; from the sides.
-Unlike: he never moves from where he stands.
+**failed, Number Forty-One** (agreed): a person in pain who cannot stop; the great arm is not theirs.
+Comes in low and fast, half running, half dragged by the arm; three wild heavy claw swipes, each harder, the third from overhead flattens them; then holds the arm down with the other hand, shaking: for a moment one sees the person.
+
+**orderking, King Osric** (agreed): he expects to be obeyed, and never runs.
+Walks up with his sword low while they raise their guard; one hard backhand knocks their weapons aside; both hands, one heavy stroke from shoulder to hip; turns his back and walks away.
 
 **rootgate, The Gatekeeper of Roots**
 Idea: it shuts the forest behind them.

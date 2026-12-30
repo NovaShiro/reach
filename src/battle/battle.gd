@@ -49,6 +49,7 @@ var _swings := false # the current skill is a weapon attack
 var _multi := false # it lands several blows
 var _hits := 0
 var shut_in := false # they are where nobody sees them; whoever dies there falls when they come out
+var plain := false # this attack is only steel: no rings of light where it lands
 var fallen: Array = []
 var _ahead: Array = [] # what a beam is about to do, so that its hits can be shown while it burns
 var _told := 0 # how much of it has been shown
@@ -390,6 +391,7 @@ func _run() -> void:
 				_told = 0
 				_ahead = []
 				shut_in = false
+				plain = false
 				fallen = []
 				for k in range(i + 1, ev.size()):
 					if ev[k].t in ["round", "turn", "skill", "end", "blade", "blade_end"]: break
@@ -1129,7 +1131,7 @@ func _play(ev: Array) -> void:
 					var down: bool = _big and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
 					v.hurt(side, force, down, fell)
 					if held and v.on_guard(): _clash(v.shield(), side, clampf(force * 0.62, 0.3, 1.0))
-					fx.impact(v.shield() if held and v.on_guard() else v.chest(), side, _tone, minf(force, 1.6))
+					if not plain: fx.impact(v.shield() if held and v.on_guard() else v.chest(), side, _tone, minf(force, 1.6))
 					if _actor and _swings: _actor.sprite.frozen = maxf(_actor.sprite.frozen, 0.055 * force) # never lets go of a pose that is being held
 					Sound.sfx("crit" if e.get("crit", false) else "hit")
 					shake(9 if e.get("crit", false) else 4)
