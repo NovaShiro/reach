@@ -219,6 +219,7 @@ func height() -> float: return float(sheet.ppm) * 1.75
 func region() -> Array:
 	if sheet.has("fr"):
 		var f: Array = sheet.fr[frame]
+		if f[2] <= 0 or f[3] <= 0: return [Rect2(0, 0, 0, 0), Rect2(0, 0, 0, 0)] # it is out of sight, under the floor
 		return [Rect2(f[0], f[1], f[2], f[3]), Rect2(f[4], f[5], f[2], f[3])]
 	var s := Vector2(sheet.w, sheet.h)
 	var c := int(sheet.cols)
@@ -227,12 +228,13 @@ func region() -> Array:
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(-1 if flip else 1, 1))
 	var r := region()
-	draw_texture_rect_region(page(), r[1], r[0])
+	if r[0].has_area(): draw_texture_rect_region(page(), r[1], r[0])
 
 ## A fading copy of the current frame, left behind while moving fast.
 func ghost(col: Color, life := 0.26, host: Node = null) -> void:
-	var g := Sprite2D.new()
 	var r := region()
+	if not r[0].has_area(): return
+	var g := Sprite2D.new()
 	g.texture = page()
 	g.region_enabled = true
 	g.region_rect = r[0]

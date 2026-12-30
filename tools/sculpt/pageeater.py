@@ -3,12 +3,21 @@ from kit import *
 B = Body(); root = B.joint('root', -1, (0, 0, 0)); waist = B.joint('waist', root, (0, .75, -.75)); chest = B.joint('chest', waist, (0, 1.75, -.55)); neck = B.joint('neck', chest, (0, 2.60, -.05)); head = B.joint('head', neck, (0, 2.92, .45)); jaw = B.joint('jaw', head, (0, 2.80, .5)); TA = []
 for i, q in enumerate(((.2, .5, -1.4), (.8, .4, -1.6), (1.1, .26, -1.2))): TA.append(B.joint(f'ta{i}', TA[-1] if TA else root, q))
 R = np.random.default_rng(12); BP = [(1.05, .16, -.55), (1.10, .26, -1.25), (.55, .42, -1.72), (0, .85, -.95), (0, 1.75, -.60), (0, 2.45, -.25), (0, 2.80, .30)]; P = spline(BP, 48); rad = lambda u: (.10 + .42 * math.sin(math.pi * min(1, max(0, u) * .80 + .06)) ** .8) * min(1, .12 + max(0, u) * 4.2); bn = lambda u: TA[2] if u < .13 else TA[1] if u < .25 else TA[0] if u < .40 else waist if u < .58 else chest if u < .84 else neck
-for i in range(48): u = i / 48; r = rad(u) * (1 + .10 * abs(math.sin(i * math.pi / 3))); B.fib(P[i], P[i + 1], r, rad(u + .02), k=.05, bone=bn(u), mat=SKIN, tex=1)
+pinch = lambda y, u: 1 - (.20 * math.exp(-((y - 1.16) / .20) ** 2) if u > .4 else 0) # a waist, under the ribs
+for i in range(48): u = i / 48; r = rad(u) * pinch(P[i][1], u) * (1 + .10 * abs(math.sin(i * math.pi / 3))); B.fib(P[i], P[i + 1], r, rad(u + .02) * pinch(P[i + 1][1], u), k=.05, bone=bn(u), mat=SKIN, tex=1)
 # belly split from throat to root: ribs, and paper pulp inside, still legible
-B.curve([(0, .95, -.42), (0, 1.45, -.12), (0, 1.95, .02), (0, 2.35, .20)], lambda u: .17, 12, op=1, k=.04, mat=FLESH, tex=1, bone=chest); B.curve([(0, 1.0, -.62), (0, 1.5, -.34), (0, 2.0, -.22), (0, 2.3, -.02)], lambda u: .15, 10, k=.02, mat=GLOW, tex=0, bone=chest)
-for i in range(9):
-    u = i / 8; c = lerp(V(0, .95, -.55), V(0, 2.38, .02), u)
-    for e in (-1, 1): B.curve([c + V(e * .44, .06, -.10), c + V(e * .42, .02, .22), c + V(e * .20, -.05, .46), c + V(e * (.05 + .04 * math.sin(i * 2)), -.15, .44)], horn(.045, .5), 9, k=.02, mat=BONE, tex=3, bone=chest)
+B.curve([(0, 1.22, -.36), (0, 1.50, -.14), (0, 1.95, .02), (0, 2.35, .20)], lambda u: .10 + .07 * min(1, u * 3), 12, op=1, k=.04, mat=FLESH, tex=1, bone=chest); B.curve([(0, 1.30, -.50), (0, 1.55, -.32), (0, 2.0, -.22), (0, 2.3, -.02)], lambda u: .08 + .07 * min(1, u * 3), 10, k=.02, mat=GLOW, tex=0, bone=chest)
+# a real cage of ribs, over the upper body only: narrow under the throat, widest a little below the middle, then short again and open at the bottom. Below it there is only belly.
+RIBS = [(2.40, .86, 1), (2.25, .97, 1), (2.09, 1.04, 1), (1.925, 1.08, 1), (1.76, 1.09, 1), (1.61, 1.10, 0), (1.475, 1.10, 0), (1.35, 1.10, 0)] # height, how far it stands out from the body there, joined to the breastbone
+def ring(y): # the middle of the body at this height, and how thick it is
+    j = min(range(48), key=lambda q: abs(P[q][1] - y) + (9 if q < 22 else 0)); return P[j], rad(j / 48) * pinch(P[j][1], j / 48)
+def on(y, a, out, drop=0): c, r = ring(y); r = r * out + .035; return V(c[0] + math.sin(a) * r, y - drop, c[2] + math.cos(a) * r * 1.04)
+for i, (y, out, joined) in enumerate(RIBS):
+    r = .046 - .0018 * i; end = (.17, .17, .16, .15, .14, .62, 1.02, 1.42)[i] # the angle at which it stops: the last ones reach less and less far round
+    for e in (-1, 1): # out of the back, round the side and falling towards the front, as ribs do
+        n = 9; A = [2.55 + (end - 2.55) * k / (n - 1) for k in range(n)]
+        B.curve([on(y, e * a, out, -.15 + .39 * math.sin(min(1, (2.55 - a) / 2.0) * math.pi / 2) ** 1.4 - (.06 * max(0, .7 - a) / .55 if joined else 0)) for a in A], (lambda u, r=r: r * (1.08 - .26 * u)) if joined else (lambda u, r=r: r * (1.08 - .80 * u ** 2.5)), 22, k=.014, mat=BONE, tex=3, bone=chest)
+B.curve([on(y, 0, o) for y, o in ((2.30, .93), (2.12, 1.02), (1.92, 1.07), (1.72, 1.08), (1.56, 1.07), (1.44, 1.03))], lambda u: (.062 + .010 * math.cos(u * 25)) * (1 - .8 * max(0, u - .72) / .28), 20, k=.03, mat=BONE, tex=3, bone=chest) # the breastbone, and its point
 def book(c, n, up, w, bone, k): # a book sunk into the hide, open like a sore
     x, y, z = basis(n, up); A = lambda a, b, d: V(*c) + x * a * w + y * b * w + z * d * w
     for e in (-1, 1):

@@ -258,6 +258,53 @@ BIG.belfry={s:6.1,fine:236,slow:27,edge:['bell',[0,3.38,.05],[0,4.21,.05]],edge2
  [5.46,{waist:[.06,0,0,[0,-.16,.0]],chest:[.04,0,0],head:[.07,0,0],bell:[.45,0,0],loose:0,grow:0,...pw([0,0,0]),...ft([0,0,0]),fire:.4,drop:[0,0,0,[0,4,.05]]},'in'],
  [5.66,{waist:[.03,0,0,[0,-.08,0]],head:[-.02,0,0],bell:[-.25,0,0],fire:.2},'out'],
  [5.88,{bell:[.10,0,0],head:[0,0,0]}]])};
+// The same, measured outwards from the body on either side.
+const both=(r,l)=>hands([-r[0],r[1],r[2]],l);
+// The Page Eater goes through the world as a bookworm goes through a book: head first into the floor, along under it, and up through the page they stand on.
+// It takes the page by its edge in both great hands, tears it out, stuffs it in its mouth, swallows, and goes back down.
+// Its lesser arms are not here: the six that hold them are drawn on their own (tools/crawler.mjs grip).
+BIG.pageeater={s:6.5,fine:196,slow:20,edge:['head',[0,2.60,1.30],[0,2.86,1.42]],edge2:['ha_r',[-.75,2.40,1.05],[-.75,2.40,1.35]],edge3:['ha_l',[.75,2.40,1.05],[.75,2.40,1.35]],add(t,o){
+  const w=span(.05,.3,6.1,6.45,t),tug=span(3.42,3.48,3.70,3.76,t),eat=span(4.22,4.30,5.02,5.12,t);
+  for(let i=0;i<3;i++)more(o,'ta'+i,[0,.10*w*S(t*4.2-i*.9),0]);
+  if(tug>0){const q=S(t*50),u=S(t*41+1);more(o,'waist',[.012*tug*u,0,.010*tug*q]);more(o,'chest',[.016*tug*q,.014*tug*u,0]);more(o,'neck',[.020*tug*u,.018*tug*q,0])}
+  // it chews: the head goes at it, the jaw works
+  if(eat>0){const c=S((t-4.22)*2*PI*3.7);more(o,'head',[.10*eat*c,.07*eat*S((t-4.22)*11),0]);more(o,'jaw',[-.26*eat*c,0,0]);more(o,'neck',[-.04*eat*c,0,0])}
+  o.swell=[0,.32*span(5.06,5.16,5.18,5.34,t),.12*span(5.20,5.34,5.36,5.55,t)];
+ },keys:whole(6.5,[
+ // it draws back, arms wide, like something about to dive
+ [.34,{dig:0,root:[-.10,0,0,[0,0,-.18]],waist:[-.16,0,0],chest:[-.20,0,0],neck:[-.10,0,0],head:[-.20,0,0],jaw:[.30,0,0],...both([.35,.62,-.30],[.35,.62,-.30]),fire:.4},'out'],
+ [.40,{dig:1}],
+ // up and over: the head goes in first and the rest follows it down the same hole
+ [.58,{root:[.10,0,0,[0,.50,.25]],waist:[.30,0,0],chest:[.34,0,0],neck:[.34,0,0],head:[.40,0,0],jaw:[-.10,0,0],...both([0,.40,.45],[0,.40,.45]),ta0:[.2,0,0],ta1:[.1,0,0]},'in'],
+ [.80,{root:[.62,0,0,[0,-.55,.55]],waist:[.52,0,0],chest:[.46,0,0],neck:[.30,0,0],head:[.20,0,0],...both([-.1,.2,.5],[-.1,.2,.5]),ta0:[.4,0,0]},'lin'],
+ [1.04,{root:[1.35,0,0,[0,-3.1,.35]],waist:[.46,0,0],chest:[.30,0,0],ta0:[.5,0,0],ta1:[.3,0,0]},'lin'],
+ [1.16,{root:[1.40,0,0,[0,-5.4,.2]]},'lin'],
+ [1.20,{root:[-.30,0,0,[0,-5.6,0]],waist:[-.05,0,0],chest:[-.06,0,0],neck:[-.10,0,0],head:[-.50,0,0],jaw:[.45,0,0],...both([-.30,1.0,-.35],[-.30,1.0,-.35]),ta0:[0,0,0],ta1:[0,0,0],fire:.2},'lin'],
+ [2.60,{root:[-.30,0,0,[0,-5.6,0]]},'lin'],
+ // up through the page, hands first
+ [2.80,{root:[-.34,0,0,[0,-.55,0]],chest:[-.14,0,0],...both([.10,1.05,-.45],[.10,1.05,-.45]),fire:1.4},'out'],
+ [2.92,{root:[-.30,0,0,[0,-.80,0]],chest:[-.10,0,0],neck:[.0,0,0],head:[-.34,0,0],jaw:[.62,0,0],...both([.55,.70,-.10],[.55,.70,-.10]),fire:1.7},'io'],
+ [3.14,{root:[-.28,0,0,[0,-.84,0]],head:[-.30,.10,0],jaw:[.66,0,0],...both([.60,.62,-.05],[.60,.62,-.05])},'lin'],
+ // down on the edge of the page with both hands
+ [3.36,{root:[-.10,0,0,[0,-1.25,.05]],waist:[.22,0,0],chest:[.42,0,0],neck:[-.05,0,0],head:[-.10,0,0],jaw:[.10,0,0],...both([.18,-1.42,.62],[.18,-1.42,.62]),fire:.8},'in'],
+ [3.74,{root:[-.12,0,0,[0,-1.22,-.02]],chest:[.38,0,0],...both([.18,-1.38,.52],[.18,-1.38,.52]),jaw:[.20,0,0]},'lin'],
+ // and out with it
+ [3.94,{root:[-.36,0,0,[0,-.62,-.05]],waist:[-.08,0,0],chest:[-.22,0,0],neck:[-.06,0,0],head:[-.36,0,0],jaw:[.55,0,0],...both([.30,.85,-.05],[.30,.85,-.05]),fire:1.5},'out'],
+ [4.12,{root:[-.36,0,0,[0,-.66,-.05]],...both([.26,.80,-.02],[.26,.80,-.02]),jaw:[.72,0,0]},'lin'],
+ // both fists to its mouth
+ [4.26,{root:[-.28,0,0,[0,-.74,0]],chest:[-.06,0,0],neck:[.06,0,0],head:[-.08,0,0],jaw:[.55,0,0],...both([-.42,.36,.28],[-.42,.36,.28])},'in'],
+ [4.62,{...both([-.44,.30,.30],[-.36,.50,.22]),jaw:[.45,0,0]}],
+ [4.86,{...both([-.38,.52,.22],[-.46,.30,.30]),jaw:[.40,0,0]}],
+ [5.04,{...both([-.44,.40,.22],[-.44,.40,.22]),jaw:[.10,0,0],root:[-.28,0,0,[0,-.76,0]]}],
+ // it swallows with its head thrown back
+ [5.22,{root:[-.34,0,0,[0,-.66,-.04]],chest:[-.18,0,0],neck:[-.16,0,0],head:[-.52,0,0],jaw:[-.30,0,0],...both([.20,.10,.05],[.20,.10,.05]),fire:1.8},'out'],
+ [5.42,{head:[-.46,0,0],jaw:[-.20,0,0],root:[-.32,0,0,[0,-.72,-.02]],fire:1.0},'lin'],
+ // down again
+ [5.72,{root:[-.20,0,0,[0,-5.4,0]],neck:[.2,0,0],head:[.1,0,0],...both([.10,.9,-.3],[.10,.9,-.3]),fire:.3},'in'],
+ // and home
+ [5.80,{root:[0,0,0,[0,-4.8,0]],waist:[0,0,0],chest:[-.05,0,0],neck:[0,0,0],head:[-.20,0,0],jaw:[.2,0,0],...both([0,.5,-.2],[0,.5,-.2])},'lin'],
+ [6.12,{root:[0,0,0,[0,.10,0]],chest:[-.10,0,0],...both([.1,.4,-.1],[.1,.4,-.1])},'out'],
+ [6.30,{root:[0,0,0,[0,0,0]],dig:1,chest:[.04,0,0],head:[.05,0,0],jaw:[.05,0,0]},'io'],[6.31,{dig:0}]])};
 export function bigTimes(n){const B=BIG[n],H=240,N=Math.round(B.s*H),P=[];if(!B?.fine)return null;for(let i=0;i<=N;i++)P.push(bigPose(n,i/H));const v=[];for(let i=0;i<N;i++){let m=0;for(const b in P[i]){if(b==='fire'||b==='dig'||b==='swell'||b==='loose'||b==='grow')continue;const p=P[i][b],q=P[i+1][b]||p,f=/^(foot|paw)/.test(b),w=f?.6:ARM[b]??.35;m+=Math.hypot(...[0,1,2].map(k=>(q[k]||0)-(p[k]||0)))*w+(f?0:Math.hypot(...[3,4,5].map(k=>(q[k]||0)-(p[k]||0))))}v.push(m*H)}
  const sm=v.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-7);j<=Math.min(N-1,i+7);j++){a+=v[j];c++}return a/c});
  const make=k=>{const T=[0];let c=0;for(let i=0;i<N;i++){c+=Math.min(60,Math.max(B.slow||15,k*sm[i]))/H;if(c>=1){c-=1;T.push((i+1)/H)}}if(B.s-T[T.length-1]<.012)T.pop();T.push(B.s);return T};let a=.1,b=60;for(let i=0;i<30;i++){const m=(a+b)/2;if(make(m).length>B.fine)b=m;else a=m}return make(a).map(x=>Math.round(x*1000)/1000)}

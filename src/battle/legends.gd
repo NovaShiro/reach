@@ -48,7 +48,9 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"authority_big": await Later.wheels(b, v, at, f, wide)
 		"prisoner_big": await Later.embrace(b, v, at, f, wide)
 		"starwave_big": await Later.star_tide(b, v, at, f, wide)
-		"pageeater_big": await Later.pages(b, v, at, f, wide)
+		"pageeater_big":
+			if OS.has_environment("WAITING"): await Bodies.leaf(b, v, at, f, wide) # finished, not yet approved
+			else: await Later.pages(b, v, at, f, wide)
 		"seer_big": await Later.no_tomorrow(b, v, at, f, wide)
 		"first_big": await Later.quietly(b, v, at, f, wide)
 	unveil(b)

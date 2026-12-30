@@ -47,6 +47,8 @@ As built: one great blow at the air in front of him, as at a door. The seal that
 
 **pageeater, The Page Eater** (agreed)
 A creature, so it feeds: it dives into the ground like a worm through a book, the floor turns to paper as it tunnels under them; it bursts up with all its arms, grabs them, tears out the page they stand on and stuffs it in its mouth. They drop out of the air.
+As built: it goes head first into the floor and the floor becomes a page; the paper heaves where it swims; six arms come up through it and hold them in the air; it rises behind them, takes the page by its edge, tears it out from under them and eats it in four bites. Under it is a blank page. Then the arms throw them down on it.
+The director on its body: "the ribcage proportions are off" (nine equal ribs down the whole belly). Now a cage: narrow above, widest in the middle, a breastbone, three loose ribs, a waist and only belly below.
 
 ## The rest
 

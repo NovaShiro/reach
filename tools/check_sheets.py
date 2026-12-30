@@ -11,6 +11,8 @@ def bad(k):
     if 'fr' not in m: return None
     for i, f in enumerate(m['fr']): page.setdefault(sum(i >= q for q in m.get('splits', [])), []).append(f)
     for n, fr in page.items():
+        fr = [f for f in fr if f[2] > 0 and f[3] > 0] # the others are drawn on purpose as nothing: it is under the floor
+        if not fr: continue
         p = f"assets/units/{k}{'' if n == 0 else n + 1}.webp"
         if not os.path.exists(p): return f'{k}: {p} is missing'
         im = Image.open(p);

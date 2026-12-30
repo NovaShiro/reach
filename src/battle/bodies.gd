@@ -1681,3 +1681,276 @@ static func _shut(b: Control, _v: UnitView, foes: Array, state: Dictionary) -> v
 	if not b.skipping: return
 	for host: Node in [b.fx, b.back]: for q in host.get_children(): if q is Gate or q is Wraith or q.is_in_group("deadwind"): q.queue_free()
 	for x: UnitView in foes: if not x.dead: x.lower()
+
+# ---- The Page Eater: There Was Never Such a Place ----
+## A bookworm in a book. It dives into the floor and the floor is a page; the page heaves where it swims. It comes up under them, every arm takes hold of somebody,
+## and the two great ones tear out the page they stood on and stuff it in its mouth. What was written there is gone. It swallows, and lets them drop.
+static func leaf(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var d: float = b._dir
+	v._stop()
+	v.pulled = true
+	v.aura.visible = false
+	b._walks = true
+	Legends.veil(b, Color("070406"), 0.58, 0.5)
+	v.sprite.play("big", 24.0, false)
+	var one: float = v.sprite.scale.y * float(v.sprite.sheet.ppm)
+	var rows := [INF, -INF]
+	for x: UnitView in foes: rows = [minf(rows[0], x.home.y), maxf(rows[1], x.home.y)]
+	var hole := v.home + Vector2(one * 1.25 * d, 8)
+	var lair := Vector2(f.x - (w * 0.10 + 40.0) * d, rows[0] - 34.0) # behind them, where it will come up
+	# the floor
+	var mid := Vector2((hole.x + f.x) / 2.0 + 60.0 * d, (rows[0] + rows[1]) / 2.0 + 14.0)
+	var area := Vector2(absf(hole.x - f.x) + w + 980.0, rows[1] - rows[0] + 300.0)
+	var corner := mid - area / 2.0
+	var piece := Rect2(f.x - w * 0.5 - 118.0, rows[0] - 26.0, w + 236.0, rows[1] - rows[0] + 66.0)
+	var page_w := maxf(piece.size.x * 1.12, 760.0)
+	var page_at := piece.get_center()
+	var paper := Vfx.shade("paperfloor", {"page": Db.tex("fx/page"), "size": area, "from": hole - corner, "hump": hole - corner, "page_w": page_w, "page_at": page_at - corner,
+		"torn": Vector4(piece.get_center().x - corner.x, piece.get_center().y - corner.y, piece.size.x / 2.0, piece.size.y / 2.0)})
+	var sheet := Vfx.quad(paper, area)
+	sheet.position = corner
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	b.back.add_child(sheet)
+	var made := [sheet]
+	var state := {"on": true}
+	_blot(b, v, foes, made, state)
+	var to := func(k: String, from: Variant, end: Variant, dur: float, how := Tween.TRANS_QUAD, e := Tween.EASE_OUT): sheet.create_tween().tween_method(func(u: Variant): paper.set_shader_parameter(k, u), from, end, dur).set_trans(how).set_ease(e)
+	b.cam(f.lerp(v.home, 0.72) + Vector2(0, -170), 0.98)
+	Sound.sfx("roar", 0.0, -2.0)
+	await _till(b, v, 0.40)
+	if b.skipping: return
+	Sound.sfx("wind", 0.0, 0.0)
+	await _till(b, v, 0.68)
+	if b.skipping: return
+	# in, head first; where it touches the floor the floor is paper
+	Sound.sfx("rip", 0.0, 1.0)
+	Sound.sfx("heavy", 0.0, 2.0)
+	b.shake(18)
+	to.call("spread", 1.0, 420.0, 0.34)
+	paper.set_shader_parameter("holes", PackedVector3Array([Vector3(hole.x - corner.x, hole.y - corner.y, one * 0.72), Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]))
+	_scraps(b, hole, 16, 420.0, hole.y + 10)
+	for i in 3: b._later(0.10 + i * 0.09, func(): if not b.skipping: _scraps(b, hole + Vector2(randf_range(-60, 60), 0), 5, 300.0, hole.y + 10))
+	await _till(b, v, 1.02)
+	if b.skipping: return
+	b.cam(f.lerp(v.home, 0.35) + Vector2(0, -120), 1.02)
+	to.call("spread", 420.0, area.x + 500.0, 0.95, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	Sound.sfx("paper", 0.0, 2.0)
+	for x: UnitView in foes: b._later(randf() * 0.12, func(): if not b.skipping and not x.dead: x.guard("root"))
+	await _till(b, v, 1.14)
+	if b.skipping: return
+	# it swims towards them, once under the whole of them, and back to its place behind
+	to.call("high", 0.0, 1.0, 0.2)
+	var way := [hole, hole.lerp(f, 0.30) + Vector2(0, 44), f + Vector2(w * 0.42 * d, 18), lair]
+	var swim := sheet.create_tween()
+	swim.tween_method(func(u: float):
+		var p: Vector2 = (way[0] as Vector2).bezier_interpolate(way[1], way[2] + Vector2(120.0 * d, 30), way[3], u)
+		paper.set_shader_parameter("hump", p - corner), 0.0, 1.0, 1.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for i in 5: b._later(0.10 + i * 0.19, func():
+		if b.skipping: return
+		b.shake(4 + i)
+		if i % 2 == 0: Sound.sfx("paper", 0.1, 0.0)
+		else: Sound.sfx("rock", 0.1, -10.0))
+	for x: UnitView in foes: # it lifts them as it goes by beneath
+		var far := absf(x.home.x - hole.x) / maxf(1.0, absf(f.x - hole.x) + w * 0.5)
+		b._later(0.30 + 0.40 * far, func():
+			if b.skipping or x.dead: return
+			Legends.lift(x, 13, 0.10, 0.0, 0.14))
+	await _till(b, v, 2.26)
+	if b.skipping: return
+	# for a moment the paper lies still
+	to.call("high", 1.0, 0.25, 0.14)
+	b.cam(f + Vector2(0, -170), 1.06)
+	await _till(b, v, 2.46)
+	if b.skipping: return
+	# hands
+	var hands: Array[Grip] = []
+	var pits := PackedVector3Array([Vector3(hole.x - corner.x, hole.y - corner.y, one * 0.72)])
+	for i in foes.size():
+		var x: UnitView = foes[i]
+		var late := 0.055 * ((i * 4) % 6) / 1.4
+		var g := Grip.new()
+		hands.append(g)
+		g.frame = 0.0
+		g.up = -90.0
+		g.reach(b, x, -signf(d) if i % 2 == 0 else signf(d))
+		var waist := x.tall * 0.44
+		b._later(late, func():
+			if b.skipping: return
+			Sound.sfx("rip", 0.12, -7.0)
+			pits.append(Vector3(x.home.x - corner.x, x.home.y - corner.y, 30.0))
+			var all := pits.duplicate()
+			all.resize(7)
+			paper.set_shader_parameter("holes", all)
+			_scraps(b, x.home, 5, 300.0, x.home.y + 8)
+			b.shake(5)
+			var t := g.create_tween()
+			t.tween_property(g, "up", waist, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			t.parallel().tween_property(g, "frame", Grip.SHUT, 0.21).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.tween_callback(func(): _seized(b, x, g, waist, d)))
+	# and it comes itself: 2.62 of its own time
+	v.position = lair
+	await _till(b, v, 2.55)
+	if b.skipping: return
+	Sound.sfx("heavy", 0.0, 5.0)
+	Sound.sfx("rip", 0.0, 3.0)
+	b.shake(26)
+	to.call("high", 0.25, 0.0, 0.1)
+	_scraps(b, lair, 22, 620.0, lair.y + 14)
+	b.cam(f + Vector2(-20.0 * d, -205), 0.98)
+	await _till(b, v, 2.78)
+	if b.skipping: return
+	Sound.sfx("roar", 0.0, 6.0)
+	await _till(b, v, 3.34)
+	if b.skipping: return
+	# it takes the page by its edge, and pulls
+	var page := Leaf.new()
+	page.position = Vector2(0, lair.y + 3.0)
+	b.ground.add_child(page)
+	page.cut(piece, page_at, page_w)
+	page.visible = false
+	made.append(page)
+	var fists := func() -> Array: return [v.position + v.sprite.point(6), v.position + v.sprite.point(10)]
+	Sound.sfx("paper", 0.0, 4.0)
+	for i in 3: b._later(i * 0.12, func(): if not b.skipping: b.shake(5 + i * 3); Sound.sfx("paper", 0.15, 1.0))
+	await _till(b, v, 3.74)
+	if b.skipping: return
+	# out with it
+	Sound.sfx("rip", 0.0, 7.0)
+	Sound.sfx("swing", 0.0, 2.0)
+	b.shake(28)
+	page.visible = true
+	to.call("took", 0.002, 1.0, 0.20, Tween.TRANS_QUAD, Tween.EASE_IN)
+	_scraps(b, piece.get_center() - Vector2(0, piece.size.y * 0.4), 12, 520.0, f.y + 30, piece.size.x * 0.45)
+	var pull := {"u": 0.0}
+	var held := page.create_tween().set_loops()
+	held.tween_callback(func():
+		if v.sprite.anim != "big": return
+		var q: Array = fists.call()
+		var from: Vector2 = page.mid - Vector2(0, page.half.y)
+		page.hold = from.lerp((q[0] + q[1]) / 2.0 - page.position, pull.u)
+		page.grab = maxf(90.0, absf(q[0].x - q[1].x) + 50.0)).set_delay(0.001)
+	page.create_tween().tween_method(func(u: float): pull.u = u, 0.0, 1.0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	b.cam(f + Vector2(-20.0 * d, -215), 1.0)
+	await _till(b, v, 4.20)
+	if b.skipping: return
+	# and in
+	page.create_tween().tween_property(page, "bunch", 1.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	b.cam(lair + Vector2(0, -one * 1.7), 1.10)
+	var bites := page.create_tween() # mouthful by mouthful
+	for i in 4:
+		bites.tween_property(page, "eaten", page.length * [0.24, 0.50, 0.76, 1.0][i], 0.13 if i < 3 else 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		bites.tween_callback(func():
+			if b.skipping: return
+			Sound.sfx("chew", 0.12, 4.0)
+			b.shake(6)
+			_scraps(b, v.position + v.sprite.point(2), 6, 260.0, lair.y + 40))
+		bites.tween_interval(0.075)
+	await _till(b, v, 5.08)
+	if b.skipping: return
+	page.visible = false
+	# it swallows: there was never such a place
+	Sound.sfx("dark", 0.0, 3.0)
+	b.cam(f + Vector2(0, -180), 1.02)
+	await _till(b, v, 5.27)
+	if b.skipping: return
+	# and has no more use for them
+	for i in hands.size():
+		var g := hands[i]
+		var x: UnitView = foes[i]
+		x.coming = "guard" # straight down, on their backs
+		var t := g.create_tween()
+		t.tween_property(g, "up", 6.0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_interval(0.05)
+		t.tween_callback(func(): g.frame = 5.0)
+		t.tween_property(g, "up", -130.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_callback(g.let_go)
+		if not x.dead: _drop(x, 0.13)
+	Sound.sfx("swing", 0.0, 4.0)
+	await _till(b, v, 5.40)
+	if b.skipping: return
+	Sound.sfx("heavy", 0.0, 6.0)
+	Sound.sfx("land_dark", 0.0, 2.0)
+	b.shake(30)
+	for x: UnitView in foes:
+		x.flash()
+		_scraps(b, x.home, 4, 280.0, x.home.y + 8)
+		b.fx.burst("smoke", x.home + Vector2(0, 4), Color(0.44, 0.38, 0.30, 0.55), 5, 340, 0.5, 0.6, -30, true, 28, false)
+	_shelve(b, v, paper, sheet, state)
+
+## Somebody has been caught: the fist lifts them off the floor, and they hang in it.
+static func _seized(b: Control, x: UnitView, g: Grip, waist: float, d: float) -> void:
+	if b.skipping or x.dead: return
+	Sound.sfx("block", 0.1, 0.0)
+	x.flash()
+	var high := x.tall * 0.42
+	x._stop()
+	x.guarding = false
+	if x._pose: x._pose.kill()
+	if x.falls(): x.sprite.hold(2, "fall")
+	else: x.sprite.play("hurt", 0.01, false, 1)
+	var y := x.base_y
+	var t := g.create_tween()
+	x.loose.append(t)
+	t.tween_method(func(u: float):
+		g.up = waist + high * u
+		x.sprite.position.y = y - high * u, 0.0, 1.0, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var beat := randf_range(0.20, 0.27) # they struggle; it does not care
+	for i in 16:
+		var k := (1.0 if i % 2 == 0 else -1.0) * (1.0 - i * 0.04)
+		t.tween_method(func(u: float):
+			var q := sin(u * PI) * k
+			x.sprite.position.y = y - high - q * 4.0
+			g.up = waist + high + q * 4.0
+			x.sprite.rotation = 0.045 * q, 0.0, 1.0, beat)
+
+static func _drop(x: UnitView, dur: float) -> void:
+	for t in x.loose: if t: t.kill()
+	x.loose.clear()
+	x.sprite.rotation = 0.0
+	var t := x.sprite.create_tween()
+	x.loose.append(t)
+	t.tween_property(x.sprite, "position:y", x.base_y, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+static func _scraps(b: Control, p: Vector2, n: int, hard: float, down: float, wide := 24.0) -> void:
+	for i in n:
+		var s := Leaf.Scrap.new(13.0)
+		s.position = p + Vector2(randf_range(-wide, wide), randf_range(-8, 4))
+		b.fx.add_child(s)
+		s.throw(Vector2(randf_range(-0.75, 0.75), -randf_range(0.5, 1.3)) * hard, randf_range(0.9, 1.7), down + randf_range(-14, 14))
+
+## It goes down where it came up, the paper crumbles, and it is back in its corner as if nothing had happened.
+static func _shelve(b: Control, v: UnitView, paper: ShaderMaterial, sheet: ColorRect, state: Dictionary) -> void:
+	await _till(b, v, 5.56)
+	if not b.skipping:
+		Sound.sfx("paper", 0.0, 0.0)
+		_scraps(b, v.position, 8, 260.0, v.position.y + 10)
+	while v.sprite.anim == "big" and v.sprite._t < 5.75 * 24.0 and not b.skipping: await b.get_tree().process_frame # until it is under the floor, also if the blow held it still
+	if not b.skipping:
+		if not v.dead: v.position = v.home
+	await _till(b, v, 5.84)
+	if not b.skipping:
+		_scraps(b, v.home, 12, 420.0, v.home.y + 12)
+		Sound.sfx("rip", 0.0, -4.0)
+		b.shake(9)
+		sheet.create_tween().tween_method(func(u: float): paper.set_shader_parameter("gone", u), 0.0, 1.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		await _till(b, v, 6.48)
+	state.on = false
+	if not v.dead:
+		v.settle()
+		v.idle()
+		v.aura.visible = v._burns
+	b._walks = false
+	if not b.skipping: b._later(0.25, func(): if is_instance_valid(sheet): sheet.queue_free())
+
+## If it is interrupted, there is no paper, and nobody hangs in the air.
+static func _blot(b: Control, v: UnitView, foes: Array, made: Array, state: Dictionary) -> void:
+	while state.on and not b.skipping: await b.get_tree().process_frame
+	for q in b.ground.get_children(): if q.is_in_group("grip") or q is Leaf: q.queue_free()
+	if not b.skipping: return
+	for q in made: if is_instance_valid(q): q.queue_free()
+	for x: UnitView in foes:
+		x.sprite.rotation = 0.0
+		if not x.dead:
+			_drop(x, 0.01)
+			x.lower()
+	if not v.dead: v.aura.visible = v._burns

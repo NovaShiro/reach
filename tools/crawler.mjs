@@ -1,11 +1,13 @@
 // What climbs out of the smoke when the Lamp Carrier takes the light away: a long-armed thing of shadow, modelled as one flowing body.
 // Its hands hold the ground while the body is hauled after them. node tools/crawler.mjs  (LOOK=out.png: a contact sheet only)
 // node tools/crawler.mjs wraith: the screaming dead that pour out of the Judge's gate, three of them, flying to the right, twelve frames that repeat.
+// node tools/crawler.mjs grip: one of the Page Eater's many arms, closing round somebody's waist. Two pictures of each frame: what is behind them, and the fingers in front.
+// Green here is bone. The one it holds stands at 0,0, and the arm comes up from far below.
 // Writes assets/fx/crawler.webp and data/crawler.json (or wraith). Red: light from the lantern on its form. Green: eyes. Alpha: the body.
 import {createRequire} from 'module';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const require=createRequire(import.meta.url),{chromium}=require('/opt/node22/lib/node_modules/playwright'),R=path.dirname(fileURLToPath(import.meta.url))+'/..';
-const WHO=process.argv[2]||'crawler',FLY=WHO==='wraith',[N,KIND,PX,VIEW]=FLY?[12,3,190,[-1.75,1.25,-.72,.80]]:[62,2,200,[-1.0,2.3,-.22,1.75]];// frames, two of them (the other arm first), pictures per metre, what is seen
-const page_=FLY=>{
+const WHO=process.argv[2]||'crawler',FLY=WHO==='wraith',GRIP=WHO==='grip',[N,KIND,PX,VIEW]=GRIP?[20,2,230,[-.80,.80,-1.75,1.0]]:FLY?[12,3,190,[-1.75,1.25,-.72,.80]]:[62,2,200,[-1.0,2.3,-.22,1.75]];// frames, two of them (the other arm first), pictures per metre, what is seen
+const page_=([FLY,GRIP])=>{
 const V=(x,y,z)=>[x,y,z],add=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k),sub=(a,b)=>a.map((x,i)=>x-b[i]),len=a=>Math.hypot(...a),nz=a=>{const l=len(a)||1;return a.map(x=>x/l)},mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const E={s:t=>t*t*(3-2*t),i:t=>t*t*t,o:t=>1-(1-t)**3,b:t=>1+2.2*(t-1)**3+1.2*(t-1)**2};
 // keys: [frame, value…, ease, arc]
@@ -66,13 +68,29 @@ window.wraith=(f,kind)=>{const P=[],cap=(a,b,ra,rb,k=.03,m=0)=>P.push([a,b,ra,rb
  else if(kind===1){arm(1,add(sh,V(.60,-.46+b,.26)),V(.0,-1,.8),.8);arm(-1,add(sh,V(.66,.26-b,-.20)),V(.0,1,-.8),.8)}
  else{arm(1,add(sh,V(-.30,.44+b,.34)),V(.6,.6,.8),.4);arm(-1,add(sh,V(-.36,-.42-b,-.30)),V(.6,-.6,-.8),.4)}
  return P};
+window.grip=f=>{const P=[],cap=(a,b,ra,rb,k=.03,m=0)=>P.push([a,b,ra,rb,k,m]),T=Math.PI*2;
+ const w=f<12?0:(f-12)/8*T,u=Math.min(1,f/11),open=f<12?(u<.35?.75+.25*E.o(u/.35):1-E.i((u-.35)/.65)):.035*(1+Math.sin(w));// it spreads, and shuts
+ const y0=.0,bone=(a,b,r)=>{cap(a,b,r,r*.86,.014);cap(a,add(a,mul(sub(b,a),.02)),r*1.42,r*1.42,.012)};
+ const palm=V(.03,y0-.07-.05*open,-.235),wr=add(palm,V(.02,-.20,-.02)),el=V(.13+.02*Math.sin(w),-1.02,-.20),end=V(-.02,-2.1,-.12);
+ cap(palm,add(palm,V(.0,.07,.0)),.082,.070,.05);cap(add(palm,V(-.06,.02,.01)),add(palm,V(.07,.03,.02)),.055,.055,.05);cap(palm,wr,.062,.050,.05);
+ cap(wr,add(wr,V(.012,-.012,0)),.062,.060,.03);// a wrist with two bones under the hide
+ cap(add(wr,V(.030,0,.018)),add(el,V(.045,.05,.02)),.030,.044,.022);cap(add(wr,V(-.034,0,-.012)),add(el,V(-.040,.06,0)),.028,.040,.022);
+ for(let i=0;i<5;i++){const q=(i+.6)/5.4,a=add(wr,mul(sub(el,wr),q)),o=T*(i*.37);cap(add(a,V(Math.cos(o)*.05,.06,Math.sin(o)*.035)),add(a,V(Math.cos(o+1.1)*.06,-.10,Math.sin(o+1.1)*.04)),.014,.010,.018)}// sinew
+ cap(el,add(el,V(.10,.07,-.03)),.066,.012,.03);cap(el,end,.060,.092,.04);
+ for(let i=0;i<4;i++){const a=add(wr,mul(sub(el,wr),.12+.24*i));cap(add(a,V(.050,0,0)),add(a,V(.125-.012*i,.085,-.02)),.019,.002,.014,1)}// thorns
+ // fingers go round from one side, the thumb from the other
+ for(let i=0;i<5;i++){const th=i===4,s=th?-1:1,h=th?.045:.135-.082*i,late=Math.min(1,Math.max(0,open*(1.15-.05*i)+.02*Math.sin(w+i))),A=th?[-128,-196,-262,-300]:[-62,2,62,112-7*Math.abs(i-1)],Z=[0,1,2,3].map(j=>{const a=A[j]/180*Math.PI,R=[.215,.285,.285,.225][j]*(1+late*[.05,.55,1.05,1.35][j]);return V(Math.cos(a)*R*(j?1:.7)+.01,y0+h+late*[.02,.13,.34,.62][j]*(th?.8:1)-(j===3?.03:0),Math.sin(a)*R*.86)});
+  cap(add(palm,V(s*.03,.03+h*.2,.0)),Z[0],.040,.030,.03);
+  for(let j=0;j<3;j++){const a=Z[j],b=Z[j+1],d=nz(sub(b,a));if(j<2){cap(a,b,.0265-.003*j,.0215-.003*j,.012);cap(a,add(a,mul(d,.01)),.036-.004*j,.034-.004*j,.012,j?1:0)}
+   else{cap(a,add(a,mul(d,.02)),.030,.028,.010,1);cap(a,add(a,mul(sub(b,a),.45)),.021,.0215,.010);const m=add(a,mul(sub(b,a),.42));cap(m,b,.0245,.0012,.004,1);cap(m,add(m,mul(sub(b,a),.10)),.0275,.0275,.006,1)}}}// each claw is the nib of a pen
+ return P};
 const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true});
 const fs_=`#version 300 es
 precision highp float;out vec4 o;uniform vec4 view;uniform vec2 res;uniform vec4 A[190];uniform vec4 B[190];uniform vec2 K[190];uniform int n;
 const float yw=.46,pt=.20;
 mat3 M=mat3(cos(yw),0.,sin(yw), 0.,1.,0., -sin(yw),0.,cos(yw));
 float cone(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 ba=b-a,pa=p-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);return length(pa-ba*h)-mix(r1,r2,h);}
-float eye;uniform vec3 hp,hf,hu;uniform float gape;
+float eye;uniform float lay;uniform vec3 hp,hf,hu;uniform float gape;
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float smax(float a,float b,float k){return -smin(-a,-b,k);}
@@ -90,33 +108,35 @@ float skull(vec3 p){vec3 d=p-hp;float s=1.36;vec3 q=vec3(dot(d,hf),dot(d,hu),dot
  float w=box(j-vec3(.048,-.142,0.),vec3(.056,.017,.047),.014);w=max(w,-box(j-vec3(.030,-.130,0.),vec3(.052,.030,.033),.014));
  w=smin(w,cone(j,vec3(-.030,-.060,.056),vec3(-.004,-.140,.046),.014,.017),.02);w=min(w,teeth(j,-.118,.012));
  c=min(c,w);eye=min(eye,(length(q-vec3(.092,.006,.036))-.0145)*s);return c*s*.8;}
-float map(vec3 p){float d=9.;eye=9.;for(int i=0;i<n;i++){float c=cone(p,A[i].xyz,B[i].xyz,A[i].w,B[i].w);if(K[i].y>.5){eye=min(eye,c);continue;}float k=K[i].x,h=max(k-abs(d-c),0.)/k;d=min(d,c)-h*h*k*.25;}
+float map(vec3 p){float d=9.;eye=9.;for(int i=0;i<n;i++){float c=cone(p,A[i].xyz,B[i].xyz,A[i].w,B[i].w);if(K[i].y>.5){eye=${GRIP?'smin(eye,c,.006)':'min(eye,c)'};continue;}float k=K[i].x,h=max(k-abs(d-c),0.)/k;d=min(d,c)-h*h*k*.25;}
  ${FLY?'d=smin(d,skull(p),.012);':''}return d;}
+float both(vec3 p){float d=map(p);return ${GRIP?'min(d,eye)':'d'};}
 void main(){vec2 q=vec2(mix(view.x,view.y,gl_FragCoord.x/res.x),mix(view.z,view.w,gl_FragCoord.y/res.y));
  // x runs to the right and a little towards us
  vec3 f=vec3(sin(yw)*-1.*cos(pt),-sin(pt),-cos(yw)*cos(pt));vec3 r=vec3(cos(yw),0.,-sin(yw)),u=cross(r,f);
  vec3 ro=r*q.x/1.+u*q.y/cos(pt)*1.-f*4.;ro.y+=0.;float t=1.5;vec3 p;float d=1.;bool hit=false;
  for(int i=0;i<${FLY?130:90};i++){p=ro+f*t;d=min(map(p),eye);if(d<.0012){hit=true;break;}t+=d*.9;if(t>7.)break;}
  float g=(ro.y-0.)/-f.y; // where the ground is met
- if(!hit||(t>g&&${FLY?0:1}==1)){o=vec4(0);return;}
- bool ey=eye<.003;vec2 e=vec2(.0018,0);vec3 nn=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+ if(!hit||(t>g&&${FLY||GRIP?0:1}==1)){o=vec4(0);return;}
+ if(lay*(p.z-.0)<0.)${'{o=vec4(0);return;}'}
+ bool ey=${GRIP?'eye<map(p)':'eye<.003'};vec2 e=vec2(.0018,0);vec3 nn=normalize(vec3(both(p+e.xyy)-both(p-e.xyy),both(p+e.yxy)-both(p-e.yxy),both(p+e.yyx)-both(p-e.yyx)));
  float ao=1.;for(int i=1;i<5;i++){float s=.035*float(i);ao-=max(0.,s-map(p+nn*s))*2.2/float(i);}ao=clamp(ao,0.,1.);
  vec3 L=normalize(vec3(.75,.62,.25));float rim=pow(1.-max(dot(nn,-f),0.),2.2),l=max(dot(nn,L),0.);
- o=vec4(clamp((l*l*.45+rim*(.25+.75*l))*ao,0.,1.),ey?1.:0.,${FLY?'clamp((p.x+1.5)/1.5,0.,1.)':'clamp(p.y,0.,1.)'},1.);}`;
+ o=vec4(clamp(${GRIP?'(dot(nn,normalize(vec3(.35,.70,.62)))*.5+.5)*(.35+.65*ao)':'(l*l*.45+rim*(.25+.75*l))*ao'},0.,1.),ey?1.:0.,${FLY?'clamp((p.x+1.5)/1.5,0.,1.)':'clamp(p.y,0.,1.)'},1.);}`;
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs_));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);const U=n=>gl.getUniformLocation(pr,n);
-window.shot=(f,kind,px,view)=>{const W=Math.round((view[1]-view[0])*px),H=Math.round((view[3]-view[2])*px),Q=2;cv.width=W*Q;cv.height=H*Q;gl.viewport(0,0,W*Q,H*Q);const P=(FLY?window.wraith:window.body)(f,kind);const a=[],b=[],k=[];for(const p of P){a.push(...p[0],p[2]);b.push(...p[1],p[3]);k.push(p[4],p[5])}gl.uniform4fv(U('A'),a);gl.uniform4fv(U('B'),b);gl.uniform2fv(U('K'),k);gl.uniform1i(U('n'),P.length);if(P.head){gl.uniform3f(U('hp'),...P.head[0]);gl.uniform3f(U('hf'),...P.head[1]);gl.uniform3f(U('hu'),...P.head[2]);gl.uniform1f(U('gape'),P.head[3]);P.push([add(P.head[0],V(.2,-.36,0)),add(P.head[0],V(-.1,.2,0)),.1,.1,0,0])}gl.uniform4f(U('view'),...view);gl.uniform2f(U('res'),W*Q,H*Q);// only where the body is
+window.shot=(f,kind,px,view)=>{const W=Math.round((view[1]-view[0])*px),H=Math.round((view[3]-view[2])*px),Q=2;cv.width=W*Q;cv.height=H*Q;gl.viewport(0,0,W*Q,H*Q);const P=(GRIP?window.grip:FLY?window.wraith:window.body)(f,kind);gl.uniform1f(U('lay'),GRIP?kind?1:-1:0);const a=[],b=[],k=[];for(const p of P){a.push(...p[0],p[2]);b.push(...p[1],p[3]);k.push(p[4],p[5])}gl.uniform4fv(U('A'),a);gl.uniform4fv(U('B'),b);gl.uniform2fv(U('K'),k);gl.uniform1i(U('n'),P.length);if(P.head){gl.uniform3f(U('hp'),...P.head[0]);gl.uniform3f(U('hf'),...P.head[1]);gl.uniform3f(U('hu'),...P.head[2]);gl.uniform1f(U('gape'),P.head[3]);P.push([add(P.head[0],V(.2,-.36,0)),add(P.head[0],V(-.1,.2,0)),.1,.1,0,0])}gl.uniform4f(U('view'),...view);gl.uniform2f(U('res'),W*Q,H*Q);// only where the body is
  let X0=9,X1=-9,Y0=9,Y1=-9;for(const q of P)for(const[e,z]of[[q[0],q[2]],[q[1],q[3]]]){const x=e[0]*Math.cos(.46)-e[2]*Math.sin(.46),y=(e[1]*Math.cos(.20)-(e[0]*Math.sin(.46)+e[2]*Math.cos(.46))*Math.sin(.20))*Math.cos(.20),m=z+.05;X0=Math.min(X0,x-m);X1=Math.max(X1,x+m);Y0=Math.min(Y0,y-m);Y1=Math.max(Y1,y+m)}
  const sx=x=>Math.max(0,Math.min(W*Q,Math.floor((x-view[0])*px*Q))),sy=y=>Math.max(0,Math.min(H*Q,Math.floor((y-view[2])*px*Q)));gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);gl.scissor(sx(X0),sy(Y0),Math.max(0,sx(X1)-sx(X0)),Math.max(0,sy(Y1)-sy(Y0)));gl.drawArrays(gl.TRIANGLES,0,3);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(cv,0,0,W,H);return c};
 };
 const start=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});// a browser for every worker: each draws on one processor
-const L=process.env.LOOK,list=L?(process.env.F||(FLY?'0,3,6,9':'4,9,12,16,20,24,28,31,35,38,42,46,50,53,56,60')).split(',').flatMap(x=>(FLY?[0,1,2]:[+(process.env.K||0)]).map(k=>[+x,k])):[...Array(N*KIND)].map((_,i)=>[i%N,Math.floor(i/N)]);
+const L=process.env.LOOK,list=L?(process.env.F||(GRIP?'0,4,7,9,11,15':FLY?'0,3,6,9':'4,9,12,16,20,24,28,31,35,38,42,46,50,53,56,60')).split(',').flatMap(x=>(GRIP?[0,1]:FLY?[0,1,2]:[+(process.env.K||0)]).map(k=>[+x,k])):[...Array(N*KIND)].map((_,i)=>[i%N,Math.floor(i/N)]);
 const jobs=list.map((x,i)=>[...x,i]),out=[];
-await Promise.all([0,1,2,3].map(async()=>{const b=await start(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.setContent('<body>');await p.evaluate(`(${page_})(${FLY})`);let j;while(j=jobs.shift())out[j[2]]=await p.evaluate(([f,k,px,v])=>{const c=window.shot(f,k,px,v),W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>8){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{u:c.toDataURL(),W,H,x0,y0,x1,y1}},[j[0],j[1],PX,VIEW]);await b.close()}));
+await Promise.all([0,1,2,3].map(async()=>{const b=await start(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.setContent('<body>');await p.evaluate(`(${page_})([${FLY},${GRIP}])`);let j;while(j=jobs.shift())out[j[2]]=await p.evaluate(([f,k,px,v])=>{const c=window.shot(f,k,px,v),W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>8){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{u:c.toDataURL(),W,H,x0,y0,x1,y1}},[j[0],j[1],PX,VIEW]);await b.close()}));
 const b=await start();
 const p=await b.newPage();await p.setContent('<body>');
-if(L){const u=await p.evaluate(async out=>{const n=3,W=out[0].W,H=out[0].H,c=document.createElement('canvas');c.width=n*W;c.height=Math.ceil(out.length/n)*H;const g=c.getContext('2d');g.fillStyle='#8a5030';g.fillRect(0,0,c.width,c.height);for(let i=0;i<out.length;i++){const m=new Image;m.src=out[i].u;await m.decode();const t=document.createElement('canvas');t.width=W;t.height=H;const q=t.getContext('2d');q.drawImage(m,0,0);const d=q.getImageData(0,0,W,H);for(let k=0;k<d.data.length;k+=4){const l=d.data[k]/255,e=d.data[k+1];d.data[k]=8+l*170+e;d.data[k+1]=5+l*70+e*.7;d.data[k+2]=10+l*20+e*.2}q.putImageData(d,0,0);g.drawImage(t,i%n*W,Math.floor(i/n)*H)}return c.toDataURL()},out);fs.writeFileSync(L,Buffer.from(u.split(',')[1],'base64'))}
-else{const r=await p.evaluate(async([out,ox,oy])=>{const im=await Promise.all(out.map(async o=>{const m=new Image;m.src=o.u;await m.decode();return m}));const S=out.map(o=>o.x1<0?[0,0,4,4]:[Math.max(0,o.x0-2),Math.max(0,o.y0-2),o.x1-o.x0+5,o.y1-o.y0+5]),ord=S.map((_,i)=>i).sort((a,b)=>S[b][3]-S[a][3]),MW=3072,P=[];let x=0,y=0,rh=0;for(const i of ord){const[,,w,h]=S[i];if(x+w>MW){x=0;y+=rh+4;rh=0}P[i]=[x,y];x+=w+4;rh=Math.max(rh,h)}const c=document.createElement('canvas');c.width=MW;c.height=Math.ceil((y+rh)/4)*4;const g=c.getContext('2d');S.forEach(([a,b,w,h],i)=>g.drawImage(im[i],a,b,w,h,...P[i],w,h));return{u:c.toDataURL('image/webp',.95),h:c.height,fr:S.map(([a,b,w,h],i)=>[...P[i],w,h,Math.round(a-ox),Math.round(b-oy)])}},[out,-VIEW[0]*PX,VIEW[3]*PX]);
+if(L){const u=await p.evaluate(async out=>{const n=6,W=out[0].W,H=out[0].H,c=document.createElement('canvas');c.width=n*W;c.height=Math.ceil(out.length/n)*H;const g=c.getContext('2d');g.fillStyle='#8a5030';g.fillRect(0,0,c.width,c.height);for(let i=0;i<out.length;i++){const m=new Image;m.src=out[i].u;await m.decode();const t=document.createElement('canvas');t.width=W;t.height=H;const q=t.getContext('2d');q.drawImage(m,0,0);const d=q.getImageData(0,0,W,H);for(let k=0;k<d.data.length;k+=4){const l=d.data[k]/255,e=d.data[k+1];d.data[k]=8+l*170+e;d.data[k+1]=5+l*70+e*.7;d.data[k+2]=10+l*20+e*.2}q.putImageData(d,0,0);g.drawImage(t,i%n*W,Math.floor(i/n)*H)}return c.toDataURL()},out);fs.writeFileSync(L,Buffer.from(u.split(',')[1],'base64'))}
+else{const r=await p.evaluate(async([out,ox,oy])=>{const im=await Promise.all(out.map(async o=>{const m=new Image;m.src=o.u;await m.decode();return m}));const S=out.map(o=>o.x1<0?[0,0,4,4]:[Math.max(0,o.x0-2),Math.max(0,o.y0-2),o.x1-o.x0+5,o.y1-o.y0+5]),ord=S.map((_,i)=>i).sort((a,b)=>S[b][3]-S[a][3]),MW=3072,P=[];let x=0,y=0,rh=0;for(const i of ord){const[,,w,h]=S[i];if(x+w>MW){x=0;y+=rh+4;rh=0}P[i]=[x,y];x+=w+4;rh=Math.max(rh,h)}const c=document.createElement('canvas');c.width=MW;c.height=Math.ceil((y+rh)/4)*4;const g=c.getContext('2d');S.forEach(([a,b,w,h],i)=>g.drawImage(im[i],a,b,w,h,...P[i],w,h));return{u:c.toDataURL('image/webp',ox<200?1:.95),h:c.height,fr:S.map(([a,b,w,h],i)=>[...P[i],w,h,Math.round(a-ox),Math.round(b-oy)])}},[out,-VIEW[0]*PX,VIEW[3]*PX]);
 fs.writeFileSync(R+`/assets/fx/${WHO}.webp`,Buffer.from(r.u.split(',')[1],'base64'));fs.writeFileSync(R+`/data/${WHO}.json`,JSON.stringify({n:N,kinds:KIND,ppm:PX,fr:r.fr}));console.log(WHO,3072,r.h)}
 await b.close();
