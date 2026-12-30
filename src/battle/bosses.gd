@@ -2,14 +2,13 @@ class_name Bosses
 ## The great blows of the bosses from chapter 2 on. Each has one idea, and it comes out of the boss's own body:
 ## what it holds, what it is made of, or what it does to a road.
 
-const ALL := ["warden", "judge", "harvester", "goldcaptain", "failed", "orderking", "rootgate", "guardian", "hunter", "ashcommander", "forgedragon", "swallower", "champion", "deeplantern", "colossus", "lastangel", "second", "inquisitor", "namekeeper", "mapmaker", "lastwall"]
+const ALL := ["judge", "harvester", "goldcaptain", "failed", "orderking", "rootgate", "guardian", "hunter", "ashcommander", "forgedragon", "swallower", "champion", "deeplantern", "colossus", "lastangel", "second", "inquisitor", "namekeeper", "mapmaker", "lastwall"]
 static func has(id: String) -> bool: return id.trim_suffix("_big") in ALL and id.ends_with("_big")
 
 static func play(b: Control, id: String, v: UnitView, foes: Array) -> void:
 	var f: Vector2 = b._middle(foes)
 	var w := SpiritStrike.span(foes)
 	match id.trim_suffix("_big"):
-		"warden": await road(b, v, foes, f, w)
 		"judge": await gavel(b, v, foes, f, w)
 		"harvester": await Bodies.shears(b, v, foes, f, w)
 		"goldcaptain": await ranks(b, v, foes, f, w)
@@ -165,53 +164,6 @@ static func small(b: Control, v: UnitView, foes: Array) -> void:
 				for i in 3 if o[0] == "b_feather" else 1:
 					var at := x.chest() + Vector2(0, (i - 1) * 46 if o[0] == "b_feather" else 0)
 					fly(b, o[0], at - way * (0.6 + i * 0.2), at + way * 0.5, Vector2(o[2] * (-d if o[0] in ["b_scythe", "b_skullhead"] else d), o[2]), 0.2, 0.0, 0.0, func(): pass, {"tint": tint, "fade": 0.12})
-
-# ---- Warden: The Road That Ends ----
-## His lantern opens. The people who followed it come out, pass through everyone on the road, and the road itself takes hold.
-static func road(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("8cc4ff")
-	var d: float = b._dir
-	_begin(b, v, f, Color("02060e"), 0.76)
-	var lamp := v.home + Vector2(86 * d, -v.tall * 0.86)
-	Sound.sfx("dark")
-	Legends.light(b.fx, "inhale", lamp, Vector2(340, 340), c, 0.55, {"power": 0.8})
-	await b.wait(0.42)
-	if b.skipping: return
-	Legends.light(b.back, "nova", lamp, Vector2(560, 560), c, 0.6, {"strength": 0.7})
-	Sound.sfx("wind")
-	for i in 11: # those who followed the light
-		var x: UnitView = foes[i % foes.size()]
-		var a := lamp + Vector2(randf_range(-10, 10), randf_range(-10, 10))
-		var bow := Vector2(randf_range(0.2, 0.6) * (x.home.x - a.x), randf_range(-260, 160))
-		var s := Grand.put(b.fx, "b_skullhead", a, Vector2(0.02 * -d, 0.02))
-		s.modulate = Color(0.7, 1.05, 1.7, 0.0)
-		var past := x.chest() + Vector2(190 * d, randf_range(-60, 60))
-		var path := func(u: float) -> Vector2: return a.bezier_interpolate(a + bow, x.chest() + Vector2(-160 * d, randf_range(-1, 1)), past, u)
-		var t := s.create_tween()
-		t.tween_interval(0.001 + i * 0.055)
-		t.tween_property(s, "modulate:a", 0.85, 0.06)
-		t.parallel().tween_method(func(u: float):
-			var p: Vector2 = path.call(u)
-			s.rotation = clampf((p - s.position).angle() - (0.0 if d > 0 else PI), -0.6, 0.6) if absf(p.x - s.position.x) > 2 else s.rotation
-			s.position = p
-			s.scale = Vector2(-d, 1.0) * lerpf(0.05, 0.32, minf(1.0, u * 2.0)), 0.0, 1.0, 0.62)
-		t.parallel().tween_property(s, "modulate:a", 0.0, 0.16).set_delay(0.47)
-		t.tween_callback(s.queue_free)
-		Legends._ribbon(b.back, path, 44, c, 0.75, i * 0.055, 0.6)
-		Legends.soon(b, i * 0.055 + 0.5, func():
-			x.flash()
-			Sound.sfx("hit", 0.2, -9.0))
-	await b.wait(0.62)
-	if b.skipping: return
-	for i in foes.size(): # and the road takes hold
-		var x: UnitView = foes[i]
-		for q in 2: rise(b, "b_claw", x.home + Vector2([-78, 74][q], [16, -14][q]), 0.36 - 0.06 * q, 0.2, 0.36, {"near": q == 0, "flip": q == 1, "tint": Color(0.6, 0.85, 1.35), "wait": 0.04 * i + 0.05 * q, "lean": [0.22, -0.22][q]})
-	await b.wait(0.46)
-	if b.skipping: return
-	for x: UnitView in foes: Later._press(x, 0.76, 0.1)
-	await b.wait(0.1)
-	if b.skipping: return
-	_strike(b, foes, f, c, "land_dark")
 
 # ---- Judge: Nobody Leaves With That Story ----
 ## Three knocks. Every time his arm comes down, so does the hammer over their heads, and each is larger than the last.

@@ -417,9 +417,11 @@ func film() -> void:
 			f += 1
 	get_tree().quit()
 ## CHECK=1: the move is played, not drawn. Who guarded, who fell, and is everyone back in their place and breathing afterwards?
+## SKIP=seconds: the Skip button is pressed then, and nothing may be left lying about.
 func _stances(b: Control, id: String, src: UnitView, tg: Array, ev: Array) -> void:
 	RenderingServer.render_loop_enabled = false
 	var seen := {}
+	var had := [b.back, b.ground, b.fx].reduce(func(m, h): return m + h.get_children(), []) as Array
 	var over := [false]
 	var go := func():
 		await _run_move(b, {"t": "skill", "src": src.u.idx, "id": id, "targets": tg}, ev)
@@ -430,6 +432,7 @@ func _stances(b: Control, id: String, src: UnitView, tg: Array, ev: Array) -> vo
 	while rest < 75 and n < 900:
 		await get_tree().process_frame
 		n += 1
+		if OS.get_environment("SKIP") != "" and n == int(float(OS.get_environment("SKIP")) * 30): b._skip()
 		if over[0]: rest += 1
 		for i in tg:
 			var x: UnitView = b.views[i]
@@ -442,6 +445,9 @@ func _stances(b: Control, id: String, src: UnitView, tg: Array, ev: Array) -> vo
 		if x.sprite.anim != "idle" and not (x == src and x.rooted()): bad.append("%s stands in %s" % [x.u.id, x.sprite.anim])
 		if x.sprite.frozen > 0.0: bad.append(x.u.id + " is frozen")
 		if absf(x.sprite.position.y - x.base_y) > 1.0 or absf(x.sprite.position.x) > 1.0 or absf(x.sprite.rotation) > 0.01: bad.append(x.u.id + " hangs in the air")
+	if OS.get_environment("SKIP") != "":
+		for h in [b.back, b.ground, b.fx]: for q in h.get_children(): if not q in had and not q.is_queued_for_deletion(): bad.append("left behind: %s %s" % [q.get_class(), q.name])
+		for x: UnitView in b.views: if not x.dead and (x.sprite.flip != x.turned() or not x.sprite.modulate.is_equal_approx(x._tint())): bad.append(x.u.id + " still looks changed")
 	print("STANCE %s %s %d frames: %s%s" % ["BAD" if bad else "ok", id, n, " ".join(seen.keys()), "".join(bad.map(func(q): return " | " + q))])
 
 ## The look of a new land: STAGE=background, FOE=its monster, HERO=a fighter who stands in front. Saves a few moments of a real battle.

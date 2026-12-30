@@ -368,7 +368,7 @@ const OWN={severin:{n:58,f(st,i){
  if(i===37)p.hy-=.02;
  const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the axe stays towards us
  return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
-// The Lamp Carrier: he lifts the lantern high and it brightens (0-9); it swings, far one way, far the other, and back (10-33); he draws it down to himself (34-40);
+// The Lamp Carrier: he lifts the lantern high and it brightens (0-9); slowly he draws it down to himself (10-40);
 // his hand closes over it, and every candle goes out (41-46); he straightens in the dark, and the lights come back (47-57).
 warden:{n:58,f(st,i){
  const G={...ST[st].idle,wmix:1,wface:[-.67,0,.74]},ease=t=>t*t*(3-2*t),PI=Math.PI;
@@ -377,12 +377,9 @@ warden:{n:58,f(st,i){
  const drawn=P({hy:-.16,sp:[.16,-.14,0],ch:[.08,-.08,0],ne:[-.06,.12,0],he:[-.02,.12,0],L:[[.15,-1,.50],[.05,-1,-.10]],R:[[-.19,-1,-.40],[-.10,-1,-.62]],ra:[-.80,-.80,-.20],rf:[-.40,-.66,.50],w:[-.02,1,.14],wface:[-.60,0,.80],two:0,la:[.20,-.20,1],lf:[-.62,.50,.80],sway:.2,wind:.5});
  const shut={...drawn,hy:-.24,rot:{...drawn.rot,spine:[.26,-.20,0],chest:[.14,-.12,0],neck:[-.12,.16,0],head:[-.04,.14,0]},v:{...drawn.v,la:nz([-.14,.04,1]),lf:nz([-.74,.40,.72])}};
  const a=(x,x0,x1)=>Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
- // where the staff leans and, a moment later, where the lantern hangs
- const sw=u=>u<0?0:u<.26?-.62*Math.sin(u/.26*PI/2):u<.62?lp(-.62,1,ease((u-.26)/.36)):u<1?lp(1,-1,ease((u-.62)/.38)):-1;
- const u=(i-10)/23,s=i<10?0:i<34?sw(u):-1;let p,h,lamp=1;
+ let p,h,lamp=1;
  if(i<10){p=mixP(G,hold(0),ease(i/9));h=.30*Math.sin(i/9*PI)*(i<9?1:0);lamp=1+.45*ease(i/9)}
- else if(i<34){p=hold(s);h=sw(u-.07)*1.25-(sw(u+.02)-sw(u-.12))*.9;lamp=1.5}
- else if(i<41){const q=ease((i-33)/7);p=mixP(hold(-1),drawn,q);h=lp(-1.0,.42,ease(a(i,33,37)))*(1-a(i,38,41));lamp=1.6}
+ else if(i<41){const q=(i-9)/31;p=mixP(hold(0),drawn,ease(q));h=.16*Math.sin(q*9.4)*(1-q);lamp=1.45+.15*q}
  else if(i<47){p=mixP(drawn,shut,ease(a(i,41,44)));h=0;lamp=Math.max(.07,1.6*(1-a(i,41,43.5)))}
  else{const q=ease((i-47)/10);p=mixP(shut,G,q);h=.10*Math.sin(q*PI);lamp=lp(.07,1,ease(a(i,50,57)))}
  const pose=fin(p);pose.flat=1;return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1,hang:[-.67*h,-1,.74*h],lamp,snuff:i>42&&i<52?1:0}}}};

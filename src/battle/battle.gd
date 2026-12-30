@@ -589,7 +589,7 @@ func _clash(p: Vector2, way: float, k: float) -> void:
 func fell(p: Vector2) -> void:
 	if skipping: return
 	fx.burst("smoke", p + Vector2(0, 6), Color(0.45, 0.42, 0.46, 0.6), 7, 300, 0.5, 0.85, -30, true, 46, false)
-	Grand.rocks(self, p + Vector2(0, 8), 110.0, 3, 90.0, 10.0)
+	Grand.rocks(self, p + Vector2(0, 8), 110.0, 3, 90.0)
 	fx.burst("spark", p + Vector2(0, 4), Color("e8dcc8"), 5, 360, 0.4, 0.35, 700, true, 30)
 	Sound.sfx("fall", 0.12, 2.0)
 	Sound.sfx("heavy", 0.12, -6.0)

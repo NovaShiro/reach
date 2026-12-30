@@ -290,7 +290,7 @@ static func breath(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 			for q in 3 + i: _joins(b, now, c, one * randf_range(0.13, 0.24), TAU * (q + randf() * 0.5) / (3 + i), one * randf_range(2.0, 3.0))
 			var p: Vector2 = now.p
 			for q in 1 + i / 2: Legends.soon(b, 0.06 + q * 0.09, func(): Legends.arc(b, now.p + Vector2(0, now.r * 0.96), Vector2(p.x + randf_range(-1.6, 1.6) * one, stand.y + randf_range(-10, 24)), Color("ff8a3a"), 120.0 + i * 20.0, 0.2))
-			Grand.rocks(b, Vector2(p.x, stand.y + 10), one * 3.4, 2 + i, 120, 60.0)
+			Grand.rocks(b, Vector2(p.x, stand.y + 10), one * 3.4, 2 + i, 120)
 			var lit := Legends.light(b.back, "innerfire", Vector2(p.x, stand.y + 6), Vector2(one * (3.0 + i * 0.9), one * (0.8 + i * 0.1)), c, 0.60, {"power": 0.45 + 0.12 * i})
 			lit.create_tween().tween_property(lit, "modulate:a", 0.0, 0.60))
 	await _till(b, v, 3.12)
@@ -679,7 +679,7 @@ static func tolls(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 			var x: UnitView = line[q]
 			Legends.soon(b, clampf(at.distance_to(x.chest()) / 1580.0, 0.0, 0.5), func():
 				_reel(b, x, d, k)
-				if (q + i) % 2 == 0: Grand.rocks(b, x.home + Vector2(0, 8), 190.0, 1 + i, 60.0 + 50.0 * i, 20.0)
+				if (q + i) % 2 == 0: Grand.rocks(b, x.home + Vector2(0, 8), 190.0, 1 + i, 60.0 + 50.0 * i)
 				b.fx.burst("smoke", x.home + Vector2(0, 8), Color(0.42, 0.38, 0.42, 0.45), 1 + i, 150, 0.6, 0.7, -30, true, 40, false))
 	await _till(b, v, 3.40)
 	if b.skipping: return
@@ -703,7 +703,7 @@ static func tolls(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Grand.dust(b, foot, one * 5.0, 7, 0.34, Color(0.55, 0.47, 0.42), 0.9)
 	SpiritStrike.shock(b, foot, one * 6.5, c, 0.5)
 	for i in 3: Legends.soon(b, i * 0.05, func(): # the stones jump, further out each time
-		Grand.rocks(b, foot, one * (2.6 + i * 1.8), 6, 150.0 - i * 30.0, 30.0)
+		Grand.rocks(b, foot, one * (2.6 + i * 1.8), 6, 150.0 - i * 30.0)
 		Grand.dust(b, foot, one * (3.4 + i * 2.2), 4, 0.26, Color(0.50, 0.44, 0.42), 0.8))
 	speak.call(3, foot + Vector2(0, -one * 0.4), 2.1, 1700.0, 0.80)
 	Legends.soon(b, 0.16, func(): speak.call(0, foot + Vector2(0, -one * 0.4), 1.3, 1600.0, 0.85))
@@ -1104,6 +1104,9 @@ static func _wrench(b: Control, v: UnitView, show: Callable) -> void:
 		v.sprite.create_tween().tween_method(show, 46.0, 57.0, 0.34)
 		Sound.sfx("rock", 0.1, -8.0)
 		await b.wait(0.36)
+	if b.skipping and not v.dead: # skipped while he was at it
+		v.settle()
+		v.idle()
 	v.z_index = 0
 	b._walks = false
 
@@ -1163,9 +1166,8 @@ static func _front(foes: Array, d: float) -> float:
 	return x
 
 # ---- The Lamp Carrier: The Road That Ends ----
-## He is a guide, he does not fight. He lifts the lantern and there is no other light in the world; their own shadows lie long behind them.
-## It swings, and the shadows swing with it. He draws it down, and black smoke boils up where they lay, and what was in them crawls out
-## and takes hold. Then his hand closes over the light.
+## He is a guide, he does not fight. He lifts the lantern and there is no other light in the world. In the dark behind them
+## black smoke boils up out of the ground, and as he draws the light down something crawls out of it for each of them and takes hold. Then his hand closes over the light.
 static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var d: float = b._dir
 	v._stop()
@@ -1195,44 +1197,14 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	air.position = f + Vector2(30 * d, -120)
 	air.scale = Vector2((w + 520.0) / 210.0, 2.5)
 	for s: Sprite2D in glow + [pool, air]: s.create_tween().tween_property(s, "modulate:a", s.modulate.a, 0.5).from(0.0)
-	var shades: Array[Shade] = []
-	for x: UnitView in foes:
-		var s := Shade.new()
-		s.of = x
-		s.side = signf(d)
-		b.back.add_child(s)
-		shades.append(s)
-		var t := s.create_tween().set_parallel()
-		t.tween_property(s, "long", 1.75, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-		t.tween_property(s, "dark", 0.88, 0.40)
-	# light and shadows follow the lantern, wherever it is
-	var rest := [INF]
-	var sway := glow[0].create_tween().set_loops()
+	var sway := glow[0].create_tween().set_loops() # the light goes where the lantern goes
 	sway.tween_callback(func():
 		var p: Vector2 = light.call()
-		for s in glow: s.position = p
-		if rest[0] == INF: return
-		var off := clampf((p.x - rest[0]) / 125.0, -1.25, 1.25) * d
-		pool.position.x = f.x - 20 * d + off * 46.0 * d
-		for s in shades:
-			if not is_instance_valid(s): continue
-			s.toward = off * 0.95 + (s.of.home.y - f.y) * 0.0035
-			s.long = 1.75 - 0.40 * off).set_delay(0.001)
-	await b.wait(0.56)
+		for s in glow: s.position = p).set_delay(0.001)
+	await b.wait(0.34)
 	if b.skipping: return
-	rest[0] = light.call().x
-	await b.wait(0.14)
-	if b.skipping: return
-	# it swings, far one way and far the other
-	v.sprite.create_tween().tween_method(show, 10.0, 33.9, 1.0)
-	Sound.sfx("wind", 0.0, -9.0)
-	b._later(0.42, func(): if not b.skipping: Sound.sfx("wind", 0.0, -6.0))
-	b._later(0.86, func(): if not b.skipping: Sound.sfx("wind", 0.0, -3.0))
-	b._later(0.30, func(): if not b.skipping: b.cam(f.lerp(v.home, 0.42) + Vector2(0, -180), 1.05))
-	await b.wait(0.94)
-	if b.skipping: return
-	# he draws it down. The shadows go soft and boil, and thick black smoke climbs out of the ground where they lay
-	v.sprite.create_tween().tween_method(show, 34.0, 41.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# and behind them, thick and black, it comes up out of the ground
+	b._later(0.20, func(): if not b.skipping: v.sprite.create_tween().tween_method(show, 10.0, 41.0, 1.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT))
 	Sound.sfx("dark", 0.0, 2.0)
 	air.create_tween().tween_property(air, "modulate", Color(1.0, 0.56, 0.24, 1.0), 0.9)
 	air.create_tween().tween_property(air, "position:y", f.y - 170, 0.9)
@@ -1243,10 +1215,7 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	var crawlers: Array[Crawler] = []
 	for i in foes.size():
 		var x: UnitView = foes[i]
-		var s := shades[i]
 		var late := 0.045 * ((i * 4) % 6) # not in step
-		s.create_tween().tween_property(s, "dark", 0.0, 0.55).set_delay(0.12 + late)
-		s.create_tween().tween_property(s, "melt", 1.0, 0.6).set_delay(late)
 		var c := Crawler.new()
 		c.kind = i % 2
 		c.side = -signf(d)
@@ -1307,7 +1276,6 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	await b.wait(0.10)
 	if b.skipping: return
 	sway.kill()
-	for s in shades: s.queue_free()
 	for c in crawlers: c.queue_free()
 	for x: UnitView in foes: x.sprite.flip = x.turned()
 	# for a moment there is nothing, only his eyes, and the sound of them going down
@@ -1344,9 +1312,10 @@ static func _relight(b: Control, v: UnitView, others: Array, show: Callable) -> 
 		for x: UnitView in others: if not x.dead: x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.5)
 		v.sprite.create_tween().tween_method(show, 47.0, 57.9, 0.60)
 		await b.wait(0.62)
-	if not b.skipping and not v.dead:
+	if not v.dead:
 		v.settle()
 		v.idle()
+	if b.skipping: for x: UnitView in others: if not x.dead: x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.1)
 	b._walks = false
 
 static func _light(host: Node, n: String, c: Color) -> Sprite2D:
