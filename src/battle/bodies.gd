@@ -1642,7 +1642,7 @@ static func _rap(b: Control, v: UnitView, n: int, c: Color) -> void:
 	Sound.sfx("rock", 0.0, [-8.0, -3.0, 2.0][n])
 	b.shake([8, 15, 30][n])
 	b.fx.spr("glow", at, Color(0.80, 1.0, 0.92, 0.9), b.fx.one(0.3 * k), b.fx.one(1.1 * k), 0.14)
-	Grand.crater(b, at, 330.0 * k, c, 0.9, Color(0.34, 0.92, 1.25)) # his light in the cracks, not fire
+	Grand.crater(b, at, 330.0 * k, c, 0.9, Color(0.42, 0.86, 0.74)) # his light in the cracks, not fire
 	Grand.rocks(b, at, 130.0 * k, 3 + n * 2, 130.0 + 90.0 * n)
 	b.fx.burst("smoke", at, Color(0.42, 0.46, 0.46, 0.6), 4 + n * 3, 300 + 120 * n, 0.6, 0.7, -30, true, 26, false)
 	b.fx.burst("spark", at, c.lightened(0.5), 8 + n * 6, 520 + 160 * n, 0.6, 0.45, 800, true, 18)
