@@ -1593,7 +1593,7 @@ static func verdict(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 		hold.add_child(q)
 		(b.back if i == 0 else b.fx).add_child(hold)
 		hold.add_to_group("deadwind")
-		winds.append(q.material)
+		winds.append(hold)
 		hold.create_tween().tween_method(func(u: float): q.material.set_shader_parameter("head", u), 0.0, 1.35, 0.42)
 	for i in 34: b._later(0.02 + i * 0.043 + randf() * 0.03, func(): if not b.skipping: _soul(b, mouth, far, f, high, i))
 	var reach := func(x: UnitView) -> float: return 0.10 + 0.30 * absf(x.home.x - mouth.x) / long
@@ -1629,7 +1629,11 @@ static func verdict(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 		x.flash()
 		b.fx.burst("spark", x.chest(), c.lightened(0.4), 12, 760, 0.6, 0.45, 500, true, 24)
 		b.fx.burst("smoke", x.home + Vector2(0, 4), Color(0.30, 0.42, 0.40, 0.6), 4, 360, 0.5, 0.7, -30, true, 30, false)
-	for m: ShaderMaterial in winds: b.create_tween().tween_method(func(u: float): m.set_shader_parameter("tail", u), 0.0, 1.5, 0.75)
+	for q: Node2D in winds:
+		var m: ShaderMaterial = q.get_child(0).material
+		var t := q.create_tween()
+		t.tween_method(func(u: float): m.set_shader_parameter("tail", u), 0.0, 1.5, 0.75)
+		t.tween_callback(q.queue_free)
 	_close(b, v, show, gate, state)
 
 ## One of the many: out of the gate, a bend or two, through them and gone.
