@@ -174,63 +174,60 @@ def goldcaptain():
         B.ell((x, .13, -.10), (.165, .19, .16), **O(mat=ST_, bone=ft)); B.fib((x, .035, -.10), (x, .03, .48), .150, .120, n=(0, 1, 0), f=.28, k=.012, mat=DK, tex=0, bone=ft); spike(B, (x, .10, .62), (0, .12, 1), .20, .075, mat=GOLD, tex=0, bone=ft); spike(B, (x, .20, -.22), (0, .25, -1), .20, .040, mat=GOLD, tex=0, bone=ft)
     return {C1: ('#6a161a', '#200407', '#c04a42', .3, None, 0), GOLD: ('#7c5a2a', '#241408', '#e4c484', .95, '#3a1c14', .45), PLATE: ('#34303c', '#0b0910', '#8e8698', .92, '#4a2c1c', .28), IRON: ('#1e1b24', '#07060a', '#645c6c', .85, '#3c2014', .3), GLOW: BASE[GLOW], HORN: ('#1f181c', '#070508', '#7a6860', .6, None, 0)}
 def orderking():
-    """Everything in its place. Everyone in their place. He does not take his throne off to fight."""
-    gold = lambda pts, r=.018, bone=chest, n=8: B.curve(pts, lambda u: r, n, mat=GOLD, tex=0, bone=bone, k=.003)
-    bx = lambda c, s, rot=(0, 0, 0), mat=PLATE, bone=chest, rnd=.012: B.box(c, s, rot, rnd=rnd, k=.005, mat=mat, tex=0, bone=bone)
-    # no face for anyone to read: a smooth mask of old gold, both halves exactly alike
-    B.ell(HC + V(0, .02, -.04), (.245, .285, .255), mat=IRON, tex=0, bone=head, k=.02)
-    B.ell(HC + V(0, .00, .09), (.190, .255, .165), mat=GOLD, tex=0, bone=head, k=.012)
-    bx(HC + V(0, .090, .235), (.165, .020, .040), mat=GOLD, bone=head, rnd=.008)
+    """Everything in its place. Everyone in their place. He shows no one a face to argue with."""
+    gold = lambda pts, r=.012, bone=chest, n=14, mat=GOLD: B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    arc = lambda c, rx, rz, a0, a1, y=lambda a: 0, n=13: [V(*c) + V(math.sin(a) * rx, y(a), math.cos(a) * rz) for a in np.linspace(a0, a1, n)]
+    cut = lambda c, r, rot=(0, 0, 0): B.ell(c, r, rot, op=1, k=.012, mat=IRON, tex=0)
+    # a mask of old gold, made as a face is made: brow, cheek, long nose, a mouth that has never smiled
+    B.ell(HC + V(0, .03, -.05), (.235, .275, .245), mat=IRON, tex=0, bone=head, k=.02)
+    B.ell(HC + V(0, .03, .07), (.176, .215, .170), mat=GOLD, tex=0, bone=head, k=.02)
+    B.ell(HC + V(0, -.115, .105), (.105, .120, .125), mat=GOLD, tex=0, bone=head, k=.05)
     for e in PM:
-        B.box(HC + V(e * .078, .038, .262), (.052, .017, .030), op=1, k=.004, rnd=.004, mat=IRON, tex=0)
-        B.box(HC + V(e * .078, .036, .258), (.050, .017, .012), rnd=.004, k=.001, mat=GLOW, tex=0, bone=head)
-        gold([HC + V(e * .078, .012, .255), HC + V(e * .082, -.14, .225)], .006, head)
-        # the king's headcloth, falling to each shoulder in ruled bands
-        P = [HC + V(e * .215, .16, .02), HC + V(e * .29, -.08, .03), HC + V(e * .33, -.34, .08), HC + V(e * .34, -.55, .12)]
-        B.curve(P, lambda u: .055 + .030 * u, 14, mat=IRON, tex=0, bone=head, f=.45, n=(0, 0, 1), k=.01)
-        for y, x, z, w in ((-.10, .295, .035, .068), (-.27, .322, .065, .076), (-.44, .335, .10, .084)): bx(HC + V(e * x, y, z + .03), (w, .013, .030), mat=GOLD, bone=head, rnd=.005)
-    B.fib(HC + V(0, .075, .262), HC + V(0, -.075, .272), .016, .026, mat=GOLD, tex=0, bone=head, k=.004)
-    bx(HC + V(0, -.135, .245), (.058, .006, .014), mat=IRON, bone=head, rnd=.003)
-    # the square beard of a king, in even courses
-    for i in range(5): bx(HC + V(0, -.265 - .052 * i, .19 - .008 * i), (.078 + .008 * i, .022, .045), mat=GOLD if i % 2 == 0 else IRON, bone=head, rnd=.008)
-    # the crown: five broad points of one height on a tall band
-    B.tor(HC + V(0, .225, -.02), .240, .042, (0, 1, 0), 2.2, mat=GOLD, tex=0, bone=head); top = HC[1] + .60
-    for i in range(5):
-        a = (i - 2) * .66; q = V(math.sin(a) * .245, 0, -.02 + math.cos(a) * .245) + V(HC[0], 0, HC[2]); t = V(math.cos(a), 0, -math.sin(a)); o = V(q[0], HC[1] + .24, q[2]); m = V(q[0], top - .11, q[2])
-        for s_ in PM: B.fib(o + t * s_ * .060, m + t * s_ * .050, .020, .016, mat=GOLD, tex=0, bone=head, k=.008)
-        B.fib(o, m, .044, .040, mat=IRON, tex=0, bone=head, k=.004); B.curve([m - V(0, .02, 0), V(q[0], top + .04, q[2])], lambda u: .068 * (1 - u) + .003, 6, mat=GOLD, tex=0, bone=head, k=.002)
-        d = V(math.sin(a), 0, math.cos(a)); B.ell(o + V(0, .02, 0) + d * .045, (.030, .040, .024), mat=C1, tex=0, bone=head, k=.002)
-    # the back of the throne, which he wears: one slab stepped to a level head, posts at its sides
-    Z = -.52; T = 4.72
-    bx((0, 3.72, Z), (.60, .66, .035), mat=IRON, rnd=.02); bx((0, 4.46, Z), (.46, .12, .035), mat=IRON); bx((0, 4.64, Z), (.32, .08, .035), mat=IRON)
-    for w, y in ((.62, 4.38), (.48, 4.58), (.34, T)): bx((0, y, Z + .02), (w, .030, .050), mat=GOLD)
-    for x in (-.45, -.30, 0, .30, .45): gold([V(x, 3.12, Z + .045), V(x, 4.34 if abs(x) > .4 else 4.54, Z + .045)], .014, n=12)
+        B.ell(HC + V(e * .095, -.035, .185), (.066, .044, .050), (0, 0, e * .35), mat=GOLD, tex=0, bone=head, k=.028)
+        cut(HC + V(e * .078, .040, .258), (.052, .027, .048), (0, 0, e * .16))
+        B.ell(HC + V(e * .078, .036, .212), (.030, .010, .012), (0, 0, e * .16), mat=GLOW, tex=0, bone=head, k=.001)
+        B.curve([HC + V(e * .016, .070, .254), HC + V(e * .080, .100, .244), HC + V(e * .160, .072, .178)], lambda u: .026 - .014 * u, 10, mat=GOLD, tex=0, bone=head, k=.018)
+        gold([HC + V(e * .074, .006, .236), HC + V(e * .090, -.070, .232), HC + V(e * .084, -.150, .200)], .0045, head, mat=IRON)
+        gold([HC + V(e * .150, .02, .170), HC + V(e * .118, -.11, .190), HC + V(e * .062, -.20, .196)], .0045, head, mat=IRON)
+    B.curve([HC + V(0, .085, .250), HC + V(0, -.005, .268), HC + V(0, -.068, .282)], lambda u: .013 + .013 * u, 9, mat=GOLD, tex=0, bone=head, k=.014)
+    B.box(HC + V(0, -.128, .236), (.046, .0055, .034), op=1, k=.004, rnd=.003, mat=IRON, tex=0)
+    gold([HC + V(.020, .215, .185), HC + V(.052, .140, .235), HC + V(.034, .095, .250), HC + V(.078, .062, .262)], .0042, head, mat=IRON) # the one thing out of place
+    # a beard of long locks, squared off at the foot
+    for i in range(7):
+        x = (i - 3) * .030; B.curve([HC + V(x * .8, -.180, .185 - abs(x) * .5), HC + V(x, -.30, .205 - abs(x) * .4), HC + V(x * 1.12, -.445, .165 - abs(x) * .3)], lambda u: .020 - .005 * u, 9, mat=IRON if i % 2 else PLATE, tex=0, bone=head, k=.004)
+    for y, z in ((-.300, .222), (-.420, .190)): gold(arc(HC + V(0, y, z - .16), .120, .18, -.62, .62), .009, head)
+    # the crown: slender points, tallest before and lower toward the back, the same on either hand
+    B.tor(HC + V(0, .205, -.03), .228, .030, (0, 1, 0), 2.0, mat=GOLD, tex=0, bone=head); gold(arc(HC + V(0, .248, -.03), .232, .232, 0, 2 * math.pi, n=33), .008, head, 40)
+    for i in range(11):
+        a = (i - 5) * .54; d = V(math.sin(a), 0, math.cos(a)); o = HC + d * .230 + V(0, .23, -.03); h = .46 - .058 * abs(i - 5) if i % 2 else .20 - .012 * abs(i - 5)
+        B.curve([o, o + d * .030 + V(0, h * .55, 0), o + d * .014 + V(0, h, 0)], lambda u: .026 * (1 - u) ** .8 + .003, 9, mat=GOLD, tex=0, bone=head, k=.004)
+        if i % 2: B.ell(o + d * .030 + V(0, .004, 0), (.022, .032, .018), mat=C1, tex=0, bone=head, k=.002)
+    # a tall collar of steel behind his head, one smooth sweep
+    for i in range(13):
+        a0 = math.pi - 1.50 + i * .25; a1 = a0 + .25; top = lambda a: 4.52 - .30 * (abs(a - math.pi) / 1.6) ** 2
+        lo = lambda a: V(math.sin(a) * .29, 3.80, -.02 + math.cos(a) * .27); hi = lambda a: V(math.sin(a) * .50, top(a), -.04 + math.cos(a) * .44)
+        B.quad(lo(a0), lo(a1), hi(a1), hi(a0), th=.016, mat=IRON if i % 2 else PLATE, tex=0, bone=chest, k=.004)
+        gold([hi(a0), hi(a1)], .014, n=4); gold([lo(a0) + V(0, .02, -.012), hi(a0) + V(0, -.02, -.02)], .006, n=4)
+    # shoulders: three thin curved lames a side, each lapped over the next, edged in gold
     for e in PM:
-        bx((e * .66, 3.84, Z), (.065, .80, .055), mat=PLATE); [gold([V(e * .66 + q, 3.10, Z + .062), V(e * .66 + q, 4.60, Z + .062)], .012, n=12) for q in (-.050, .050)]
-        for y in (3.45, 4.05, 4.60): bx((e * .66, y, Z), (.092, .032, .078), mat=GOLD)
-        bx((e * .66, 4.74, Z), (.060, .060, .050), mat=PLATE); B.ell((e * .66, 4.87, Z), (.075,) * 3, mat=GOLD, tex=0, bone=chest, k=.004)
-        bx((e * .90, 4.38, Z), (.20, .026, .030), mat=GOLD)
-        gold([V(e * 1.08, 4.36, Z), V(e * 1.08, 3.60, Z)], .009, n=10)
-        B.curve([(e * 1.08, 3.62, Z), (e * 1.08, 3.50, Z)], lambda u: .030 + .045 * u, 5, mat=GOLD, tex=0, bone=chest, k=.003); B.curve([(e * 1.08, 3.50, Z), (e * 1.08, 3.33, Z)], lambda u: .072 * (1 - u) + .004, 6, mat=GOLD, tex=0, bone=chest, k=.003)
-    for x in (-.40, -.20, 0, .20, .40): gold([V(x, 3.12, Z - .045), V(x, 4.34 if abs(x) > .3 else 4.54, Z - .045)], .012, n=12) # and behind, for when he turns it on you
-    for y in (3.30, 4.00, 4.30): bx((0, y, Z - .040), (.60, .020, .016), mat=GOLD)
-    bx((0, 3.68, Z - .050), (.16, .16, .020), (0, 0, math.pi / 4), PLATE); bx((0, 3.68, Z - .072), (.085, .085, .014), (0, 0, math.pi / 4), GOLD); bx((0, 3.68, Z - .090), (.038, .038, .012), (0, 0, math.pi / 4), C1)
-    bx((0, 4.52, Z + .06), (.085, .085, .02), (0, 0, math.pi / 4), GOLD); bx((0, 4.52, Z + .085), (.040, .040, .012), (0, 0, math.pi / 4), C1)
-    # square shoulders, stepped like a dais
-    for e in PM:
-        f = A['up' + ('r' if e < 0 else 'l')]
-        for j, (w, y, x) in enumerate(((.285, 3.84, .66), (.245, 3.77, .80), (.195, 3.70, .93))):
-            bx((e * x, y, 0), (.115, .052, w), mat=PLATE if j % 2 == 0 else IRON, bone=f, rnd=.02)
-            for dy in (.054, -.054): gold([V(e * (x - .11), y + dy, w), V(e * (x + .11), y + dy, w)], .013, f)
-            gold([V(e * (x + .115), y + .05, -w), V(e * (x + .115), y + .05, w)], .014, f)
-        bx((e * .64, 3.93, 0), (.085, .045, .10), mat=GOLD, bone=f); B.ell((e * .64, 3.98, 0), (.045, .040, .045), mat=C1, tex=0, bone=f)
-    # the breastplate: one smooth plate, ruled
-    B.ell((0, 3.46, .10), (.37, .34, .27), mat=PLATE, tex=0, bone=chest, k=.01); B.tor((0, 3.82, .0), .215, .050, (0, 1, 0), 1.5, mat=IRON, tex=0, bone=chest)
-    F = lambda x, y, d=0: V(x, y, .10 + .27 * math.sqrt(max(0, 1 - (x / .37) ** 2 - ((y - 3.46) / .34) ** 2)) + .012 + d)
-    for x in (-.17, 0, .17): gold([F(x, y) for y in np.linspace(3.22, 3.70, 7)], .011)
-    for y in (3.60, 3.34): gold([F(x, y) for x in np.linspace(-.29, .29, 9)], .011)
-    bx(F(0, 3.47, .02), (.072, .072, .022), (0, 0, math.pi / 4), GOLD); bx(F(0, 3.47, .045), (.034, .034, .014), (0, 0, math.pi / 4), C1)
-    return {PLATE: ('#2c2a36', '#08070d', '#8a8498', .95, '#3c2418', .25), IRON: ('#1a1820', '#050408', '#5c5668', .85, None, 0), GOLD: ('#9a7c40', '#2e1c08', '#f0d898', .95, '#4a2810', .35), C1: ('#7a1620', '#220408', '#e05860', .7, None, 0)}
+        f = A['up' + ('r' if e < 0 else 'l')]; t = V(0, 0, 1)
+        for j, (x, y, a, r, tilt) in enumerate(((.56, 3.82, .175, .215, .30), (.68, 3.765, .120, .192, .50), (.77, 3.705, .095, .170, .70))):
+            c = V(e * x, y, 0); X = V(e * math.cos(tilt), -math.sin(tilt), 0); N = V(e * math.sin(tilt), math.cos(tilt), 0)
+            B.ell(c, (a, .056, r), (0, 0, -e * tilt), mat=(PLATE, IRON, PLATE)[j], tex=0, bone=f, k=.003)
+            B.ell(c - N * .048, (a * .93, .056, r * .94), (0, 0, -e * tilt), op=1, k=.006, mat=IRON, tex=0, bone=f)
+            gold([c + X * a * math.cos(q) - N * .006 + t * r * math.sin(q) for q in np.linspace(-math.pi / 2, math.pi / 2, 17)], .012, f, 24)
+            for z in PM: gold([c + X * a * math.cos(q) * .98 + t * z * r * .99 * math.sin(q) * 0 + t * z * r * math.sin(q) for q in np.linspace(0, math.pi / 2, 6)], .006, f, 8)
+        c = V(e * .55, 3.895, 0); B.curve([c + V(-e * .10, -.01, 0), c + V(0, .045, 0), c + V(e * .12, -.01, 0)], lambda u: .014, 8, mat=GOLD, tex=0, bone=f, k=.003)
+    # the breastplate: dark steel, ridged down the middle, waisted
+    B.ell((0, 3.52, .08), (.345, .285, .275), mat=PLATE, tex=0, bone=chest, k=.02); B.ell((0, 3.28, .07), (.255, .210, .225), mat=PLATE, tex=0, bone=chest, k=.08)
+    F = lambda x, y, d=0: V(x, y, .08 + .275 * math.sqrt(max(0, 1 - (x / .345) ** 2 - ((y - 3.52) / .285) ** 2)) + d)
+    B.curve([(0, 3.76, .25), (0, 3.56, .372), (0, 3.34, .322), (0, 3.14, .27)], lambda u: .016, 12, mat=PLATE, tex=0, bone=chest, k=.03)
+    gold([F(x, 3.74 - .20 * (1 - (x / .27) ** 2), .012) for x in np.linspace(-.27, .27, 13)], .012)
+    for e in PM: gold([F(e * x, y, .012) for x, y in ((.27, 3.70), (.24, 3.55), (.16, 3.42), (.05, 3.34))], .007)
+    B.box(F(0, 3.55, .022), (.048, .048, .016), (0, 0, math.pi / 4), rnd=.008, k=.003, mat=GOLD, tex=0, bone=chest); B.ell(F(0, 3.55, .046), (.026, .030, .016), mat=C1, tex=0, bone=chest, k=.002)
+    for i in range(3): y = 3.17 - .085 * i; B.tor((0, y, .03), .245 + .014 * i, .030, (0, 1, 0), 1.6, mat=(PLATE, IRON, PLATE)[i], tex=0, bone=hips); B.tor((0, y - .036, .03), .258 + .014 * i, .008, (0, 1, 0), mat=GOLD, tex=0, bone=hips)
+    B.tor((0, 3.80, .0), .205, .042, (0, 1, 0), 1.6, mat=IRON, tex=0, bone=chest); B.tor((0, 3.835, .0), .215, .009, (0, 1, 0), mat=GOLD, tex=0, bone=chest)
+    return {PLATE: ('#32303e', '#0a0910', '#948ea6', .95, '#3c2418', .25), IRON: ('#1c1a24', '#06050a', '#625c72', .85, None, 0), GOLD: ('#8c7038', '#241606', '#f0d898', .95, '#4a2810', .35), C1: ('#6a101a', '#1c0206', '#d04858', .7, None, 0)}
 
 def hunter():
     """He wore the beasts he killed until one of them was still alive."""
