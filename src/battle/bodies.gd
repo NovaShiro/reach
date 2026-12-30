@@ -1900,7 +1900,7 @@ static func leaf(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	b.tick(1)
 	# and shaken
 	for i in 4: b._later(0.07 + i * 0.104, func():
-		if b.skipping: return
+		if b.skipping or not is_instance_valid(page): return
 		b.shake(10)
 		Sound.sfx("swing", 0.15, -2.0)
 		_scraps(b, page.heart(), 5, 520.0, lair.y + 60, one * 0.3))

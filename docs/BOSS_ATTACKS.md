@@ -45,7 +45,7 @@ Fast and precise. First built as six quick cuts, one per fighter; the director w
 Three strikes with a seal under the team were built first; the director: "3 strikes from the front dont work", he wants one strike forward, runes in front of him, reality breaking open, the undead coming out.
 As built: one great blow at the air in front of him, as at a door. The seal that locks it lights up under the gavel, cracks and falls out like glass; behind it is the underworld. A storm of the screaming dead goes straight through the team, the greatest last. Then the gate draws shut.
 
-**pageeater, The Page Eater** (agreed)
+**pageeater, The Page Eater** (approved, in the game)
 A creature, so it feeds: it dives into the ground like a worm through a book, the floor turns to paper as it tunnels under them; it bursts up with all its arms, grabs them, tears out the page they stand on and stuffs it in its mouth. They drop out of the air.
 As built: it goes head first into the floor and the floor becomes a page; the paper heaves where it swims; six arms come up through it and hold them; it rises behind them and tears the page out with them on it. The page closes round them, and that ball is the weapon: crushed between its hands (first hit), bitten and shaken (second), dashed on the ground, where it bursts and throws them out (third). The director on the first ending, in which it only ate the page and dropped them: "I dont see how its ment to attack". Lesson: every number must come out of a blow one can see.
 The director on its body: "the ribcage proportions are off" (nine equal ribs down the whole belly). Now a cage: narrow above, widest in the middle, a breastbone, three loose ribs, a waist and only belly below.

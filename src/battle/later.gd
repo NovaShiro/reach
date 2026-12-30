@@ -485,61 +485,6 @@ static func star_tide(b: Control, v: UnitView, foes: Array, f: Vector2, wide: fl
 		SpiritStrike.shock(b, x.home, 360, c.lightened(0.3), 0.7)
 	SpiritStrike.great_blow(b, f + Vector2(0, -120), c.lightened(0.3), 28.0)
 
-# ---- The Page Eater: There Was Never Such a Place ----
-## Pages tear loose and close around them like a book. One line of ink runs across everything, and what it runs across is struck out.
-static func pages(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:
-	var c := Color("8878b8")
-	var d: float = b._dir
-	Legends.veil(b, Color("060408"), 0.7)
-	b.cam(f.lerp(v.home, 0.3) + Vector2(0, -170), 0.97)
-	v.sprite.play("cast", 8.0, false)
-	Sound.sfx("wind")
-	for i in 64:
-		var x: UnitView = foes[i % foes.size()]
-		Legends.soon(b, i * 0.012, func():
-			var p := Legends.put(b.fx if i % 2 else b.back, "b_page", v.home + Vector2(120 * d, -v.tall * 0.55), Vector2(randf_range(0.6, 1.0), 1.0) * randf_range(0.15, 0.25))
-			p.modulate = Color(0.9, 0.86, 0.84)
-			var a0 := randf() * TAU
-			var h := randf_range(0.05, 1.1) * x.tall
-			var from := p.position
-			var t := p.create_tween()
-			t.tween_method(func(k: float):
-				var a := a0 + k * 7.0
-				var round_ := x.home + Vector2(cos(a) * 86, sin(a) * 26 - h)
-				p.position = from.lerp(round_, smoothstep(0.0, 0.35, k))
-				p.rotation = a * 0.6, 0.0, 1.0, 1.25)
-			t.tween_property(p, "modulate", Color(0.05, 0.03, 0.08, 1), 0.08)
-			t.tween_property(p, "position:y", x.home.y + 10, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			t.parallel().tween_property(p, "modulate:a", 0.0, 0.5)
-			t.tween_callback(p.queue_free))
-	await b.wait(1.3)
-	if b.skipping: return
-	var l := Line2D.new() # the line of ink
-	l.width_curve = Curve.new()
-	for q in [[0.0, 0.2], [0.3, 1.0], [0.7, 0.8], [1.0, 0.1]]: l.width_curve.add_point(Vector2(q[0], q[1]))
-	l.width = 46
-	l.default_color = Color(0.02, 0.01, 0.04)
-	b.fx.add_child(l)
-	var from := f + Vector2(-(wide * 0.5 + 260) * d, -170)
-	var to := f + Vector2((wide * 0.5 + 260) * d, -60)
-	var t := l.create_tween()
-	t.tween_method(func(k: float):
-		var pts := PackedVector2Array()
-		for i in 25: pts.append(from.lerp(to, k * i / 24.0) + Vector2(0, sin(i * 0.7) * 9))
-		l.points = pts, 0.0, 1.0, 0.16)
-	t.tween_interval(0.25)
-	t.tween_property(l, "width", 0.0, 0.3)
-	t.tween_callback(l.queue_free)
-	Sound.sfx("slash")
-	await b.wait(0.17)
-	if b.skipping: return
-	Sound.sfx("dark")
-	for x: UnitView in foes:
-		_pale(x, Color(0.12, 0.1, 0.16), 0.06, 0.8)
-		b.fx.burst("smoke", x.chest(), Color(0.05, 0.03, 0.1, 0.9), 9, 260, 0.9, 1.0, 60, false, 40, false)
-		SpiritStrike.shock(b, x.home, 320, c, 0.6)
-	SpiritStrike.great_blow(b, f + Vector2(0, -120), c, 24.0)
-
 # ---- The Eater of Futures: No Tomorrow ----
 ## A great clock face opens under the sky and its hand runs through all the days they have. At the last stroke it stops.
 static func no_tomorrow(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float) -> void:

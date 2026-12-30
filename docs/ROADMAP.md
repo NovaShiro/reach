@@ -80,6 +80,11 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.7
+- New great attacks, each approved by the director on video: Severin, the Lamp Carrier, Kael, the Judge of the Dead, the Page Eater. No two alike: each comes from what that boss is and carries.
+- The Page Eater has a true ribcage. Its attack is one page: torn out with the team on it, crushed, bitten, dashed on the ground, a third of the damage each time.
+- Whoever dies where nobody sees them falls when they come out.
+
 ## 0.18.6
 - New big attacks for the Forged Dragon, the Great Devourer and the Bell. The Dragon's breath now deals its damage over many hits.
 - Fighters raise a guard before a blow lands: overhead against attacks from the sky, braced in front against attacks coming at them, down on one knee against attacks from the ground.
