@@ -43,12 +43,13 @@ func _init(id: String, kind := "sheet") -> void:
 			var all := sheet.duplicate()
 			all.an = sheet.an.duplicate()
 			var from := []
-			for k in ["_guard", "_fall", "_big"]:
+			for k in ["_guard", "_fall", "_big", "_big2"]:
 				if not Db.sheets.has(id + k): continue
 				var g: Dictionary = Db.sheets[id + k]
 				var n: int = (all.fr as Array).size()
 				from.append([n, id + k])
-				if k != "_guard": all.an[k.substr(1)] = [n, (g.fr as Array).size()]
+				if k == "_big2": all.an.big = [all.an.big[0], int(all.an.big[1]) + (g.fr as Array).size()] # a long move, on two pages
+				elif k != "_guard": all.an[k.substr(1)] = [n, (g.fr as Array).size()]
 				else: for q in 3: all.an[GUARDS[q]] = [n + q * 6, 6]
 				all.fr = all.fr + g.fr
 				all.tip = all.tip + g.tip

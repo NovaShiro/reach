@@ -383,37 +383,44 @@ warden:{n:58,f(st,i){
  else if(i<47){p=mixP(drawn,shut,ease(a(i,41,44)));h=0;lamp=Math.max(.07,1.6*(1-a(i,41,43.5)))}
  else{const q=ease((i-47)/10);p=mixP(shut,G,q);h=.10*Math.sin(q*PI);lamp=lp(.07,1,ease(a(i,50,57)))}
  const pose=fin(p);pose.flat=1;return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1,hang:[-.67*h,-1,.74*h],lamp,snuff:i>42&&i<52?1:0}}},
-// Kael: he sinks (0-7); a run between them (8-9); six cuts, no two alike, six pictures each: along the ground, turning, backhanded, the point, rising, falling (10-45);
-// he slides to a stand with his back to them (46-51), rises (52-55), lowers the blade (56-61), and turns round (62-67).
-kael:{n:68,f(st,i){
- const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},ease=t=>t*t*(3-2*t),rad=Math.PI/180;
- const R=[.67,0,.74],U=[.12,.98,-.11],C=[-.73,.16,.66],on=(r,u,c)=>nz([0,1,2].map(k=>R[k]*r+U[k]*u+C[k]*c)); // as we see him: ahead, up, towards us
- const S=(a,c=0)=>on(Math.cos(a*rad),Math.sin(a*rad),c),H=(a,u=0)=>on(Math.cos(a*rad),u,Math.sin(a*rad)); // upright circle; level circle, 0 ahead, 90 towards us, 180 behind
- const P=o=>({...mk({exp:ang,sway:.3,wind:1.1,...LG.stand,...o}),wmix:1});
- const lunge={L:[[.14,-.50,1],[.05,-1,-.10]],R:[[-.18,-.90,-.95],[-.10,-.45,-1]]},lungeR={L:[[.16,-.90,-.90],[.08,-.45,-1]],R:[[-.14,-.50,1],[-.05,-1,-.10]]},deep={L:[[.16,-.24,1],[.05,-1,.06]],R:[[-.20,-.55,-1],[-.12,-.16,-1]]},stride={L:[[.10,-.42,1],[.04,-.86,-.45]],R:[[-.14,-.62,-1],[-.08,-.06,-1]]};
- const back={ra:S(215,-.25),rf:S(200,-.10),w:S(186,.10),la:S(330,-.45),lf:S(10,-.30)};
- const sink=P({hy:-.36,sp:[.62,-.34,0],ch:[.22,-.20,0],ne:[-.40,.28,0],he:[-.30,.24,0],...lunge,...back,sway:.15,wind:.4});
- const dash=k=>P({hy:-.30,sp:[.86,-.18,0],ch:[.26,-.10,0],ne:[-.52,.12,0],he:[-.38,.12,0],...(k?{L:stride.R.map(q=>[-q[0],q[1],q[2]]),R:stride.L.map(q=>[-q[0],q[1],q[2]])}:stride),...back,la:S(250,-.5),lf:S(215,-.3),sway:.55,wind:1.9});
- // u: 0 where the blade starts, 1 where it has gone; the body goes with it
- const L=(x,y,u)=>x+(y-x)*u;
- const CUT=[
-  u=>P({hy:-.58,sp:[.70,L(-.60,.70,u),0],ch:[.20,L(-.40,.40,u),0],ne:[-.40,L(.40,-.44,u),0],he:[-.30,L(.40,-.44,u),0],...deep,ra:H(L(200,20,u),-.55),rf:H(L(196,6,u),-.34),w:H(L(205,-14,u),-.10),la:S(200,-.6),lf:S(170,-.4)}),
-  u=>({...P({hy:-.22,sp:[.18,.10,0],ch:[.05,.10,0],ne:[-.08,-.06,0],he:[-.04,-.06,0],...lungeR,ra:H(112,-.06),rf:H(100,.04),w:H(96,.10),la:H(-70,.05),lf:H(-60,.12),sway:.6,wind:1.6}),turn:L(120,-240,u)}),
-  u=>P({hy:-.26,sp:[.26,L(.70,-.62,u),0],ch:[.08,L(.40,-.40,u),0],ne:[-.10,L(-.46,.42,u),0],he:[-.08,L(-.46,.42,u),0],...lunge,ra:H(L(-24,150,u),L(-.20,.05,u)),rf:H(L(-62,166,u),L(-.05,.12,u)),w:H(L(-120,186,u),L(-.02,.26,u)),la:H(L(-20,-80,u),-.40),lf:H(L(20,-60,u),-.05)}),
-  u=>P({hy:L(-.30,-.46,u),sp:[L(.14,.66,u),L(-.62,.52,u),0],ch:[.08,L(-.30,.30,u),0],ne:[L(-.06,-.40,u),L(.44,-.40,u),0],he:[-.10,L(.40,-.38,u),0],...lungeR,ra:S(L(212,2,u),L(-.20,.05,u)),rf:S(L(-20,1,u),L(.10,.04,u)),w:S(L(3,0,u),.02),la:S(L(10,196,u),-.45),lf:S(L(20,176,u),-.25)}),
-  u=>P({hy:L(-.50,-.08,u),sp:[L(.62,-.20,u),L(-.20,.16,u),0],ch:[L(.22,-.14,u),L(-.10,.10,u),0],ne:[L(-.38,.0,u),0,0],he:[L(-.30,-.14,u),0,0],...(u<.5?lunge:{L:[[.12,-1,.50],[.05,-1,-.20]],R:[[-.16,-1,-.42],[-.10,-.92,-.80]]}),ra:S(L(-122,72,u),.10),rf:S(L(-112,86,u),.10),w:S(L(-128,96,u),.04),la:S(L(200,230,u),-.5),lf:S(L(180,200,u),-.3)}),
-  u=>P({hy:L(-.06,-.50,u),sp:[L(-.26,.76,u),L(.14,-.08,u),0],ch:[L(-.18,.26,u),0,0],ne:[L(.08,-.44,u),0,0],he:[L(-.04,-.34,u),0,0],...(u<.4?{L:[[.12,-.70,.80],[.05,-1,-.40]],R:[[-.16,-1,-.42],[-.10,-.80,-.90]]}:lungeR),ra:S(L(104,-34,u),.10),rf:S(L(112,-40,u),.10),w:S(L(142,-42,u),.03),la:S(L(60,220,u),-.5),lf:S(L(80,190,u),-.3)})];
- const slide=P({hy:-.52,sp:[.60,-.10,0],ch:[.20,-.06,0],ne:[-.14,.08,0],he:[.0,.08,0],...deep,ra:S(-46,.25),rf:S(-30,.20),w:S(-22,.10),la:S(196,-.6),lf:S(176,-.4),sway:.5,wind:1.5});
- const held=P({hy:-.44,sp:[.46,-.10,0],ch:[.16,-.06,0],ne:[-.02,.06,0],he:[.10,.06,0],...lungeR,ra:S(-42,.25),rf:S(-22,.20),w:S(-14,.10),la:S(236,-.45),lf:S(226,-.3),sway:.2,wind:.5});
- const stand=P({hy:-.02,sp:[.02,-.06,0],ch:[-.02,-.04,0],ne:[.10,.04,0],he:[.18,.04,0],L:[[.12,-1,.16],[.04,-1,-.06]],R:[[-.13,-1,-.12],[-.05,-1,-.20]],ra:S(-34,.10),rf:S(-4,.10),w:S(12,.06),la:S(262,-.35),lf:S(276,-.3),exp:{blink:1},sway:.12,wind:.35});
- const low={...stand,v:{...stand.v,ra:S(-84,.16),rf:S(-70,.14),w:S(-62,.08)}};
- let p,edge=1;const m=(a,b,u)=>{const q=mixP(a,b,u);q.exp=(u<.5?a:b).exp;return q};
- if(i<8)p=m(G,sink,ease(i/7));else if(i<10)p=dash(i-8);
- else if(i<46){const n=Math.floor((i-10)/6),j=(i-10)%6,u=[0,.16,.52,.82,.95,1][j];p=CUT[n](u);edge=[1,1,1,-1,1,-1][n];if(n===1)p.turn=120-360*[0,.18,.46,.72,.92,1][j]}
- else if(i<52)p=m(slide,held,ease((i-46)/5));else if(i<56)p=m(held,stand,ease((i-51)/4));else if(i<62)p=m(stand,low,ease((i-56)/5));
- else{const u=ease((i-61)/6);p=m(low,sink,u);p.turn=-96*u}
- const pose=fin(p);pose.flat=1;const w=pose.wdir,q=C,f=nz([q[1]*w[2]-q[2]*w[1],q[2]*w[0]-q[0]*w[2],q[0]*w[1]-q[1]*w[0]]);pose.wface=i<8||i>61?p.wface||f:f.map(x=>x*edge); // the edge goes first, the broad of the blade towards us
- return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,turn:p.turn||0,ground:1}}}};
+// Kael: he sinks (0-9), runs (10-21), one long level cut through all of them (22-41), skids round low on the far side (42-55);
+// winds up (56-60), one falling cut back through them (61-78), slides to a stand with his back to them (79-86), rises (87-92), lowers the blade (93-98), turns round (99-108).
+kael:{n:109,cut:56,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},rad=Math.PI/180;
+ const B=(x,z)=>{const R=[.67*x,0,.74],U=[.12*x,.98,-.11],C=[-.73*x,.16,.66],on=(r,u,c)=>nz([0,1,2].map(k=>R[k]*r+U[k]*u+C[k]*c));return{S:(a,c=0)=>on(Math.cos(a*rad),Math.sin(a*rad),c),H:(a,u=0)=>on(Math.cos(a*rad),u,Math.sin(a*rad))}}; // as we see him, going out (1) and coming back (-1): S an upright circle, H a level one; 0 ahead, 90 up or towards us, 180 behind
+ const{S,H}=B(1),{S:Z,H:Y}=B(-1);
+ const P=o=>({...mk({exp:ang,sway:.3,wind:1.1,...LG.stand,...o}),wmix:1}),T=(p,turn)=>({...p,turn});
+ const lunge={L:[[.14,-.50,1],[.05,-1,-.10]],R:[[-.18,-.90,-.95],[-.10,-.45,-1]]},lungeR={L:[[.16,-.90,-.90],[.08,-.45,-1]],R:[[-.14,-.50,1],[-.05,-1,-.10]]},deep={L:[[.16,-.24,1],[.05,-1,.06]],R:[[-.20,-.55,-1],[-.12,-.16,-1]]},deepR={R:[[-.16,-.24,1],[-.05,-1,.06]],L:[[.20,-.55,-1],[.12,-.16,-1]]};
+ const bound={L:[[.12,-.34,1],[.05,-.80,.30]],R:[[-.16,-.42,-1],[-.10,-.30,-1]]},boundR={R:[[-.12,-.34,1],[-.05,-.80,.30]],L:[[.16,-.42,-1],[.10,-.30,-1]]},low={L:[[.95,-.42,.40],[.30,-1,-.10]],R:[[-.95,-.62,.10],[-.55,-1,-.20]]};
+ const run=k=>{const s=Math.sin(k*OT),c=Math.cos(k*OT),shin=(s,c)=>.10+.95*s-1.7*Math.max(0,c);return{L:[[.10,-.9,.20+1.05*s],[.04,-1,shin(s,c)]],R:[[-.12,-.9,.20-1.05*s],[-.05,-1,shin(-s,-c)]],hy:-.24+.05*Math.abs(c)}};
+ const back={ra:S(212,.25),rf:S(200,.10),w:S(186,.06),la:S(330,-.45),lf:S(10,-.30)};
+ const sink=P({hy:-.40,sp:[.66,-.40,0],ch:[.22,-.22,0],ne:[-.42,.32,0],he:[-.32,.26,0],...lunge,...back,sway:.15,wind:.4});
+ const gait=k=>P({...run(k),sp:[.84,-.24+.10*Math.sin(k*OT),0],ch:[.26,-.12,0],ne:[-.52,.16,0],he:[-.38,.14,0],...back,la:S(262+34*Math.sin(k*OT),-.4),lf:S(300+30*Math.sin(k*OT),-.3),sway:.5,wind:1.7});
+ // out: the blade comes round from behind him, level, past us, ahead, and away over his far shoulder
+ const a0=P({hy:-.34,sp:[.70,-.72,0],ch:[.20,-.46,0],ne:[-.40,.56,0],he:[-.32,.50,0],...lunge,ra:H(196,-.10),rf:H(190,-.02),w:H(188,.02),la:S(4,-.30),lf:S(20,-.30),sway:.45,wind:1.5});
+ const a1=P({hy:-.20,sp:[.54,-.50,0],ch:[.16,-.30,0],ne:[-.32,.38,0],he:[-.26,.34,0],...boundR,ra:H(146,-.22),rf:H(136,-.12),w:H(150,-.04),la:S(340,-.5),lf:S(10,-.4),exp:shout,sway:.5,wind:1.6});
+ const a2=P({hy:-.18,sp:[.46,-.06,0],ch:[.14,-.04,0],ne:[-.28,.05,0],he:[-.22,.05,0],...bound,ra:H(84,-.18),rf:H(72,-.08),w:H(78,.0),la:S(230,-.6),lf:S(210,-.5),exp:shout,sway:.55,wind:1.7});
+ const a3=P({hy:-.30,sp:[.50,.44,0],ch:[.16,.28,0],ne:[-.28,-.30,0],he:[-.22,-.28,0],...bound,ra:H(26,-.10),rf:H(10,.0),w:H(4,.06),la:S(200,-.6),lf:S(176,-.5),exp:shout,sway:.55,wind:1.7});
+ const a4=P({hy:-.52,sp:[.56,.80,0],ch:[.18,.46,0],ne:[-.28,-.58,0],he:[-.22,-.50,0],...deep,ra:H(-22,.10),rf:H(-44,.26),w:H(-74,.40),la:S(196,-.6),lf:S(168,-.5),exp:shout,sway:.5,wind:1.5});
+ const a5=P({hy:-.58,sp:[.62,.90,0],ch:[.20,.50,0],ne:[-.30,-.66,0],he:[-.24,-.54,0],...deep,ra:H(-34,.24),rf:H(-70,.50),w:H(-126,.72),la:S(200,-.6),lf:S(180,-.5),sway:.45,wind:1.3});
+ // he skids sideways, low, one hand by the ground, and the blade goes over his head
+ const t1=T(P({hy:-.62,sp:[.74,.20,-.10],ch:[.24,.10,0],ne:[-.44,-.16,0],he:[-.38,-.20,0],...low,ra:[-.62,.62,.46],rf:[.22,1,.10],w:[.80,.46,-.40],la:[.50,-1,.42],lf:[.10,-1,.34],sway:-.35,wind:1.2}),-44);
+ const t2=T(P({hy:-.54,sp:[.52,-.34,0],ch:[.18,-.22,0],ne:[-.32,.30,0],he:[-.28,.26,0],...lunge,ra:Z(140,-.30),rf:Z(92,-.24),w:Z(128,-.10),la:Z(2,.30),lf:Z(20,.34),sway:-.10,wind:.8}),-96);
+ const b0=T(P({hy:-.56,sp:[.56,-.62,0],ch:[.16,-.36,0],ne:[-.32,.48,0],he:[-.28,.42,0],...lunge,ra:Z(150,-.30),rf:Z(104,-.24),w:Z(158,-.10),la:Z(4,.30),lf:Z(14,.30),sway:.1,wind:.6}),-96);
+ // back: over his head and down through all of them, past his near side, away behind
+ const b1=T(P({hy:-.18,sp:[.18,-.46,0],ch:[.02,-.28,0],ne:[-.10,.36,0],he:[-.10,.32,0],...boundR,ra:Z(118,-.22),rf:Z(100,-.16),w:Z(132,-.06),la:Z(350,.45),lf:Z(20,.40),exp:shout,sway:.5,wind:1.5}),-96);
+ const b2=T(P({hy:-.06,sp:[.10,-.10,0],ch:[.0,-.06,0],ne:[-.06,.08,0],he:[-.10,.08,0],...bound,ra:Z(84,-.12),rf:Z(74,-.04),w:Z(76,.02),la:Z(250,.55),lf:Z(230,.45),exp:shout,sway:.55,wind:1.7}),-96);
+ const b3=T(P({hy:-.24,sp:[.48,.36,0],ch:[.18,.22,0],ne:[-.28,-.24,0],he:[-.24,-.22,0],...bound,ra:Z(30,.06),rf:Z(14,.12),w:Z(2,.12),la:Z(222,.6),lf:Z(200,.5),exp:shout,sway:.6,wind:1.8}),-96);
+ const b4=T(P({hy:-.50,sp:[.84,.66,0],ch:[.26,.36,0],ne:[-.46,-.42,0],he:[-.36,-.40,0],...deep,ra:Z(-46,.44),rf:Z(-66,.50),w:Z(-52,.40),la:Z(206,.5),lf:Z(186,.4),exp:shout,sway:.55,wind:1.7}),-96);
+ const b5=T(P({hy:-.60,sp:[.90,.78,0],ch:[.28,.42,0],ne:[-.50,-.50,0],he:[-.40,-.46,0],...deep,ra:Z(-92,.56),rf:Z(-128,.56),w:Z(-162,.34),la:Z(196,-.1),lf:Z(180,-.1),sway:.5,wind:1.5}),-96);
+ const held=T(P({hy:-.54,sp:[.78,.70,0],ch:[.24,.38,0],ne:[-.36,-.44,0],he:[-.20,-.40,0],...deep,ra:Z(-94,.56),rf:Z(-130,.56),w:Z(-166,.34),la:Z(230,-.1),lf:Z(214,-.1),sway:.15,wind:.5}),-96);
+ const stand=T(P({hy:-.02,sp:[.02,.06,0],ch:[-.02,.04,0],ne:[.10,-.04,0],he:[.18,-.06,0],L:[[.12,-1,.16],[.04,-1,-.06]],R:[[-.13,-1,-.12],[-.05,-1,-.20]],ra:Z(-46,-.30),rf:Z(-6,-.10),w:Z(10,-.04),la:Z(262,.35),lf:Z(278,.3),exp:{blink:1},sway:.12,wind:.35}),-96);
+ const down=T({...stand,v:{...stand.v,ra:Z(-86,-.22),rf:Z(-72,-.14),w:Z(-62,-.06)}},-96);
+ const half=T(P({hy:-.16,sp:[.16,-.10,0],ch:[.04,-.06,0],ne:[-.06,.10,0],he:[-.04,.10,0],...LG.wide,ra:[-.42,-1,.20],rf:[.10,-.70,.80],w:[.20,-.62,.74],sway:.3,wind:.7}),-46);
+ const K=[[0,G],[8,sink,'io'],[9,sink],[21,gait(1)],[22,a0,'lin'],[24.5,a0],[28,a1,'in'],[31.5,a2,'lin'],[34.5,a3,'lin'],[37.5,a4,'lin'],[41,a5,'out'],[47,t1,'io'],[53,t2,'io'],[57,b0,'out'],[60,b0],[63.5,b1,'in'],[66.5,b2,'lin'],[69.5,b3,'lin'],[72.5,b4,'lin'],[76,b5,'out'],[78,b5],[84,held,'io'],[86,held],[92,stand,'io'],[93,stand],[98,down,'in'],[99,down],[103.5,half,'in'],[108,G,'out']];
+ let p,turn=0;if(i>9&&i<21)p=gait((i-9)/12);else{p=track(K,i);let n=1;while(n<K.length-1&&i>K[n][0])n++;const A=K[n-1],B=K[n],u=Math.min(1,Math.max(0,(i-A[0])/(B[0]-A[0])));turn=lp(A[1].turn||0,B[1].turn||0,EZ[B[2]||'io'](u))}
+ const pose=fin(p);pose.flat=1;const w=pose.wdir,a=(-48-turn)*rad,q=nz([Math.sin(a),.16,Math.cos(a)]),f=nz([q[1]*w[2]-q[2]*w[1],q[2]*w[0]-q[0]*w[2],q[0]*w[1]-q[1]*w[0]]);pose.wface=i<8||i>104?p.wface||f:f; // the broad of the blade towards us
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,turn,ground:1}}}};
 const HUNG=new Set(['halo','wings','tails','tail','peacock','dragon','arms','lotus','cloud','orbit']);
 function hungBy(C){return/^(god|wings)/.test(C.st)||!!C.saint?.wings||!!C.hung||!!C.warlord?.molten||(C.x||[]).some(e=>HUNG.has(e.t||e))}
 function heroFrame(st,an,i,hung){const S=ST[st];if(an==='fall'){const{p,roll,rise}=fall(st,i,hung);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/20,roll,rise,ground:roll||rise?0:1,air:roll>0||rise>0?1:0}}if(st==='admiral'&&an==='cast')return voyage(i);if(st==='warlord'&&an==='cast')return conquest(i);if(st==='marksman'&&an==='cast')return lastword(i);if(st==='weaver'&&(an==='cast'||an==='attack'))return weave(an,i);if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='guard'||an==='brace'||an==='root')p=guard(st,i,an);else if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:(AT[an]?at(AT[an],i):i/(n-1)),an==='dash'?0:.07)}

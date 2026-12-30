@@ -39,7 +39,7 @@ A guide, not a fighter: he hardly moves, the light does the harm. He raises the 
 stretch out long behind them. He tilts the staff; the lantern swings, and the shadows swing with it, then rise and drag the team down. He closes his hand over the light and every candle on his head goes out.
 
 **kael_foe, Kael** (agreed)
-Fast and precise: slips through the team from one to the next, a different cut for each (low, spinning, backhand, thrust), ends behind them with his back turned; as he lowers the sword all the cuts land together.
+Fast and precise. First built as six quick cuts, one per fighter; the director wants **two highly animated slices through the whole team** instead: out with a level cut, a low skid round on the far side, back through them with a falling cut. He ends on his own side with his back to them; as he lowers the sword both cuts open together.
 
 **judge, The Judge of the Dead** (agreed)
 Slow, heavy, final, like a courtroom: he stands and strikes the ground three times, each harder. They stagger; they drop to their knees; they are flattened as a huge glowing seal stamps into the ground beneath them.

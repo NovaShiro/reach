@@ -1336,86 +1336,112 @@ static func _fume(host: Node, foot: Vector2, s: Vector2, d: float, dens: float) 
 	return q
 
 # ---- Kael: One of My Deaths ----
-## Between two heartbeats he goes through all of them, a different cut for each, and nobody has moved. He stands behind them with his back turned.
-## Only when he lowers the blade does the heart beat again, and every cut is there at once.
-static func heartbeat(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+## Two cuts and no more. Out: one long level stroke through all of them. He skids round on the far side, and comes back through them with a falling one.
+## Both hang in the air, and nobody has moved. He stands with his back to them; when he lowers the blade, both open at once.
+static func heartbeat(b: Control, v: UnitView, foes: Array, f: Vector2, _w: float) -> void:
 	var d: float = b._dir
 	v._stop()
 	v.pulled = true
 	v.aura.visible = false
 	v.z_index = 1
+	v.sprite.trail_color = Color(0.22, 0.42, 0.52)
 	b._walks = true
 	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
+	var line := Bosses._lined(foes, d)
+	var held := {"on": true}
+	_thaw(b, v, line, held)
 	b.cam(f.lerp(v.home, 0.62) + Vector2(0, -150), 1.12)
 	Legends.veil(b, Color("0a0c1a"), 0.44, 0.45)
-	v.sprite.create_tween().tween_method(show, 0.0, 7.9, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	v.sprite.create_tween().tween_property(v.sprite, "modulate", Color(1.4, 1.45, 1.6), 0.3) # the cold light finds him
+	v.sprite.create_tween().tween_method(show, 0.0, 9.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	Sound.sfx("wind", 0.0, -8.0)
-	await b.wait(0.46)
+	await b.wait(0.48)
 	if b.skipping: return
 	Sound.sfx("heavy", 0.0, -2.0) # the heart beats once
 	b.shake(4)
 	await b.wait(0.10)
 	if b.skipping: return
-	# the way he takes: once through the rows; one or two alone he passes three times
-	var line := Bosses._lined(foes, d)
-	var way := []
-	for s in (3 if line.size() < 3 else 1):
-		var row := line.duplicate()
-		if s % 2: row.reverse()
-		for x in row: way.append([x, d if s % 2 == 0 else -d])
-	var own: bool = v.sprite.flip
+	# he runs
+	var y := f.y + 14.0
+	var near := Vector2(line[0].home.x - 170.0 * d, y)
+	var far := Vector2(line[-1].home.x + 120.0 * d, y)
+	b.cam(f.lerp(near, 0.35) + Vector2(0, -150), 1.13)
+	b.fx.burst("smoke", v.position + Vector2(-20 * d, 2), Color(0.34, 0.36, 0.44, 0.6), 5, 240, 0.5, 0.6, -20, true, 20, false)
+	_pass(v, near, 0.30, Tween.TRANS_QUAD, Tween.EASE_IN)
+	v.sprite.create_tween().tween_method(show, 10.0, 21.9, 0.30)
+	Sound.sfx("wind", 0.0, -3.0)
+	for i in 4: b._later(0.10 + i * 0.05, func(): if not b.skipping: _ghost(b, v, Color(0.30, 0.42, 0.62, 0.4), 0.24))
+	await b.wait(0.30)
+	if b.skipping: return
+	# the first: level, through all of them
 	var cuts: Array[Wound] = []
-	var held := {"on": true}
-	_thaw(b, v, line, own, held)
-	v.sprite.create_tween().tween_property(v.sprite, "modulate", Color(1.4, 1.45, 1.6), 0.2) # the cold light finds him
-	b.cam(f + Vector2(0, -150), 1.14)
-	for k in way.size():
-		var x: UnitView = way[k][0]
-		var to: float = way[k][1]
-		var n := k % 6
-		var at := x.home + Vector2(-96.0 * to, 9)
-		_ghost(b, v, Color(0.30, 0.42, 0.62, 0.55), 0.42)
-		v.sprite.flip = own if to == d else not own
-		show.call(8.0 + k % 2)
-		v._mv = v.create_tween()
-		v._mv.tween_property(v, "position", at, 0.22 if k == 0 else 0.075)
-		await b.wait(0.22 if k == 0 else 0.075)
+	var half := absf(far.x - near.x) * 0.5 + 30.0
+	var mid := Vector2((near.x + far.x) * 0.5, y)
+	var top := 0.0
+	for x: UnitView in line: top = maxf(top, x.tall)
+	_pass(v, far, 0.72, Tween.TRANS_LINEAR, Tween.EASE_IN)
+	v.sprite.play("big", 26.5, false, 22)
+	v.sprite.trailing = true
+	Sound.sfx("swing", 0.0, 3.0)
+	b._later(0.10, func():
 		if b.skipping: return
-		v._mv = v.create_tween()
-		v._mv.tween_property(v, "position", x.home + Vector2(84.0 * to, 9), 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		v.sprite.create_tween().tween_method(show, 10.0 + n * 6, 15.9 + n * 6, 0.21)
-		Sound.sfx("swing", 0.12, -5.0)
-		if x.sprite.guards(): x.sprite.hold(0, "brace") # they see him; too late
-		await b.wait(0.10)
-		if b.skipping: return
-		if x.sprite.guards(): x.sprite.hold(1, "brace")
-		cuts.append(_wound(b, x, n, to))
+		cuts.append(_wound(b, mid, [Vector2(-half, -top * 0.66), Vector2(0, -top * 0.34), Vector2(half, -top * 0.16)], d, v))
+		Sound.sfx("slash", 0.0, 1.0)
+		b.shake(6))
+	for x: UnitView in line: b._later(0.72 * clampf((absf(x.home.x - near.x) - 60.0) / absf(far.x - near.x), 0.0, 0.9), func():
+		if b.skipping or x.dead: return
+		if x.sprite.guards(): x.sprite.hold(1, "brace") # they see him; too late
 		x.sprite.frozen = 9.0 # it has not reached them yet
-		x.sprite.create_tween().tween_property(x.sprite, "modulate", Color(0.56, 0.64, 0.80), 0.1)
-		Sound.sfx("slash", 0.10, -9.0)
-		await b.wait(0.05)
+		x.sprite.create_tween().tween_property(x.sprite, "modulate", Color(0.56, 0.64, 0.80), 0.12)
+		Sound.sfx("slash", 0.10, -10.0))
+	for i in 10: b._later(0.06 + i * 0.065, func(): if not b.skipping: _ghost(b, v, Color(0.42, 0.62, 0.84, 0.42), 0.26))
+	await b.wait(0.72)
+	if b.skipping: return
+	v.sprite.trailing = false
+	# he skids round, low
+	var turn := far + Vector2(96.0 * d, 0)
+	_pass(v, turn, 0.42, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	v.sprite.play("big", 36.0, false, 41)
+	b.cam(f.lerp(turn, 0.60) + Vector2(0, -150), 1.17)
+	Sound.sfx("rock", 0.1, -9.0)
+	for i in 6: b._later(i * 0.045, func():
 		if b.skipping: return
-		_ghost(b, v, Color(0.42, 0.62, 0.84, 0.5), 0.34)
-		await b.wait(0.10)
+		b.fx.burst("smoke", v.position + Vector2(26 * d, 2), Color(0.36, 0.38, 0.46, 0.6), 2, 150, 0.5, 0.6, -20, true, 14, false)
+		b.fx.burst("spark", v.position + Vector2(20 * d, 2), Color("bfefff"), 1, 300, 0.5, 0.25, 700, true, 8))
+	await b.wait(0.50)
+	if b.skipping: return
+	# the second: falling, back through all of them
+	v.sprite.trailing = true
+	v.sprite.play("big", 29.0, false, 59)
+	_pass(v, near, 0.62, Tween.TRANS_SINE, Tween.EASE_IN)
+	Sound.sfx("swing", 0.0, 5.0)
+	b._later(0.16, func():
 		if b.skipping: return
-	# he slides to a stand behind them, his back to them
-	_ghost(b, v, Color(0.30, 0.42, 0.62, 0.5), 0.5)
-	var stand := Vector2(line[-1].home.x + 150.0 * d, f.y + 14.0)
-	v._mv = v.create_tween()
-	v._mv.tween_property(v, "position", stand, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	v.sprite.create_tween().tween_method(show, 46.0, 51.9, 0.36)
+		cuts.append(_wound(b, mid, [Vector2(-half, -top * 1.30), Vector2(0, -top * 0.94), Vector2(half, -top * 0.02)], -d, v))
+		Sound.sfx("slash", 0.0, 3.0)
+		b.shake(8))
+	for i in 9: b._later(0.10 + i * 0.058, func(): if not b.skipping: _ghost(b, v, Color(0.42, 0.62, 0.84, 0.42), 0.26))
+	await b.wait(0.62)
+	if b.skipping: return
+	# and slides to a stand, his back to them
+	var stand := near + Vector2(-120.0 * d, 0)
+	_pass(v, stand, 0.42, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	b.cam(f.lerp(stand, 0.45) + Vector2(0, -150), 1.13)
 	Sound.sfx("wind", 0.0, -4.0)
-	for i in 5: b._later(i * 0.05, func(): if not b.skipping: b.fx.burst("smoke", v.position + Vector2(20 * d, 2), Color(0.34, 0.36, 0.44, 0.5), 1, 90, 0.5, 0.5, -20, true, 10, false))
-	b.cam(f.lerp(stand, 0.62) + Vector2(0, -150), 1.16)
-	await b.wait(0.42)
+	for i in 5: b._later(i * 0.05, func(): if not b.skipping: b.fx.burst("smoke", v.position + Vector2(-24 * d, 2), Color(0.36, 0.38, 0.46, 0.55), 1, 110, 0.5, 0.55, -20, true, 12, false))
+	await b.wait(0.10)
+	if b.skipping: return
+	v.sprite.trailing = false
+	v.sprite.create_tween().tween_method(show, 79.0, 86.0, 0.30)
+	await b.wait(0.50)
 	if b.skipping: return
 	# nothing moves. He rises
-	v.sprite.create_tween().tween_method(show, 52.0, 55.9, 0.30)
+	v.sprite.create_tween().tween_method(show, 86.0, 92.9, 0.32)
 	await b.wait(0.46)
 	if b.skipping: return
 	# and lowers the blade
-	v.sprite.create_tween().tween_method(show, 56.0, 61.9, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await b.wait(0.31)
+	v.sprite.create_tween().tween_method(show, 93.0, 98.9, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.28)
 	if b.skipping: return
 	for q in cuts: q.open()
 	Sound.sfx("blades", 0.0, 4.0)
@@ -1425,43 +1451,35 @@ static func heartbeat(b: Control, v: UnitView, foes: Array, f: Vector2, w: float
 	Sound.sfx("land_cut", 0.0, 3.0)
 	b.shake(26)
 	held.on = false # and they feel it
-	for i in line.size():
-		var x: UnitView = line[i]
+	for x: UnitView in line:
 		x.flash()
 		b.fx.burst("spark", x.chest(), Color("c81e30"), 16, 640, 0.6, 0.5, 900, true, 24)
 		b.fx.burst("spark", x.chest(), Color("d8f6ff"), 8, 820, 0.7, 0.3, 200, true, 16)
-	_return(b, v, show, own)
+	_return(b, v, show)
+
+static func _pass(v: UnitView, to: Vector2, dur: float, how: int, end: int) -> void:
+	if v._mv: v._mv.kill()
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", to, dur).set_trans(how).set_ease(end)
 
 ## They hang between two moments until the blade is lowered, or until the attack is skipped.
-static func _thaw(b: Control, v: UnitView, line: Array, own: bool, held: Dictionary) -> void:
+static func _thaw(b: Control, v: UnitView, line: Array, held: Dictionary) -> void:
 	while held.on and not b.skipping: await b.get_tree().process_frame
 	for x: UnitView in line:
 		x.sprite.frozen = 0.0
 		x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.12)
 	if held.on: # skipped
-		v.sprite.flip = own
 		v.sprite.modulate = v._tint()
+		v.sprite.trailing = false
 		v.z_index = 0
 
-## He looks back once, and is home again.
-static func _return(b: Control, v: UnitView, show: Callable, own: bool) -> void:
-	await b.wait(0.55)
+## He turns round, and steps back to his place while he does.
+static func _return(b: Control, v: UnitView, show: Callable) -> void:
+	await b.wait(0.60)
 	if not b.skipping and not v.dead:
-		v.sprite.create_tween().tween_method(show, 62.0, 67.9, 0.24)
-		await b.wait(0.26)
-	if not b.skipping and not v.dead:
-		v.sprite.flip = not own
-		var from := v.position
-		v._mv = v.create_tween()
-		v._mv.tween_property(v, "position", v.home, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		for i in 5: b._later(i * 0.06, func(): if not b.skipping: _ghost(b, v, Color(0.30, 0.42, 0.62, 0.4), 0.3))
-		show.call(8.0)
-		Sound.sfx("swing", 0.0, -8.0)
-		await b.wait(0.35)
-	v.sprite.flip = own
-	if not b.skipping and not v.dead:
-		v.sprite.create_tween().tween_method(show, 7.9, 0.0, 0.26)
-		await b.wait(0.27)
+		v.sprite.create_tween().tween_method(show, 99.0, 108.0, 0.40)
+		_pass(v, v.home, 0.40, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		await b.wait(0.42)
 	if not v.dead:
 		v.settle()
 		v.idle()
@@ -1486,10 +1504,10 @@ static func _ghost(b: Control, v: UnitView, c: Color, dur: float) -> void:
 	t.tween_property(s, "modulate:a", 0.0, dur)
 	t.tween_callback(s.queue_free)
 
-## The line a blade has drawn through somebody.
-static func _wound(b: Control, x: UnitView, n: int, d: float) -> Wound:
+## The line a blade has drawn through them all, bent through three points; dir -1: drawn from the last to the first.
+static func _wound(b: Control, at: Vector2, by: Array, d: float, by_whom: UnitView) -> Wound:
 	var s := Wound.new()
-	s.draw_as(n, d, x.tall)
-	s.position = x.home
+	s.draw_as(by, d, by_whom)
+	s.position = at
 	b.fx.add_child(s)
 	return s
