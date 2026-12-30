@@ -9289,7 +9289,7 @@
  },
  "dragonfather_big": {
   "name": "The Fire I Kept From You",
-  "desc": "Deals 190% physical damage to all enemies. Inflicts Burn for 2 turns.",
+  "desc": "Deals 190% physical damage to all enemies, spread over 2 hits. Inflicts Burn for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -9300,7 +9300,9 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.9,
+    "coef": 0.95,
+    "hits": 2,
+    "beam": true,
     "type": "phys"
    },
    {
