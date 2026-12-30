@@ -172,7 +172,7 @@ func settle() -> void:
 	z_index = 0
 	sprite.trailing = false
 	position = home
-	if not dead and (on_guard() or sprite.anim == "fall"): idle()
+	if not dead and (on_guard() or sprite.anim in ["fall", "dash"]): idle()
 
 ## Runs in, leaving afterimages. Returns how long it takes.
 func dash_to(p: Vector2) -> float:
