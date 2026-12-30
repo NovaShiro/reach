@@ -1513,69 +1513,92 @@ static func _wound(b: Control, at: Vector2, by: Array, d: float, by_whom: UnitVi
 	return s
 
 # ---- Captain Aldric: The King's Peace ----
-## Nobody gets past him. A soldier's attack, and nothing in it but the man and his halberd: he lowers it, runs, the point meets their guard,
-## and he goes on walking, all of them in front of it. He plants his foot, tears it free, and one low sweep takes the legs from under them.
+## Nobody gets past him. The fire behind the gate in his breast runs down into the axe. He levels it and runs, and the air piles up burning in front
+## of the point; it meets their guard and he goes on walking, all of them before it, the floor breaking under him. He plants his foot, tears it free,
+## draws all the fire into the edge, and one low sweep opens the ground under the whole line and throws them off their feet.
 static func peace(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var d: float = b._dir
-	Legends.veil(b, Color("0c0806"), 0.30, 0.4)
+	var fire := Color("ff7a2c")
+	Legends.veil(b, Color("0c0504"), 0.46, 0.5)
 	v._stop()
 	v.aura.visible = false
 	v.pulled = true
 	v.z_index = 1
-	v.sprite.trail_color = Color(0.92, 0.84, 0.66)
+	v.sprite.trail_color = Color(1.0, 0.50, 0.20)
 	b._moved = true
 	b._walks = true
-	b.plain = true # steel, dust and sparks; no rings of light
+	b.plain = true # what lands is steel, stone and his own fire; no rings of light
 	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
 	var tip := func() -> Vector2: return v.position + v.sprite.point(2)
+	var gate := func() -> Vector2: return v.position + Vector2(26 * d, -v.tall * 0.66)
 	var line := Bosses._lined(foes, d)
-	b.cam(f.lerp(v.home, 0.70) + Vector2(0, -150), 1.10)
+	var brand := Brand.light(b, v, fire)
+	b.cam(v.home + Vector2(90 * d, -190), 1.24)
+	# the gate in him opens, and the fire goes down into the axe
+	Sound.sfx("rock", 0.0, -4.0)
+	Sound.sfx("wind", 0.0, -5.0)
+	b.shake(5)
+	b.fx.spr("glow", gate.call(), Color(1.0, 0.55, 0.22, 0.9), b.fx.one(0.3), b.fx.one(1.5), 0.55)
+	for i in 9: b._later(0.03 + i * 0.045, func(): if not b.skipping: _run_down(b, gate.call(), v.position + v.sprite.point(0 if i % 2 else 2), fire))
+	brand.create_tween().tween_property(brand, "heat", 1.0, 0.5)
+	await b.wait(0.34)
+	if b.skipping: return
 	# he lowers it, and sets his feet
 	v.sprite.create_tween().tween_method(show, 0.0, 8.9, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	Sound.sfx("swing", 0.0, -8.0)
+	Sound.sfx("swing", 0.0, -3.0)
 	await b.wait(0.30)
 	if b.skipping: return
-	Sound.sfx("tap", 0.0, 4.0)
-	Sound.sfx("rock", 0.1, -12.0)
-	b.fx.burst("smoke", v.position + Vector2(-24 * d, 4), Color(0.50, 0.46, 0.44, 0.5), 3, 130, 0.5, 0.5, -20, true, 16, false)
+	_tread(b, v.position + Vector2(-20 * d, 6), 210, fire, 1.0)
+	b.shake(11)
 	for x: UnitView in foes: if not x.dead: x.guard("brace")
-	await b.wait(0.24)
+	await b.wait(0.26)
 	if b.skipping: return
 	# he runs. The point stops where the first of them stands
 	v.sprite.hold(23, "big")
 	var reach := absf(v.sprite.point(2).x)
 	show.call(9.0)
 	var stand := Vector2(_front(foes, d) - (reach + 112.0) * d, f.y + 16.0)
-	var run := 0.46
-	Sound.sfx("roar", 0.0, -7.0)
-	b.cam(f.lerp(stand, 0.42) + Vector2(0, -150), 1.10)
+	var run := 0.48
+	var ram := _ram(b, v, d, fire)
+	ram.power = 0.0
+	ram.create_tween().tween_property(ram, "power", 1.0, run)
+	Sound.sfx("roar", 0.0, -1.0)
+	Sound.sfx("ult", 0.0, -8.0)
+	b.cam(f.lerp(stand, 0.42) + Vector2(0, -150), 1.08)
 	_pass(v, stand, run, Tween.TRANS_QUAD, Tween.EASE_IN)
 	v.sprite.create_tween().tween_method(func(q: float): show.call(9.0 + fmod(q, 12.0)), 0.0, 14.9, run)
-	for i in 4: b._later(0.05 + i * 0.11, func():
+	for i in 4: b._later(0.05 + i * 0.12, func():
 		if b.skipping: return
-		Sound.sfx("tap", 0.10, 1.0 + i)
-		b.shake(2 + i)
-		b.fx.burst("smoke", v.position + Vector2(-16 * d, 4), Color(0.50, 0.46, 0.44, 0.5), 2, 120, 0.5, 0.55, -20, true, 12, false))
+		Sound.sfx("rock", 0.10, -5.0 + i * 2.0)
+		b.shake(6 + i * 3)
+		_tread(b, v.position + Vector2(18 * d, 6), 170 + i * 26, fire, 0.7))
 	await b.wait(run - 0.03)
 	if b.skipping: return
 	# steel on steel
 	v.sprite.create_tween().tween_method(show, 21.0, 24.9, 0.07)
 	await b.wait(0.045)
 	if b.skipping: return
-	Sound.sfx("block", 0.0, 6.0)
-	Sound.sfx("heavy", 0.0, 3.0)
-	b.shake(24)
-	var hit := Vector2(tip.call().x, tip.call().y)
+	Sound.sfx("block", 0.0, 7.0)
+	Sound.sfx("heavy", 0.0, 6.0)
+	Sound.sfx("break", 0.0, 0.0)
+	b.shake(32)
+	var hit: Vector2 = tip.call()
+	SpiritStrike.great_blow(b, hit, Color("ffc080"), 26.0)
 	b._clash(hit, d, 1.0)
-	b.fx.burst("spark", hit, Color("ffe2b0"), 18, 820, 0.7, 0.36, 800, true, 16)
+	b.fx.spr("glow", hit, Color(1.0, 0.72, 0.42, 1.0), b.fx.one(0.6), b.fx.one(2.6), 0.20)
+	Legends.light(b.back, "blast", hit + Vector2(30 * d, -20), Vector2(620, 560), fire, 0.62)
+	b.fx.burst("spark", hit, Color("ffe2b0"), 34, 1150, 0.8, 0.46, 700, true, 24)
+	Grand.crater(b, Vector2(hit.x, f.y + 18), 460, fire, 1.6)
+	Grand.rocks(b, Vector2(hit.x, f.y + 14), 260, 9, 300)
 	for x: UnitView in line: if not x.dead: x.pulled = true # from here on he moves them
 	b.tick(0)
-	await b.wait(0.07) # for a moment nothing gives
+	ram.create_tween().tween_property(ram, "power", 1.35, 0.10)
+	await b.wait(0.12) # for a moment nothing gives
 	if b.skipping: return
 	# and he goes on walking
-	var push := 0.98
+	var push := 1.10
 	var far := 190.0
-	b.cam(f + Vector2(10 * d, -145), 1.08) # it stays where it is: they are the ones who move
+	b.cam(f + Vector2(10 * d, -145), 1.09) # it stays where it is: they are the ones who move
 	var at := v.position
 	var from := {}
 	for x: UnitView in line: from[x] = x.position.x
@@ -1589,69 +1612,119 @@ static func peace(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 			var x: UnitView = line[i]
 			if x.dead or x.thrown: continue
 			var late := clampf(gone - i * 15.0, 0.0, far) # the first runs into the second, and so on
-			x.position = Vector2(from[x] + late * d + randf_range(-1.5, 1.5), x.home.y), 0.0, 1.0, push)
+			x.position = Vector2(from[x] + late * d + randf_range(-2.0, 2.0), x.home.y), 0.0, 1.0, push)
 	v.sprite.create_tween().tween_method(func(q: float): show.call(27.0 + fmod(q, 12.0)), 0.0, 23.9, push)
-	for i in 8: b._later(0.03 + i * 0.115, func():
+	var scar := _scar(b, 0.9, 1.6) # what the fire under the point does to the floor
+	for i in 26: b._later(i * push / 26.0, func():
 		if b.skipping: return
-		b.shake(7)
+		var p := Vector2(tip.call().x - 20.0 * d, f.y + 20 + randf_range(-4, 4))
+		for l: Line2D in scar: l.add_point(p)
+		b.fx.burst("spark", tip.call(), Color("ffd49a"), 3, 640, 0.6, 0.30, 800, true, 14))
+	for i in 9: b._later(0.03 + i * 0.115, func():
+		if b.skipping: return
+		b.shake(9 + i)
 		if i % 2 == 0:
-			Sound.sfx("rock", 0.12, -7.0)
-			Sound.sfx("tap", 0.10, 3.0)
-			b.fx.burst("smoke", v.position + Vector2(-46 * d, 5), Color(0.50, 0.46, 0.44, 0.6), 3, 190, 0.5, 0.65, -24, true, 16, false)
-		if i % 3 == 1: Sound.sfx("block", 0.12, -8.0)
-		b.fx.burst("spark", tip.call(), Color("ffe2b0"), 4, 460, 0.5, 0.26, 800, true, 12)
-		for x: UnitView in line: if not x.dead and not x.thrown: b._scrape(x.position, d, 0.55))
-	for i in 3: b._later(0.18 + i * 0.29, func(): if not b.skipping: for x: UnitView in line: if not x.dead: x.block(d, 0.5, false))
+			Sound.sfx("rock", 0.12, -2.0)
+			_tread(b, v.position + Vector2(-34 * d, 6), 190, fire, 0.7)
+		else: # the floor comes up in front of the point
+			Sound.sfx("block", 0.12, -5.0)
+			var p := Vector2(tip.call().x + 40.0 * d, f.y + 14)
+			Legends.light(b.back, "magma", p + Vector2(0, -96), Vector2(230, 230 + i * 14), Color("d8401a"), 0.5)
+			Grand.rocks(b, p, 130, 3, 170 + i * 12)
+		for x: UnitView in line: if not x.dead and not x.thrown: b._scrape(x.position, d, 0.8))
+	for i in 2: b._later(0.36 + i * 0.40, func(): if not b.skipping:
+		b.tick(1 + i)
+		Sound.sfx("heavy", 0.0, 1.0)
+		b.shake(16)
+		b._clash(tip.call(), d, 0.8)
+		Legends.light(b.fx, "blast", tip.call() + Vector2(20 * d, -10), Vector2(330, 310), fire, 0.42))
+	ram.create_tween().tween_property(ram, "power", 1.7, push)
 	await b.wait(push)
 	if b.skipping: return
 	# his foot comes down, and everything stops
 	v.sprite.create_tween().tween_method(show, 39.0, 43.0, 0.09)
-	Sound.sfx("heavy", 0.0, 0.0)
-	b.shake(12)
-	Grand.rocks(b, v.position + Vector2(44 * d, 8), 50, 3, 80)
-	b.fx.burst("smoke", v.position + Vector2(44 * d, 6), Color(0.50, 0.46, 0.44, 0.6), 5, 240, 0.5, 0.7, -24, true, 24, false)
+	Sound.sfx("heavy", 0.0, 4.0)
+	b.shake(20)
+	_tread(b, v.position + Vector2(44 * d, 8), 330, fire, 1.2)
+	ram.out(0.16)
 	await b.wait(0.17)
 	if b.skipping: return
-	# torn free, and back
-	Sound.sfx("blades", 0.0, 2.0)
-	b.fx.burst("spark", tip.call(), Color("ffe2b0"), 10, 620, 0.6, 0.32, 800, true, 12)
+	# torn free, and back; all the fire there is goes into the edge
+	Sound.sfx("blades", 0.0, 4.0)
+	b.fx.burst("spark", tip.call(), Color("ffe2b0"), 18, 820, 0.7, 0.36, 800, true, 16)
 	v.sprite.create_tween().tween_method(show, 44.0, 52.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	b.cam(f + Vector2(far * 0.50 * d, -125), 1.17)
+	b.cam(f + Vector2(far * 0.42 * d, -135), 1.15)
 	for x: UnitView in line: if not x.dead and not x.thrown: # what they were leaning on is gone
 		x.guarding = false
-		x._poses("brace", [[1, 0.08], [0, 0.4]])
+		x._poses("brace", [[1, 0.08], [0, 0.5]])
 		_pass(x, x.position + Vector2(-16 * d, 0), 0.16, Tween.TRANS_QUAD, Tween.EASE_OUT)
-	Sound.sfx("wind", 0.0, -4.0)
-	await b.wait(0.42)
+	brand.create_tween().tween_property(brand, "heat", 2.0, 0.42)
+	Legends.veil(b, Color("080202"), 0.34, 0.3)
+	Sound.sfx("ult", 0.0, -3.0)
+	for i in 12: b._later(0.10 + i * 0.030, func(): if not b.skipping: _run_down(b, gate.call(), v.position + v.sprite.point(2), Color("ffb060")))
+	for i in 3: b._later(0.20 + i * 0.11, func(): if not b.skipping: b.fx.spr("glow", v.position + v.sprite.point(2), Color(1.0, 0.62, 0.30, 0.9), b.fx.one(1.1 + i * 0.2), b.fx.one(0.25), 0.16))
+	await b.wait(0.62)
 	if b.skipping: return
 	# low, and all the way round
 	v.sprite.play("big", 34.0, false, 52)
 	v.sprite.trailing = true
 	_pass(v, v.position + Vector2(minf(w * 0.42, 150.0) * d, 6), 0.30, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
-	Sound.sfx("swing", 0.0, 7.0)
-	await b.wait(0.225)
+	Sound.sfx("swing", 0.0, 8.0)
+	await b.wait(0.20)
 	if b.skipping: return
-	_scythed(b, v, d)
+	_scythed(b, v, d, w, fire)
+	await b.wait(0.03)
+	if b.skipping: return
 	var ground := f + Vector2((far - 10.0) * d, 12)
-	Sound.sfx("slash", 0.0, 4.0)
-	Sound.sfx("heavy", 0.0, 6.0)
-	b.shake(30)
-	for i in 7: # what the edge takes along with it off the floor
-		var p := ground + Vector2((i / 6.0 - 0.5) * (w + 120.0), 18.0 * sin(i * 1.1))
-		b.fx.burst("smoke", p, Color(0.50, 0.46, 0.44, 0.6), 3, 260, 0.6, 0.8, -40, true, 30, false)
-		b.fx.burst("spark", p, Color("ffe2b0"), 3, 620, 0.6, 0.34, 800, true, 14)
-	Grand.rocks(b, ground, w, 5, 120)
+	Sound.sfx("slash", 0.0, 6.0)
+	Sound.sfx("heavy", 0.0, 8.0)
+	Sound.sfx("break", 0.0, 4.0)
+	b.shake(44)
+	Legends.blink(b, Color("ffa050"), 0.14, 0.12)
+	SpiritStrike.great_blow(b, ground + Vector2(0, -80), Color("ffb070"), 34.0)
+	# the ground opens along the way the axe went, one after another
+	var ends := _split(b, Vector2(v.position.x + 60.0 * d, ground.y + 10), ground + Vector2((w * 0.5 + 120.0) * d, 2), w)
+	for i in ends.size(): b._later(0.02 + i * 0.030, func():
+		if b.skipping: return
+		var p: Vector2 = ends[i]
+		var z := Vector2(290.0, 380.0 + 110.0 * (i % 2))
+		Legends.light(b.back if i % 2 else b.fx, "magma", p - Vector2(0, z.y * 0.5 - 8), z, Color("e04a1c"), 0.80)
+		Grand.rocks(b, p, 110, 4, 340)
+		Sound.sfx("rock", 0.12, -3.0)
+		b.fx.burst("spark", p, Color("ffb070"), 9, 860, 0.8, 0.55, 640, true, 26)
+		if i % 2 == 0: b.fx.burst("smoke", p, Color(0.34, 0.26, 0.26, 0.7), 3, 240, 0.8, 1.1, -60, true, 40, false))
+	Grand.dust(b, ground + Vector2(0, 10), w * 1.3, 5, 0.36, Color(0.52, 0.40, 0.38), 1.0)
 	for x: UnitView in line: if not x.dead:
 		x.flash()
-		b.fx.burst("spark", x.position + Vector2(0, -24), Color("ffe8c0"), 8, 620, 0.6, 0.34, 800, true, 16)
+		b.fx.burst("spark", x.position + Vector2(0, -30), Color("ffe0b0"), 12, 760, 0.7, 0.40, 800, true, 20)
+	brand.out(0.7)
 	_at_ease(b, v, show)
 
-## The way the axe went: one flat, clean stroke of light just over the ground.
-static func _scythed(b: Control, v: UnitView, d: float) -> void:
-	var at := v.position + Vector2(60 * d, -58)
-	for i in 2:
-		var q := Legends.light(b.fx, "slash", at, Vector2(620 - i * 60, 250 - i * 60), Color("c8b48c") if i == 0 else Color("fff4dc"), 0.26, {"bend": 0.9})
-		q.rotation = 0.10 * d + (PI if d < 0 else 0.0)
+## A drop of his fire on its way from the gate in his breast to the axe.
+static func _run_down(b: Control, from: Vector2, to: Vector2, c: Color) -> void:
+	var s: Sprite2D = b.fx.spr("glow", from, Color(c, 0.95), b.fx.one(0.30), b.fx.one(0.10), 0.26)
+	var side := (to - from).orthogonal() * randf_range(-0.22, 0.22)
+	s.create_tween().tween_method(func(u: float): s.position = from.lerp(to, u) + side * sin(u * PI), 0.0, 1.0, 0.25).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
+## One step of someone too heavy for the floor.
+static func _tread(b: Control, p: Vector2, wide: float, c: Color, k: float) -> void:
+	Grand.crater(b, p, wide, c, 0.8 * k)
+	Grand.rocks(b, p, wide * 0.5, 2 + int(2.0 * k), 90.0 + 60.0 * k)
+	b.fx.burst("smoke", p, Color(0.44, 0.36, 0.34, 0.6), 4, 210, 0.5, 0.7, -24, true, 22, false)
+	b.fx.burst("spark", p, Color("ffa860"), 5, 380, 0.7, 0.42, 700, true, 16)
+
+static func _ram(b: Control, v: UnitView, d: float, c: Color) -> Ram:
+	var q := Ram.new()
+	q.start(b, v, d, c)
+	return q
+
+## The way the axe went: a burning arc just over the ground, as wide as all of them together, and what it throws ahead of it.
+static func _scythed(b: Control, v: UnitView, d: float, w: float, c: Color) -> void:
+	var at := v.position + Vector2((70 + w * 0.22) * d, -52)
+	var wide := 760.0 + w
+	for i in 3:
+		var q := Legends.light(b.fx if i else b.back, "slash", at + Vector2(0, -6 * i), Vector2(wide - i * 110, 430 - i * 100), [Color("b02410"), c, Color("ffe0b0")][i], [0.62, 0.48, 0.32][i], {"bend": 0.9})
+		q.rotation = 0.07 * d + (PI if d < 0 else 0.0)
 
 ## The swing runs out; he straightens and sets the halberd down beside him. Then he goes back to his door.
 static func _at_ease(b: Control, v: UnitView, show: Callable) -> void:

@@ -1126,6 +1126,7 @@ func _play(ev: Array) -> void:
 				else:
 					_number(v, e.amt, e.get("crit", false), e.get("weak", false), e.get("strong", false))
 					var force := 2.0 if _big and not _multi else (1.5 if e.get("crit", false) else (0.6 if _multi else 1.0))
+					if plain: force = 2.2 # it was one blow, whatever came before it
 					var side := 1.0 if v.u.side == 1 else -1.0
 					var held := v.able() and not v.pulled
 					var down: bool = _big and e.amt > 0 and not v.has("guard") and not v.has("steadfast") and (not _multi or _hits + 1 >= int(_skill.effects.reduce(func(m, x): return maxi(m, int(x.get("hits", 1))), 1)))
