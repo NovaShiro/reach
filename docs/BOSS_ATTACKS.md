@@ -394,3 +394,5 @@ Unlike: not a blow.
 |first (10)|fingertip|tall, bows low|no impact|along ground from front|
 
 I checked by hand against the finished ones (devourer, belfry, colossus, harvester, swallower, guardian, forgedragon): no two rows match on all four, and within a chapter no pair shares two columns. The closest look-alikes are in different chapters: walking cuts (severin, toma_foe), closing traps (rootgate, starwave) and counted closings (seer, vaelthar). Build those far apart or vary them further.
+
+Lamp Carrier, director's word on the shadows: bent pictures that rise "just nibble n wabble". It should be black smoke rising from the ground, and they crawl out of it. So: real figures with a crawl of their own (tools/crawler.mjs), never a warped picture of the fighter.

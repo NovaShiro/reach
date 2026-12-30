@@ -1164,9 +1164,9 @@ static func _front(foes: Array, d: float) -> float:
 
 # ---- The Lamp Carrier: The Road That Ends ----
 ## He is a guide, he does not fight. He lifts the lantern and there is no other light in the world; their own shadows lie long behind them.
-## It swings, and the shadows swing with it. He draws it down, and they stand up. Then his hand closes over the light.
+## It swings, and the shadows swing with it. He draws it down, and black smoke boils up where they lay, and what was in them crawls out
+## and takes hold. Then his hand closes over the light.
 static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var c := Color("ffb050")
 	var d: float = b._dir
 	v._stop()
 	v.pulled = true
@@ -1215,50 +1215,83 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 		var off := clampf((p.x - rest[0]) / 125.0, -1.25, 1.25) * d
 		pool.position.x = f.x - 20 * d + off * 46.0 * d
 		for s in shades:
-			if not is_instance_valid(s) or s.rise > 0.3: continue
+			if not is_instance_valid(s): continue
 			s.toward = off * 0.95 + (s.of.home.y - f.y) * 0.0035
-			s.long = lerpf(1.75 - 0.40 * off, 1.75, s.rise)).set_delay(0.001)
+			s.long = 1.75 - 0.40 * off).set_delay(0.001)
 	await b.wait(0.56)
 	if b.skipping: return
 	rest[0] = light.call().x
 	await b.wait(0.14)
 	if b.skipping: return
 	# it swings, far one way and far the other
-	v.sprite.create_tween().tween_method(show, 10.0, 33.9, 1.16)
+	v.sprite.create_tween().tween_method(show, 10.0, 33.9, 1.0)
 	Sound.sfx("wind", 0.0, -9.0)
 	b._later(0.42, func(): if not b.skipping: Sound.sfx("wind", 0.0, -6.0))
 	b._later(0.86, func(): if not b.skipping: Sound.sfx("wind", 0.0, -3.0))
 	b._later(0.30, func(): if not b.skipping: b.cam(f.lerp(v.home, 0.42) + Vector2(0, -180), 1.05))
-	await b.wait(1.14)
+	await b.wait(0.94)
 	if b.skipping: return
-	# he draws it down, and the lower it sinks the higher they climb: from the feet up, the head last
-	v.sprite.create_tween().tween_method(show, 34.0, 41.0, 0.80).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	Sound.sfx("dark", 0.0, 3.0)
-	b.shake(6)
-	air.create_tween().tween_property(air, "modulate", Color(1.0, 0.52, 0.20, 0.95), 0.8)
-	air.create_tween().tween_property(air, "position:y", f.y - 190, 0.8)
-	for i in shades.size():
-		var s := shades[i]
-		var t := s.create_tween().set_parallel()
-		var late := 0.05 * ((i * 4) % 6) # not in step
-		t.tween_property(s, "rise", 1.0, 0.74).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(late)
-		t.tween_property(s, "grown", 1.62, 0.80).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(late)
-		t.tween_property(s, "dark", 1.0, 0.4)
-		t.tween_property(s, "eyes", 1.0, 0.13).set_delay(0.78 + late)
-		b._later(late + 0.10, func(): if not b.skipping: b.fx.burst("smoke", foes[i].home + Vector2(40 * d, 2), Color(0.03, 0.01, 0.04, 0.7), 2, 90, 0.8, 0.7, -30, true, 22, false))
-	await b.wait(1.22)
-	if b.skipping: return
-	# his hand closes
-	v.sprite.create_tween().tween_method(show, 41.0, 46.0, 0.38)
-	for i in shades.size():
-		var s := shades[i]
-		b._later(0.23, func(): if is_instance_valid(s): s.reparent(b.fx)) # they come over from behind
-		s.create_tween().tween_property(s, "curl", 1.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# he draws it down. The shadows go soft and boil, and thick black smoke climbs out of the ground where they lay
+	v.sprite.create_tween().tween_method(show, 34.0, 41.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	Sound.sfx("dark", 0.0, 2.0)
+	air.create_tween().tween_property(air, "modulate", Color(1.0, 0.56, 0.24, 1.0), 0.9)
+	air.create_tween().tween_property(air, "position:y", f.y - 170, 0.9)
+	var smokes: Array[ColorRect] = []
+	var bank := _fume(b.back, f + Vector2(110 * d, 0), Vector2(w + 700, 420), d, 0.8)
+	smokes.append(bank)
+	bank.create_tween().tween_method(func(q: float): bank.material.set_shader_parameter("up", q), 0.0, 0.62, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var crawlers: Array[Crawler] = []
+	for i in foes.size():
 		var x: UnitView = foes[i]
+		var s := shades[i]
+		var late := 0.045 * ((i * 4) % 6) # not in step
+		s.create_tween().tween_property(s, "dark", 0.0, 0.55).set_delay(0.12 + late)
+		s.create_tween().tween_property(s, "melt", 1.0, 0.6).set_delay(late)
+		var c := Crawler.new()
+		c.kind = i % 2
+		c.side = -signf(d)
+		c.size = clampf(x.tall, 120.0, 260.0) * 0.86
+		c.position = x.home + Vector2(0, -1)
+		b.ground.add_child(c)
+		crawlers.append(c)
+		c.create_tween().tween_property(c, "frame", Crawler.RISES, 1.66 - late).set_delay(0.30 + late)
+		# a thick knot of it where each comes out, before and behind
+		var hole := x.home - Crawler.REACH * Vector2(-signf(d), 1.0) * c.size
+		for q in [[-3.0, Vector2(330, 250), 0.66, 0.85], [3.0, Vector2(300, 110), 0.55, 0.85]]:
+			var stand := Node2D.new() # so that it is sorted among them by where it stands
+			stand.position = hole + Vector2(0, q[0])
+			b.ground.add_child(stand)
+			var m := _fume(stand, Vector2(-34 * d, 16 + q[0]), q[1], d, q[3])
+			smokes.append(m)
+			m.create_tween().tween_method(func(u: float): m.material.set_shader_parameter("up", u), 0.0, q[2], 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(late * 0.6)
+		Legends.soon(b, 0.62 + late, func():
+			b.shake(3)
+			b.fx.burst("rock", hole + Vector2(-60 * d, 0), Color(0.16, 0.12, 0.14), 3, 150, 0.5, 0.10, 500, true, 10, false))
+	b._later(0.55, func(): if not b.skipping: Sound.sfx("wind", 0.0, 0.0))
+	Legends.soon(b, 0.30, func(): b.cam(f.lerp(v.home, 0.26) + Vector2(0, -160), 1.16))
+	# they hear it behind them
+	for i in foes.size():
+		var x: UnitView = foes[i]
+		Legends.soon(b, 1.02 + 0.05 * ((i * 4) % 6), func():
+			if x.dead: return
+			x.sprite.flip = not x.turned()
+			x.sprite.queue_redraw())
+	await b.wait(1.98)
+	if b.skipping: return
+	# they have hold of them. His hand closes
+	v.sprite.create_tween().tween_method(show, 41.0, 46.0, 0.46)
+	for i in crawlers.size():
+		var c := crawlers[i]
+		var x: UnitView = foes[i]
+		c.position.y = x.home.y + 1 # its arms are over them now
+		c.create_tween().tween_property(c, "frame", Crawler.END, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		x.coming = "guard" # dragged down where they stand
-		Legends.soon(b, 0.20, func(): Later._press(x, 0.62, 0.16))
-	Sound.sfx("wind", 0.0, 2.0)
-	await b.wait(0.32)
+		Legends.soon(b, 0.24, func(): Later._press(x, 0.55, 0.18))
+		var over := _fume(b.fx, x.home + Vector2(0, 26), Vector2(330, 250), d, 0.95) # and it closes over both
+		smokes.append(over)
+		over.create_tween().tween_method(func(u: float): over.material.set_shader_parameter("up", u), 0.0, 0.85, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.08)
+	Sound.sfx("swing", 0.0, 2.0)
+	await b.wait(0.38)
 	if b.skipping: return
 	for s: Sprite2D in glow + [pool, air]: s.create_tween().tween_property(s, "modulate:a", 0.0, 0.08)
 	var night := ColorRect.new()
@@ -1275,6 +1308,8 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	if b.skipping: return
 	sway.kill()
 	for s in shades: s.queue_free()
+	for c in crawlers: c.queue_free()
+	for x: UnitView in foes: x.sprite.flip = x.turned()
 	# for a moment there is nothing, only his eyes, and the sound of them going down
 	for e in [-1.0, 1.0]:
 		var s := _light(b.fx, "glow", Color(1.0, 0.74, 0.30, 0.95))
@@ -1293,9 +1328,10 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	t.tween_property(night, "color:a", 0.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(night.queue_free)
 	b.shake(24)
-	for x: UnitView in foes:
-		b.fx.burst("smoke", x.home + Vector2(0, -10), Color(0.05, 0.02, 0.07, 0.85), 5, 300, 0.9, 1.0, -40, true, 40, false)
-		b.fx.burst("smoke", x.home + Vector2(0, -60), Color(0.05, 0.02, 0.07, 0.7), 3, 160, 0.9, 1.1, -90, true, 30, false)
+	for m in smokes: # it sinks back where it came from
+		var q := m.create_tween()
+		q.tween_property(m, "modulate:a", 0.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		q.tween_callback((m.get_parent() if m.get_parent().get_parent() == b.ground else m).queue_free)
 	for s in glow: s.queue_free()
 	pool.queue_free()
 	air.queue_free()
@@ -1321,3 +1357,11 @@ static func _light(host: Node, n: String, c: Color) -> Sprite2D:
 	s.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	host.add_child(s)
 	return s
+
+## Black smoke standing on foot.
+static func _fume(host: Node, foot: Vector2, s: Vector2, d: float, dens: float) -> ColorRect:
+	var q := Vfx.quad(Vfx.shade("blacksmoke", {"seed": randf(), "wide": s.x / s.y, "lamp": -signf(d), "dens": dens, "up": 0.0}), s)
+	q.position = foot - Vector2(s.x / 2, s.y)
+	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(q)
+	return q
