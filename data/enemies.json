@@ -2952,7 +2952,7 @@
   "goldcaptain": {
    "name": "Captain Aldric",
    "tone": "dawn",
-   "scale": 1.5,
+   "scale": 1.75,
    "class": "vanguard",
    "stats": {
     "hp": 4300,

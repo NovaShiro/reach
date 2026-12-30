@@ -27,6 +27,8 @@ ST.parasol=vary(ST.sword,{idle:{v:{ra:[-.5,-.95,.15],rf:[.05,.45,1],w:[-.35,.8,-
 ST.lantern=vary(ST.staff,{idle:{v:{ra:[-.9,-.7,.05],rf:[-.6,.1,.75],w:[-.2,1,.06]},wface:[-1,0,.35]}});
 ST.bow=vary(ST.sword,{idle:{v:{ra:[-.85,-.55,.35],rf:[-.35,-.1,1],w:[-.12,1,.12]},two:0,wface:[-.3,0,1]}});
 ST.pole=vary(ST.scythe,{idle:{v:{ra:[-.95,-.65,.1],rf:[-.65,.0,.8],w:[-.16,1,.08],la:[.55,-.95,.05],lf:[.05,-.3,.95]},two:0,wface:[-1,0,.5]}});
+// Aldric: planted across the gate, feet wide, chest out, chin down.
+ST.gate=vary(ST.pole,{idle:{hy:-.10,rot:{spine:[-.04,-.14,0],chest:[-.05,-.06,0],neck:[.06,.10,0],head:[.10,.12,0]},v:{lu:[.40,-1,.50],ll:[.10,-1,-.20],ru:[-.50,-1,-.20],rl:[-.18,-1,-.40],la:[.74,-.92,.02],lf:[-.02,-.52,.86]},sway:.16,wind:.6}});
 // The highest rank never stands on the ground.
 const hov={...LG.hover};
 ST.god={...ST.sword,idle:mk({hy:0,sp:[-.06,-.1,0],ch:[-.05,-.05,0],ne:[.03,.1,0],he:[.04,.12,0],...hov,ra:[-.85,-.62,.1],rf:[-.6,-.55,.6],w:[-.55,-.72,.42],la:[.85,-.35,.25],lf:[.35,.55,.75],sway:.26,wind:.75}),wind:{...ST.sword.wind},cast:mk({hy:.03,sp:[-.14,0,0],ch:[-.08,0,0],he:[-.14,.05,0],...LG.hover,ra:[-.85,.45,.3],rf:[-.35,1,.25],w:[-.12,1,.2],la:[.95,.2,.2],lf:[.7,.75,.35],exp:shout,sway:.42,wind:1.2}),vic:mk({...LG.throne,sp:[-.05,-.08,0],he:[0,.18,.06],ra:[-.8,-.6,.2],rf:[-.4,.25,.9],w:[-.35,.9,.2],la:[.6,-.6,.5],lf:[-.25,.7,.7],exp:joy,sway:.2,wind:.6})};

@@ -38,7 +38,7 @@ func _init(card: Dictionary, bars: Node2D) -> void:
 	ring.modulate.a = 0.55
 	ring.scale = Vector2(0.44, 0.44) / Fx.SHARP * maxf(1.0, u.scale * 0.95)
 	add_child(ring)
-	_aura = Vfx.shade("aura", {"col": Color("a8281c") if u.look == "severin" else Db.tint(u), "seed": randf(), "power": 0.0})
+	_aura = Vfx.shade("aura", {"col": Color("a8281c") if u.look == "severin" else Color("a84a1c") if u.look == "goldcaptain" else Db.tint(u), "seed": randf(), "power": 0.0})
 	aura = Vfx.quad(_aura, Vector2(10, 10))
 	add_child(aura)
 	sprite = UnitSprite.new(u.look)

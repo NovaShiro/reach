@@ -1545,7 +1545,7 @@ static func peace(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	v.sprite.hold(23, "big")
 	var reach := absf(v.sprite.point(2).x)
 	show.call(9.0)
-	var stand := Vector2(_front(foes, d) - (reach + 78.0) * d, f.y + 16.0)
+	var stand := Vector2(_front(foes, d) - (reach + 112.0) * d, f.y + 16.0)
 	var run := 0.46
 	Sound.sfx("roar", 0.0, -7.0)
 	b.cam(f.lerp(stand, 0.42) + Vector2(0, -150), 1.10)
