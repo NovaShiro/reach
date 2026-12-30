@@ -3,6 +3,7 @@ render_mode blend_premul_alpha;
 // The page that is torn out of the floor. COLOR.r: how it meets the light. COLOR.g: how tightly it is bunched. COLOR.b: how far across it, COLOR.a: how far along.
 uniform sampler2D page : repeat_enable, filter_linear_mipmap;
 uniform sampler2D noise : repeat_enable, filter_linear;
+uniform float fade = 1.0;
 varying vec4 v;
 void vertex() { v = COLOR; }
 void fragment() {
@@ -16,5 +17,6 @@ void fragment() {
 	vec3 c = mix(vec3(0.070, 0.052, 0.042), vec3(0.600, 0.510, 0.370) * (0.55 + 0.62 * t.r), clamp(light, 0.0, 1.35));
 	c = mix(c, vec3(0.014, 0.010, 0.016), t.g * 0.88);
 	c += vec3(0.30, 0.27, 0.20) * smoothstep(0.012, 0.002, in_); // white torn fibres
+	a *= fade;
 	COLOR = vec4(c * a, a);
 }

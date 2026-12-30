@@ -399,6 +399,13 @@ func film() -> void:
 			var n: int = s.effects[0].hits
 			ev = []
 			for h in n: for i in tg: ev.append({"t": "dmg", "src": src.u.idx, "dst": i, "amt": 62 + (h * 7 + i * 5) % 13, "crit": (h * 3 + i) % 7 == 0, "s": b.views[i].state})
+			if OS.get_environment("DIES") != "": # one of them falls at this hit (counted from 0), and is not struck again
+				var h := int(OS.get_environment("DIES"))
+				var x: int = tg[1]
+				var gone: Dictionary = b.views[x].state.duplicate()
+				gone.hp = 0
+				ev = ev.filter(func(e): return e.dst != x or ev.find(e) < (h + 1) * tg.size())
+				ev.insert((h + 1) * tg.size(), {"t": "death", "src": src.u.idx, "dst": x, "s": gone})
 		if s.target.shape == "again":
 			tg = [foes[-1]]
 			ev = [foes[-1], foes[0]].map(func(i): return {"t": "dmg", "src": src.u.idx, "dst": i, "amt": 486, "crit": false, "s": b.views[i].state})

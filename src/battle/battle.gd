@@ -48,6 +48,8 @@ var _big := false
 var _swings := false # the current skill is a weapon attack
 var _multi := false # it lands several blows
 var _hits := 0
+var shut_in := false # they are where nobody sees them; whoever dies there falls when they come out
+var fallen: Array = []
 var _ahead: Array = [] # what a beam is about to do, so that its hits can be shown while it burns
 var _told := 0 # how much of it has been shown
 var _bar: Control
@@ -387,6 +389,8 @@ func _run() -> void:
 			"skill":
 				_told = 0
 				_ahead = []
+				shut_in = false
+				fallen = []
 				for k in range(i + 1, ev.size()):
 					if ev[k].t in ["round", "turn", "skill", "end", "blade", "blade_end"]: break
 					_ahead.append(ev[k])
@@ -1069,11 +1073,13 @@ func tick(n: int) -> void:
 				var hard: bool = e.get("crit", false)
 				_pop(v, str(e.amt), Color("ff7a86") if e.has("sewn") else (Color("ffc890") if hard else Color.WHITE), 28 if e.has("sewn") else (48 if hard else 38), 10.0 - (n % 3) * 38.0, true)
 				v.flash()
-				v.block(1.0 if v.u.side == 1 else -1.0, 0.5, false)
+				if not shut_in: v.block(1.0 if v.u.side == 1 else -1.0, 0.5, false)
 				if seen.size() == 1: Sound.sfx("crit" if hard else "hit", 0.08, -4.0)
 			"miss": _pop(v, "Dodge", Color("d8f0ff"), 26, 10.0 - (n % 3) * 34.0)
 			"heal": if e.amt > 0: _pop(v, "+%d" % e.amt, Color("8aff9a"), 26)
-			"death": v.die()
+			"death":
+				if shut_in: fallen.append(v) # nobody sees it yet
+				else: v.die()
 
 ## Shows a group of events. Hits on different targets land together; repeat hits are spaced out.
 func _play(ev: Array) -> void:
