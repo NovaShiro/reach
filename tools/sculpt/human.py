@@ -66,28 +66,36 @@ def failed():
         for i in range(n): B.tor(V(*p) + V(.012 * math.sin(i * 1.7), 0, .010 * math.cos(i * 2.3)) + V(*d) * i * r * 1.75, r, .0125, (1, 0, .3) if i % 2 else (.3, 0, 1), mat=IRON, tex=0, bone=bone, k=.002)
     c = B.joint('x_d', f, (1.50, 3.49, .04)); chain((1.50, 3.45, .04), (0, -1, 0), 9, c)
     # the number they gave him, on a plate, on a chain
-    c = B.joint('x_c', chest, (.02, 3.84, .22)); chain((.02, 3.79, .275), (0, -1, .32), 3, c, .034); T_ = V(.02, 3.46, .405); B.box(T_, (.105, .125, .014), (-.10, 0, 0), rnd=.02, mat=IRON, tex=0, bone=c, k=.004)
-    for q in ([(-.030, .055), (-.070, -.020), (-.005, -.020)], [(-.022, .020), (-.022, -.060)], [(.030, .032), (.055, .055), (.055, -.060)]): B.curve([T_ + V(x, y, .020 + y * .10) for x, y in q], lambda u: .011, 10, mat=GLOW, tex=0, bone=c, k=.002)
+    c = B.joint('x_c', chest, (.02, 3.84, .22)); chain((.02, 3.79, .275), (0, -1, .32), 3, c, .034); T_ = V(.03, 3.40, .420); B.box(T_, (.155, .175, .014), (-.08, 0, 0), rnd=.02, mat=IRON, tex=0, bone=c, k=.004)
+    for q in ([(-.040, .110), (-.105, -.025), (-.012, -.025)], [(-.034, .030), (-.034, -.110)], [(.045, .070), (.085, .110), (.085, -.110)]): B.curve([T_ + V(x, y, .016 + y * .08) for x, y in q], lambda u: .0125, 10, mat=GLOW, tex=0, bone=c, k=.002)
     # and the other one. Black glass, from the collarbone down, with the light they put in it showing through the cracks
     u, f, h = A['upr'], A['for'], A['har']
     for i in range(9): # it climbs onto his collarbone
         a = (i % 3) / 2; q = i // 3; x = -.46 + .15 * q; plate((x, 3.86 - .19 * a - .05 * q, (.20, .31, .36)[q] - .10 * (1 - a)), (x * .5, .35 * (1 - a), 1), (-1, .35, 0), .17, .24, .055, chest, G_ if i % 2 else G2)
     B.ell((-.60, 3.76, -.02), (.29, .27, .29), k=.04, mat=G_, tex=0, bone=chest)
     for j in range(3): # the shoulder, three layers of it, like broken wings laid over one another
-        for i in range(7): a = lerp(-1.6, 1.6, i / 6); d = V(-.52 - .25 * j, .95 - .42 * j, 0) + V(0, 0, 1) * math.sin(a) * 1.1; d = U(d); plate(V(-.60 - .06 * j, 3.74 - .07 * j, -.02) + d * (.31 + .02 * j), d, (.75, .7, 0), .31, .46, .085, chest, G_ if (i + j) % 3 else G2, .9)
+        for i in range(7): a = lerp(-1.6, 1.6, i / 6) + .12 * j; d = V(-.52 - .25 * j, .95 - .42 * j, 0) + V(0, 0, 1) * math.sin(a) * 1.1; d = U(d); plate(V(-.60 - .06 * j, 3.74 - .07 * j, -.02) + d * (.31 + .02 * j), d, (.75, .7, 0), .40, .62, .080, chest, G_ if (i + j) % 3 else G2, .9)
     for p, l, r in (((-.52, 4.00, -.02), .82, .105), ((-.76, 3.96, .10), .58, .085), ((-.74, 3.94, -.18), .66, .085)): p = V(*p); spur([p, p + V(-.16, l * .45, -.10), p + V(-.12, l * .85, -.06), p + V(.10, l * 1.10, .06)], r, chest)
     B.fib((-.52, 3.66, 0), (-.98, 3.62, 0), .185, .165, mat=G_, tex=0, bone=u, k=.03); B.ell((-.98, 3.62, .0), (.19, .19, .19), mat=G2, tex=0, bone=f, k=.02); B.fib((-1.0, 3.62, 0), (-1.30, 3.62, .02), .185, .250, mat=G_, tex=0, bone=f, k=.04); B.fib((-1.30, 3.62, .02), (-1.66, 3.62, .05), .245, .175, mat=G_, tex=0, bone=f, k=.04)
     for j in range(4):
         for i in range(7): a = i / 7 * 2 * math.pi + j * .45; d = V(-.30, math.cos(a), math.sin(a)); x = -1.06 - .16 * j; plate(V(x, 3.62, .02) + V(0, math.cos(a), math.sin(a)) * (.215 + .03 * math.sin(j * 1.1 + .4)), d, (1, 0, 0), .20, .30, .070, f, G_ if (i + j) % 3 else G2, 1.0)
     for i in range(3): plate((-.66 - .13 * i, 3.80, .05), (0, 1, .3), (1, 0, 0), .20, .24, .06, u); plate((-.66 - .13 * i, 3.62, .19), (0, .1, 1), (1, 0, 0), .20, .24, .05, u, G2 if i == 1 else G_)
     for i in range(4): p = V(-1.02 - .15 * i, 3.80 + .03 * math.sin(i), -.04); spur([p, p + V(.10, .22 - .02 * i, -.05), p + V(.30, .42 - .05 * i, -.04)], .062, f)
-    for a0 in (.5, 1.9, 3.4, 5.0): line([V(-.70 - .16 * k, 3.62 + math.cos(a0 + .35 * math.sin(k * 2)) * (.185, .175, .20, .245, .262, .235, .19)[k], .015 + math.sin(a0 + .35 * math.sin(k * 2)) * (.185, .175, .20, .245, .262, .235, .19)[k]) for k in range(2, 7)], .020, f, 18)
+    for a0 in (.5, 1.9, 3.4, 5.0): line([V(-.70 - .16 * k, 3.62 + math.cos(a0 + .35 * math.sin(k * 2)) * (.185, .175, .20, .245, .262, .235, .19)[k], .015 + math.sin(a0 + .35 * math.sin(k * 2)) * (.185, .175, .20, .245, .262, .235, .19)[k]) for k in range(2, 7)], .034, f, 18)
+    for a0 in (-.9, .1, 1.0): line([V(-.60, 3.74, 0) + U(V(-.35 - .2 * k, .9 - .38 * k, math.sin(a0) * 1.1)) * (.36 + .012 * k) for k in range(5)], .026, chest, 14)
     # the hand
     W = V(-1.72, 3.60, .06); B.ell(W + V(-.14, 0, 0), (.27, .125, .235), mat=G_, tex=0, bone=h, k=.03); [plate(W + V(-.10 - .02 * i, .115, (i - 1) * .13), (-.1, 1, 0), (1, 0, 0), .15, .30, .06, h) for i in range(3)]
     for i in range(5):
         th = i == 4; z = (i - 1.5) * .125 if not th else .235; b = W + V(-.32 if not th else -.02, -.01, z); d = U((-1, -.05, (i - 1.5) * .17) if not th else (-.62, -.25, .75)); l = (.30, .35, .34, .28, .27)[i]; j = B.joint(f'f{i}_x', h, b)
-        k1 = b + d * l + V(0, .06, 0); k2 = k1 + d * l * .72 + V(0, -.20, 0); B.fib(b, k1, .078, .068, mat=G_, tex=0, bone=j, k=.02); B.ell(k1, (.082,) * 3, mat=G2, tex=0, bone=j, k=.012); B.fib(k1, k2, .066, .055, mat=G_, tex=0, bone=j, k=.014); spike(B, k1, d * -.5 + V(0, 1, 0), .15, .032, mat=G_, tex=0, bone=j)
-        t = k2 + d * .34 + V(0, -.56, 0); B.curve([k2 - d * .03 + V(0, .01, 0), k2 + d * .16 + V(0, -.10, 0), k2 + d * .30 + V(0, -.30, 0), t], tip(.070, .8), 20, mat=G2, tex=0, bone=j, k=.008); line([k2 + d * .03 + V(0, .056, 0), k2 + d * .18 + V(0, -.045, 0), k2 + d * .33 + V(0, -.22, 0)], .013, j, 8)
+        up = V(0, 1, 0); k1 = b + d * l + up * .07; k2 = k1 + d * l * .70 - up * .16; B.fib(b, k1, .062, .050, mat=G_, tex=0, bone=j, k=.02); B.fib(k1, k2, .050, .040, mat=G_, tex=0, bone=j, k=.014)
+        for u_, w_ in ((.30, .17), (.80, .15)): plate(lerp(b, k1, u_) + up * .045, up + d * .2, d * -1, w_, .24, .045, j, G2)
+        plate(lerp(k1, k2, .45) + up * .035, up + d * .4, k1 - k2, .12, .22, .04, j, G2); spur([k1 + up * .02, k1 + up * .10 - d * .06, k1 + up * .16 - d * .16], .034, j, n=8)
+        c0 = [k2 - d * .04 + up * .02, k2 + d * .20 - up * .07, k2 + d * .40 - up * .30, k2 + d * .46 - up * .62, k2 + d * .38 - up * .92]
+        if th: c0 = [k2 + (q - k2) * .72 for q in c0]
+        P = spline(c0, 22); side = U(np.cross(d, up))
+        for q in range(22): # a blade: thin across, deep along its bend, sharp at the end
+            w0, w1 = [.060 * (1 - z / 22) ** .8 + .002 for z in (q, q + 1)]; B.fib(P[q], P[q + 1], w0, w1, mat=G2, tex=0, bone=j, k=.006, n=side, f=.62)
+        line([P[2] + up * .050 + d * .012, P[7] + up * .036 + d * .036, P[12] + d * .042, P[17] + d * .026], .016, j, 10)
     # it has not reached his face. A horn, out of his hair
     B.bone = head
     spur([HC + V(-.17, .20, .02), HC + V(-.46, .36, .0), HC + V(-.66, .74, .12), HC + V(-.50, 1.14, .38)], .115, head, n=30); spur([HC + V(-.22, .10, -.04), HC + V(-.52, .10, -.16), HC + V(-.68, .32, -.14)], .062, head)
@@ -238,9 +246,6 @@ def second():
         B.curve([p + z * th * 1.3, p + d * l * .5 + z * th * 1.3, p + d * l * .96 + z * th], lambda u: .011 * (1 - .6 * u), 8, mat=GOLD, tex=0, bone=bone, k=.002)
     for e in PM: # a crown of two swept horns, the left one longer
         k = 1.0 if e > 0 else .78; P = fin([HC + V(e * .235, .16, .02), HC + V(e * (.235 + .20 * k), .26, -.14), HC + V(e * (.235 + .27 * k), .16 + .40 * k, -.26), HC + V(e * (.235 + .16 * k), .16 + .74 * k, -.20)], .066, head); [B.tor(P[q], .066 - .0022 * q, .012, P[q + 1] - P[q - 1], 1.5, mat=GOLD, tex=0, bone=head) for q in (3, 7)]
-    B.ell((.52, 3.76, -.02), (.25, .20, .24), k=.02, mat=C1, tex=0, bone=chest); B.tor((.55, 3.68, -.02), .262, .018, U((.55, 1, 0)), mat=GOLD, tex=0, bone=chest)
-    for j in range(2):
-        for i in range(5): a = lerp(-1.25, 1.25, i / 4); d = U(V(.62 + .25 * j, .70 - .45 * j, math.sin(a) * .9)); blade(V(.50, 3.72, -.02) + d * .20, d + V(.25, .15, 0), .44 - .05 * j, .13, chest, C1 if (i + j) % 2 else C2)
     w = B.joint('x_w', chest, (.20, 3.62, -.36)); P = fin([(.16, 3.52, -.34), (.62, 4.16, -.62), (1.26, 4.46, -.66), (1.74, 4.14, -.60)], .085, w); Q = [P[int(u * 23)] for u in (.15, .5)]; [B.tor(p, .072 - .026 * i, .016, (1, .8 - .7 * i, 0), 1.4, mat=GOLD, tex=0, bone=w) for i, p in enumerate(Q)]
     for i in range(12): u = .12 + .84 * i / 11; p = P[int(u * 23)]; blade(p, (.18 + .85 * u, -1, -.04), (1.35 - .55 * u) * (1 - .10 * (i % 2)), .105, w, C1 if i % 3 else C2, .012)
     for i in range(6): u = .15 + .7 * i / 5; p = P[int(u * 23)] + V(0, 0, .035); blade(p, (.18 + .85 * u, -1, .02), .46, .10, w, C2 if i % 2 else C1, .012)
