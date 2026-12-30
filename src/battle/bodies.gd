@@ -1334,3 +1334,162 @@ static func _fume(host: Node, foot: Vector2, s: Vector2, d: float, dens: float) 
 	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.add_child(q)
 	return q
+
+# ---- Kael: One of My Deaths ----
+## Between two heartbeats he goes through all of them, a different cut for each, and nobody has moved. He stands behind them with his back turned.
+## Only when he lowers the blade does the heart beat again, and every cut is there at once.
+static func heartbeat(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
+	var d: float = b._dir
+	v._stop()
+	v.pulled = true
+	v.aura.visible = false
+	v.z_index = 1
+	b._walks = true
+	var show := func(q: float): if not b.skipping and v.sprite.anim != "defeat": v.sprite.hold(int(q), "big")
+	b.cam(f.lerp(v.home, 0.62) + Vector2(0, -150), 1.12)
+	Legends.veil(b, Color("0a0c1a"), 0.44, 0.45)
+	v.sprite.create_tween().tween_method(show, 0.0, 7.9, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	Sound.sfx("wind", 0.0, -8.0)
+	await b.wait(0.46)
+	if b.skipping: return
+	Sound.sfx("heavy", 0.0, -2.0) # the heart beats once
+	b.shake(4)
+	await b.wait(0.10)
+	if b.skipping: return
+	# the way he takes: once through the rows; one or two alone he passes three times
+	var line := Bosses._lined(foes, d)
+	var way := []
+	for s in (3 if line.size() < 3 else 1):
+		var row := line.duplicate()
+		if s % 2: row.reverse()
+		for x in row: way.append([x, d if s % 2 == 0 else -d])
+	var own: bool = v.sprite.flip
+	var cuts: Array[Wound] = []
+	var held := {"on": true}
+	_thaw(b, v, line, own, held)
+	v.sprite.create_tween().tween_property(v.sprite, "modulate", Color(1.4, 1.45, 1.6), 0.2) # the cold light finds him
+	b.cam(f + Vector2(0, -150), 1.14)
+	for k in way.size():
+		var x: UnitView = way[k][0]
+		var to: float = way[k][1]
+		var n := k % 6
+		var at := x.home + Vector2(-96.0 * to, 9)
+		_ghost(b, v, Color(0.30, 0.42, 0.62, 0.55), 0.42)
+		v.sprite.flip = own if to == d else not own
+		show.call(8.0 + k % 2)
+		v._mv = v.create_tween()
+		v._mv.tween_property(v, "position", at, 0.22 if k == 0 else 0.075)
+		await b.wait(0.22 if k == 0 else 0.075)
+		if b.skipping: return
+		v._mv = v.create_tween()
+		v._mv.tween_property(v, "position", x.home + Vector2(84.0 * to, 9), 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		v.sprite.create_tween().tween_method(show, 10.0 + n * 6, 15.9 + n * 6, 0.21)
+		Sound.sfx("swing", 0.12, -5.0)
+		if x.sprite.guards(): x.sprite.hold(0, "brace") # they see him; too late
+		await b.wait(0.10)
+		if b.skipping: return
+		if x.sprite.guards(): x.sprite.hold(1, "brace")
+		cuts.append(_wound(b, x, n, to))
+		x.sprite.frozen = 9.0 # it has not reached them yet
+		x.sprite.create_tween().tween_property(x.sprite, "modulate", Color(0.56, 0.64, 0.80), 0.1)
+		Sound.sfx("slash", 0.10, -9.0)
+		await b.wait(0.05)
+		if b.skipping: return
+		_ghost(b, v, Color(0.42, 0.62, 0.84, 0.5), 0.34)
+		await b.wait(0.10)
+		if b.skipping: return
+	# he slides to a stand behind them, his back to them
+	_ghost(b, v, Color(0.30, 0.42, 0.62, 0.5), 0.5)
+	var stand := Vector2(line[-1].home.x + 150.0 * d, f.y + 14.0)
+	v._mv = v.create_tween()
+	v._mv.tween_property(v, "position", stand, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	v.sprite.create_tween().tween_method(show, 46.0, 51.9, 0.36)
+	Sound.sfx("wind", 0.0, -4.0)
+	for i in 5: b._later(i * 0.05, func(): if not b.skipping: b.fx.burst("smoke", v.position + Vector2(20 * d, 2), Color(0.34, 0.36, 0.44, 0.5), 1, 90, 0.5, 0.5, -20, true, 10, false))
+	b.cam(f.lerp(stand, 0.62) + Vector2(0, -150), 1.16)
+	await b.wait(0.42)
+	if b.skipping: return
+	# nothing moves. He rises
+	v.sprite.create_tween().tween_method(show, 52.0, 55.9, 0.30)
+	await b.wait(0.46)
+	if b.skipping: return
+	# and lowers the blade
+	v.sprite.create_tween().tween_method(show, 56.0, 61.9, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await b.wait(0.31)
+	if b.skipping: return
+	for q in cuts: q.open()
+	Sound.sfx("blades", 0.0, 4.0)
+	await b.wait(0.05)
+	if b.skipping: return
+	Sound.sfx("heavy", 0.0, 5.0) # the heart beats again
+	Sound.sfx("land_cut", 0.0, 3.0)
+	b.shake(26)
+	held.on = false # and they feel it
+	for i in line.size():
+		var x: UnitView = line[i]
+		x.flash()
+		b.fx.burst("spark", x.chest(), Color("c81e30"), 16, 640, 0.6, 0.5, 900, true, 24)
+		b.fx.burst("spark", x.chest(), Color("d8f6ff"), 8, 820, 0.7, 0.3, 200, true, 16)
+	_return(b, v, show, own)
+
+## They hang between two moments until the blade is lowered, or until the attack is skipped.
+static func _thaw(b: Control, v: UnitView, line: Array, own: bool, held: Dictionary) -> void:
+	while held.on and not b.skipping: await b.get_tree().process_frame
+	for x: UnitView in line:
+		x.sprite.frozen = 0.0
+		x.sprite.create_tween().tween_property(x.sprite, "modulate", x._tint(), 0.12)
+	if held.on: # skipped
+		v.sprite.flip = own
+		v.sprite.modulate = v._tint()
+		v.z_index = 0
+
+## He looks back once, and is home again.
+static func _return(b: Control, v: UnitView, show: Callable, own: bool) -> void:
+	await b.wait(0.55)
+	if not b.skipping and not v.dead:
+		v.sprite.create_tween().tween_method(show, 62.0, 67.9, 0.24)
+		await b.wait(0.26)
+	if not b.skipping and not v.dead:
+		v.sprite.flip = not own
+		var from := v.position
+		v._mv = v.create_tween()
+		v._mv.tween_property(v, "position", v.home, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		for i in 5: b._later(i * 0.06, func(): if not b.skipping: _ghost(b, v, Color(0.30, 0.42, 0.62, 0.4), 0.3))
+		show.call(8.0)
+		Sound.sfx("swing", 0.0, -8.0)
+		await b.wait(0.35)
+	v.sprite.flip = own
+	if not b.skipping and not v.dead:
+		v.sprite.create_tween().tween_method(show, 7.9, 0.0, 0.26)
+		await b.wait(0.27)
+	if not v.dead:
+		v.settle()
+		v.idle()
+	v.sprite.modulate = v._tint()
+	v.z_index = 0
+	b._walks = false
+
+## What the eye still sees of someone who has already gone.
+static func _ghost(b: Control, v: UnitView, c: Color, dur: float) -> void:
+	var r := v.sprite.region()
+	var s := Sprite2D.new()
+	s.texture = v.sprite.page()
+	s.region_enabled = true
+	s.region_rect = r[0]
+	s.centered = false
+	s.offset = r[1].position
+	s.scale = v.sprite.scale * Vector2(-1.0 if v.sprite.flip else 1.0, 1.0)
+	s.position = v.position + v.sprite.position
+	s.modulate = c
+	b.back.add_child(s)
+	var t := s.create_tween()
+	t.tween_property(s, "modulate:a", 0.0, dur)
+	t.tween_callback(s.queue_free)
+
+## The line a blade has drawn through somebody.
+static func _wound(b: Control, x: UnitView, n: int, d: float) -> Wound:
+	var s := Wound.new()
+	s.draw_as(n, d, x.tall)
+	s.position = x.home
+	b.fx.add_child(s)
+	return s
