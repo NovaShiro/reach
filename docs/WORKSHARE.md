@@ -15,8 +15,8 @@ Latest state: branch `gouen-sample`. Released: `main`, 0.18.7. Nothing here has 
 ## Who does what
 | | Claude in `gouen-sample` | Sonnet in `sonnet-bosses` |
 |---|---|---|
-| Now | Number Forty-One: look and attack. Then King Osric. | **Looks** of the human bosses still made of lumpy bone and thin limbs: Ash Commander, Champion, Inquisitor, Namekeeper, Mapmaker, Last Angel, Hunter |
-| Next | Attacks of chapter 4 | Attack ideas for chapters 5 and 6, three or four plain sentences each, no code until the director agrees |
+| Now | Number Forty-One: look and attack. Then King Osric. | **Attacks of chapter 4**: the Gatekeeper of Roots (`rootgate`), then the Seer (`seer`). Idea in three or four plain sentences to the director first, then build, then a video |
+| Next | Attacks of chapter 5 | **Looks** of the human bosses still made of lumpy bone and thin limbs, one at a time: Ash Commander, Champion, Inquisitor, Namekeeper, Mapmaker, Last Angel, Hunter |
 | Always | Merges, tests, releases, version numbers | Looks at each picture and video of the other's before the director sees it, and says what is wrong with it |
 
 Approved and finished, leave alone: Severin, the Warden, Kael, the Judge, the Page Eater, the Harvester, Captain Aldric, Devourer, Belfry, Colossus, Swallower, Forge Dragon, Guardian.
@@ -30,6 +30,13 @@ Not to be touched: `keys/`, the package id, `src/core` rules, `main`, tags and r
 - Arms tear at shoulder and elbow unless carved apart: see the end of `failed`.
 - Battle pictures: `node tools/build_assets.mjs chars ID sheet,face,guard,fall`, then `bash tools/import.sh 1 ID`. One at a time.
 - Tests: `bash tests/t.sh`, alone, about 50 s.
+
+## How an attack is made
+- Carved beasts (`rootgate`, `seer`): poses by the second in `tools/models/big.js` (`BIG.id`), length in `BIGS` in `poses.js`; look at one moment with `node tools/sculpt/look.mjs ID OUT.png at:1.2`. Good examples: `pageeater`, `guardian`, `harvester`. Legs need `th_ sh_ ft_` joints in the carving.
+- Human bosses: `OWN.id` in `tools/models/poses.js`, and the id in both lists on line 14 of `tools/build_assets.mjs`. Good example: `goldcaptain`.
+- What happens in battle: `src/battle/bodies.gd` (`peace` is Captain Aldric), called from `legends.gd` (`ALL`, `play`, and `WAITING` until approved; `WAITING=1` shows it).
+- Several hits: `"hits": n, "beam": true` in `data/skills.json`, `b.tick(i)` for the early ones, the last lands when the function returns. After every `await`, `if b.skipping: return`.
+- Check: skipping at several moments, one enemy only, one of them dying halfway (`tests/ui_bot.gd`, `film`).
 
 ## So we do not trip over each other
 - Sonnet commits only to `sonnet-bosses`, one boss per commit, and touches only that boss's line in `later.js`, its `def` in `human.py` and its files in `assets/units`. New attack code goes in a file of its own.
