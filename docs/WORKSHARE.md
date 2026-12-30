@@ -15,8 +15,8 @@ Latest state: branch `gouen-sample`. Released: `main`, 0.18.7. Nothing here has 
 ## Who does what
 | | Claude in `gouen-sample` | Sonnet in `sonnet-bosses` |
 |---|---|---|
-| Now | Number Forty-One: look and attack. Then King Osric. | **Attacks of chapter 5**: Vorgath (`dragonfather`), then Skarn and Varr (`ashcommander`, `hunter`) |
-| Next | Attacks of chapter 4 (`rootgate`, `seer`). **Looks** of the human bosses still made of lumpy bone: Ash Commander and Hunter first, so they are ready for their attacks, then Champion, Inquisitor, Namekeeper, Mapmaker, Last Angel | Attacks only, no looks (the director's choice) |
+| Now | **Skills**: Number Forty-One (look already remade), then King Osric, then chapter 4 (`rootgate`, `seer`) | Vorgath's attack (`dragonfather`), then **designs**: King Osric first, so he is ready for his attack, then Ash Commander, Hunter |
+| Next | Attacks of chapter 5 (`ashcommander`, `hunter`) and on | Designs of Champion, Inquisitor, Namekeeper, Mapmaker, Last Angel |
 | Always | Merges, tests, releases, version numbers | Looks at each picture and video of the other's before the director sees it, and says what is wrong with it |
 
 Approved and finished, leave alone: Severin, the Warden, Kael, the Judge, the Page Eater, the Harvester, Captain Aldric, Devourer, Belfry, Colossus, Swallower, Forge Dragon, Guardian.
