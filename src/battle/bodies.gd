@@ -1215,9 +1215,9 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 		var off := clampf((p.x - rest[0]) / 125.0, -1.25, 1.25) * d
 		pool.position.x = f.x - 20 * d + off * 46.0 * d
 		for s in shades:
-			if not is_instance_valid(s) or s.stand > 0.0: continue
+			if not is_instance_valid(s) or s.rise > 0.3: continue
 			s.toward = off * 0.95 + (s.of.home.y - f.y) * 0.0035
-			s.long = 1.75 - 0.40 * off).set_delay(0.001)
+			s.long = lerpf(1.75 - 0.40 * off, 1.75, s.rise)).set_delay(0.001)
 	await b.wait(0.56)
 	if b.skipping: return
 	rest[0] = light.call().x
@@ -1231,32 +1231,34 @@ static func lamp(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	b._later(0.30, func(): if not b.skipping: b.cam(f.lerp(v.home, 0.42) + Vector2(0, -180), 1.05))
 	await b.wait(1.14)
 	if b.skipping: return
-	# he draws it down, and what lies behind them stands up
-	v.sprite.create_tween().tween_method(show, 34.0, 41.0, 0.36)
+	# he draws it down, and the lower it sinks the higher they climb: from the feet up, the head last
+	v.sprite.create_tween().tween_method(show, 34.0, 41.0, 0.80).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	Sound.sfx("dark", 0.0, 3.0)
 	b.shake(6)
-	air.create_tween().tween_property(air, "modulate", Color(1.0, 0.52, 0.20, 0.95), 0.34)
-	air.create_tween().tween_property(air, "position:y", f.y - 190, 0.34)
+	air.create_tween().tween_property(air, "modulate", Color(1.0, 0.52, 0.20, 0.95), 0.8)
+	air.create_tween().tween_property(air, "position:y", f.y - 190, 0.8)
 	for i in shades.size():
 		var s := shades[i]
 		var t := s.create_tween().set_parallel()
-		t.tween_property(s, "grown", 1.60, 0.40).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(i * 0.03)
-		t.tween_property(s, "stand", 1.0, 0.34).from(0.01).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(i * 0.03)
-		t.tween_property(s, "dark", 1.0, 0.2)
-		t.tween_property(s, "eyes", 1.0, 0.12).set_delay(0.26 + i * 0.03)
-	await b.wait(0.62)
+		var late := 0.05 * ((i * 4) % 6) # not in step
+		t.tween_property(s, "rise", 1.0, 0.74).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(late)
+		t.tween_property(s, "grown", 1.62, 0.80).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(late)
+		t.tween_property(s, "dark", 1.0, 0.4)
+		t.tween_property(s, "eyes", 1.0, 0.13).set_delay(0.78 + late)
+		b._later(late + 0.10, func(): if not b.skipping: b.fx.burst("smoke", foes[i].home + Vector2(40 * d, 2), Color(0.03, 0.01, 0.04, 0.7), 2, 90, 0.8, 0.7, -30, true, 22, false))
+	await b.wait(1.22)
 	if b.skipping: return
 	# his hand closes
-	v.sprite.create_tween().tween_method(show, 41.0, 46.0, 0.16)
+	v.sprite.create_tween().tween_method(show, 41.0, 46.0, 0.38)
 	for i in shades.size():
 		var s := shades[i]
-		s.reparent(b.fx)
-		s.create_tween().tween_property(s, "over", 1.0, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		b._later(0.23, func(): if is_instance_valid(s): s.reparent(b.fx)) # they come over from behind
+		s.create_tween().tween_property(s, "curl", 1.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		var x: UnitView = foes[i]
 		x.coming = "guard" # dragged down where they stand
-		Later._press(x, 0.62, 0.17)
-	Sound.sfx("swing", 0.0, 0.0)
-	await b.wait(0.09)
+		Legends.soon(b, 0.20, func(): Later._press(x, 0.62, 0.16))
+	Sound.sfx("wind", 0.0, 2.0)
+	await b.wait(0.32)
 	if b.skipping: return
 	for s: Sprite2D in glow + [pool, air]: s.create_tween().tween_property(s, "modulate:a", 0.0, 0.08)
 	var night := ColorRect.new()
