@@ -420,7 +420,32 @@ kael:{n:109,cut:56,f(st,i){
  const K=[[0,G],[8,sink,'io'],[9,sink],[21,gait(1)],[22,a0,'lin'],[24.5,a0],[28,a1,'in'],[31.5,a2,'lin'],[34.5,a3,'lin'],[37.5,a4,'lin'],[41,a5,'out'],[47,t1,'io'],[53,t2,'io'],[57,b0,'out'],[60,b0],[63.5,b1,'in'],[66.5,b2,'lin'],[69.5,b3,'lin'],[72.5,b4,'lin'],[76,b5,'out'],[78,b5],[84,held,'io'],[86,held],[92,stand,'io'],[93,stand],[98,down,'in'],[99,down],[103.5,half,'in'],[108,G,'out']];
  let p,turn=0;if(i>9&&i<21)p=gait((i-9)/12);else{p=track(K,i);let n=1;while(n<K.length-1&&i>K[n][0])n++;const A=K[n-1],B=K[n],u=Math.min(1,Math.max(0,(i-A[0])/(B[0]-A[0])));turn=lp(A[1].turn||0,B[1].turn||0,EZ[B[2]||'io'](u))}
  const pose=fin(p);pose.flat=1;const w=pose.wdir,a=(-48-turn)*rad,q=nz([Math.sin(a),.16,Math.cos(a)]),f=nz([q[1]*w[2]-q[2]*w[1],q[2]*w[0]-q[0]*w[2],q[0]*w[1]-q[1]*w[0]]);pose.wface=i<8||i>104?p.wface||f:f; // the broad of the blade towards us
- return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,turn,ground:1}}}};
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,turn,ground:1}}},
+// The Judge of the Dead: three raps, each harder. He lifts the gavel off his shoulder and sets it down (0-20); up behind him with both hands, and down (21-47);
+// he lets it swing back, all the way round and high over his head, stands there (48-77), and brings it down with everything he has (78-90); then it goes back on his shoulder (91-106).
+judge:{n:107,cut:54,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},rad=Math.PI/180,R=[-.67,0,.74],U=[-.12,.98,-.11],C=[.73,.16,.66];
+ const Z=(a,c=0)=>nz([0,1,2].map(k=>R[k]*Math.cos(a*rad)+U[k]*Math.sin(a*rad)+C[k]*c)); // 0 ahead, 90 up, 180 behind; c: towards us
+ const P=o=>({...mk({exp:ang,sway:.14,wind:.35,two:-.27,...LG.wide,...o}),wmix:1});
+ const step={L:[[.16,-.72,.92],[.05,-1,-.10]],R:[[-.22,-1,-.62],[-.12,-.86,-.90]]},deep={L:[[.18,-.36,1],[.05,-1,0]],R:[[-.24,-.86,-1],[-.12,-.34,-1]]};
+ const up1=P({hy:-.02,sp:[-.06,-.10,0],ch:[-.04,-.06,0],ne:[.06,.08,0],he:[.08,.08,0],ra:Z(-8,.10),rf:Z(66,.10),w:Z(104,.10)});
+ const on1=P({hy:-.18,sp:[.42,.10,0],ch:[.12,.06,0],ne:[-.16,-.06,0],he:[-.10,-.06,0],ra:Z(-66,.12),rf:Z(-42,.12),w:Z(-56,.10),sway:.3,wind:.6});
+ const up2=P({hy:-.06,sp:[-.20,-.44,0],ch:[-.12,-.26,0],ne:[.12,.34,0],he:[.12,.32,0],ra:Z(96,-.10),rf:Z(70,.06),w:Z(140,.05),sway:.2,wind:.5});
+ const mid2=P({hy:-.10,sp:[.10,-.05,0],ch:[.04,0,0],ne:[-.02,.04,0],he:[-.02,.04,0],...step,ra:Z(58,.05),rf:Z(44,.10),w:Z(66,.06),exp:shout,sway:.4,wind:.9});
+ const on2=P({hy:-.30,sp:[.62,.20,0],ch:[.22,.12,0],ne:[-.34,-.14,0],he:[-.22,-.12,0],...step,ra:Z(-44,.10),rf:Z(-30,.12),w:Z(-44,.08),exp:shout,sway:.45,wind:1});
+ const bk1=P({hy:-.18,sp:[.24,-.34,0],ch:[.08,-.20,0],ne:[-.10,.26,0],he:[-.08,.24,0],...step,ra:Z(-84,.30),rf:Z(-96,.40),w:Z(-112,.30),sway:-.15,wind:.6});
+ const bk2=P({hy:-.10,sp:[.0,-.62,0],ch:[-.04,-.36,0],ne:[.04,.46,0],he:[.04,.42,0],ra:Z(-140,.20),rf:Z(-168,.30),w:Z(-178,.20),sway:.2,wind:.8});
+ const bk3=P({hy:-.02,sp:[-.18,-.40,0],ch:[-.12,-.24,0],ne:[.12,.32,0],he:[.14,.30,0],ra:Z(148,.0),rf:Z(112,.08),w:Z(142,.05),sway:.35,wind:.8});
+ const top=P({hy:.02,sp:[-.24,-.06,0],ch:[-.18,-.04,0],ne:[.24,.05,0],he:[.22,.05,0],...LG.stand,ra:Z(100,.0),rf:Z(88,.05),w:Z(99,.03),sway:.12,wind:.4});
+ const top2=P({hy:.05,sp:[-.32,-.06,0],ch:[-.22,-.04,0],ne:[.28,.05,0],he:[.26,.05,0],...LG.stand,ra:Z(106,.0),rf:Z(98,.05),w:Z(116,.03),sway:.12,wind:.4});
+ const fal=P({hy:-.06,sp:[.16,.0,0],ch:[.06,0,0],ne:[-.04,0,0],he:[-.06,0,0],...step,ra:Z(62,.02),rf:Z(50,.06),w:Z(70,.04),exp:shout,sway:.5,wind:1.2});
+ const on3=P({hy:-.52,sp:[.96,.14,0],ch:[.32,.08,0],ne:[-.50,-.10,0],he:[-.34,-.08,0],...deep,ra:Z(-30,.08),rf:Z(-24,.10),w:Z(-27,.06),exp:shout,sway:.6,wind:1.4});
+ const rest={...on3,exp:ang,sway:.15,wind:.4};
+ const off=P({hy:-.20,sp:[.26,-.10,0],ch:[.08,-.06,0],ne:[-.10,.08,0],he:[-.06,.08,0],...step,ra:Z(-40,.14),rf:Z(22,.14),w:Z(38,.10),sway:.2,wind:.5});
+ const K=[[0,G],[8,up1,'io'],[10,up1],[14,on1,'in'],[20,{...on1,sway:.12,wind:.35},'out'],[31,up2,'io'],[34,up2],[37,mid2,'in'],[40,on2,'lin'],[47,{...on2,exp:ang,sway:.15,wind:.4},'out'],[53,bk1,'in'],[58,bk2,'lin'],[63,bk3,'lin'],[69,top,'out'],[77,top2,'io'],[80,fal,'in'],[83,on3,'lin'],[90,rest,'out'],[93,rest],[99,off,'in'],[106,G,'out']];
+ const p=track(K,i);if(i===14)p.hy-=.02;if(i===40)p.hy-=.03;if(i===83)p.hy-=.05;
+ const pose=fin(p);pose.flat=1;const w=pose.wdir,f=nz([C[1]*w[2]-C[2]*w[1],C[2]*w[0]-C[0]*w[2],C[0]*w[1]-C[1]*w[0]]);pose.wface=i<5||i>102?p.wface||f:f;
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}}};
 const HUNG=new Set(['halo','wings','tails','tail','peacock','dragon','arms','lotus','cloud','orbit']);
 function hungBy(C){return/^(god|wings)/.test(C.st)||!!C.saint?.wings||!!C.hung||!!C.warlord?.molten||(C.x||[]).some(e=>HUNG.has(e.t||e))}
 function heroFrame(st,an,i,hung){const S=ST[st];if(an==='fall'){const{p,roll,rise}=fall(st,i,hung);return{pose:fin(p),sway:p.sway,wind:p.wind,exp:p.exp,t:i/20,roll,rise,ground:roll||rise?0:1,air:roll>0||rise>0?1:0}}if(st==='admiral'&&an==='cast')return voyage(i);if(st==='warlord'&&an==='cast')return conquest(i);if(st==='marksman'&&an==='cast')return lastword(i);if(st==='weaver'&&(an==='cast'||an==='attack'))return weave(an,i);if(st==='wings'&&an==='cast')return spinFrame(S.idle,i);const turn=st==='wings'&&an==='attack2'?[0,-48,-104,-160,-214,-266,-316][i]||0:0;let p;if(an==='guard'||an==='brace'||an==='root')p=guard(st,i,an);else if(an==='idle')p=br(S.idle,i/COUNT.idle);else if(an==='victory')p=br(S.vic,i/COUNT.victory);else{const n=COUNT[an];p=lag(moves(st)[an],an==='dash'?i/n:(AT[an]?at(AT[an],i):i/(n-1)),an==='dash'?0:.07)}

@@ -42,7 +42,7 @@ stretch out long behind them. He tilts the staff; the lantern swings, and the sh
 Fast and precise. First built as six quick cuts, one per fighter; the director wants **two highly animated slices through the whole team** instead: out with a level cut, a low skid round on the far side, back through them with a falling cut. He ends on his own side with his back to them; as he lowers the sword both cuts open together.
 
 **judge, The Judge of the Dead** (agreed)
-Slow, heavy, final, like a courtroom: he stands and strikes the ground three times, each harder. They stagger; they drop to their knees; they are flattened as a huge glowing seal stamps into the ground beneath them.
+Slow, heavy, final, like a courtroom: he stands and strikes the ground three times, each harder. They stagger; they drop to their knees; they are flattened as a huge glowing seal stamps into the ground beneath them. As built: each stroke writes one part of the seal (ring of letters, wheel, scales with a heart and a feather); while the gavel is raised for the third, the whole seal hangs over their heads and falls with it.
 
 **pageeater, The Page Eater** (agreed)
 A creature, so it feeds: it dives into the ground like a worm through a book, the floor turns to paper as it tunnels under them; it bursts up with all its arms, grabs them, tears out the page they stand on and stuffs it in its mouth. They drop out of the air.

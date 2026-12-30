@@ -118,11 +118,12 @@ static func dust(b: Control, foot: Vector2, wide: float, n: int, k: float, tint 
 		t.chain().tween_callback(s.queue_free)
 
 ## Broken ground under a blow. Slabs jut out for a moment, then sink away.
-static func crater(b: Control, foot: Vector2, wide: float, c: Color, stay := 1.3) -> void:
+static func crater(b: Control, foot: Vector2, wide: float, c: Color, stay := 1.3, tint := Color.WHITE) -> void:
 	var k := wide / 1000.0
 	var g: Sprite2D = b.fx.spr("glow", foot, Color(c, 0.9), Vector2(1.0, 0.4), Vector2(wide / 64.0, wide / 230.0), stay)
 	g.reparent(b.back)
 	var s := put(b.back, "crater", foot + Vector2(0, -12), Vector2(k * 0.5, k * 0.2))
+	s.self_modulate = tint
 	var t := s.create_tween()
 	t.tween_property(s, "scale", Vector2(k, k), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(stay)
