@@ -29,7 +29,7 @@ ST.bow=vary(ST.sword,{idle:{v:{ra:[-.85,-.55,.35],rf:[-.35,-.1,1],w:[-.12,1,.12]
 ST.pole=vary(ST.scythe,{idle:{v:{ra:[-.95,-.65,.1],rf:[-.65,.0,.8],w:[-.16,1,.08],la:[.55,-.95,.05],lf:[.05,-.3,.95]},two:0,wface:[-1,0,.5]}});
 // Aldric: planted across the gate, feet wide, chest out, chin down.
 // Number Forty-One stands bowed under the arm that is not his, and holds it down with the one that is.
-ST.burden=vary(ST.pole,{idle:{hy:-.13,rot:{spine:[.16,-.16,.05],chest:[.16,-.08,.05],neck:[-.10,.10,0],head:[-.06,.12,-.04]},v:{lu:[.42,-1,.34],ll:[.14,-1,-.30],ru:[-.42,-1,.05],rl:[-.16,-1,-.42],ra:[-.62,-1,.30],rf:[-.22,-1,.40],la:[.16,-1,.50],lf:[-.92,-.30,.52]},sway:.16,wind:.6}});
+ST.burden=vary(ST.pole,{idle:{hy:-.13,rot:{spine:[.16,-.16,.05],chest:[.16,-.08,.05],neck:[-.10,.10,0],head:[-.06,.12,-.04]},v:{lu:[.42,-1,.34],ll:[.14,-1,-.30],ru:[-.42,-1,.05],rl:[-.16,-1,-.42],ra:[-.70,-1,.16],rf:[-.16,-1,.26],la:[.10,-1,.46],lf:[-1,-.34,.34]},sway:.16,wind:.6,two:0}});
 ST.gate=vary(ST.pole,{idle:{hy:-.10,rot:{spine:[-.04,-.14,0],chest:[-.05,-.06,0],neck:[.06,.10,0],head:[.10,.12,0]},v:{lu:[.40,-1,.50],ll:[.10,-1,-.20],ru:[-.50,-1,-.20],rl:[-.18,-1,-.40],la:[.74,-.92,.02],lf:[-.02,-.52,.86]},sway:.16,wind:.6}});
 // The highest rank never stands on the ground.
 const hov={...LG.hover};
@@ -372,6 +372,50 @@ const OWN={severin:{n:58,f(st,i){
  if(i===37)p.hy-=.02;
  const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the axe stays towards us
  return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
+// Number Forty-One: the arm wakes and wrenches at him, he holds on, it breaks loose (0-17); it drags him in, half running (18-29);
+// it rips across (30-41), it rips back up and nearly takes him off his feet (42-53); it hauls him up by the shoulder (54-68) and comes down (69-76).
+// It heaves in the floor, wanting more; he throws his other hand on it and forces it down (77-100), shaking; he gets up, still holding it (101-113).
+failed:{n:114,cut:54,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},rad=Math.PI/180,S=Math.sin,C=Math.cos,R=[-.67,0,.74],U=[-.12,.98,-.11],Cc=[.73,.16,.66];
+ const Z=(a,c=0)=>nz([0,1,2].map(k=>R[k]*C(a*rad)+U[k]*S(a*rad)+Cc[k]*c)),H=(a,u=0)=>nz([0,1,2].map(k=>R[k]*C(a*rad)+Cc[k]*S(a*rad)+U[k]*u)); // Z: 0 ahead, 90 up, 180 behind; H: 0 ahead, 90 towards us
+ const P=o=>({...mk({exp:ang,sway:.2,wind:.6,two:0,...LG.wide,w:o.rf,...o}),wmix:1});
+ const step={L:[[.16,-.62,1],[.05,-1,-.10]],R:[[-.22,-1,-.66],[-.12,-.80,-.95]]},deep={L:[[.24,-.30,1],[.08,-1,.02]],R:[[-.30,-.80,-1],[-.14,-.34,-1]]},stepR={R:[[-.16,-.62,1],[-.05,-1,-.10]],L:[[.22,-1,-.66],[.12,-.80,-.95]]},toes={L:[[.13,-1,.20],[.05,-1,-.14]],R:[[-.15,-1,-.18],[-.07,-1,-.34]]},kneel={L:[[.26,-.16,1],[.10,-1,.10]],R:[[-.20,-1,.10],[-.12,-.10,-1]]};
+ const grip={la:[-.10,-.62,.80],lf:[-1,.10,.40]};
+ // it wakes
+ const w1=P({hy:-.10,sp:[-.06,.24,-.10],ch:[-.04,.16,-.06],ne:[.04,-.10,.08],he:[-.16,-.16,.10],...step,ra:[-.80,-.30,.60],rf:[-.40,.40,1],...grip,lf:[-1,.40,.30],sway:.3,wind:.8});
+ const w2=P({hy:-.26,sp:[.44,-.06,.10],ch:[.24,-.04,.08],ne:[-.10,.04,0],he:[.10,.06,-.10],...step,ra:[-.60,-1,.36],rf:[-.10,-.86,.60],...grip,la:[.0,-.86,.62],lf:[-1,-.20,.40],sway:.2,wind:.5});
+ const w3=P({hy:-.02,sp:[-.30,.44,-.12],ch:[-.18,.26,-.08],ne:[.10,-.24,0],he:[-.26,-.24,.10],...step,ra:[-1,.34,.30],rf:[-.44,1,.36],la:[.92,-.40,.20],lf:[.80,.10,.70],exp:shout,sway:.4,wind:1.2});
+ // it runs, and he goes with it
+ const gait=k=>{const s=S(k*OT),c=C(k*OT),shin=(s,c)=>.10+.95*s-1.7*Math.max(0,c);return P({L:[[.12,-.9,.20+1.05*s],[.05,-1,shin(s,c)]],R:[[-.14,-.9,.20-1.05*s],[-.06,-1,shin(-s,-c)]],hy:-.26+.06*Math.abs(c),sp:[.74,.40+.08*s,-.10],ch:[.24,.24,-.08],ne:[-.50,-.26,.06],he:[-.34,-.22,.10+.05*c],ra:[-.52,-.44+.10*c,1],rf:[-.16,-.34+.12*s,1],la:[.66,-.52,-.70+.30*s],lf:[.50,-.46,-.40+.4*s],sway:.5,wind:1.6,exp:shout})};
+ // across, from his far side to ours
+ const a0=P({hy:-.24,sp:[.16,-.62,.10],ch:[.04,-.40,.06],ne:[-.06,.50,0],he:[-.12,.42,0],...stepR,ra:H(-128,.34),rf:H(-150,.50),la:[.60,-.30,.80],lf:[.30,.10,1],exp:shout,sway:.4,wind:1.2});
+ const a1=P({hy:-.32,sp:[.44,-.12,0],ch:[.14,-.06,0],ne:[-.26,.10,0],he:[-.20,.10,0],...step,ra:H(-44,-.02),rf:H(-34,.02),la:[.80,-.40,.10],lf:[.70,.0,.60],exp:shout,sway:.55,wind:1.6});
+ const a2=P({hy:-.40,sp:[.56,.34,0],ch:[.18,.20,0],ne:[-.32,-.24,0],he:[-.26,-.18,0],...deep,ra:H(10,-.26),rf:H(24,-.24),la:[.90,-.30,-.40],lf:[.80,-.10,-.10],exp:shout,sway:.6,wind:1.7});
+ const a3=P({hy:-.44,sp:[.60,.72,.08],ch:[.20,.40,.06],ne:[-.32,-.50,0],he:[-.28,-.40,0],...deep,ra:H(48,-.50),rf:H(92,-.42),la:[.84,-.20,-.70],lf:[.70,-.10,-.70],exp:shout,sway:.45,wind:1.3});
+ // and back, upwards: his heels leave the floor behind it
+ const b1=P({hy:-.36,sp:[.40,.30,0],ch:[.14,.18,0],ne:[-.24,-.20,0],he:[-.24,-.16,0],...step,ra:H(22,-.36),rf:H(30,-.44),la:[.90,-.40,-.30],lf:[.70,-.10,.10],exp:shout,sway:.6,wind:1.6});
+ const b2=P({hy:-.14,sp:[.0,-.20,.08],ch:[-.06,-.14,.04],ne:[.0,.16,0],he:[-.10,.14,0],...stepR,ra:H(-22,.34),rf:H(-14,.52),la:[.80,-.60,.30],lf:[.60,-.20,.70],exp:shout,sway:.6,wind:1.6});
+ const b3=P({hy:.02,sp:[-.34,-.56,.14],ch:[-.24,-.34,.08],ne:[.10,.40,0],he:[.0,.34,-.06],L:[[.14,-1,.54],[.05,-1,-.16]],R:[[-.20,-1,-.40],[-.10,-.80,-.90]],ra:H(-92,.80),rf:H(-128,1.0),la:[.86,-.46,.44],lf:[.60,.20,.80],exp:shout,sway:.45,wind:1.2});
+ // it hangs him from his own shoulder
+ const c1=P({hy:-.18,sp:[.16,-.10,.06],ch:[.06,-.06,.04],ne:[-.04,.08,0],he:[-.02,.08,-.06],...step,ra:Z(142,-.30),rf:Z(158,-.20),la:[.70,-.80,.30],lf:[.40,-.60,.50],sway:.25,wind:.7});
+ const c2=P({hy:.08,sp:[-.42,.06,-.18],ch:[-.30,.04,-.14],ne:[.20,0,.10],he:[.16,-.04,.16],...toes,ra:Z(100,-.16),rf:Z(94,-.08),la:[.66,-1,-.20],lf:[.34,-1,.10],exp:shout,sway:.3,wind:.7});
+ const c3=P({hy:.11,sp:[-.54,.08,-.20],ch:[-.36,.06,-.16],ne:[.26,0,.12],he:[.22,-.04,.18],...toes,ra:Z(110,-.16),rf:Z(116,-.08),la:[.70,-1,-.30],lf:[.40,-1,-.10],exp:shout,sway:.25,wind:.6});
+ const d1=P({hy:-.10,sp:[.10,.10,-.06],ch:[.04,.06,-.04],ne:[-.02,-.04,0],he:[-.06,-.04,0],...step,ra:Z(64,-.10),rf:Z(56,-.04),la:[.90,-.10,-.40],lf:[.80,.20,-.30],exp:shout,sway:.6,wind:1.6});
+ const d2=P({hy:-.46,sp:[.86,.22,0],ch:[.30,.14,0],ne:[-.46,-.14,0],he:[-.34,-.12,0],...deep,ra:Z(-14,.02),rf:Z(-30,.04),la:[.80,.20,-.80],lf:[.70,.10,-.80],exp:shout,sway:.65,wind:1.8});
+ const d3=P({hy:-.58,sp:[1.02,.26,0],ch:[.34,.16,0],ne:[-.54,-.16,0],he:[-.42,-.14,0],...deep,ra:Z(-34,.04),rf:Z(-52,.06),la:[.80,.0,-.80],lf:[.70,-.10,-.70],exp:shout,sway:.5,wind:1.4});
+ // it heaves; his other hand comes down on it
+ const e1=P({hy:-.44,sp:[.60,.02,-.08],ch:[.20,.02,-.06],ne:[-.30,.0,0],he:[-.30,.0,0],...deep,ra:Z(-14,.02),rf:Z(-20,.04),la:[.60,-.20,.70],lf:[.0,.30,1],exp:shout,sway:.3,wind:.8});
+ const e2=P({hy:-.66,sp:[.84,-.10,.06],ch:[.34,-.06,.04],ne:[-.20,.06,0],he:[.10,.08,-.06],...kneel,ra:[-.46,-.90,.66],rf:[-.10,-1,.60],la:[-.06,-.64,.90],lf:[-.90,-.50,.46],sway:.2,wind:.5});
+ const e3=P({hy:-.68,sp:[.92,-.06,.08],ch:[.38,-.04,.04],ne:[-.10,.04,0],he:[.30,.10,-.08],...kneel,ra:[-.46,-.96,.58],rf:[-.10,-1,.50],la:[-.06,-.70,.84],lf:[-.90,-.56,.40],exp:{blink:1},sway:.12,wind:.3});
+ const e4=P({hy:-.66,sp:[.66,.04,.04],ch:[.24,.04,.02],ne:[-.16,-.06,0],he:[-.26,-.10,.06],...kneel,ra:[-.48,-.96,.52],rf:[-.12,-1,.46],la:[-.04,-.72,.80],lf:[-.92,-.52,.40],exp:calm,sway:.12,wind:.3});
+ const up=P({hy:-.30,sp:[.34,-.08,.06],ch:[.20,-.06,.05],ne:[-.10,.08,0],he:[-.02,.10,-.04],L:[[.24,-.80,.72],[.08,-1,-.16]],R:[[-.26,-1,-.30],[-.14,-.80,-.76]],ra:[-.66,-1,.26],rf:[-.16,-1,.36],la:[.06,-.90,.56],lf:[-1,-.34,.36],exp:calm,sway:.2,wind:.5});
+ const K=[[0,G],[4,w1,'in'],[6,w1],[11,w2,'io'],[12.5,w2],[16,w3,'in'],[17,w3],[18,gait(0),'lin'],[29,gait(.92)],[32,a0,'out'],[33,a0],[35,a1,'in'],[37,a2,'lin'],[39.5,a3,'out'],[41.5,a3],[44,b1,'in'],[46.5,b2,'lin'],[50,b3,'out'],[53,b3],[58,c1,'io'],[63,c2,'io'],[68.5,c3,'io'],[70.5,d1,'in'],[72.5,d2,'lin'],[74,d3,'lin'],[77,d3],[80,e1,'io'],[84,e2,'in'],[87,e2],[92,e3,'io'],[96,e3],[100,e4,'io'],[103,e4],[108,up,'io'],[113,G,'io']];
+ let p=i>18&&i<29?gait((i-18)/12):track(K,i);
+ const q=i>6&&i<14?1:i>=63&&i<69?.6:i>84&&i<96?1:0;if(q){const j=i%2?1:-1;p={...p,rot:{...p.rot,chest:[p.rot.chest[0],p.rot.chest[1]+.030*j*q,p.rot.chest[2]+.018*j*q]},v:{...p.v,ra:nz([p.v.ra[0],p.v.ra[1],p.v.ra[2]+.07*j*q]),rf:nz([p.v.rf[0]+.05*j*q,p.v.rf[1],p.v.rf[2]])}}}
+ // the hand: where it reaches, which way the claws bend, how much it does as it likes
+ const Q=[[0,Z(-20),Z(-80),0],[4,Z(24),Z(-66,-.9),1],[11,Z(-56),Z(-150,-.9),.8],[16,Z(62),Z(-28,-.9),1],[19,Z(-8),Z(-84,-.8),1],[29,Z(-8),Z(-84,-.8),1],[32,H(-150,.4),H(-60,-.2),1],[35,H(-30,0),H(60,-.3),1],[37,H(26,-.2),H(116,-.3),1],[40,H(70,-.4),H(160,-.4),1],[42,H(66,-.5),H(-10,.1),1],[44,H(30,-.2),H(-50,.5),1],[46.5,H(-14,.4),H(-110,.5),1],[50,H(-96,.9),H(-170,.4),1],[53,H(-100,.9),H(-170,.4),1],[58,Z(150),Z(70,-.8),1],[63,Z(96),Z(8,-.9),1],[68.5,Z(122),Z(34,-.9),1],[70.5,Z(62),Z(-28,-.9),1],[72.5,Z(-12),Z(-98,-.9),1],[74,Z(-22),Z(-104,-.9),1],[80,Z(0),Z(-80,-.9),1],[84,Z(-16),Z(-100,-.9),1],[103,Z(-16),Z(-100,-.9),1],[108,Z(-40),Z(-120,-.6),.6],[113,Z(-20),Z(-80),0]];
+ let n=1;while(n<Q.length-1&&i>Q[n][0])n++;const A=Q[n-1],B=Q[n],u=Math.max(0,Math.min(1,(i-A[0])/(B[0]-A[0]))),claw=[nz(la3(A[1],B[1],u)),nz(la3(A[2],B[2],u)),lp(A[3],B[3],u)];
+ const pose=fin(p);pose.flat=1;return{pose,claw,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
 // Captain Aldric: he lowers the halberd (0-8), runs (9-20), the point goes in (21-26), he drives them before him (27-38), plants his foot (39-43),
 // tears it free and coils (44-52), one wide low sweep (53-68), it runs out (69-75), he rises and grounds the shaft (76-87).
 goldcaptain:{n:88,cut:44,f(st,i){

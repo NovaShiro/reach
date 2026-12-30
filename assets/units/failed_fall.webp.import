@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://p35avqki1tco"
-path="res://.godot/imported/failed_sheet3.webp-d09d6bb40ec6ddbd1bf32f3950906526.ctex"
+uid="uid://dcgb6q3ejetqt"
+path="res://.godot/imported/failed_fall.webp-ba5e56fc475b4a84bda713e8c44d35c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/units/failed_sheet3.webp"
-dest_files=["res://.godot/imported/failed_sheet3.webp-d09d6bb40ec6ddbd1bf32f3950906526.ctex"]
+source_file="res://assets/units/failed_fall.webp"
+dest_files=["res://.godot/imported/failed_fall.webp-ba5e56fc475b4a84bda713e8c44d35c8.ctex"]
 
 [params]
 

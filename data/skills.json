@@ -7935,7 +7935,7 @@
  },
  "failed_big": {
   "name": "I Was a Person",
-  "desc": "Deals 180% spiritual damage to all enemies. 50% chance of Marked for 2 turns.",
+  "desc": "Deals 180% spiritual damage to all enemies, spread over 3 hits. 50% chance of Marked for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -7946,7 +7946,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.8,
+    "coef": 0.6, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
