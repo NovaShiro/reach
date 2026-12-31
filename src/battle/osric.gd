@@ -92,13 +92,14 @@ static func order(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	b.fx.add_child(word)
 	word.create_tween().set_loops().tween_callback(word.queue_redraw).set_delay(0.001) # drawn after everyone has moved, not before
 	Sound.sfx("swing", 0.0, 7.0)
-	move.call(32.0, 39.0, 0.17)
-	await b.wait(0.065)
+	_sweep(b, v, w, d, gold)
+	move.call(32.0, 39.0, 0.20)
+	await b.wait(0.085)
 	if b.skipping: return
 	Sound.sfx("block", 0.0, 7.0)
 	Sound.sfx("blades", 0.0, 4.0)
 	b.shake(24)
-	for i in line.size(): b._later(i * 0.018, func(): # one after another, as they stand
+	for i in line.size(): b._later(i * 0.024, func(): # one after another, as they stand
 		var x: UnitView = line[i]
 		if b.skipping or x.dead: return
 		b._clash(x.shield(), d, 1.0)
@@ -107,29 +108,27 @@ static func order(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 		x._poses("brace", [[4, 0.05], [1, 0.10], [0, 1.6]])
 		Bodies._pass(x, x.position + Vector2(38 * d, 0), 0.20, Tween.TRANS_QUAD, Tween.EASE_OUT)
 		b._scrape(x.position, d, 0.7))
-	var level := Legends.light(b.fx, "slash", f + Vector2(-10 * d, -104), Vector2(w + 420.0, 170), gold, 0.30, {"bend": 0.25})
-	if d < 0: level.rotation = PI
 	b.tick(0)
-	await b.wait(0.20)
+	await b.wait(0.26)
 	if b.skipping: return
 	word._was.clear()
 	# both hands; and the sword is as long as his word
 	Legends.veil(b, Color("030206"), 0.30, 0.45)
 	move.call(41.0, 57.0, 0.54, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
-	b.cam(f.lerp(v.position, 0.42) + Vector2(0, -285), 0.84)
-	word.create_tween().tween_property(word, "power", 1.0, 0.40).set_delay(0.12)
-	word.create_tween().tween_property(word, "shine", 1.0, 0.50).set_delay(0.12)
-	word.create_tween().tween_property(word, "long", maxf(absf(f.x + (w * 0.5 + 170.0) * d - stand.x), 520.0), 0.46).set_delay(0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	b.cam(f.lerp(v.position, 0.42) + Vector2(0, -262), 0.98)
+	word.create_tween().tween_property(word, "power", 1.0, 0.30).set_delay(0.20)
+	word.create_tween().tween_property(word, "shine", 1.0, 0.46).set_delay(0.22)
+	word.create_tween().tween_property(word, "long", maxf(absf(f.x + (w * 0.5 + 170.0) * d - stand.x), 520.0), 0.34).set_delay(0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	Sound.sfx("ult", 0.0, -3.0)
 	Sound.sfx("light", 0.0, -3.0)
-	hold.create_tween().tween_method(func(u: float): m.set_shader_parameter("glow", u), 0.75, 1.5, 0.6)
-	for i in 10: b._later(0.10 + i * 0.05, func(): # what lies on the lines rises straight up
+	hold.create_tween().tween_method(func(u: float): m.set_shader_parameter("glow", u), 1.7, 0.45, 0.66).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN) # the floor goes dark as the sword takes its light
+	for i in 20: b._later(0.02 + i * 0.020, func():
 		if b.skipping: return
-		var p := hold.position + Vector2((roundf(randf_range(-4, 4)) * 0.1) * size.x, randf_range(-0.3, 0.3) * size.y)
-		var s: Sprite2D = b.fx.spr("beam", p, Color(1.0, 0.86, 0.54, 0.8), Vector2(0.05, 0.05), Vector2(0.30, 0.02), 0.42, -PI / 2)
-		s.create_tween().tween_property(s, "position:y", p.y - 210.0, 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD))
+		var k := 0.26 + 0.74 * (0.5 + i % 10) / 10.0 # from the far end of every line and the near one in turn
+		var p := hold.position + Vector2((k - 0.5) * d * size.x * (0.76 if i % 2 == 0 else 0.96), size.y * (randf_range(-0.40, -0.1) if i % 2 == 0 else randf_range(0.1, 0.42)))
+		_drawn_up(b, v, p, gold))
 	for x: UnitView in line: b._later(0.30, func(): if not b.skipping and not x.dead: x.guard("guard"))
-	await b.wait(0.80)
+	await b.wait(0.76)
 	if b.skipping: return
 	# from the shoulder to the hip
 	Sound.sfx("swing", 0.0, 10.0)
@@ -181,6 +180,71 @@ static func _ruled(b: Control, p: Vector2, far: float, d: float, c: Color) -> vo
 		t.tween_property(l, "modulate:a", 0.0, 0.34).set_delay(0.14)
 		t.tween_callback(l.queue_free)
 
+## The plane his blade cut: a crescent that starts at the steel and opens out over all of them, from the near side to the far.
+static func _sweep(b: Control, v: UnitView, w: float, d: float, c: Color) -> void:
+	var n := Node2D.new()
+	n.material = CanvasItemMaterial.new()
+	(n.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	n.position = v.position + Vector2(-20 * d, -196)
+	n.scale.x = -d
+	b.fx.add_child(n)
+	var far := w + 330.0
+	n.draw.connect(func():
+		var u: float = n.get_meta("u", 0.0)
+		var head := lerpf(48.0, 214.0, 1.0 - pow(1.0 - minf(u / 0.45, 1.0), 2.0))
+		var tail := lerpf(48.0, 205.0, pow(clampf((u - 0.12) / 0.88, 0.0, 1.0), 0.9))
+		var out := lerpf(210.0, far, 1.0 - pow(1.0 - minf(u / 0.6, 1.0), 2.4))
+		var dim := 1.0 - smoothstep(0.55, 1.0, u)
+		var last: Array = []
+		for i in 41:
+			var k := i / 40.0
+			var a := deg_to_rad(lerpf(tail, head, k))
+			var fat := pow(maxf(sin(PI * pow(k, 1.5)), 0.0), 0.75) # pointed at both ends
+			var e := Vector2(cos(a), sin(a) * 0.36) * out
+			var now := [e * (1.0 - 0.36 * fat), e * (1.0 - 0.10 * fat), e * (1.0 - 0.022 * fat), e]
+			var lit := dim * pow(k, 0.5) * minf(fat * 1.5, 1.0)
+			var hue := [Color(c, 0.0), Color(c, 0.60 * lit), Color(1.0, 0.97, 0.88, lit), Color(c, 0.0)]
+			now.append(hue)
+			if i > 0:
+				for j in 3: _quad(n, [last[j], now[j], now[j + 1], last[j + 1]], [last[4][j], hue[j], hue[j + 1], last[4][j + 1]])
+			last = now)
+	var t := n.create_tween()
+	t.tween_method(func(u: float):
+		n.set_meta("u", u)
+		n.queue_redraw(), 0.02, 1.0, 0.40)
+	t.tween_callback(n.queue_free)
+
+## Four corners as two triangles; the points of a crescent are too thin for draw_polygon.
+static func _quad(n: CanvasItem, p: Array, c: Array) -> void:
+	var o := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	n.draw_primitive([p[0], p[1], p[2]], [c[0], c[1], c[2]], o)
+	n.draw_primitive([p[0], p[2], p[3]], [c[0], c[2], c[3]], o)
+
+## A thread of light leaves the floor and runs up into his sword.
+static func _drawn_up(b: Control, v: UnitView, p: Vector2, c: Color) -> void:
+	var l := Line2D.new()
+	l.width = randf_range(7.0, 11.0)
+	l.default_color = Color(c, 0.95)
+	l.material = CanvasItemMaterial.new()
+	(l.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var thin := Curve.new()
+	thin.add_point(Vector2(0, 0))
+	thin.add_point(Vector2(0.85, 1))
+	thin.add_point(Vector2(1, 0.2))
+	l.width_curve = thin
+	b.fx.add_child(l)
+	var up := p + Vector2(0, -randf_range(150, 330)) # first straight up, as everything here is straight, then to him
+	var t := l.create_tween()
+	t.tween_method(func(u: float):
+		if not is_instance_valid(v): return
+		var z: Vector2 = v.position + v.sprite.point(0).lerp(v.sprite.point(2), 0.35)
+		var pts := PackedVector2Array()
+		for i in 13:
+			var k := clampf(u * 1.45 - 0.45 + 0.45 * i / 12.0, 0.0, 1.0)
+			pts.append(p.lerp(up, k).lerp(up.lerp(z, k), k))
+		l.points = pts, 0.0, 1.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(l.queue_free)
+
 ## Light stands up on the four edges of the square, straight as rulers.
 static func _walls(b: Control, at: Vector2, s: Vector2, d: float, c: Color) -> void:
 	var tl := Vector2(-0.375 * s.x, -0.49 * s.y)
@@ -212,12 +276,13 @@ static func _leaves(b: Control, v: UnitView, show: Callable, move: Callable, wor
 	var d: float = b._dir
 	await b.wait(0.30)
 	if not b.skipping and not v.dead:
-		move.call(66.0, 80.0, 0.50, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
-		await b.wait(0.50)
+		b.cam(v.position.lerp(v.home, 0.45) + Vector2(70 * d, -190), 1.24)
+		move.call(66.0, 80.0, 0.42, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		await b.wait(0.42)
 	if not b.skipping and not v.dead:
 		var gone := absf(v.home.x - v.position.x)
-		var steps := clampi(int(round(gone / (0.80 * one))), 2, 5)
-		var beat := 0.32
+		var steps := clampi(int(round(gone / (0.98 * one))), 2, 4)
+		var beat := 0.27
 		Bodies._pass(v, v.home, steps * beat, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
 		v.sprite.create_tween().tween_method(func(u: float): show.call(81.0 + fmod(u, 16.0)), 0.0, steps * 8.0 - 0.1, steps * beat)
 		for i in steps: b._later(beat * (i + 0.5), func(): if not b.skipping: Sound.sfx("heavy", 0.0, -11.0))
@@ -260,20 +325,18 @@ func _process(dt: float) -> void:
 	while _was.size() > 1 and _t - float(_was[-1][0]) > LAST: _was.pop_back()
 
 func _beam(a: Vector2, z: Vector2, wide: float, k: float) -> void:
-	var tex := Db.tex("fx/beam")
 	var far := a.distance_to(z)
 	draw_set_transform(a, (z - a).angle())
-	for l in [[7.0, Color(_c, 0.45)], [2.6, Color(_c.lightened(0.25), 0.9)], [1.0, Color(1.0, 0.98, 0.90, 1.0)], [0.8, Color(1.0, 0.98, 0.90, 1.0)]]:
+	for l in [[4.4, Color(_c, 0.16)], [2.2, Color(_c, 0.34)], [1.0, Color(_c.lightened(0.25), 0.8)], [0.42, Color(1.0, 0.98, 0.90, 1.0)]]:
 		var h: float = wide * l[0]
-		var at := [0.0, 0.05 if wide > 60.0 else 0.09, 0.86, 1.0] # soft at both ends
+		var full := Color(l[1] as Color, (l[1] as Color).a * k)
+		var no := Color(full, 0.0)
+		var at := [-h * 0.25, far * 0.07, far * 0.86, far] # soft at both ends, and to both sides
 		for i in 3:
-			var x: float = at[i] * far - 14.0
-			var y: float = at[i + 1] * far
-			var full := Color(l[1] as Color, (l[1] as Color).a * k)
-			var no := Color(full, 0.0)
 			var ca := no if i == 0 else full
 			var cz := no if i == 2 else full
-			draw_polygon([Vector2(x if i == 0 else at[i] * far, -h * 0.5), Vector2(y, -h * 0.5), Vector2(y, h * 0.5), Vector2(x if i == 0 else at[i] * far, h * 0.5)], [ca, cz, cz, ca], [Vector2(0.5, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0.5, 1)], tex)
+			for e in [-h, h]:
+				_quad(self, [Vector2(at[i], 0), Vector2(at[i + 1], 0), Vector2(at[i + 1], e), Vector2(at[i], e)], [ca, cz, no, no])
 	draw_set_transform(Vector2.ZERO)
 
 func _draw() -> void:
