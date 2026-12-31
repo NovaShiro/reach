@@ -267,6 +267,8 @@ def ashcommander():
         u = i / 33; o = HC + V(0, .20 + .15 * math.sin(math.pi * min(1, u * 1.15)), .20 - .42 * u)
         for q, dx in ((0, 0), (1, -.030), (2, .030)):
             h = (.47 - .07 * u) * (1 - .10 * q) + .03 * ((i * 7 + q) % 3); B.curve([o + V(dx * .4, 0, 0), o + V(dx, h * .80, -.07 - .05 * u), o + V(dx * 1.5, h * .62 - .52 * u ** 2, -.26 - .34 * u)], lambda t: .017 * (1 - t) + .003, 10, mat=C1 if (i + q) % 4 else C2, tex=0, bone=head, k=.008)
+    for i in range(2, 34, 3):
+        u = i / 33; o = HC + V(0, .20 + .15 * math.sin(math.pi * min(1, u * 1.15)), .20 - .42 * u); h = .47 - .07 * u; B.ell(o + V(.012 * (-1) ** i, h * .80, -.07 - .05 * u), (.011, .026, .011), mat=GLOW, tex=0, bone=head, k=.002)
     # the gorget: two high collars of plate
     for y, r, m in ((3.80, .235, IRON), (3.875, .205, PLATE)): B.tor((0, y, .0), r, .036, (0, 1, 0), 1.9, mat=m, tex=0, bone=chest); line(arc((0, y + .034, .0), r + .006, r + .006, 0, 2 * math.pi, n=33), .008, chest, 36)
     # the breastplate: a ridge, a waist, a bronze border, and the fire showing at the seam
@@ -301,8 +303,32 @@ def ashcommander():
             line([c + X * a * math.cos(q) - N * .004 + t * r * math.sin(q) for q in np.linspace(-math.pi / 2, math.pi / 2, 17)], .013, f, 24)
             for q in (-.95, -.32, .32, .95): B.ell(c + X * a * .80 * math.cos(q) + N * .034 + t * r * .80 * math.sin(q), (.016,) * 3, mat=GOLD, tex=0, bone=f, k=.002)
         c = V(e * .545, 3.90, 0); scroll(c + V(e * .02, .002, .10), (e, -.3, 0), (0, .2, 1), .060, f); scroll(c + V(e * .02, .002, -.10), (e, -.3, 0), (0, .2, -1), .060, f)
-    f = A['upl']; B.curve([V(.60, 3.93, 0), V(.66, 4.03, 0), V(.77, 4.06, 0)], lambda u: .030 * (1 - u) + .004, 8, mat=GOLD, tex=0, bone=f, k=.004) # one short horn of bronze on the greater shoulder
-    for z in (-.13, .13): B.curve([V(.60, 3.91, z), V(.65, 3.99, z), V(.74, 4.00, z * 1.04)], lambda u: .022 * (1 - u) + .003, 8, mat=GOLD, tex=0, bone=f, k=.004)
+    def crack(pts, bone, r=.0065): line(pts, r, bone, 16, GLOW)
+    f = A['upl']
+    for k in range(7):
+        q = -1.2 + .4 * k; o = V(.56 + .175 * 1.22 * math.cos(.30) * math.cos(q), 3.855 - .175 * 1.22 * math.sin(.30) * math.cos(q), .218 * 1.22 * math.sin(q))
+        B.curve([o, o + V(.055, .035, .015 * math.sin(q)), o + V(.075, .105 + .035 * (k % 3 == 1), .025 * math.sin(q))], lambda u: .030 * (1 - u) + .002, 7, mat=IRON, tex=0, bone=f, k=.012)
+    crack([V(.53, 3.90, .17), V(.60, 3.875, .235), V(.585, 3.83, .255), V(.67, 3.795, .262)], f); crack([V(.66, 3.80, .235), V(.72, 3.755, .252), V(.71, 3.72, .262)], f)
+    crack([F(-.02, 3.33, .012), F(-.075, 3.27, .016), F(-.055, 3.20, .012), F(-.12, 3.14, .006)], chest); crack([F(.03, 3.45, .014), F(.075, 3.50, .016), F(.14, 3.49, .014)], chest, .005)
+    # the war skirt: strips of iron, burnt ragged at the ends
+    for i in range(11):
+        a = (i - 5) * .36; d = V(math.sin(a), 0, math.cos(a)); side = V(d[2], 0, -d[0]); l = .34 + .07 * ((i * 5) % 3); o = d * .335 + V(0, 2.86, .02); e_ = d * .455 + V(0, 2.86 - l, .02)
+        B.quad(o - side * .050, o + side * .050, e_ + side * .058, e_ - side * .058, th=.015, mat=PLATE if i % 2 else IRON, tex=0, bone=hips, k=.004)
+        line([o - side * .050 + d * .018, e_ - side * .058 + d * .018, e_ + d * .014 - V(0, .055, 0), e_ + side * .058 + d * .018, o + side * .050 + d * .018], .0075, hips, 16)
+        for u in (.28, .62): B.ell(o * (1 - u) + e_ * u + d * .022, (.019,) * 3, mat=GOLD, tex=0, bone=hips, k=.002)
+    # one leg is a tower of iron; the other went unarmoured long ago
+    x = .95; th = B.joint('th_l', hips, (x, 2.80, 0)); sh = B.joint('sh_l', th, (x, 1.432, 0)); ft = B.joint('ft_l', sh, (x, .247, 0))
+    for k in range(3):
+        y = 2.30 - .27 * k; B.fib((x, y, .01), (x, y - .25, .01), .235 - .016 * k, .205 - .016 * k, mat=(PLATE, IRON, PLATE)[k], tex=0, bone=th, k=.006); line(arc((x, y - .25, .01), .222 - .016 * k, .222 - .016 * k, -2.0, 2.0, n=21), .016, th, 24)
+    B.ell((x, 1.45, .08), (.215, .205, .215), mat=IRON, tex=0, bone=sh, k=.008); B.curve([(x, 1.52, .25), (x, 1.75, .31), (x, 1.98, .26)], lambda u: .070 * (1 - u) + .004, 9, mat=PLATE, tex=0, bone=sh, k=.02)
+    B.ell((x, 1.45, .29), (.070, .070, .035), mat=GOLD, tex=0, bone=sh, k=.004); B.ell((x, 1.45, .322), (.032, .032, .018), mat=GLOW, tex=0, bone=sh, k=.002)
+    B.curve([(x, 1.30, 0), (x, 1.02, -.02), (x, .66, -.01), (x, .34, 0)], lambda u: .200 + .034 * math.sin(math.pi * min(1, u * 1.5)) - .050 * u, 14, mat=PLATE, tex=0, bone=sh, k=.008)
+    B.box((x, .84, .205), (.020, .38, .055), (-.04, 0, 0), rnd=.012, k=.02, mat=PLATE, tex=0, bone=sh)
+    for y, r in ((1.22, .225), (.36, .170)): line(arc((x, y, 0), r, r, 0, 2 * math.pi, n=33), .018, sh, 36)
+    for e_ in PM: scroll((x + e_ * .105, 1.04, .218), (e_, 0, -.45), (0, 1, 0), .072, sh)
+    line([(x - .03, 1.20, .235), (x - .075, 1.02, .245), (x - .035, .93, .258), (x - .095, .76, .235), (x - .06, .62, .228)], .0085, sh, 18, GLOW); line([(x - .075, 1.02, .245), (x - .14, .98, .19)], .0065, sh, 8, GLOW)
+    for k in range(4): u = k / 3; B.ell((x, .14 + .07 * (1 - u), .05 + .15 * k), (.180 - .016 * k, .160 - .032 * k, .150), mat=(PLATE, IRON)[k % 2], tex=0, bone=ft, k=.006)
+    B.fib((x, .035, -.10), (x, .030, .48), .135, .105, n=(0, 1, 0), f=.28, k=.012, mat=IRON, tex=0, bone=ft)
     return {PLATE: ('#3a363c', '#0c0a0d', '#98909a', .9, '#4a1c10', .35), IRON: ('#201d22', '#070608', '#645c66', .8, '#3c1408', .3), GOLD: ('#8a6236', '#24120a', '#e8bc82', .9, '#40180c', .4), C1: ('#7a1c14', '#24060a', '#d0503c', .3, None, 0), C2: ('#471012', '#140306', '#8c2c28', .25, None, 0), GLOW: BASE[GLOW]}
 
 def dragonfather():
