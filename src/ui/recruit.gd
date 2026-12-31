@@ -35,12 +35,12 @@ func _fill() -> void:
 	page.add_child(Kit.text("Recruit", Vector2(24, 8), Vector2(300, 56), 42, Color("e8d4ff"), HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), true, 12))
 	for r in [1, 2, 3, 4, 5, 6]:
 		var on: bool = r == rank
-		var b := Kit.press(Vector2(96, 100), Vector2(30 if on else 14, 70 + (r - 1) * 101), func(): rank = r; id = list()[0]; slid = 0; _fill())
+		var b := Kit.press(Vector2(96, 66), Vector2(30 if on else 14, 64 + (r - 1) * 67), func(): rank = r; id = list()[0]; slid = 0; _fill())
 		b.set_meta("word", UI.RARITY_NAME[r])
-		var rb := UI.rect(Db.tex("places/ribbon_%d" % r), Vector2(96, 100), TextureRect.STRETCH_SCALE)
+		var rb := UI.rect(Db.tex("places/ribbon_%d" % r), Vector2(96, 66), TextureRect.STRETCH_SCALE)
 		if not on: rb.modulate = Color(0.62, 0.58, 0.68)
 		b.add_child(rb)
-		b.add_child(Kit.text(UI.RARITY_NAME[r], Vector2(0, 14), Vector2(96, 40), 27, Color("fff4d8"), HORIZONTAL_ALIGNMENT_CENTER))
+		b.add_child(Kit.text(UI.RARITY_NAME[r], Vector2(0, 7), Vector2(96, 36), 25, Color("fff4d8"), HORIZONTAL_ALIGNMENT_CENTER))
 		page.add_child(b)
 	page.add_child(Kit.text(d.name, Vector2(330, 488), Vector2(580, 54), 41, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), true, 12))
 	page.add_child(Kit.text(d.title, Vector2(330, 540), Vector2(580, 28), 20, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false))
