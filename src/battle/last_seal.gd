@@ -21,6 +21,8 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	s.battle = b
 	s.c = f + Vector2(0, 12)
 	s.r = w * 0.5 + 190.0
+	var mid := s.c
+	var rim := s.r
 	b.back.add_child(s)
 	b.cam(v.home + Vector2(60 * d, -one * 1.1), 1.34)
 	Sound.sfx("wind", 0.0, -3.0)
@@ -36,7 +38,7 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Grand.rocks(b, key, 70, 6, 190.0)
 	b.fx.burst("spark", key, Color("d8fffa"), 14, 560, 0.4, 0.5, 900, true, 20)
 	# it runs from the key to the seal, and the seal is there
-	Bodies._split(b, key, s.c - Vector2(s.r * 0.9 * d, 0), 1.0)
+	_crack(b, key, mid - Vector2(rim * 0.98 * d, 0))
 	b.cam(f.lerp(v.home, 0.30) + Vector2(0, -150), 1.02)
 	b._later(0.10, func(): if not b.skipping: s.create_tween().tween_property(s, "on", 1.0, 0.30))
 	for n in 3:
@@ -53,7 +55,7 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 		Sound.sfx("water", 0.0, -1.0 + 3.0 * n)
 		b.shake(14 + 8 * n)
 		for i in 5 + 2 * n: # through every joint of it comes a little of what is below
-			var p := s.c + Vector2.from_angle(TAU * (i + randf() * 0.4) / (5.0 + 2.0 * n)) * Vector2(1.0, 0.30) * s.r * randf_range(0.42, 0.95)
+			var p := mid + Vector2.from_angle(TAU * (i + randf() * 0.4) / (5.0 + 2.0 * n)) * Vector2(1.0, 0.30) * rim * randf_range(0.42, 0.95)
 			b._later(randf() * 0.09, func(): if not b.skipping: _jet(b, p, 90.0 + 55.0 * n + randf() * 60.0, 60.0 + 16.0 * n, 0.55))
 		if n == 1: Blow.land(b, line, 0, d, 0.5, "root", 0.08, 26.0)
 		if n == 2: Blow.land(b, line, 1, -d, 0.75, "root", 0.08, 40.0)
@@ -66,7 +68,7 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	for i in 8: b._later(i * 0.045, func():
 		if b.skipping: return
 		b.shake(4 + i * 2)
-		b.fx.burst("rock", s.c + Vector2(randf_range(-0.8, 0.8) * s.r, randf_range(-30, 40)), Color(0.36, 0.42, 0.44), 2, 200, 0.45, 0.4, 900, true, 18, false))
+		b.fx.burst("rock", mid + Vector2(randf_range(-0.8, 0.8) * rim, randf_range(-30, 40)), Color(0.36, 0.42, 0.44), 2, 200, 0.45, 0.4, 900, true, 18, false))
 	await Bodies._till(b, v, 2.79)
 	if b.skipping: return s.queue_free()
 	v.sprite.trailing = true
@@ -81,11 +83,11 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Sound.sfx("water", 0.0, 11.0)
 	Sound.sfx("ult", 0.0, 3.0)
 	Sound.sfx("break", 0.0, 5.0)
-	Blow.quake(b, s.c, w + 190.0, SEA, 1.25)
+	Blow.quake(b, mid, w + 190.0, SEA, 1.25)
 	s._breaks()
 	for i in 9:
 		var u := (i / 8.0) * 2.0 - 1.0
-		var p := s.c + Vector2(u * s.r * 0.78, [-34, 20, -6][i % 3])
+		var p := mid + Vector2(u * rim * 0.78, [-34, 20, -6][i % 3])
 		b._later(absf(u) * 0.10, func(): if not b.skipping: _jet(b, p, 640.0 - 250.0 * absf(u) + randf() * 60.0, 170.0 - 40.0 * absf(u), 1.15, b.fx if i % 3 == 1 else b.back))
 	for x: UnitView in line: if not x.dead:
 		x.flash()
@@ -94,10 +96,16 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 		if b.skipping: return
 		for i in 34: b._later(randf() * 0.7, func():
 			if b.skipping: return
-			var p := s.c + Vector2(randf_range(-1.1, 1.1) * w, -randf_range(260, 520))
+			var p := mid + Vector2(randf_range(-1.1, 1.1) * w, -randf_range(260, 520))
 			var q: Sprite2D = b.fx.spr("spark", p, Color(0.75, 1.0, 0.98, 0.7), Vector2(0.03, 0.30), Vector2(0.02, 0.40), 0.36)
 			q.create_tween().tween_property(q, "position:y", p.y + 420.0, 0.36)))
 	s._ends(v)
+
+static func _crack(b: Control, a: Vector2, z: Vector2) -> void:
+	var way := PackedVector2Array()
+	for i in 9: way.append(a.lerp(z, i / 8.0) + Vector2(0, randf_range(-11, 11) * sin(i / 8.0 * PI)))
+	for l: Line2D in Bodies._scar(b, 1.2, 2.6, Color(SEA, 0.75), Color(0.85, 1.0, 0.98, 1.0)):
+		l.create_tween().tween_method(func(u: float): l.points = way.slice(0, maxi(2, int(ceilf(u * way.size())))), 0.0, 1.0, 0.10)
 
 ## A jet of sea, up out of a joint in the stone, with a white heart and a broken head.
 static func _jet(b: Control, p: Vector2, high: float, wide: float, dur: float, host: Node = null) -> void:

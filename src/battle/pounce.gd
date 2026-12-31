@@ -54,7 +54,7 @@ static func leaps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	b.shake(26)
 	b.tick(1)
 	var jaw := func() -> Vector2: return Blow.at(v, 6)
-	_teeth(b, f + Vector2(0, -90), d, w)
+	_bite(b, f + Vector2(-20 * d, -80), d)
 	for x: UnitView in line: if not x.dead: x.flash()
 	for i in 4: b._later(0.10 + i * 0.15, func(): # and it shakes what it holds
 		if b.skipping: return
@@ -74,7 +74,6 @@ static func leaps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	await Bodies._till(b, v, 2.88)
 	if b.skipping: return
 	# loose
-	v.sprite.trailing = true
 	Sound.sfx("roar", 0.0, 9.0)
 	Sound.sfx("rip", 0.0, 7.0)
 	Sound.sfx("land_dark", 0.0, 6.0)
@@ -82,9 +81,9 @@ static func leaps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Legends.blink(b, Color("d8d0ff"), 0.24, 0.12)
 	Blow.quake(b, f, w + 170.0, STAR, 1.25)
 	var mouth: Vector2 = Blow.at(v, 6, 3.05)
-	for i in 5: # torn up out of the floor, after its jaws
-		var a := f + Vector2((i - 2) * w * 0.20, 6)
-		Blow.claws(b, a, mouth + Vector2((i - 2) * 60.0, -90 + 24 * absi(i - 2)), 1, 0.0, Color(STAR, 1.0), 54.0 - 8.0 * absi(i - 2), 0.10 * (i - 2) * d, 0.46)
+	for i in 11: # torn up out of the floor, after its jaws
+		var k := (i - 5) / 5.0
+		Blow.claws(b, f + Vector2(k * (w * 0.5 + 60.0), 10.0 - 26.0 * (i % 2)), mouth + Vector2(k * 46.0, 60.0 + 30.0 * absf(k)), 1, 0.0, Color(STAR.lightened(0.15), 0.9), 15.0 - 6.0 * absf(k), 0.16 * k, 0.42 + 0.02 * (i % 3))
 	for x: UnitView in line: if not x.dead:
 		x.flash()
 		x.coming = "root"
@@ -92,13 +91,11 @@ static func leaps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	await b.wait(0.04)
 	_after(b, v, mouth)
 
-## Two rows of teeth, that meet.
-static func _teeth(b: Control, p: Vector2, d: float, w: float) -> void:
-	for s in [-1.0, 1.0]:
-		for i in 9:
-			var x := (i - 4) / 4.0
-			var a := p + Vector2(x * (w * 0.42 + 70.0) * d, s * (190.0 - 70.0 * x * x))
-			Blow.claws(b, a, p + Vector2(x * (w * 0.36 + 60.0) * d, s * -14.0), 1, 0.0, Color(0.88, 0.84, 1.0, 1.0), 46.0 - 12.0 * absf(x), 0.0, 0.24)
+## Where the teeth went in: the upper jaw rakes down, the lower one up, and they cross.
+static func _bite(b: Control, p: Vector2, d: float) -> void:
+	for s in [-1.0, 1.0]: for k in 5:
+		var x := (k - 2) * 54.0
+		Blow.claws(b, p + Vector2((x - 46.0) * d, s * (128.0 - 9.0 * absf(k - 2.0))), p + Vector2((x + 40.0) * d, s * -26.0), 1, 0.0, Color(0.86, 0.80, 1.0, 1.0), 19.0 - 2.5 * absf(k - 2.0), 0.20 * s * d, 0.30)
 
 ## The light of one of them, that goes down its throat.
 static func _star(b: Control, a: Vector2, z: Vector2, wait: float) -> void:

@@ -25,7 +25,7 @@ static func strikes(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 	Sound.sfx("paper", 0.0, 4.0)
 	Sound.sfx("wind", 0.0, 0.0)
 	# the pages go over to them
-	for i in 18: b._later(0.10 + i * 0.035, func(): if not b.skipping: s._page(v.home + Vector2(randf_range(-0.3, 0.5) * one * d, -one * randf_range(0.7, 1.7)), f + Vector2(randf_range(-0.7, 0.8) * w * d, -randf_range(20, 330)), one))
+	for i in 18: b._later(0.10 + i * 0.035, func(): if not b.skipping: _page(b, v.home + Vector2(randf_range(-0.3, 0.5) * one * d, -one * randf_range(0.7, 1.7)), f + Vector2(randf_range(-0.7, 0.8) * w * d, -randf_range(20, 330)), one))
 	Blow.guard(b, line, "brace", 0.04)
 	await Bodies._till(b, v, 0.60)
 	if b.skipping: return
@@ -128,8 +128,8 @@ func _name(x: UnitView, letters: Array, late: float) -> void:
 		t.tween_interval(maxf(0.001, late + 0.035 * i))
 		t.tween_property(l, "modulate:a", 1.0, 0.10)
 
-func _page(from: Vector2, to: Vector2, one: float) -> void:
-	var p := Grand.put(self, "page", from, Vector2.ONE * 0.05)
+static func _page(b: Control, from: Vector2, to: Vector2, one: float) -> void:
+	var p := Grand.put(b.fx, "page", from, Vector2.ONE * 0.05)
 	var k := one * 0.30 / float(p.texture.get_height()) if p.texture else 0.1
 	p.modulate = Color(0.72, 0.68, 0.72, 0.0)
 	var spin := randf_range(-5.0, 5.0)
@@ -169,7 +169,7 @@ func _shuts(to: Vector2) -> void:
 		strokes.clear()
 		if battle.skipping: return
 		battle.fx.burst("smoke", to, Color(INK, 0.95), 18, 720, 0.6, 0.8, 200, true, 40, false)
-		for i in 12: _page(to, to + Vector2.from_angle(TAU * i / 12.0) * Vector2(randf_range(240, 460), randf_range(130, 240)), 200.0)
+		for i in 12: _page(battle, to, to + Vector2.from_angle(TAU * i / 12.0) * Vector2(randf_range(240, 460), randf_range(130, 240)), 200.0)
 		for i in 9: Blow.claws(battle, to + Vector2.from_angle(TAU * i / 9.0 + 0.2) * 40.0, to + Vector2.from_angle(TAU * i / 9.0 + 0.2) * Vector2(520, 300), 1, 0.0, Color(PALE, 0.8), 22.0, 0.06, 0.34))
 
 func _ends(v: UnitView) -> void:

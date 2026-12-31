@@ -120,8 +120,8 @@ func _throws(from: Vector2, end: Vector2, one: float, d: float) -> void:
 	spear.create_tween().tween_property(spear, "position", end, 0.10)
 	var go := (end - from).normalized()
 	var side := go.orthogonal()
-	Blow.claws(battle, from - go * 60, end + go * 60, 1, 0.0, Color(0.80, 1.0, 0.80, 0.9), 120.0, 0.0, 0.36)
-	Blow.claws(battle, from - go * 30, end + go * 90, 1, 0.0, Color(1, 1, 1, 1), 46.0, 0.0, 0.42)
+	Blow.claws(battle, from - go * 60, end + go * 60, 1, 0.0, Color(0.80, 1.0, 0.80, 0.8), 46.0, 0.0, 0.50)
+	Blow.claws(battle, from - go * 30, end + go * 90, 1, 0.0, Color(1, 1, 1, 1), 17.0, 0.0, 0.56)
 	for i in 5: # rings of air, one behind the other
 		var p := from.lerp(end, 0.12 + 0.19 * i)
 		battle._later(0.018 * i, func():

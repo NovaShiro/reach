@@ -690,7 +690,7 @@ OWN['hunter']={n:122,cut:60,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.
  const st2=P({hy:-.06,sp:[.06,.10,0],ch:[.02,.06,0],ne:[.0,-.06,0],he:[.04,-.06,0],...LG.wide,ra:[-.50,-1,.20],rf:[-.20,-.90,.50],w:[-.1,-.5,.9],la:Z(-30,.40),lf:Z(20,.20),exp:calm,sway:.14,wind:.4});
  const pul=P({hy:-.10,sp:[-.06,.30,0],ch:[-.04,.18,0],ne:[.04,-.22,0],he:[.02,-.18,0],...STEP,ra:Z(10,-.10),rf:Z(60,.0),w:Z(80,.0),la:Z(210,.50),lf:Z(140,.40),exp:calm,sway:.4,wind:.9});
  let q;if(i>62&&i<70)q=playOwn([[0,run((i-62)/8)],[122,run((i-62)/8)]],i);else q=playOwn([[0,G],[9,k0,'io'],[12,k0],[16,k1,'in'],[23,k2,'out'],[30,k2],[34,k3,'in'],[38,k3],[49,aim,'io'],[62,aim2,'out'],[69.5,run(.9)],[71,rel,'in'],[74,fol,'out'],[82,fol],[92,st2,'io'],[96,st2],[101,pul,'in'],[106,pul],[122,G,'io']],i);
- return i>=71&&i<101?{...q,weapon:null,bare:1}:q}};
+ return i>=71&&i<101?{...q,bare:1}:q}};
 // Tethis: he turns the trident over (-14) and drives it into the stone (15-20); three times he leans on it and turns it, like the key of something very old (21-62);
 // he takes hold low (-66) and tears it out, up (67-71), and what was locked in comes with it.
 OWN['champion']={n:118,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE,two=.30;
