@@ -28,6 +28,7 @@ def bracers(mat, tex=4, n=4, l=.28, sm=HORN, es=PM):
         B.fib((e * 1.0, 3.70, -.01), (e * 1.50, 3.68, .02), .085, .060, mat=mat, tex=tex, bone=f, k=.03)
 def extra(tag, e, sh, el, wr, reach, size=.62, r=(.075, .055, .040), **k): return arm(B, tag, chest, sh, el, wr, reach, e, r, size, **k)
 def Sk(size=1.22, p=(0, 0, 0), fwd=(0, -.10, 1), **k): return skull(B, HC + V(*p), fwd, size, head, jaw, **k)
+GREEN, GREEN2, SHADE, HAIRG = 41, 42, 43, 44
 PAL = {}; HEART = (0, 3.35, .45); REACH = .8; VEINS = {FLESH: (6, .05, 1)}
 def warden():
     """Someone has to hold the lantern. No one said for how long."""
@@ -230,15 +231,68 @@ def orderking():
     return {PLATE: ('#32303e', '#0a0910', '#948ea6', .95, '#3c2418', .25), IRON: ('#1c1a24', '#06050a', '#625c72', .85, None, 0), GOLD: ('#8c7038', '#241606', '#f0d898', .95, '#4a2810', .35), C1: ('#6a101a', '#1c0206', '#d04858', .7, None, 0)}
 
 def hunter():
-    """He wore the beasts he killed until one of them was still alive."""
-    Sk(1.34, (0, -.02, .04), snout=.60, w=.92, fang=1.15, gape=.42, brow=1.1, eyes=((.118, .035, .20, 1.1),), teeth=9); B.bone = head
+    """Four hundred and six on his wall, and one empty nail. He can wait."""
+    line = lambda pts, r=.010, bone=chest, n=14, mat=C1: B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    arc = lambda c, rx, rz, a0, a1, y=lambda a: 0, n=13: [V(*c) + V(math.sin(a) * rx, y(a), math.cos(a) * rz) for a in np.linspace(a0, a1, n)]
+    def tooth(o, d, l, r, bone, mat=BONE): o, d = V(*o), U(d); B.curve([o, o + d * l * .55 + V(0, 0, .012), o + d * l], lambda u: r * (1 - u) + .0025, 7, mat=mat, tex=0, bone=bone, k=.002)
+    # the hat: wide, ragged, pulled low. Its brim tips down in front and to one side
+    tilt = lambda a, r: HC + V(math.sin(a) * r, .245 - .040 * math.cos(a) * r / .50 - .030 * math.sin(a) * r / .50, -.03 + math.cos(a) * r * .94)
+    N = 30
+    for i in range(N):
+        a0, a1 = i * 2 * math.pi / N, (i + 1) * 2 * math.pi / N; R0 = .235; R1 = .50 + .045 * math.sin(i * 2.7) - (.085 if i == 9 else 0); R2 = .50 + .045 * math.sin((i + 1) * 2.7) - (.085 if i + 1 == 9 else 0)
+        B.quad(tilt(a0, R0), tilt(a1, R0), tilt(a1, R2) - V(0, .030, 0), tilt(a0, R1) - V(0, .030, 0), th=.014, mat=C2, tex=0, bone=head, k=.004)
+        line([tilt(a0, R1) - V(0, .028, 0), tilt(a1, R2) - V(0, .028, 0)], .011, head, 4)
+    B.ell(HC + V(0, .295, -.04), (.232, .160, .240), mat=C2, tex=0, bone=head, k=.02); B.ell(HC + V(.02, .400, -.08), (.165, .105, .170), mat=C2, tex=0, bone=head, k=.05)
+    line(arc(HC + V(0, .265, -.035), .238, .246, 0, 2 * math.pi, n=33), .022, head, 36, C1)
+    for i in range(11): a = (i - 5) * .30; tooth(HC + V(math.sin(a) * .250, .272, -.035 + math.cos(a) * .258), (math.sin(a) * .4, 1, math.cos(a) * .4), .085 + .045 * (i % 3 == 0), .020, head)
+    B.curve([HC + V(-.22, .22, .02), HC + V(-.34, .42, -.12), HC + V(-.36, .66, -.34)], lambda u: .026 * (1 - u) + .003, 9, mat=C1, tex=0, bone=head, k=.004)
+    for i in range(7): u = i / 6; o = HC + V(-.22 - .14 * u ** .6, .24 + .40 * u, .01 - .34 * u ** 1.4); [B.quad(o, o + V(0, .035, -.02), o + V(e * .075 * (1 - u * .6), .025, -.11), o + V(e * .055 * (1 - u * .6), -.015, -.09), th=.006, mat=C1, tex=0, bone=head, k=.002) for e in PM]
+    # under the brim, weathered skin in shadow, a hard brow and two eyes that have not blinked in years
+    B.ell(HC + V(0, .02, -.02), (.178, .225, .195), mat=SHADE, tex=0, bone=head, k=.02)
+    B.curve([HC + V(-.16, .065, .13), HC + V(-.07, .092, .185), HC + V(0, .070, .195), HC + V(.07, .092, .185), HC + V(.16, .065, .13)], lambda u: .024, 16, mat=SHADE, tex=0, bone=head, k=.02)
+    B.curve([HC + V(0, .06, .19), HC + V(0, -.03, .225), HC + V(0, -.09, .22)], lambda u: .018 + .012 * u, 7, mat=SHADE, tex=0, bone=head, k=.02)
     for e in PM:
-        P = horn_([HC + V(e * .16, .20, -.08), HC + V(e * .50, .52, -.24), HC + V(e * .82, .82, -.12), HC + V(e * .80, 1.24, .08)], .085, head, n=24); [horn_([P[j], P[j] + V(e * d[0], d[1], d[2]) * .5, P[j] + V(e * d[0], d[1] + .06, d[2])], .046, head, n=8) for j, d in ((7, (.02, .36, .26)), (12, (.34, .16, .10)), (16, (-.18, .34, .18)))]
-        for j in range(4): B.curve([HC + V(e * (.22 + .02 * j), .06 - .09 * j, -.14), HC + V(e * (.34 + .04 * j), .06 - .14 * j, -.26), HC + V(e * (.40 + .03 * j), -.10 - .18 * j, -.34)], horn(.055, .6), 6, mat=C1, tex=5)
-    back_spines(B, [(0, 3.95, -.34), (0, 3.45, -.44), (0, 2.90, -.38)], 6, .44, .055, bone=chest, lean=(0, .7, -1), twin=True)
-    for i in range(20): a = (i - 9.5) / 9.5 * 2.6; s, c = math.sin(a), math.cos(a); p = V(s * .42, 3.78, c * .32 - .02); B.curve([p, p + V(s * .16, -.10, c * .15), p + V(s * .20, -.34 - .1 * (i % 3), c * .20)], horn(.075, .6), 7, mat=C1, tex=5, bone=chest, k=.03)
-    for i, (x, y) in enumerate(((-.34, 2.70), (0, 2.62), (.34, 2.70))): small((x, y, .40), (x, 0, 1), .13, hips); B.curve([(x, 2.95, .38), (x, 2.80, .42)], lambda u: .014, 4, mat=IRON, tex=0, bone=hips)
-    shoulders(BONE, 3, 3, .20, .50); bracers(BONE, 3, 5, .34); return {C1: ('#2c211c', '#0c0706', '#84705c', .15, None, 0)}
+        B.ell(HC + V(e * .070, .030, .190), (.033, .013, .016), (0, 0, e * .18), mat=GLOW, tex=0, bone=head, k=.001)
+        for i in range(6): # his hair, gone to iron
+            x = .150 + .016 * (i % 3); z = .08 - .052 * i; B.curve([HC + V(e * x, .17, z), HC + V(e * (x + .055), -.06, z - .035), HC + V(e * (x + .045 + .02 * (i % 2)), -.30 - .045 * (i % 3), z - .07)], lambda u: .019 * (1 - u) + .002, 9, mat=HAIRG, tex=0, bone=head, k=.006)
+    line([HC + V(.030, .130, .185), HC + V(.075, .050, .208), HC + V(.098, -.01, .196)], .0045, head, 8, BONE)
+    # a scarf wound over mouth and nose; only the eyes are left to see
+    for i in range(5):
+        y = -.085 - .050 * i; rx, rz = .178 + .010 * i, .212 + .006 * i; B.curve(arc(HC + V(0, y, .035), rx, rz, -math.pi, math.pi, lambda a: .022 * math.sin(a * 2 + i), 25), lambda u: .044, 28, mat=GREEN if i % 2 else GREEN2, tex=0, bone=head, k=.022)
+    for e, l in ((-1, .62), (-.45, .44)): B.curve([HC + V(e * .13, -.26, .19), HC + V(e * .19, -.44, .27), HC + V(e * .22, -.26 - l, .30)], lambda u: .048 * (1 - u * .5), 10, mat=GREEN2, tex=0, bone=chest, f=.3, n=(0, 0, 1), k=.008)
+    # the empty nail
+    nail = V(0, 3.40, .39); line([V(-.19, 3.80, .19), V(-.09, 3.62, .34), nail, V(.09, 3.62, .34), V(.19, 3.80, .19)], .008, chest, 22)
+    B.ell(nail, (.050, .022, .034), mat=IRON, tex=0, bone=chest, k=.003); B.fib(nail - V(0, .01, 0), nail + V(0, -.19, .015), .024, .016, mat=IRON, tex=0, bone=chest, k=.004); B.curve([nail + V(0, -.19, .015), nail + V(0, -.27, .018)], lambda u: .016 * (1 - u) + .002, 4, mat=IRON, tex=0, bone=chest, k=.002)
+    # his tally: cords of teeth across the breast
+    for row, (y, dip, n) in enumerate(((3.66, .10, 11), (3.49, .20, 15))):
+        P = lambda u: V(-.31 + .62 * u, y - dip * math.sin(math.pi * u) - (.08 if row else 0) * u, .235 + .125 * math.sin(math.pi * u) + .012 * row)
+        line([P(u) for u in np.linspace(0, 1, 17)], .0065, chest, 20)
+        for k in range(n): u = (k + .5) / n; 0 if row == 0 and abs(u - .5) < .13 else tooth(P(u), ((u - .5) * .5, -1, .12), .070 + .030 * (k % 4 == 1), .017, chest)
+    # a mantle of dragon hide over one shoulder, scale on scale
+    f = A['upl']
+    for row in range(4):
+        x = .50 + .125 * row; n = 7 - row // 2; R = .245 - .022 * row
+        for k in range(n):
+            a = -1.45 + 2.9 * (k + .5 * (row % 2)) / (n - .5); o = V(x - .06, 3.66 + R * math.cos(a) - .02 * row, R * math.sin(a)); d = U((1, -.30 - .12 * row, .10 * math.sin(a))); side = U(np.cross(d, (0, math.cos(a), math.sin(a)))); tip = o + d * .235
+            B.quad(o - side * .070, o + side * .070, tip + side * .018, tip - side * .018, th=.020, mat=GREEN if (row + k) % 3 else GREEN2, tex=0, bone=f, k=.004)
+            B.curve([o + d * .03 + V(0, .022 * math.cos(a), .022 * math.sin(a)), tip + V(0, .016 * math.cos(a), .016 * math.sin(a))], lambda u: .011 * (1 - u) + .002, 5, mat=BONE, tex=0, bone=f, k=.002)
+    skull(B, V(.66, 3.76, .14), (.75, .20, 1), .50, A['upl'], A['upl'], snout=.45, w=.95, fang=1.1, gape=.12, brow=1.5, eyes=((.112, .035, .20, 1.0),), teeth=6, mat=BONE, tex=0, crown=False, tongue=False)
+    for e in PM: B.curve([V(.66 + e * .06, 3.85, .10), V(.66 + e * .15, 4.00, -.04), V(.66 + e * .20, 4.02, -.24)], lambda u: .030 * (1 - u) + .003, 9, mat=C2, tex=0, bone=A['upl'], k=.004)
+    # the other arm carries his hooks' guard
+    f = A['for']
+    for k in range(4): x = -1.08 - .12 * k; B.tor((x, 3.62, .01), .100 - .006 * k, .030, (1, 0, 0), 2.2, mat=C1 if k % 2 else C2, tex=0, bone=f); tooth((x, 3.73 - .006 * k, .01), (-.3, 1, 0), .12 - .012 * k, .024, f)
+    # the belt, a coil of chain on one hip, a jaw trap on the other
+    B.tor((0, 2.92, .02), .285, .046, (0, 1, 0), 1.4, mat=C1, tex=0, bone=hips); B.tor((0, 2.84, .02), .295, .030, (.16, 1, 0), 1.2, mat=C2, tex=0, bone=hips)
+    for k in range(3):
+        c = V(-.335 - .012 * k, 2.68 - .03 * k, .05 + .02 * k); R = .165 - .012 * k
+        for i in range(17): a = i * 2 * math.pi / 17; p = c + V(.20 * R * math.cos(a), R * math.sin(a), R * math.cos(a) * .9); B.tor(p, .030, .009, (1, 0, 0) if i % 2 else (.2, math.cos(a), -math.sin(a)), mat=IRON, tex=0, bone=hips)
+    c = V(.30, 2.66, .24)
+    for e in PM:
+        J_ = [c + V(.175 * math.cos(a), e * .135 * math.sin(a), .02 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]; line(J_, .017, hips, 16, IRON)
+        for i in range(1, 8): a = i * math.pi / 8; tooth(c + V(.170 * math.cos(a), e * .128 * math.sin(a), .03), (0, -e, .35), .062, .014, hips, IRON)
+    B.ell(c + V(0, 0, .02), (.050, .050, .022), mat=C1, tex=0, bone=hips, k=.003)
+    return {C1: ('#5c4030', '#1c100a', '#b08c6c', .35, None, 0), C2: ('#342a24', '#0c0806', '#786454', .25, None, 0), GREEN: ('#2c4a40', '#08140f', '#7ca890', .7, '#1c3428', .25), GREEN2: ('#1c302c', '#050c0a', '#4c7468', .45, None, 0), SHADE: ('#4a3428', '#0e0806', '#8c6650', .15, None, 0), HAIRG: ('#8c857a', '#2c2824', '#d0c8ba', .4, None, 0), BONE: ('#a8987c', '#3c2c1c', '#f0e4c8', .5, None, 0), IRON: ('#3a363a', '#0c0a0c', '#948c90', .8, '#3c2014', .3)}
+
 def ashcommander():
     """A siege commander. He had orders, and he carried them out thoroughly. The fire has not let him take off the armour."""
     line = lambda pts, r=.010, bone=chest, n=14, mat=GOLD: B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
