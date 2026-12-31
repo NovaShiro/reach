@@ -29,6 +29,7 @@ def bracers(mat, tex=4, n=4, l=.28, sm=HORN, es=PM):
 def extra(tag, e, sh, el, wr, reach, size=.62, r=(.075, .055, .040), **k): return arm(B, tag, chest, sh, el, wr, reach, e, r, size, **k)
 def Sk(size=1.22, p=(0, 0, 0), fwd=(0, -.10, 1), **k): return skull(B, HC + V(*p), fwd, size, head, jaw, **k)
 GREEN, GREEN2, SHADE, HAIRG = 41, 42, 43, 44
+PEARL, PEARL2, GILT, SEA, FOAM, DULL = 45, 46, 47, 48, 49, 50
 PAL = {}; HEART = (0, 3.35, .45); REACH = .8; VEINS = {FLESH: (6, .05, 1)}
 def warden():
     """Someone has to hold the lantern. No one said for how long."""
@@ -396,20 +397,48 @@ def dragonfather():
     skull(B, (1.02, 4.34, .30), (.30, -.18, 1), .92, h0, j0, snout=.54, w=.9, gape=.44, fang=1.1, mat=HORN, tex=3); [horn_([V(1.02 + e * .13, 4.48, .22), V(1.02 + e * .26, 4.70, .02), V(1.02 + e * .22, 4.94, .02)], .06, h0, mat=C1, n=10) for e in PM]
     wound(3.0, 3.48, .22, .44); shoulders(SKIN, 11, 4, .24, .46, C1, (-1,)); bracers(SKIN, 11, 5, .32, C1); return {HORN: ('#3c343c', '#100c10', '#9c9098', .55, '#54201a', .6), C1: ('#8c7c64', '#2c1c14', '#dcccac', .4, None, 0), SKIN: ('#3a2e38', '#0c080c', '#94808c', .6, None, 0)}
 def champion():
-    """The sea promised to keep him. The sea keeps everything."""
-    Sk(1.34, (0, -.02, .02), snout=.40, w=1.18, fang=1.55, gape=.52, brow=.6, eyes=((.150, .040, .14, 1.7),), teeth=11, mat=SKIN, tex=1, crown=False, nose=False); B.bone = head
-    L = B.curve([HC + V(0, .22, .06), HC + V(0, .72, .10), HC + V(0, .92, .46), HC + V(0, .66, .74)], lambda u: .042 - .022 * u, 20, mat=SKIN, tex=5); B.ell(HC + V(0, .56, .76), (.085, .10, .085), mat=GLOW, tex=0, k=.01); [spike(B, HC + V(0, .60, .76), (math.sin(i * 2.1), -.6, math.cos(i * 2.1)), .16, .016, mat=SKIN, tex=0) for i in range(3)]
-    for i in range(9):
-        a = (i - 4) / 4 * 1.2; p = HC + V(0, .22 * math.cos(a), .02 - .26 * math.sin(a) - .04); d = U(V(0, math.cos(a) + .3, -math.sin(a) - .3)); l = .62 - .05 * abs(i - 3); B.curve([p, p + d * l * .6, p + d * l], horn(.030, .6), 6, mat=C1, tex=2)
-        if i < 8: a2 = (i - 3) / 4 * 1.2; p2 = HC + V(0, .22 * math.cos(a2), .02 - .26 * math.sin(a2) - .04); d2 = U(V(0, math.cos(a2) + .3, -math.sin(a2) - .3)); B.quad(p, p2, p2 + d2 * l * .72, p + d * l * .72, th=.014, mat=C1, tex=6)
+    """Three hundred years at one gate. Six seals lost in an autumn; not the seventh."""
+    def line(pts, r=.012, bone=chest, n=14, mat=GILT): B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    def fan(c, out, R, a0, a1, n, bone, z=0.0): # a scallop shell: ribs from one hinge, webbed, scalloped at the lip
+        c = V(*c); pt = lambda a, r: c + V(math.sin(a) * r * out, math.cos(a) * r, z + .16 * (r / R) ** 2)
+        for i in range(n):
+            a, b = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n; m = (a + b) / 2
+            B.quad(c, c, pt(b, R), pt(a, R), th=.022, mat=PEARL if i % 2 else PEARL2, tex=0, bone=bone, k=.004)
+            line([c, pt(a, R * .55), pt(a, R)], .022, bone, 10, PEARL)
+            line([pt(a, R), pt(m, R * 1.09), pt(b, R)], .017, bone, 8)
+        line([c, pt(a1, R * .55), pt(a1, R)], .022, bone, 10, PEARL); B.ell(c + V(0, 0, .05), (.085, .085, .060), mat=GILT, tex=0, bone=bone, k=.01); B.ell(c + V(0, 0, .10), (.038, .038, .030), mat=GLOW, tex=0, bone=bone, k=.002)
+    # the helm: a closed shell of pearl, a dark slit, two steady lights
+    B.ell(HC + V(0, .04, -.02), (.230, .285, .250), mat=PEARL, tex=0, bone=head, k=.02)
+    B.box(HC + V(0, .050, .235), (.155, .020, .060), rnd=.010, mat=TAR, tex=0, bone=head, k=.004, op=1)
+    B.ell(HC + V(0, .048, .150), (.150, .040, .040), mat=TAR, tex=0, bone=head, k=.002)
     for e in PM:
-        for i in range(4): d = U(V(e * 1, .55 - .42 * i, -.55)); p = HC + V(e * .24, .04 - .07 * i, -.04); B.curve([p, p + d * .24, p + d * (.52 - .05 * i)], horn(.028, .6), 6, mat=C1, tex=2); i < 3 and B.quad(p, p + V(0, -.07, 0), p + V(0, -.07, 0) + U(V(e, .13 - .42 * i, -.55)) * .34, p + d * .36, th=.012, mat=C1, tex=6)
-    for i in range(9): x = (i - 4) * .062; B.curve([HC + V(x, -.46, .36 - abs(x)), HC + V(x * 1.8, -.72, .50), HC + V(x * 2.2 + .05 * math.sin(i * 2), -1.0, .40), HC + V(x * 2.4 + .10 * math.sin(i * 3), -1.22 - .08 * (i % 3), .56)], lambda u: .050 * (1 - u) ** .7 + .007, 14, mat=SKIN if i % 2 else C2, tex=5, bone=jaw)
-    for i in range(16): e = 1 if i % 2 else -1; p = V(e * R.uniform(.36, .74), R.uniform(3.55, 3.88), R.uniform(-.1, .30)); q = R.uniform(.05, .11); B.ell(p, (q, q, q), mat=C2, tex=8, bone=chest, k=.03); B.ell(p + U(p - V(0, 3.5, 0)) * q, (q * .5,) * 3, op=1, mat=TAR, tex=0, bone=chest, k=.01) if i % 3 else eye(B, p + V(e * .02, .02, .05), (e * .5, .1, 1), q * .8, lid=C2, bone=chest)
-    shoulders(C2, 8, 5, .22, .46, C1); wound(2.98, 3.46, .22, .42); bracers(SKIN, 11, 5, .32, C1)
-    for i, (e, y) in enumerate(((-1, 3.3), (1, 3.3), (-1, 2.95), (1, 2.95))):
-        j = B.joint(f'x_{i}', chest, (e * .24, y, -.36)); Q = B.curve([(e * .20, y, -.32), (e * .62, y + .20, -.66), (e * 1.08, y - .02, -.56), (e * 1.42, y + .28, -.40), (e * (1.70 - .1 * (i > 1)), y + .16, -.20)], lambda u: .105 * (1 - u) ** .7 + .012, 24, mat=SKIN, tex=5, bone=j); [B.tor(Q[k] + V(0, -.05, .04), .030, .012, (0, -1, .6), mat=C2, bone=j) for k in range(5, 22, 2)]
-    return {SKIN: ('#1f4048', '#06141a', '#6ca4a4', .9, None, 0), C1: ('#5c2a28', '#1c0808', '#b8786c', .6, None, 0), C2: ('#5c5448', '#1c1814', '#a89c88', .3, '#1c4444', .5)}
+        B.ell(HC + V(e * .068, .048, .196), (.040, .007, .012), (0, 0, e * .30), mat=GLOW, tex=0, bone=head, k=.001)
+        line([HC + V(0, .082, .250), HC + V(e * .085, .092, .240), HC + V(e * .175, .128, .170), HC + V(e * .215, .100, .06)], .024, head, 14, PEARL)
+        line([HC + V(e * .175, .000, .185), HC + V(e * .13, -.09, .215), HC + V(e * .05, -.14, .235)], .012, head)
+    line([HC + V(0, .31, .13), HC + V(0, .14, .255), HC + V(0, -.02, .262)], .022, head, 12)
+    for e in PM:
+        fan(HC + V(e * .215, .03, -.05), e, .235, .25, 1.75, 5, head, -.05)
+    line([HC + V(0, .11, .24), HC + V(0, .31, .12), HC + V(0, .33, -.10), HC + V(0, .18, -.27)], .030, head, 18)
+    for i in range(9): # the crest, a standing frill
+        a = -.55 + i * .29; o = HC + V(0, .02 + .28 * math.cos(a), -.02 - .25 * math.sin(a)); d = U(V(0, math.cos(a) + .25, -math.sin(a) - .25)); l = .34 - .022 * abs(i - 3); line([o, o + d * l], .014, head, 6, PEARL)
+        if i < 8: a2 = a + .29; o2 = HC + V(0, .02 + .28 * math.cos(a2), -.02 - .25 * math.sin(a2)); d2 = U(V(0, math.cos(a2) + .25, -math.sin(a2) - .25)); B.quad(o, o2, o2 + d2 * (.34 - .022 * abs(i - 2)) * .82, o + d * l * .82, th=.010, mat=SEA, tex=0, bone=head, k=.002)
+    # his beard, gone white as foam, over the breastplate
+    for i in range(17):
+        x = (i - 8) * .019; L = .66 - .032 * abs(i - 8) - .05 * (i % 3 == 0); o = HC + V(x, -.20 + abs(x) * .5, .215 - abs(x) * .35)
+        B.curve([o, o + V(x * .5, -L * .35, .14), o + V(x * .7 + .02 * math.sin(i * 1.9), -L * .7, .19), o + V(x * .5, -L, .19)], lambda u: .030 * (1 - u) ** .6 + .003, 12, mat=FOAM, tex=0, bone=chest, k=.010)
+    for e in PM: B.curve([HC + V(e * .02, -.14, .25), HC + V(e * .14, -.19, .22), HC + V(e * .21, -.34, .17), HC + V(e * .20, -.52, .16)], lambda u: .032 * (1 - u) + .004, 12, mat=FOAM, tex=0, bone=head, k=.008)
+    # the shoulders: the great shell on one, a smaller on the other
+    fan((.43, 3.60, .02), 1, .58, -.15, 1.90, 8, chest, -.06); fan((-.43, 3.62, .02), -1, .40, -.05, 1.75, 6, chest, -.06)
+    # the last seal, whole and lit, and the six he lost, cracked and dark
+    seal = V(0, 3.14, .42); B.ell(seal, (.135, .135, .040), mat=GILT, tex=0, bone=chest, k=.004); B.tor(seal + V(0, 0, .035), .092, .016, (0, 0, 1), 1.0, mat=PEARL, tex=0, bone=chest); B.ell(seal + V(0, 0, .040), (.055, .055, .028), mat=GLOW, tex=0, bone=chest, k=.002)
+    for i in range(7): a = i * 2 * math.pi / 7; line([seal + V(math.sin(a) * .075, math.cos(a) * .075, .045), seal + V(math.sin(a) * .175, math.cos(a) * .175, .012)], .013, chest, 4)
+    B.tor((0, 2.88, .02), .300, .045, (0, 1, 0), 1.35, mat=GILT, tex=0, bone=hips)
+    for i in range(6):
+        a = -1.25 + .50 * i; c = V(.36 * math.sin(a), 2.62 - .07 * (i % 2), .30 * math.cos(a) + .09)
+        line([V(.30 * math.sin(a), 2.88, .27 * math.cos(a) + .06), c + V(0, .08, 0)], .008, hips, 6); B.ell(c, (.082, .082, .026), (0, a, 0), mat=DULL, tex=0, bone=hips, k=.002)
+        B.curve([c + V(-.050, .070, .030), c + V(.012, .012, .034), c + V(-.022, -.012, .034), c + V(.045, -.072, .030)], lambda u: .013, 9, mat=TAR, tex=0, bone=hips, k=.001)
+    return {PEARL: ('#a8b8b4', '#2c444c', '#f4fffa', 1.0, '#58a89c', .45), PEARL2: ('#6c8c8c', '#142830', '#c4e4dc', .9, '#386c74', .5), GILT: ('#9c8448', '#2c1c0c', '#f0d890', .8, None, 0), SEA: ('#1c5c64', '#04181c', '#68b4ac', .8, None, 0), FOAM: ('#c8d0cc', '#4c5c64', '#ffffff', .4, None, 0), DULL: ('#4c544c', '#101410', '#8c9488', .4, None, 0), TAR: ('#061014', '#000000', '#102028', .1, None, 0)}
+
 def lastangel():
     """She was told to stay until someone relieved her."""
     B.bone = head; B.ell(HC - V(0, .02, .08), (.22, .32, .22), mat=TAR, tex=0); hole = lambda u, v, x, y, a, b: ((u - x) / a) ** 2 + ((v - y) / b) ** 2 < 1
