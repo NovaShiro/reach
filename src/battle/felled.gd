@@ -33,7 +33,7 @@ static func fells(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 		if b.skipping: return
 		var up := -1.0 if n == 0 else 1.0 # from behind it, then from before it
 		var top := notch + Vector2(-120.0 * d, -300.0 + 40.0 * up)
-		Blow.claws(b, top, notch + Vector2((190.0 + w * 0.35) * d, 18.0 * up), 1, 0.0, Color(STEEL, 1.0), 60.0 + 14.0 * n, 0.20 * d * up, 0.26)
+		Blow.claws(b, top, notch + Vector2((190.0 + w * 0.35) * d, 18.0 * up), 1, 0.0, Color(STEEL, 1.0), 92.0 + 18.0 * n, 0.20 * d * up, 0.26)
 		Sound.sfx("heavy", 0.0, 4.0 + 2.0 * n)
 		Sound.sfx("blades", 0.0, 2.0)
 		Sound.sfx("rock", 0.0, 2.0 + 2.0 * n)
@@ -64,7 +64,7 @@ static func fells(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Sound.sfx("break", 0.0, 4.0)
 	_through(b, notch, d, w)
 	Blow.quake(b, f + Vector2(20 * d, 0), w + 120.0, Color("ffb070"), 1.1)
-	_wedge(b, notch, d, w + 260.0, 0.0, 2.1)
+	_wedge(b, notch, d, w + 60.0, 0.0, 1.8)
 	_chips(b, notch, d, 16)
 	Grand.dust(b, f + Vector2(w * 0.35 * d, 0), w * 0.8, 5, 0.34, Color(0.36, 0.33, 0.33), 1.5)
 	for x: UnitView in line: if not x.dead:
@@ -77,7 +77,7 @@ static func fells(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 static func _wedge(b: Control, from: Vector2, d: float, l: float, side: float, k: float) -> void:
 	var way := PackedVector2Array()
 	for i in 13: way.append(from + Vector2((l * i / 12.0 - 40.0) * d, side * 16.0 * (i / 12.0) + randf_range(-5, 5)))
-	for s: Line2D in Bodies._scar(b, k, 1.7, Color(0.80, 0.32, 0.10, 0.7), Color(1.0, 0.82, 0.58, 0.9)):
+	for s: Line2D in Bodies._scar(b, k, 1.7, Color(0.62, 0.22, 0.08, 0.45), Color(0.95, 0.62, 0.36, 0.55)):
 		s.create_tween().tween_method(func(u: float): s.points = way.slice(0, maxi(2, int(ceilf(u * way.size())))), 0.0, 1.0, 0.09)
 
 ## Out of a cut fly chips, back towards the one who made it.

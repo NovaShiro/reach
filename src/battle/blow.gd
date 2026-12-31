@@ -63,6 +63,9 @@ static func guard(b: Control, line: Array, how := "brace", late := 0.0) -> void:
 ## What is torn open by claws: n bright furrows side by side, from a to z.
 static func claws(b: Control, a: Vector2, z: Vector2, n: int, gap: float, c: Color, thick := 9.0, bend := 0.16, dur := 0.30, host: Node = null) -> void:
 	var side := (z - a).orthogonal().normalized()
+	if thick > 20.0 and n == 1:
+		cut(b, a, z, thick * 1.7, c, bend, dur * 1.25, host)
+		return
 	for i in n:
 		var l := Line2D.new()
 		l.width = thick * (1.0 - 0.16 * absf(i - (n - 1) / 2.0))
@@ -92,6 +95,24 @@ static func claws(b: Control, a: Vector2, z: Vector2, n: int, gap: float, c: Col
 		t.tween_interval(0.012 * i)
 		t.tween_method(put, 0.02, 1.0, dur)
 		t.tween_callback(l.queue_free)
+
+## Where a great blade has been, from a to z. bend: how far the way bows; the edge is on the outside of the bow.
+static func cut(b: Control, a: Vector2, z: Vector2, thick: float, c: Color, bend := 0.0, dur := 0.4, host: Node = null) -> void:
+	var l := Line2D.new()
+	l.width = thick
+	l.texture = Db.tex("fx/noise")
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	var m := Vfx.shade("cut", {"col": c, "seed": randf(), "lead": 0.0 if absf(bend) < 0.02 else 0.55 * (-1.0 if bend > 0.0 else 1.0)})
+	l.material = m
+	var side := (z - a).orthogonal().normalized()
+	for q in 33:
+		var k := q / 32.0
+		l.add_point(a.lerp(z, k) + side * -sin(k * PI) * a.distance_to(z) * bend)
+	(host if host else b.fx).add_child(l)
+	var t := l.create_tween()
+	t.tween_method(func(u: float): m.set_shader_parameter("prog", u), 0.0, 1.0, dur)
+	t.tween_callback(l.queue_free)
 
 ## Something enormous comes down here.
 static func quake(b: Control, p: Vector2, wide: float, c: Color, k := 1.0, disc := false) -> void:
