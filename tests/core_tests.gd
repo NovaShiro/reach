@@ -846,7 +846,7 @@ func _events() -> void:
 		for x in Events.claim().funds: from_fund += int(x[1])
 	ok(from_fund == 1000, "500 comes back as 1000, %d" % from_fund)
 	# shards
-	ok(Game.for_sale().all(func(h): return int(Db.heroes[h].rarity) == 5 or Events.need(h) > 0), "everyone has a price")
+	ok(Game.for_sale().all(func(h): return int(Db.heroes[h].rarity) >= 5 or Events.need(h) > 0), "everyone has a price")
 	Game.s.seek = "pim"
 	ok(Events.recruit("pim") != "" and Events.add_shards(12) == "pim" and Events.recruit("pim") == "" and Game.s.heroes.has("pim"), "shards recruit the fighter you seek")
 	ok(Events.seek() != "pim" and Events.shards(Events.seek()) == 2, "spare shards move on")

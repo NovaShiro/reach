@@ -7,7 +7,7 @@ static func half(behind: bool, power := 1.0, look := "") -> ColorRect:
 	return Vfx.quad(Vfx.shade("storm", {"seed": randf(), "power": power, "back": 1.0 if behind else 0.0, "reach": reach}), Vector2(10, 10))
 
 static func floats(look: String) -> bool:
-	return look.ends_with("_3") or int(Db.heroes.get(look.get_slice("_", 0), {}).get("rarity", 0)) == 5
+	return look.ends_with("_3") or int(Db.heroes.get(look.get_slice("_", 0), {}).get("rarity", 0)) >= 5
 
 ## Fits one half around someone whose ground is at foot and who is tall high.
 static func fit(r: ColorRect, foot: Vector2, tall: float) -> void:

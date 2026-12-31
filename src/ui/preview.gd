@@ -339,7 +339,7 @@ func _thing() -> void:
 		own = "%d spirit fruit" % int(Game.s.fruit)
 	elif it.has("gold"):
 		if name_ == "": name_ = "%d Gold" % int(it.gold)
-		about = "Calls LR fighters and buys everything in the Black Market."
+		about = "Calls LR and Omni fighters and buys everything in the Black Market."
 		own = "%s Gold" % UI.commas(int(Game.s.gold))
 	elif it.has("shards"):
 		var who := Events.seek()

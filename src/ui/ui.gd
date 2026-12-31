@@ -5,8 +5,8 @@ const TEXT := Color("f4ead8")
 const DIM := Color("bcae9a")
 const GOOD := Color("9af0a0")
 const BAD := Color("ff8a78")
-const RARITY := {1: Color("6ab4ff"), 2: Color("c88aff"), 3: Color("ffb84a"), 4: Color("ff5a6e"), 5: Color("fff0b0")}
-const RARITY_NAME := {1: "R", 2: "SR", 3: "SSR", 4: "UR", 5: "LR"}
+const RARITY := {1: Color("6ab4ff"), 2: Color("c88aff"), 3: Color("ffb84a"), 4: Color("ff5a6e"), 5: Color("fff0b0"), 6: Color("7cf4e0")}
+const RARITY_NAME := {1: "R", 2: "SR", 3: "SSR", 4: "UR", 5: "LR", 6: "Omni"}
 
 static func display_font() -> Font: return load("res://assets/fonts/display.ttf")
 
