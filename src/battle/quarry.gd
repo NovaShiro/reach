@@ -15,7 +15,7 @@ var spear: Sprite2D
 
 static func shot(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var d: float = b._dir
-	var one := Blow.open(b, v, Color("060a06"), 0.44, Color(0.86, 0.95, 0.86))
+	var one := Blow.open(b, v, Color("0a100a"), 0.32, Color(0.86, 0.95, 0.86))
 	var line := Bosses._lined(foes, d)
 	var q := Quarry.new()
 	q.battle = b
@@ -72,7 +72,7 @@ static func shot(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	q.create_tween().tween_property(q, "slack", 1.0, 0.3)
 	# up, and he aims. Nothing else moves
 	b.cam(v.home + Vector2(30 * d, -one * 1.35), 1.44)
-	Legends.veil(b, Color("020402"), 0.30, 0.4)
+	Legends.veil(b, Color("040704"), 0.20, 0.4)
 	Sound.sfx("wind", 0.0, -2.0)
 	for x: UnitView in line: b._later(0.25 + randf() * 0.1, func(): if not b.skipping and not x.dead: x.guard("brace"))
 	b._later(0.42, func(): # the edge catches the light, once

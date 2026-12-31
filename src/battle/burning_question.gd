@@ -60,7 +60,7 @@ static func asks(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 		for i in row.size(): b._later(0.14 * i / maxf(1.0, row.size() - 1.0), func():
 			var x: UnitView = row[i]
 			if b.skipping or x.dead: return
-			b.fx.burst("ember", x.position + Vector2(0, -40), Color(1.0, 0.62, 0.30), 9, 330, 0.5, 0.7, -120, true, 30)
+			b.fx.burst("spark", x.position + Vector2(0, -40), Color(1.0, 0.62, 0.30), 9, 330, 0.5, 0.7, -120, true, 30)
 			b.fx.spr("glow", x.chest(), Color(1.0, 0.45, 0.2, 0.7), Vector2(1.4, 1.8), Vector2(2.4, 2.8), 0.22))
 		b._later(0.20, func(): v.sprite.trailing = false)
 	# there is no way out of it. Up, and it swings
@@ -98,7 +98,7 @@ static func asks(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	for x: UnitView in line: if not x.dead:
 		x.flash()
 		x.coming = "guard"
-		b.fx.burst("ember", x.position, Color(1.0, 0.6, 0.28), 16, 460, 0.6, 1.0, -160, true, 46)
+		b.fx.burst("spark", x.position, Color(1.0, 0.6, 0.28), 16, 460, 0.6, 1.0, -160, true, 46)
 	ring._ends(v)
 
 ## The sound of it, as one sees it in the dust: hoops that shiver, going out along the floor and up.

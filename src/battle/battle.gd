@@ -1028,7 +1028,9 @@ func _end_action(pause := true) -> void:
 		for host in [back, fx]: for x in host.get_children(): x.queue_free()
 		for x: UnitView in views: # and nobody may stay frozen or in mid-air
 			x.sprite.frozen = 0.0
-			if not x.dead: x.settle()
+			if x.dead: continue
+			x.settle()
+			if x.sprite.anim != "idle" and not x.rooted(): x.idle() # nor stand there hurt or half way through a blow
 	_moved = false
 	_effect = ""
 	cam_reset()

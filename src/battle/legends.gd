@@ -1728,7 +1728,7 @@ static func _wheel(b: Control, v: UnitView, foes: Array, f: Vector2, wide: float
 	for k in 12:
 		soon(b, fly * (0.12 + 0.055 * k), func(): b.fx.burst("flame", v.position + Vector2(0, -chest), Color(1, 0.4, 0.16, 0.8), 2, 220, 0.7, 0.4, 200, true, 90))
 	for x: UnitView in foes: # they brace
-		soon(b, fly * 0.72, func(): if not x.dead: x.sprite.play("hurt", 5.0, false))
+		soon(b, fly * 0.72, func(): if not b.skipping and not x.dead: x.sprite.play("hurt", 5.0, false))
 	soon(b, fly * 0.8, func(): Sound.hush(0.25))
 	await b.wait(fly)
 	for x in blades: if is_instance_valid(x[4]): x[4].queue_free()
