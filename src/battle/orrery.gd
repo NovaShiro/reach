@@ -69,7 +69,7 @@ static func closes(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		t.set_parallel().tween_property(o.rings[n], "speed", 13.0, 0.16)
 		await Bodies._till(b, v, [1.57, 2.07][n])
 		if b.skipping: return o.stop()
-		Sound.sfx("clash", 0.04, 5.0)
+		Sound.sfx("block", 0.04, 5.0)
 		Sound.sfx("blades", 0.0, 3.0)
 		b.shake(19 + 5 * n)
 		b.tick(n)
@@ -168,9 +168,7 @@ func _make(m: float) -> void:
 	battle.back.add_child(twin)
 
 func _process(dt: float) -> void:
-	if battle.skipping:
-		queue_free()
-		return
+	if battle.skipping: return Blow.over(self)
 	if near: for r: Ring in rings: r.a += r.speed * dt
 	queue_redraw()
 

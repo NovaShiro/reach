@@ -42,7 +42,7 @@ static func shot(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	Blow.guard(b, line, "root", 0.04)
 	await Bodies._till(b, v, 1.02)
 	if b.skipping: return q.queue_free()
-	Sound.sfx("clash", 0.0, 8.0)
+	Sound.sfx("block", 0.0, 8.0)
 	Sound.sfx("break", 0.0, 2.0)
 	b.shake(20)
 	q.create_tween().tween_property(q, "open", 0.0, 0.045)
@@ -54,7 +54,7 @@ static func shot(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	await Bodies._till(b, v, 1.27)
 	if b.skipping: return q.queue_free()
 	q.create_tween().tween_property(q, "slack", 0.0, 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	Sound.sfx("clash", 0.0, 3.0)
+	Sound.sfx("block", 0.0, 3.0)
 	await Bodies._till(b, v, 1.39)
 	if b.skipping: return q.queue_free()
 	Sound.sfx("swing", 0.0, 6.0)
@@ -164,7 +164,7 @@ func _sticks(end: Vector2, one: float, d: float, w: float) -> void:
 		Blow.rest(b, v)
 		return
 	slack = 0.0
-	Sound.sfx("clash", 0.0, 2.0)
+	Sound.sfx("block", 0.0, 2.0)
 	Sound.sfx("swing", 0.0, 2.0)
 	b.fx.burst("rock", end, Color(0.42, 0.40, 0.36), 6, 260, 0.5, 0.5, 1200, true, 16, false)
 	var hand := v.home + Vector2(0.45 * one * d, -one * 1.1)
@@ -178,7 +178,7 @@ func _sticks(end: Vector2, one: float, d: float, w: float) -> void:
 	await Blow.close(b, v, 5.05)
 
 func _process(_dt: float) -> void:
-	if battle.skipping: return queue_free()
+	if battle.skipping: return Blow.over(self)
 	queue_redraw()
 
 func _draw() -> void:

@@ -30,7 +30,7 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	var key := Blow.at(v, 2, 0.80)
 	key.y = v.home.y + 6
 	Sound.sfx("heavy", 0.0, 6.0)
-	Sound.sfx("clash", 0.0, 4.0)
+	Sound.sfx("block", 0.0, 4.0)
 	b.shake(26)
 	Grand.crater(b, key, 250.0, Color(SEA, 0.4), 2.6, Color(0.62, 0.70, 0.72))
 	Grand.rocks(b, key, 70, 6, 190.0)
@@ -49,7 +49,7 @@ static func turns(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 		v.sprite.trailing = false
 		await Bodies._till(b, v, [1.36, 1.79, 2.23][n])
 		if b.skipping: return s.queue_free()
-		Sound.sfx("clash", 0.0, 1.0 + 3.0 * n)
+		Sound.sfx("block", 0.0, 1.0 + 3.0 * n)
 		Sound.sfx("water", 0.0, -1.0 + 3.0 * n)
 		b.shake(14 + 8 * n)
 		for i in 5 + 2 * n: # through every joint of it comes a little of what is below
@@ -119,7 +119,7 @@ func _ends(v: UnitView) -> void:
 	await Blow.close(b, v, 4.88)
 
 func _process(_dt: float) -> void:
-	if battle.skipping: return queue_free()
+	if battle.skipping: return Blow.over(self)
 	queue_redraw()
 
 ## A round lid of stone in the floor, in two rings that turn against each other, seven signs, and light in every joint the more it is turned.

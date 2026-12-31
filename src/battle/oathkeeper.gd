@@ -39,7 +39,7 @@ static func thrusts(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 		_point(b, Blow.at(v, 2, [1.23, 1.64][n], stand + Vector2(34.0 * n * d, 0)), d, w + 150.0 + 60.0 * n, 70.0 + 20.0 * n, [0.0, -0.045][n])
 		await b.wait(0.03)
 		if b.skipping: return
-		Sound.sfx("clash", 0.05, 4.0)
+		Sound.sfx("block", 0.05, 4.0)
 		Sound.sfx("blades", 0.05, 1.0)
 		b.shake(15 + 5 * n)
 		Blow.land(b, line, n, d, 0.50 + 0.2 * n, "brace", 0.05, 46.0 + 18.0 * n)

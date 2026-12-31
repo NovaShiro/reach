@@ -20,7 +20,7 @@ var way := 0
 
 static func stamps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
 	var dir: float = b._dir
-	var one := Blow.open(b, v, Color("050708"), 0.46, Color(0.90, 1.0, 0.94))
+	var one := Blow.open(b, v, Color("0c1114"), 0.34, Color(0.90, 1.0, 0.94))
 	var line := Bosses._lined(foes, dir)
 	var s := Survey.new()
 	s.battle = b
@@ -67,7 +67,7 @@ static func stamps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	s.create_tween().tween_property(s, "arm_on", 0.0, 0.18)
 	s.create_tween().tween_property(s, "on", 1.0, 0.45) # the piece is drawn: its heights, its lines
 	b.cam(v.home.lerp(f, 0.36) + Vector2(0, -one * 1.05), 1.08)
-	Legends.veil(b, Color("010202"), 0.28, 0.35)
+	Legends.veil(b, Color("020404"), 0.18, 0.35)
 	Sound.sfx("paper", 0.0, 4.0)
 	for x: UnitView in line: if not x.dead: x.guard("root")
 	await Bodies._till(b, v, 2.78)
@@ -114,11 +114,11 @@ func _ends(v: UnitView) -> void:
 
 ## A place on the land: k -1 (far edge) .. 1 (near edge) round the standing leg, at that distance from it.
 func _pt(k: float, r: float) -> Vector2:
-	var a := k * 1.05
+	var a := k * 0.80
 	return key + Vector2(cos(a) * r * d, sin(a) * r * 0.30)
 
 func _process(_dt: float) -> void:
-	if battle.skipping: return queue_free()
+	if battle.skipping: return Blow.over(self)
 	if absf(arm - last) > 0.02:
 		var p := _pt(arm, r2 if way else r1)
 		battle._scrape(p, d, 0.7)
@@ -174,6 +174,6 @@ func _draw() -> void:
 	if arm_on > 0.01: # the leg that draws, thin as a needle, and where it has just been
 		for i in 10:
 			var k := clampf(arm + (0.05 * i) * (-1.0 if way == 0 else 1.0) * (0.0 if absf(absf(arm) - 1.0) < 0.01 else 1.0), -1.0, 1.0)
-			draw_line(key - Vector2(0, 60), _pt(k, r2), Color(PEN, arm_on * (0.9 if i == 0 else 0.22 * (1.0 - i / 10.0))), 7.0 if i == 0 else 26.0, true)
+			draw_line(key - Vector2(0, 60), _pt(k, r2), Color(PEN, arm_on * (0.9 if i == 0 else 0.22 * (1.0 - i / 10.0))), 7.0 if i == 0 else 22.0, true)
 		draw_line(key - Vector2(0, 60), _pt(arm, r2), Color(1, 1, 1, arm_on), 2.6, true)
 		draw_circle(_pt(arm, r2), 9.0, Color(1, 1, 1, arm_on))

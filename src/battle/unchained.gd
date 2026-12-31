@@ -86,7 +86,7 @@ static func _torn(b: Control, v: UnitView, o: int, one: float) -> void:
 	p.y = v.position.y + 6.0
 	b.shake(16)
 	Sound.sfx("rock", 0.0, 7.0)
-	Sound.sfx("clash", 0.0, 2.0)
+	Sound.sfx("block", 0.0, 2.0)
 	Grand.crater(b, p, one * 1.1, Color(0.5, 0.7, 1.0, 0.25), 1.6, Color(0.55, 0.55, 0.62))
 	Grand.rocks(b, p, one * 0.5, 8, 260.0)
 	Grand.dust(b, p, one * 0.9, 4, 0.34, Color(0.44, 0.44, 0.52), 0.8)

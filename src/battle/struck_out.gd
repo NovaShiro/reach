@@ -3,7 +3,7 @@ extends Node2D
 ## The Namekeeper, Nobody by That Name. He lets his pages go and finds them in it: their names stand before them. One stroke of the staff, as of a pen, through all of them;
 ## one across it, to be sure. Then he holds out his hand, and closes it, and the names come to him.
 
-const INK := Color("0a0612")
+const INK := Color("1a0c30")
 const PALE := Color("cdb8ff")
 
 class Letter extends Label:
@@ -81,6 +81,7 @@ static func strikes(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) 
 	await Bodies._till(b, v, 2.95)
 	if b.skipping: return
 	# shut
+	b.cam(f.lerp(v.home, 0.24) + Vector2(0, -170), 1.02)
 	Legends.blink(b, Color("e8dcff"), 0.26, 0.14)
 	Sound.sfx("break", 0.0, 6.0)
 	Sound.sfx("crit", 0.0, 3.0)
@@ -103,8 +104,11 @@ static func _hollow(b: Control, x: UnitView) -> void:
 
 func _name(x: UnitView, letters: Array, late: float) -> void:
 	var what := str(x.u.name).to_upper()
-	var px := 40.0
-	var wide := px * 0.70 * what.length()
+	var px := 38.0
+	var font := ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() else ThemeDB.fallback_font
+	if font == null: font = ThemeDB.fallback_font
+	var size := func(q: String) -> float: return font.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, int(px)).x
+	var wide: float = size.call(what)
 	for i in what.length():
 		var l := Letter.new()
 		l.text = what[i]
@@ -113,9 +117,11 @@ func _name(x: UnitView, letters: Array, late: float) -> void:
 		l.add_theme_color_override("font_outline_color", Color("2a1050"))
 		l.add_theme_constant_override("outline_size", 11)
 		l.who = x
-		l.from = Vector2(-wide * 0.5 + px * 0.70 * i, -x.tall * 0.62)
+		l.from = Vector2(-wide * 0.5 + size.call(what.substr(0, i)), -x.tall * 0.62)
 		l.position = x.position + l.from
 		l.modulate.a = 0.0
+		l.show_behind_parent = true # the ink goes over it
+		l.add_theme_font_override("font", font)
 		add_child(l)
 		letters.append(l)
 		var t := l.create_tween()
@@ -163,7 +169,7 @@ func _shuts(to: Vector2) -> void:
 		strokes.clear()
 		if battle.skipping: return
 		battle.fx.burst("smoke", to, Color(INK, 0.95), 18, 720, 0.6, 0.8, 200, true, 40, false)
-		battle.fx.burst("page", to, Color(0.75, 0.70, 0.78), 8, 520, 0.5, 0.8, 500, true, 30, false)
+		for i in 12: _page(to, to + Vector2.from_angle(TAU * i / 12.0) * Vector2(randf_range(240, 460), randf_range(130, 240)), 200.0)
 		for i in 9: Blow.claws(battle, to + Vector2.from_angle(TAU * i / 9.0 + 0.2) * 40.0, to + Vector2.from_angle(TAU * i / 9.0 + 0.2) * Vector2(520, 300), 1, 0.0, Color(PALE, 0.8), 22.0, 0.06, 0.34))
 
 func _ends(v: UnitView) -> void:
@@ -173,7 +179,7 @@ func _ends(v: UnitView) -> void:
 	await Blow.close(b, v, 4.80)
 
 func _process(_dt: float) -> void:
-	if battle.skipping: return queue_free()
+	if battle.skipping: return Blow.over(self)
 	for n in get_children():
 		var l := n as Letter
 		if l and l.who: l.position = l.who.position + l.from + l.at
@@ -193,12 +199,15 @@ func _draw() -> void:
 			var up: float = body * (0.86 + 0.16 * sin(i * 1.9 + s.seed) + 0.10 * sin(i * 5.3))
 			var low: float = body * (0.86 + 0.16 * sin(i * 2.3 - s.seed) + 0.10 * sin(i * 4.1))
 			var p := a.lerp(z, u)
-			var now := [p + side * up, p - side * low, p + side * up * 0.86, p + side * up * 0.70]
+			var now := [p + side * up, p - side * low, p + side * up * 0.96, p + side * up * 0.58, p - side * low * 0.96, p - side * low * 0.74]
 			if i:
 				var c := Color(INK, 0.95 * s.on)
 				draw_primitive([last[0], now[0], now[1]], [c, c, c], [])
 				draw_primitive([last[0], now[1], last[1]], [c, c, c], [])
-				var g := Color(PALE, 0.55 * s.on)
+				var g := Color(PALE, 0.95 * s.on)
 				draw_primitive([last[2], now[2], now[3]], [g, g, Color(PALE, 0)], [])
 				draw_primitive([last[2], now[3], last[3]], [g, Color(PALE, 0), Color(PALE, 0)], [])
+				var e := Color(PALE, 0.5 * s.on)
+				draw_primitive([last[4], now[4], now[5]], [e, e, Color(PALE, 0)], [])
+				draw_primitive([last[4], now[5], last[5]], [e, Color(PALE, 0), Color(PALE, 0)], [])
 			last = now

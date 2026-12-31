@@ -77,12 +77,10 @@ static func seizes(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 	Sound.sfx("dark", 0.0, 8.0)
 	b.tick(1)
 	for x: UnitView in line: if not x.dead: x.flash()
-	for i in 6: b._later(i * 0.10, func():
+	for i in 9: b._later(i * 0.068, func():
 		if b.skipping: return
 		b.shake(16)
-		var m := v.position + v.sprite.point(0)
-		var r := one * (1.6 + 0.2 * i)
-		Legends.light(b.fx, "nova", m, Vector2(r, r) * 6.4, SEA, 0.5, {"strength": 0.30})
+		_cry(b, v.position + v.sprite.point(0) + Vector2(20.0 * d, 10), f + Vector2(w * 0.30 * d, -150), i)
 		for g in arms: # it runs down the arms into them
 			g.create_tween().tween_property(g, "lit", 0.8, 0.09).from(2.6)
 			if randf() < 0.6: b.fx.spr("ring", g.x.chest() + Vector2(0, g.x.sprite.position.y - g.x.base_y), Color(SEA, 0.6), Vector2(0.10, 0.10), Vector2(0.7, 0.7), 0.3))
@@ -140,3 +138,28 @@ static func _leaves(b: Control, v: UnitView) -> void:
 	await Bodies._till(b, v, 3.40)
 	if not b.skipping and not v.dead: Bodies._pass(v, v.home, 0.80, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 	await Blow.close(b, v, 4.96)
+
+## One breath of the scream, as one sees it in water: a hoop that shivers, out of the mouth, over all of them, wider the further it comes.
+static func _cry(b: Control, m: Vector2, to: Vector2, n: int) -> void:
+	var go := (to - m).normalized()
+	var side := go.orthogonal()
+	var far := m.distance_to(to)
+	for k in 2:
+		var l := Line2D.new()
+		l.closed = true
+		l.default_color = Color(SEA.lightened(0.45), 0.55) if k == 0 else Color(1, 1, 1, 0.85)
+		l.material = b.fx._add
+		b.fx.add_child(l)
+		var t := l.create_tween()
+		t.tween_method(func(u: float):
+			var r := lerpf(14.0, 270.0, pow(u, 0.8))
+			var pts := PackedVector2Array()
+			for i in 64:
+				var a := TAU * i / 64.0
+				var q := r + sin(a * 14.0 + n * 1.7) * 11.0 * sin(u * 46.0) * u
+				pts.append(go * cos(a) * q * 0.30 + side * sin(a) * q)
+			l.points = pts
+			l.position = m + go * far * u
+			l.width = (15.0 if k == 0 else 3.4) * (1.15 - u)
+			l.modulate.a = smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.60, 1.0, u)), 0.0, 1.0, 0.42)
+		t.tween_callback(l.queue_free)

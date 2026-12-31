@@ -53,7 +53,7 @@ static func ends(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	if b.skipping: return s.queue_free()
 	v.sprite.trailing = false
 	Sound.sfx("hit", 0.0, 4.0)
-	Sound.sfx("clash", 0.1, 2.0)
+	Sound.sfx("block", 0.1, 2.0)
 	b.shake(17)
 	Blow.land(b, line, 0, dir, 0.55, "brace", 0.14, 58.0)
 	_sparks(b, line, 0.14, dir)
@@ -70,7 +70,7 @@ static func ends(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> 
 	await Bodies._till(b, v, 1.95)
 	if b.skipping: return s.queue_free()
 	Sound.sfx("hit", 0.0, 5.0)
-	Sound.sfx("clash", 0.1, 3.0)
+	Sound.sfx("block", 0.1, 3.0)
 	b.shake(20)
 	var back := line.duplicate()
 	back.reverse()
@@ -146,7 +146,7 @@ func go(n: int) -> void:
 		q.fa = q.a
 
 func _process(dt: float) -> void:
-	if battle.skipping or boss.dead: return queue_free()
+	if battle.skipping or boss.dead: return Blow.over(self)
 	since += dt
 	var tip: Vector2 = Blow.at(boss, 2)
 	var ax: Vector2 = (tip - Blow.at(boss, 0)).normalized()

@@ -32,6 +32,14 @@ static func rest(b: Control, v: UnitView) -> void:
 		v.aura.visible = v._burns
 	b._walks = false
 
+## Skipped: out of sight at once, and gone when nobody can still be asking for it.
+static func over(n: Node2D) -> void:
+	n.visible = false
+	n.set_process(false)
+	var t := n.create_tween()
+	t.tween_interval(1.5)
+	t.tween_callback(n.queue_free)
+
 ## An early blow lands: numbers, and everyone is pushed the way it goes. how: the guard they take it on; k: 0..1; late: from the first to the last of them.
 static func land(b: Control, line: Array, n: int, d: float, k: float, how := "brace", late := 0.0, far := 34.0) -> void:
 	b.tick(n)

@@ -46,7 +46,7 @@ static func war(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> v
 		Sound.sfx("swing", 0.12, 4.0)
 		await Bodies._till(b, v, TIMES[n])
 		if b.skipping: return
-		Sound.sfx("clash", 0.12, 3.0)
+		Sound.sfx("block", 0.12, 3.0)
 		Sound.sfx("blades", 0.10, -1.0)
 		b.shake(15 + 2 * n)
 		Bodies._pass(v, stand + Vector2(13.0 * (n + 1) * d, 0), 0.10, Tween.TRANS_QUAD, Tween.EASE_OUT)

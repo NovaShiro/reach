@@ -12,9 +12,11 @@ static func rolls(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	Sound.sfx("rock", 0.0, 2.0)
 	for i in 3: b._later(0.40 + i * 0.24, func(): # one wheel locks into the other
 		if b.skipping: return
-		Sound.sfx("clash", 0.0, -2.0 + 3.0 * i)
+		Sound.sfx("block", 0.0, -2.0 + 3.0 * i)
 		b.shake(8 + 5 * i)
-		Legends.light(b.back, "nova", v.position + Vector2(0, -one * 2.4), Vector2.ONE * one * (6.0 + i), gold, 0.4, {"strength": 0.45}))
+		var hub := v.position + Vector2(0, -one * 2.2)
+		b.fx.spr("spark", hub, Color(gold, 0.9), Vector2(0.3, 0.3), Vector2(1.1 + 0.4 * i, 1.1 + 0.4 * i), 0.24)
+		for k in 10: b.fx.burst("spark", hub + Vector2.from_angle(TAU * k / 10.0) * Vector2(0.75, 1.15) * one * (1.0 + 0.45 * i), Color("ffe0a0"), 3, 300, 0.35, 0.45, 900, true, 12))
 	Blow.guard(b, line, "brace", 0.05)
 	await Bodies._till(b, v, 1.08)
 	if b.skipping: return
@@ -24,7 +26,6 @@ static func rolls(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) ->
 	var wake := _wake(b, v, one, gold)
 	b.cam(f + Vector2(-90 * d, -185), 1.0)
 	Sound.sfx("roar", 0.0, 0.0)
-	v.sprite.trailing = true
 	_pass(b, v, past, 0.86, Tween.TRANS_QUAD, Tween.EASE_IN, line, 0, one, d)
 	await Bodies._till(b, v, 1.98)
 	if b.skipping: return
@@ -130,7 +131,7 @@ static func _brand(b: Control, p: Vector2, r: float, c: Color) -> void:
 ## Every eye on the rim opens at once.
 static func _looks(b: Control, v: UnitView, one: float, c: Color) -> void:
 	var m := v.position + Vector2(0, -one * 2.2)
-	Legends.light(b.back, "nova", m, Vector2.ONE * one * 9.0, c, 0.7, {"strength": 0.9})
+	b.fx.spr("glow", m, Color(c, 0.6), Vector2(3.0, 3.0), Vector2(one * 0.05, one * 0.05), 0.4)
 	for i in 14:
 		var a := TAU * i / 14.0 + 0.1
 		var s: Sprite2D = b.fx.spr("beam", m + Vector2(cos(a) * 0.62, sin(a)) * one * 1.9, Color(c, 0.75), Vector2(0.2, 0.12), Vector2(0.9, 0.04), 0.42, Vector2(cos(a) * 0.62, sin(a)).angle())

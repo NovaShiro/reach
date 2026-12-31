@@ -162,7 +162,7 @@ func stop() -> void:
 func _at(u: float) -> Vector2: return c + Vector2(-d * cos(TAU * u) * r, sin(TAU * u) * r * 0.30)
 
 func _process(dt: float) -> void:
-	if battle.skipping: return queue_free()
+	if battle.skipping: return Blow.over(self)
 	clock += dt
 	(material as ShaderMaterial).set_shader_parameter("t", clock)
 	queue_redraw()

@@ -111,7 +111,7 @@ static func _beat(b: Control, v: UnitView, one: float, k: float) -> void:
 	for i in int(5 * k): _feather(b, v.position + Vector2(randf_range(-1.0, 1.0) * one, -one * randf_range(0.8, 1.9)), randf_range(0.8, 1.5))
 
 static func _struck(b: Control, line: Array, n: int, d: float, k: float) -> void:
-	Sound.sfx("clash", 0.05, 5.0)
+	Sound.sfx("block", 0.05, 5.0)
 	Sound.sfx("heavy", 0.05, 2.0)
 	b.shake(20 + 8 * n)
 	Blow.land(b, line, n, d, k, "brace", 0.05, 70.0)
