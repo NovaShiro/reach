@@ -28,6 +28,8 @@ def bracers(mat, tex=4, n=4, l=.28, sm=HORN, es=PM):
         B.fib((e * 1.0, 3.70, -.01), (e * 1.50, 3.68, .02), .085, .060, mat=mat, tex=tex, bone=f, k=.03)
 def extra(tag, e, sh, el, wr, reach, size=.62, r=(.075, .055, .040), **k): return arm(B, tag, chest, sh, el, wr, reach, e, r, size, **k)
 def Sk(size=1.22, p=(0, 0, 0), fwd=(0, -.10, 1), **k): return skull(B, HC + V(*p), fwd, size, head, jaw, **k)
+GREEN, GREEN2, SHADE, HAIRG = 41, 42, 43, 44
+PEARL, PEARL2, GILT, SEA, FOAM, DULL = 45, 46, 47, 48, 49, 50
 PAL = {}; HEART = (0, 3.35, .45); REACH = .8; VEINS = {FLESH: (6, .05, 1)}
 def warden():
     """Someone has to hold the lantern. No one said for how long."""
@@ -230,22 +232,160 @@ def orderking():
     return {PLATE: ('#32303e', '#0a0910', '#948ea6', .95, '#3c2418', .25), IRON: ('#1c1a24', '#06050a', '#625c72', .85, None, 0), GOLD: ('#8c7038', '#241606', '#f0d898', .95, '#4a2810', .35), C1: ('#6a101a', '#1c0206', '#d04858', .7, None, 0)}
 
 def hunter():
-    """He wore the beasts he killed until one of them was still alive."""
-    Sk(1.34, (0, -.02, .04), snout=.60, w=.92, fang=1.15, gape=.42, brow=1.1, eyes=((.118, .035, .20, 1.1),), teeth=9); B.bone = head
+    """Four hundred and six on his wall, and one empty nail. He can wait."""
+    line = lambda pts, r=.010, bone=chest, n=14, mat=C1: B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    arc = lambda c, rx, rz, a0, a1, y=lambda a: 0, n=13: [V(*c) + V(math.sin(a) * rx, y(a), math.cos(a) * rz) for a in np.linspace(a0, a1, n)]
+    def tooth(o, d, l, r, bone, mat=BONE): o, d = V(*o), U(d); B.curve([o, o + d * l * .55 + V(0, 0, .012), o + d * l], lambda u: r * (1 - u) + .0025, 7, mat=mat, tex=0, bone=bone, k=.002)
+    # the hat: wide, ragged, pulled low. Its brim tips down in front and to one side
+    tilt = lambda a, r: HC + V(math.sin(a) * r, .245 - .040 * math.cos(a) * r / .50 - .030 * math.sin(a) * r / .50, -.03 + math.cos(a) * r * .94)
+    N = 30
+    for i in range(N):
+        a0, a1 = i * 2 * math.pi / N, (i + 1) * 2 * math.pi / N; R0 = .235; R1 = .50 + .045 * math.sin(i * 2.7) - (.085 if i == 9 else 0); R2 = .50 + .045 * math.sin((i + 1) * 2.7) - (.085 if i + 1 == 9 else 0)
+        B.quad(tilt(a0, R0), tilt(a1, R0), tilt(a1, R2) - V(0, .030, 0), tilt(a0, R1) - V(0, .030, 0), th=.014, mat=C2, tex=0, bone=head, k=.004)
+        line([tilt(a0, R1) - V(0, .028, 0), tilt(a1, R2) - V(0, .028, 0)], .011, head, 4)
+    B.ell(HC + V(0, .295, -.04), (.232, .160, .240), mat=C2, tex=0, bone=head, k=.02); B.ell(HC + V(.02, .400, -.08), (.165, .105, .170), mat=C2, tex=0, bone=head, k=.05)
+    line(arc(HC + V(0, .265, -.035), .238, .246, 0, 2 * math.pi, n=33), .022, head, 36, C1)
+    for i in range(11): a = (i - 5) * .30; tooth(HC + V(math.sin(a) * .250, .272, -.035 + math.cos(a) * .258), (math.sin(a) * .4, 1, math.cos(a) * .4), .085 + .045 * (i % 3 == 0), .020, head)
+    B.curve([HC + V(-.22, .22, .02), HC + V(-.34, .42, -.12), HC + V(-.36, .66, -.34)], lambda u: .026 * (1 - u) + .003, 9, mat=C1, tex=0, bone=head, k=.004)
+    for i in range(7): u = i / 6; o = HC + V(-.22 - .14 * u ** .6, .24 + .40 * u, .01 - .34 * u ** 1.4); [B.quad(o, o + V(0, .035, -.02), o + V(e * .075 * (1 - u * .6), .025, -.11), o + V(e * .055 * (1 - u * .6), -.015, -.09), th=.006, mat=C1, tex=0, bone=head, k=.002) for e in PM]
+    # under the brim, weathered skin in shadow, a hard brow and two eyes that have not blinked in years
+    B.ell(HC + V(0, .02, -.02), (.178, .225, .195), mat=SHADE, tex=0, bone=head, k=.02)
+    B.curve([HC + V(-.16, .065, .13), HC + V(-.07, .092, .185), HC + V(0, .070, .195), HC + V(.07, .092, .185), HC + V(.16, .065, .13)], lambda u: .024, 16, mat=SHADE, tex=0, bone=head, k=.02)
+    B.curve([HC + V(0, .06, .19), HC + V(0, -.03, .225), HC + V(0, -.09, .22)], lambda u: .018 + .012 * u, 7, mat=SHADE, tex=0, bone=head, k=.02)
     for e in PM:
-        P = horn_([HC + V(e * .16, .20, -.08), HC + V(e * .50, .52, -.24), HC + V(e * .82, .82, -.12), HC + V(e * .80, 1.24, .08)], .085, head, n=24); [horn_([P[j], P[j] + V(e * d[0], d[1], d[2]) * .5, P[j] + V(e * d[0], d[1] + .06, d[2])], .046, head, n=8) for j, d in ((7, (.02, .36, .26)), (12, (.34, .16, .10)), (16, (-.18, .34, .18)))]
-        for j in range(4): B.curve([HC + V(e * (.22 + .02 * j), .06 - .09 * j, -.14), HC + V(e * (.34 + .04 * j), .06 - .14 * j, -.26), HC + V(e * (.40 + .03 * j), -.10 - .18 * j, -.34)], horn(.055, .6), 6, mat=C1, tex=5)
-    back_spines(B, [(0, 3.95, -.34), (0, 3.45, -.44), (0, 2.90, -.38)], 6, .44, .055, bone=chest, lean=(0, .7, -1), twin=True)
-    for i in range(20): a = (i - 9.5) / 9.5 * 2.6; s, c = math.sin(a), math.cos(a); p = V(s * .42, 3.78, c * .32 - .02); B.curve([p, p + V(s * .16, -.10, c * .15), p + V(s * .20, -.34 - .1 * (i % 3), c * .20)], horn(.075, .6), 7, mat=C1, tex=5, bone=chest, k=.03)
-    for i, (x, y) in enumerate(((-.34, 2.70), (0, 2.62), (.34, 2.70))): small((x, y, .40), (x, 0, 1), .13, hips); B.curve([(x, 2.95, .38), (x, 2.80, .42)], lambda u: .014, 4, mat=IRON, tex=0, bone=hips)
-    shoulders(BONE, 3, 3, .20, .50); bracers(BONE, 3, 5, .34); return {C1: ('#2c211c', '#0c0706', '#84705c', .15, None, 0)}
+        B.ell(HC + V(e * .070, .030, .190), (.033, .013, .016), (0, 0, e * .18), mat=GLOW, tex=0, bone=head, k=.001)
+        for i in range(6): # his hair, gone to iron
+            x = .150 + .016 * (i % 3); z = .08 - .052 * i; B.curve([HC + V(e * x, .17, z), HC + V(e * (x + .055), -.06, z - .035), HC + V(e * (x + .045 + .02 * (i % 2)), -.30 - .045 * (i % 3), z - .07)], lambda u: .019 * (1 - u) + .002, 9, mat=HAIRG, tex=0, bone=head, k=.006)
+    line([HC + V(.030, .130, .185), HC + V(.075, .050, .208), HC + V(.098, -.01, .196)], .0045, head, 8, BONE)
+    # a scarf wound over mouth and nose; only the eyes are left to see
+    for i in range(5):
+        y = -.085 - .050 * i; rx, rz = .178 + .010 * i, .212 + .006 * i; B.curve(arc(HC + V(0, y, .035), rx, rz, -math.pi, math.pi, lambda a: .022 * math.sin(a * 2 + i), 25), lambda u: .044, 28, mat=GREEN if i % 2 else GREEN2, tex=0, bone=head, k=.022)
+    for e, l in ((-1, .62), (-.45, .44)): B.curve([HC + V(e * .13, -.26, .19), HC + V(e * .19, -.44, .27), HC + V(e * .22, -.26 - l, .30)], lambda u: .048 * (1 - u * .5), 10, mat=GREEN2, tex=0, bone=chest, f=.3, n=(0, 0, 1), k=.008)
+    # the empty nail
+    nail = V(0, 3.40, .39); line([V(-.19, 3.80, .19), V(-.09, 3.62, .34), nail, V(.09, 3.62, .34), V(.19, 3.80, .19)], .008, chest, 22)
+    B.ell(nail, (.050, .022, .034), mat=IRON, tex=0, bone=chest, k=.003); B.fib(nail - V(0, .01, 0), nail + V(0, -.19, .015), .024, .016, mat=IRON, tex=0, bone=chest, k=.004); B.curve([nail + V(0, -.19, .015), nail + V(0, -.27, .018)], lambda u: .016 * (1 - u) + .002, 4, mat=IRON, tex=0, bone=chest, k=.002)
+    # his tally: cords of teeth across the breast
+    for row, (y, dip, n) in enumerate(((3.66, .10, 11), (3.49, .20, 15))):
+        P = lambda u: V(-.31 + .62 * u, y - dip * math.sin(math.pi * u) - (.08 if row else 0) * u, .235 + .125 * math.sin(math.pi * u) + .012 * row)
+        line([P(u) for u in np.linspace(0, 1, 17)], .0065, chest, 20)
+        for k in range(n): u = (k + .5) / n; 0 if row == 0 and abs(u - .5) < .13 else tooth(P(u), ((u - .5) * .5, -1, .12), .070 + .030 * (k % 4 == 1), .017, chest)
+    # a mantle of dragon hide over one shoulder, scale on scale
+    f = A['upl']
+    for row in range(4):
+        x = .50 + .125 * row; n = 7 - row // 2; R = .245 - .022 * row
+        for k in range(n):
+            a = -1.45 + 2.9 * (k + .5 * (row % 2)) / (n - .5); o = V(x - .06, 3.66 + R * math.cos(a) - .02 * row, R * math.sin(a)); d = U((1, -.30 - .12 * row, .10 * math.sin(a))); side = U(np.cross(d, (0, math.cos(a), math.sin(a)))); tip = o + d * .235
+            B.quad(o - side * .070, o + side * .070, tip + side * .018, tip - side * .018, th=.020, mat=GREEN if (row + k) % 3 else GREEN2, tex=0, bone=f, k=.004)
+            B.curve([o + d * .03 + V(0, .022 * math.cos(a), .022 * math.sin(a)), tip + V(0, .016 * math.cos(a), .016 * math.sin(a))], lambda u: .011 * (1 - u) + .002, 5, mat=BONE, tex=0, bone=f, k=.002)
+    skull(B, V(.66, 3.76, .14), (.75, .20, 1), .50, A['upl'], A['upl'], snout=.45, w=.95, fang=1.1, gape=.12, brow=1.5, eyes=((.112, .035, .20, 1.0),), teeth=6, mat=BONE, tex=0, crown=False, tongue=False)
+    for e in PM: B.curve([V(.66 + e * .06, 3.85, .10), V(.66 + e * .15, 4.00, -.04), V(.66 + e * .20, 4.02, -.24)], lambda u: .030 * (1 - u) + .003, 9, mat=C2, tex=0, bone=A['upl'], k=.004)
+    # the other arm carries his hooks' guard
+    f = A['for']
+    for k in range(4): x = -1.08 - .12 * k; B.tor((x, 3.62, .01), .100 - .006 * k, .030, (1, 0, 0), 2.2, mat=C1 if k % 2 else C2, tex=0, bone=f); tooth((x, 3.73 - .006 * k, .01), (-.3, 1, 0), .12 - .012 * k, .024, f)
+    # the belt, a coil of chain on one hip, a jaw trap on the other
+    B.tor((0, 2.92, .02), .285, .046, (0, 1, 0), 1.4, mat=C1, tex=0, bone=hips); B.tor((0, 2.84, .02), .295, .030, (.16, 1, 0), 1.2, mat=C2, tex=0, bone=hips)
+    for k in range(3):
+        c = V(-.335 - .012 * k, 2.68 - .03 * k, .05 + .02 * k); R = .165 - .012 * k
+        for i in range(17): a = i * 2 * math.pi / 17; p = c + V(.20 * R * math.cos(a), R * math.sin(a), R * math.cos(a) * .9); B.tor(p, .030, .009, (1, 0, 0) if i % 2 else (.2, math.cos(a), -math.sin(a)), mat=IRON, tex=0, bone=hips)
+    c = V(.30, 2.66, .24)
+    for e in PM:
+        J_ = [c + V(.175 * math.cos(a), e * .135 * math.sin(a), .02 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]; line(J_, .017, hips, 16, IRON)
+        for i in range(1, 8): a = i * math.pi / 8; tooth(c + V(.170 * math.cos(a), e * .128 * math.sin(a), .03), (0, -e, .35), .062, .014, hips, IRON)
+    B.ell(c + V(0, 0, .02), (.050, .050, .022), mat=C1, tex=0, bone=hips, k=.003)
+    return {C1: ('#5c4030', '#1c100a', '#b08c6c', .35, None, 0), C2: ('#342a24', '#0c0806', '#786454', .25, None, 0), GREEN: ('#2c4a40', '#08140f', '#7ca890', .7, '#1c3428', .25), GREEN2: ('#1c302c', '#050c0a', '#4c7468', .45, None, 0), SHADE: ('#4a3428', '#0e0806', '#8c6650', .15, None, 0), HAIRG: ('#8c857a', '#2c2824', '#d0c8ba', .4, None, 0), BONE: ('#a8987c', '#3c2c1c', '#f0e4c8', .5, None, 0), IRON: ('#3a363a', '#0c0a0c', '#948c90', .8, '#3c2014', .3)}
+
 def ashcommander():
-    """There is no man under the armour. There is a fire that remembers his rank."""
-    Sk(1.36, (0, -.02, 0), snout=.32, w=1.10, fang=1.35, gape=.36, brow=1.9, eyes=((.112, .040, .20, 1.25),), teeth=7, mat=IRON, tex=4, nose=False, tongue=False); B.bone = head; B.ell(HC + V(0, -.22, .16), (.15, .12, .14), mat=GLOW, tex=0, k=.004); B.box(HC + V(0, .16, .30), (.035, .22, .04), (-.35, 0, 0), rnd=.01, mat=GOLD, tex=4)
-    for e in PM: horn_([HC + V(e * .22, .14, .02), HC + V(e * .54, .26, -.08), HC + V(e * .74, .62, .02), HC + V(e * .62, 1.04, .22)], .140, head); horn_([HC + V(e * .24, .0, .0), HC + V(e * .52, -.02, .04), HC + V(e * .62, .14, .26)], .080, head, n=12)
-    for i in range(7): B.curve([HC + V((i - 3) * .05, .24, .02), HC + V((i - 3) * .09, .56 + .06 * (i % 2), -.10), HC + V((i - 3) * .10, .92 - .05 * abs(i - 3) + .1 * (i % 2), -.26)], horn(.062, .7), 8, mat=GLOW if i % 2 else C1, tex=0, bone=head, k=.02)
-    wound(2.94, 3.56, .28, .44, IRON); shoulders(IRON, 4, 6, .30, .66, IRON); [small((e * .68, 3.72, .28), (e * .6, 0, 1), .19, chest, IRON) for e in PM]; [horn_([(e * .72, 3.92, .10), (e * 1.00, 4.10, .06), (e * 1.06, 4.42, .20)], .085, chest, n=12) for e in PM]
-    back_spines(B, [(0, 3.95, -.40), (0, 3.3, -.52), (0, 2.8, -.44)], 5, .55, .070, bone=chest, lean=(0, .6, -1), twin=True); bracers(IRON, 4, 5, .36, IRON); return {C1: ('#c04818', '#5c1404', '#ffc060', .5, None, 0), IRON: ('#322e34', '#0a080c', '#94888c', .85, '#54200f', .7)}
+    """A siege commander. He had orders, and he carried them out thoroughly. The fire has not let him take off the armour."""
+    line = lambda pts, r=.010, bone=chest, n=14, mat=GOLD: B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    arc = lambda c, rx, rz, a0, a1, y=lambda a: 0, n=13: [V(*c) + V(math.sin(a) * rx, y(a), math.cos(a) * rz) for a in np.linspace(a0, a1, n)]
+    def scroll(c, x, y, r, bone, turns=1.6, w=.0055, way=1): # engraved scrollwork
+        c, x, y = V(*c), U(x), U(y); line([c + (x * math.cos(way * t) + y * math.sin(way * t)) * r * (1 - .72 * t / (turns * 2 * math.pi)) for t in np.linspace(0, turns * 2 * math.pi, 22)], w, bone, 22)
+    # the helm: a closed war helm, drawn down to a point, with one slit that burns
+    B.ell(HC + V(0, .075, -.03), (.245, .250, .275), mat=IRON, tex=0, bone=head, k=.02)
+    B.ell(HC + V(0, -.075, .065), (.190, .170, .215), mat=PLATE, tex=0, bone=head, k=.02)
+    B.curve([HC + V(0, -.10, .235), HC + V(0, -.185, .265), HC + V(0, -.275, .215)], lambda u: .060 * (1 - u) + .006, 8, mat=PLATE, tex=0, bone=head, k=.03)
+    B.box(HC + V(0, .032, .28), (.165, .019, .080), op=1, k=.005, rnd=.006, mat=IRON, tex=0); B.box(HC + V(0, -.045, .29), (.013, .075, .055), op=1, k=.005, rnd=.004, mat=IRON, tex=0)
+    B.box(HC + V(0, .032, .248), (.135, .016, .016), rnd=.004, k=.001, mat=GLOW, tex=0, bone=head); B.box(HC + V(0, -.040, .252), (.011, .062, .014), rnd=.003, k=.001, mat=GLOW, tex=0, bone=head)
+    for e in PM:
+        line([HC + V(0, .072, .272), HC + V(e * .085, .082, .262), HC + V(e * .165, .062, .215), HC + V(e * .225, .085, .11)], .016, head)
+        line([HC + V(e * .012, -.012, .292), HC + V(e * .095, -.002, .262), HC + V(e * .180, -.008, .175)], .009, head)
+        line([HC + V(e * .180, -.04, .170), HC + V(e * .150, -.15, .185), HC + V(e * .030, -.262, .222)], .010, head)
+        for k in range(3): line([HC + V(e * (.050 + .030 * k), -.085 - .006 * k, .262 - .022 * k), HC + V(e * (.050 + .030 * k), -.150 + .010 * k, .252 - .030 * k)], .006, head, 6, IRON)
+        # swept wings of steel at the temples, three blades each
+        for k, (up_, l) in enumerate(((.20, .46), (.10, .38), (.01, .28))):
+            o = HC + V(e * .225, .085 - .052 * k, .02); B.curve([o, o + V(e * l * .42, up_ * .45, -l * .40), o + V(e * l * .52, up_ * 1.15, -l * .92)], lambda u: .030 * (1 - u) ** .8 + .002, 10, mat=GOLD if k == 0 else IRON, tex=0, bone=head, k=.004, f=.45, n=(e, 0, .3))
+        B.ell(HC + V(e * .230, .040, .04), (.030, .052, .052), mat=GOLD, tex=0, bone=head, k=.003); B.ell(HC + V(e * .258, .040, .04), (.014, .022, .022), mat=C1, tex=0, bone=head, k=.002)
+    scroll(HC + V(0, .135, .235), (1, 0, 0), (0, 1, -.35), .048, head, 1.4)
+    # the crest: a tall comb of horsehair, rising from a bronze keel and falling down his back
+    line([HC + V(0, .17, .235), HC + V(0, .31, .11), HC + V(0, .34, -.05), HC + V(0, .28, -.21)], .024, head, 18)
+    for i in range(34):
+        u = i / 33; o = HC + V(0, .20 + .15 * math.sin(math.pi * min(1, u * 1.15)), .20 - .42 * u)
+        for q, dx in ((0, 0), (1, -.030), (2, .030)):
+            h = (.47 - .07 * u) * (1 - .10 * q) + .03 * ((i * 7 + q) % 3); B.curve([o + V(dx * .4, 0, 0), o + V(dx, h * .80, -.07 - .05 * u), o + V(dx * 1.5, h * .62 - .52 * u ** 2, -.26 - .34 * u)], lambda t: .017 * (1 - t) + .003, 10, mat=C1 if (i + q) % 4 else C2, tex=0, bone=head, k=.008)
+    for i in range(2, 34, 3):
+        u = i / 33; o = HC + V(0, .20 + .15 * math.sin(math.pi * min(1, u * 1.15)), .20 - .42 * u); h = .47 - .07 * u; B.ell(o + V(.012 * (-1) ** i, h * .80, -.07 - .05 * u), (.011, .026, .011), mat=GLOW, tex=0, bone=head, k=.002)
+    # the gorget: two high collars of plate
+    for y, r, m in ((3.80, .235, IRON), (3.875, .205, PLATE)): B.tor((0, y, .0), r, .036, (0, 1, 0), 1.9, mat=m, tex=0, bone=chest); line(arc((0, y + .034, .0), r + .006, r + .006, 0, 2 * math.pi, n=33), .008, chest, 36)
+    # the breastplate: a ridge, a waist, a bronze border, and the fire showing at the seam
+    B.ell((0, 3.52, .07), (.360, .300, .280), mat=PLATE, tex=0, bone=chest, k=.02); B.ell((0, 3.27, .06), (.265, .220, .230), mat=PLATE, tex=0, bone=chest, k=.08)
+    F = lambda x, y, d=0: V(x, y, .07 + .28 * math.sqrt(max(0, 1 - (x / .36) ** 2 - ((y - 3.52) / .30) ** 2)) + d)
+    B.curve([(0, 3.77, .24), (0, 3.57, .368), (0, 3.34, .318), (0, 3.13, .265)], lambda u: .016, 12, mat=PLATE, tex=0, bone=chest, k=.03)
+    line([F(x, 3.73 - .14 * (1 - (x / .29) ** 2), .014) for x in np.linspace(-.29, .29, 13)], .013)
+    for e in PM:
+        line([F(e * x, y, .012) for x, y in ((.29, 3.70), (.27, 3.53), (.19, 3.39), (.04, 3.27))], .011)
+        scroll(F(e * .155, 3.56, .010), (e, 0, -.4), (0, 1, 0), .070, chest); scroll(F(e * .105, 3.45, .012), (e, 0, -.3), (0, 1, 0), .038, chest, way=-1)
+        line([F(e * x, y, .006) for x, y in ((.020, 3.32), (.085, 3.375), (.070, 3.43), (.140, 3.47))], .0075, chest, 10, GLOW)
+    B.ell(F(0, 3.64, .030), (.052, .058, .024), mat=GOLD, tex=0, bone=chest, k=.003); B.ell(F(0, 3.64, .052), (.026, .030, .016), mat=GLOW, tex=0, bone=chest, k=.002)
+    for k in range(7): a = k * 2 * math.pi / 7 + .2; B.curve([F(math.sin(a) * .050, 3.64 + math.cos(a) * .055, .022), F(math.sin(a) * .095, 3.64 + math.cos(a) * .100, .014)], lambda u: .013 * (1 - u) + .002, 4, mat=GOLD, tex=0, bone=chest, k=.002)
+    # his rank: three tally bars, and a braided cord from the shoulder
+    for k in range(3): line([F(-.235, 3.50 - .040 * k, .020), F(-.150, 3.49 - .040 * k, .024)], .010, chest, 5)
+    for q, d in ((0, 0), (1, .06)): line([(-.44, 3.74 - d * .3, .24), (-.25, 3.46 - d, .37), (-.06, 3.50 - d * .8, .39), (.02, 3.62, .38)], .011, chest, 22, GOLD if q == 0 else C1)
+    # the waist in lapped bands, a broad belt, and plates over the hips
+    for i in range(3): y = 3.17 - .082 * i; B.tor((0, y, .03), .250 + .014 * i, .030, (0, 1, 0), 1.6, mat=IRON, tex=0, bone=hips); line(arc((0, y - .036, .03), .262 + .014 * i, .262 + .014 * i, 0, 2 * math.pi, n=33), .0075, hips, 36)
+    B.tor((0, 2.895, .02), .305, .050, (0, 1, 0), 1.3, mat=IRON, tex=0, bone=hips); B.ell((0, 2.895, .335), (.078, .078, .030), mat=GOLD, tex=0, bone=hips, k=.004); B.ell((0, 2.895, .362), (.034, .034, .018), mat=GLOW, tex=0, bone=hips, k=.002)
+    for e in PM:
+        for j in range(3):
+            c = V(e * (.315 + .030 * j), 2.80 - .165 * j, .06); t = U((e, 0, .55)); up = V(0, 1, 0); z = np.cross(t, up); B.box(c, (.028, .095, .135 - .010 * j), (0, 0, e * .16), rnd=.02, k=.004, mat=(PLATE, IRON, PLATE)[j], tex=0, bone=hips)
+            line([c + V(e * .038, -.088, -.125), c + V(e * .046, -.108, 0), c + V(e * .038, -.088, .125)], .010, hips, 9)
+            scroll(c + V(e * .034, 0, 0), (0, 0, 1), (0, 1, 0), .048, hips, 1.3)
+    # shoulders: lapped lames. The left one is the greater, and stands like the rim of a siege shield
+    for e in PM:
+        f = A['up' + ('r' if e < 0 else 'l')]; t = V(0, 0, 1); g = 1.22 if e > 0 else .98
+        for j, (x, y, a, r, tilt) in enumerate(((.555, 3.835, .180, .218, .28), (.675, 3.775, .125, .200, .50), (.775, 3.715, .100, .178, .70))):
+            a, r = a * g, r * g; c = V(e * x, y + (.02 if e > 0 else 0), 0); X = V(e * math.cos(tilt), -math.sin(tilt), 0); N = V(e * math.sin(tilt), math.cos(tilt), 0)
+            B.ell(c, (a, .056, r), (0, 0, -e * tilt), mat=(PLATE, IRON, PLATE)[j], tex=0, bone=f, k=.003)
+            B.ell(c - N * .048, (a * .93, .056, r * .94), (0, 0, -e * tilt), op=1, k=.006, mat=IRON, tex=0, bone=f)
+            line([c + X * a * math.cos(q) - N * .004 + t * r * math.sin(q) for q in np.linspace(-math.pi / 2, math.pi / 2, 17)], .013, f, 24)
+            for q in (-.95, -.32, .32, .95): B.ell(c + X * a * .80 * math.cos(q) + N * .034 + t * r * .80 * math.sin(q), (.016,) * 3, mat=GOLD, tex=0, bone=f, k=.002)
+        c = V(e * .545, 3.90, 0); scroll(c + V(e * .02, .002, .10), (e, -.3, 0), (0, .2, 1), .060, f); scroll(c + V(e * .02, .002, -.10), (e, -.3, 0), (0, .2, -1), .060, f)
+    def crack(pts, bone, r=.0065): line(pts, r, bone, 16, GLOW)
+    f = A['upl']
+    for k in range(7):
+        q = -1.2 + .4 * k; o = V(.56 + .175 * 1.22 * math.cos(.30) * math.cos(q), 3.855 - .175 * 1.22 * math.sin(.30) * math.cos(q), .218 * 1.22 * math.sin(q))
+        B.curve([o, o + V(.055, .035, .015 * math.sin(q)), o + V(.075, .105 + .035 * (k % 3 == 1), .025 * math.sin(q))], lambda u: .030 * (1 - u) + .002, 7, mat=IRON, tex=0, bone=f, k=.012)
+    crack([V(.53, 3.90, .17), V(.60, 3.875, .235), V(.585, 3.83, .255), V(.67, 3.795, .262)], f); crack([V(.66, 3.80, .235), V(.72, 3.755, .252), V(.71, 3.72, .262)], f)
+    crack([F(-.02, 3.33, .012), F(-.075, 3.27, .016), F(-.055, 3.20, .012), F(-.12, 3.14, .006)], chest); crack([F(.03, 3.45, .014), F(.075, 3.50, .016), F(.14, 3.49, .014)], chest, .005)
+    # the war skirt: strips of iron, burnt ragged at the ends
+    for i in range(11):
+        a = (i - 5) * .36; d = V(math.sin(a), 0, math.cos(a)); side = V(d[2], 0, -d[0]); l = .34 + .07 * ((i * 5) % 3); o = d * .335 + V(0, 2.86, .02); e_ = d * .455 + V(0, 2.86 - l, .02)
+        B.quad(o - side * .050, o + side * .050, e_ + side * .058, e_ - side * .058, th=.015, mat=PLATE if i % 2 else IRON, tex=0, bone=hips, k=.004)
+        line([o - side * .050 + d * .018, e_ - side * .058 + d * .018, e_ + d * .014 - V(0, .055, 0), e_ + side * .058 + d * .018, o + side * .050 + d * .018], .0075, hips, 16)
+        for u in (.28, .62): B.ell(o * (1 - u) + e_ * u + d * .022, (.019,) * 3, mat=GOLD, tex=0, bone=hips, k=.002)
+    # one leg is a tower of iron; the other went unarmoured long ago
+    x = .95; th = B.joint('th_l', hips, (x, 2.80, 0)); sh = B.joint('sh_l', th, (x, 1.432, 0)); ft = B.joint('ft_l', sh, (x, .247, 0))
+    for k in range(3):
+        y = 2.30 - .27 * k; B.fib((x, y, .01), (x, y - .25, .01), .235 - .016 * k, .205 - .016 * k, mat=(PLATE, IRON, PLATE)[k], tex=0, bone=th, k=.006); line(arc((x, y - .25, .01), .222 - .016 * k, .222 - .016 * k, -2.0, 2.0, n=21), .016, th, 24)
+    B.ell((x, 1.45, .08), (.215, .205, .215), mat=IRON, tex=0, bone=sh, k=.008); B.curve([(x, 1.52, .25), (x, 1.75, .31), (x, 1.98, .26)], lambda u: .070 * (1 - u) + .004, 9, mat=PLATE, tex=0, bone=sh, k=.02)
+    B.ell((x, 1.45, .29), (.070, .070, .035), mat=GOLD, tex=0, bone=sh, k=.004); B.ell((x, 1.45, .322), (.032, .032, .018), mat=GLOW, tex=0, bone=sh, k=.002)
+    B.curve([(x, 1.30, 0), (x, 1.02, -.02), (x, .66, -.01), (x, .34, 0)], lambda u: .200 + .034 * math.sin(math.pi * min(1, u * 1.5)) - .050 * u, 14, mat=PLATE, tex=0, bone=sh, k=.008)
+    B.box((x, .84, .205), (.020, .38, .055), (-.04, 0, 0), rnd=.012, k=.02, mat=PLATE, tex=0, bone=sh)
+    for y, r in ((1.22, .225), (.36, .170)): line(arc((x, y, 0), r, r, 0, 2 * math.pi, n=33), .018, sh, 36)
+    for e_ in PM: scroll((x + e_ * .105, 1.04, .218), (e_, 0, -.45), (0, 1, 0), .072, sh)
+    line([(x - .03, 1.20, .235), (x - .075, 1.02, .245), (x - .035, .93, .258), (x - .095, .76, .235), (x - .06, .62, .228)], .0085, sh, 18, GLOW); line([(x - .075, 1.02, .245), (x - .14, .98, .19)], .0065, sh, 8, GLOW)
+    for k in range(4): u = k / 3; B.ell((x, .14 + .07 * (1 - u), .05 + .15 * k), (.180 - .016 * k, .160 - .032 * k, .150), mat=(PLATE, IRON)[k % 2], tex=0, bone=ft, k=.006)
+    B.fib((x, .035, -.10), (x, .030, .48), .135, .105, n=(0, 1, 0), f=.28, k=.012, mat=IRON, tex=0, bone=ft)
+    return {PLATE: ('#3a363c', '#0c0a0d', '#98909a', .9, '#4a1c10', .35), IRON: ('#201d22', '#070608', '#645c66', .8, '#3c1408', .3), GOLD: ('#8a6236', '#24120a', '#e8bc82', .9, '#40180c', .4), C1: ('#7a1c14', '#24060a', '#d0503c', .3, None, 0), C2: ('#471012', '#140306', '#8c2c28', .25, None, 0), GLOW: BASE[GLOW]}
+
 def dragonfather():
     """The first of his children to be born with teeth was born out of him."""
     Sk(1.36, (0, 0, .02), snout=.56, w=1.0, fang=1.1, gape=.34, brow=1.5, eyes=((.118, .035, .20, 1.1), (.172, .075, .04, .6)), teeth=9, mat=HORN, tex=3); B.bone = head
@@ -257,20 +397,48 @@ def dragonfather():
     skull(B, (1.02, 4.34, .30), (.30, -.18, 1), .92, h0, j0, snout=.54, w=.9, gape=.44, fang=1.1, mat=HORN, tex=3); [horn_([V(1.02 + e * .13, 4.48, .22), V(1.02 + e * .26, 4.70, .02), V(1.02 + e * .22, 4.94, .02)], .06, h0, mat=C1, n=10) for e in PM]
     wound(3.0, 3.48, .22, .44); shoulders(SKIN, 11, 4, .24, .46, C1, (-1,)); bracers(SKIN, 11, 5, .32, C1); return {HORN: ('#3c343c', '#100c10', '#9c9098', .55, '#54201a', .6), C1: ('#8c7c64', '#2c1c14', '#dcccac', .4, None, 0), SKIN: ('#3a2e38', '#0c080c', '#94808c', .6, None, 0)}
 def champion():
-    """The sea promised to keep him. The sea keeps everything."""
-    Sk(1.34, (0, -.02, .02), snout=.40, w=1.18, fang=1.55, gape=.52, brow=.6, eyes=((.150, .040, .14, 1.7),), teeth=11, mat=SKIN, tex=1, crown=False, nose=False); B.bone = head
-    L = B.curve([HC + V(0, .22, .06), HC + V(0, .72, .10), HC + V(0, .92, .46), HC + V(0, .66, .74)], lambda u: .042 - .022 * u, 20, mat=SKIN, tex=5); B.ell(HC + V(0, .56, .76), (.085, .10, .085), mat=GLOW, tex=0, k=.01); [spike(B, HC + V(0, .60, .76), (math.sin(i * 2.1), -.6, math.cos(i * 2.1)), .16, .016, mat=SKIN, tex=0) for i in range(3)]
-    for i in range(9):
-        a = (i - 4) / 4 * 1.2; p = HC + V(0, .22 * math.cos(a), .02 - .26 * math.sin(a) - .04); d = U(V(0, math.cos(a) + .3, -math.sin(a) - .3)); l = .62 - .05 * abs(i - 3); B.curve([p, p + d * l * .6, p + d * l], horn(.030, .6), 6, mat=C1, tex=2)
-        if i < 8: a2 = (i - 3) / 4 * 1.2; p2 = HC + V(0, .22 * math.cos(a2), .02 - .26 * math.sin(a2) - .04); d2 = U(V(0, math.cos(a2) + .3, -math.sin(a2) - .3)); B.quad(p, p2, p2 + d2 * l * .72, p + d * l * .72, th=.014, mat=C1, tex=6)
+    """Three hundred years at one gate. Six seals lost in an autumn; not the seventh."""
+    def line(pts, r=.012, bone=chest, n=14, mat=GILT): B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    def fan(c, out, R, a0, a1, n, bone, z=0.0): # a scallop shell: ribs from one hinge, webbed, scalloped at the lip
+        c = V(*c); pt = lambda a, r: c + V(math.sin(a) * r * out, math.cos(a) * r, z + .16 * (r / R) ** 2)
+        for i in range(n):
+            a, b = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n; m = (a + b) / 2
+            B.quad(c, c, pt(b, R), pt(a, R), th=.022, mat=PEARL if i % 2 else PEARL2, tex=0, bone=bone, k=.004)
+            line([c, pt(a, R * .55), pt(a, R)], .022, bone, 10, PEARL)
+            line([pt(a, R), pt(m, R * 1.09), pt(b, R)], .017, bone, 8)
+        line([c, pt(a1, R * .55), pt(a1, R)], .022, bone, 10, PEARL); B.ell(c + V(0, 0, .05), (.085, .085, .060), mat=GILT, tex=0, bone=bone, k=.01); B.ell(c + V(0, 0, .10), (.038, .038, .030), mat=GLOW, tex=0, bone=bone, k=.002)
+    # the helm: a closed shell of pearl, a dark slit, two steady lights
+    B.ell(HC + V(0, .04, -.02), (.230, .285, .250), mat=PEARL, tex=0, bone=head, k=.02)
+    B.box(HC + V(0, .050, .235), (.155, .020, .060), rnd=.010, mat=TAR, tex=0, bone=head, k=.004, op=1)
+    B.ell(HC + V(0, .048, .150), (.150, .040, .040), mat=TAR, tex=0, bone=head, k=.002)
     for e in PM:
-        for i in range(4): d = U(V(e * 1, .55 - .42 * i, -.55)); p = HC + V(e * .24, .04 - .07 * i, -.04); B.curve([p, p + d * .24, p + d * (.52 - .05 * i)], horn(.028, .6), 6, mat=C1, tex=2); i < 3 and B.quad(p, p + V(0, -.07, 0), p + V(0, -.07, 0) + U(V(e, .13 - .42 * i, -.55)) * .34, p + d * .36, th=.012, mat=C1, tex=6)
-    for i in range(9): x = (i - 4) * .062; B.curve([HC + V(x, -.46, .36 - abs(x)), HC + V(x * 1.8, -.72, .50), HC + V(x * 2.2 + .05 * math.sin(i * 2), -1.0, .40), HC + V(x * 2.4 + .10 * math.sin(i * 3), -1.22 - .08 * (i % 3), .56)], lambda u: .050 * (1 - u) ** .7 + .007, 14, mat=SKIN if i % 2 else C2, tex=5, bone=jaw)
-    for i in range(16): e = 1 if i % 2 else -1; p = V(e * R.uniform(.36, .74), R.uniform(3.55, 3.88), R.uniform(-.1, .30)); q = R.uniform(.05, .11); B.ell(p, (q, q, q), mat=C2, tex=8, bone=chest, k=.03); B.ell(p + U(p - V(0, 3.5, 0)) * q, (q * .5,) * 3, op=1, mat=TAR, tex=0, bone=chest, k=.01) if i % 3 else eye(B, p + V(e * .02, .02, .05), (e * .5, .1, 1), q * .8, lid=C2, bone=chest)
-    shoulders(C2, 8, 5, .22, .46, C1); wound(2.98, 3.46, .22, .42); bracers(SKIN, 11, 5, .32, C1)
-    for i, (e, y) in enumerate(((-1, 3.3), (1, 3.3), (-1, 2.95), (1, 2.95))):
-        j = B.joint(f'x_{i}', chest, (e * .24, y, -.36)); Q = B.curve([(e * .20, y, -.32), (e * .62, y + .20, -.66), (e * 1.08, y - .02, -.56), (e * 1.42, y + .28, -.40), (e * (1.70 - .1 * (i > 1)), y + .16, -.20)], lambda u: .105 * (1 - u) ** .7 + .012, 24, mat=SKIN, tex=5, bone=j); [B.tor(Q[k] + V(0, -.05, .04), .030, .012, (0, -1, .6), mat=C2, bone=j) for k in range(5, 22, 2)]
-    return {SKIN: ('#1f4048', '#06141a', '#6ca4a4', .9, None, 0), C1: ('#5c2a28', '#1c0808', '#b8786c', .6, None, 0), C2: ('#5c5448', '#1c1814', '#a89c88', .3, '#1c4444', .5)}
+        B.ell(HC + V(e * .068, .048, .196), (.040, .007, .012), (0, 0, e * .30), mat=GLOW, tex=0, bone=head, k=.001)
+        line([HC + V(0, .082, .250), HC + V(e * .085, .092, .240), HC + V(e * .175, .128, .170), HC + V(e * .215, .100, .06)], .024, head, 14, PEARL)
+        line([HC + V(e * .175, .000, .185), HC + V(e * .13, -.09, .215), HC + V(e * .05, -.14, .235)], .012, head)
+    line([HC + V(0, .31, .13), HC + V(0, .14, .255), HC + V(0, -.02, .262)], .022, head, 12)
+    for e in PM:
+        fan(HC + V(e * .215, .03, -.05), e, .235, .25, 1.75, 5, head, -.05)
+    line([HC + V(0, .11, .24), HC + V(0, .31, .12), HC + V(0, .33, -.10), HC + V(0, .18, -.27)], .030, head, 18)
+    for i in range(9): # the crest, a standing frill
+        a = -.55 + i * .29; o = HC + V(0, .02 + .28 * math.cos(a), -.02 - .25 * math.sin(a)); d = U(V(0, math.cos(a) + .25, -math.sin(a) - .25)); l = .34 - .022 * abs(i - 3); line([o, o + d * l], .014, head, 6, PEARL)
+        if i < 8: a2 = a + .29; o2 = HC + V(0, .02 + .28 * math.cos(a2), -.02 - .25 * math.sin(a2)); d2 = U(V(0, math.cos(a2) + .25, -math.sin(a2) - .25)); B.quad(o, o2, o2 + d2 * (.34 - .022 * abs(i - 2)) * .82, o + d * l * .82, th=.010, mat=SEA, tex=0, bone=head, k=.002)
+    # his beard, gone white as foam, over the breastplate
+    for i in range(17):
+        x = (i - 8) * .019; L = .66 - .032 * abs(i - 8) - .05 * (i % 3 == 0); o = HC + V(x, -.20 + abs(x) * .5, .215 - abs(x) * .35)
+        B.curve([o, o + V(x * .5, -L * .35, .14), o + V(x * .7 + .02 * math.sin(i * 1.9), -L * .7, .19), o + V(x * .5, -L, .19)], lambda u: .030 * (1 - u) ** .6 + .003, 12, mat=FOAM, tex=0, bone=chest, k=.010)
+    for e in PM: B.curve([HC + V(e * .02, -.14, .25), HC + V(e * .14, -.19, .22), HC + V(e * .21, -.34, .17), HC + V(e * .20, -.52, .16)], lambda u: .032 * (1 - u) + .004, 12, mat=FOAM, tex=0, bone=head, k=.008)
+    # the shoulders: the great shell on one, a smaller on the other
+    fan((.43, 3.60, .02), 1, .58, -.15, 1.90, 8, chest, -.06); fan((-.43, 3.62, .02), -1, .40, -.05, 1.75, 6, chest, -.06)
+    # the last seal, whole and lit, and the six he lost, cracked and dark
+    seal = V(0, 3.14, .42); B.ell(seal, (.135, .135, .040), mat=GILT, tex=0, bone=chest, k=.004); B.tor(seal + V(0, 0, .035), .092, .016, (0, 0, 1), 1.0, mat=PEARL, tex=0, bone=chest); B.ell(seal + V(0, 0, .040), (.055, .055, .028), mat=GLOW, tex=0, bone=chest, k=.002)
+    for i in range(7): a = i * 2 * math.pi / 7; line([seal + V(math.sin(a) * .075, math.cos(a) * .075, .045), seal + V(math.sin(a) * .175, math.cos(a) * .175, .012)], .013, chest, 4)
+    B.tor((0, 2.88, .02), .300, .045, (0, 1, 0), 1.35, mat=GILT, tex=0, bone=hips)
+    for i in range(6):
+        a = -1.25 + .50 * i; c = V(.36 * math.sin(a), 2.62 - .07 * (i % 2), .30 * math.cos(a) + .09)
+        line([V(.30 * math.sin(a), 2.88, .27 * math.cos(a) + .06), c + V(0, .08, 0)], .008, hips, 6); B.ell(c, (.082, .082, .026), (0, a, 0), mat=DULL, tex=0, bone=hips, k=.002)
+        B.curve([c + V(-.050, .070, .030), c + V(.012, .012, .034), c + V(-.022, -.012, .034), c + V(.045, -.072, .030)], lambda u: .013, 9, mat=TAR, tex=0, bone=hips, k=.001)
+    return {PEARL: ('#a8b8b4', '#2c444c', '#f4fffa', 1.0, '#58a89c', .45), PEARL2: ('#6c8c8c', '#142830', '#c4e4dc', .9, '#386c74', .5), GILT: ('#9c8448', '#2c1c0c', '#f0d890', .8, None, 0), SEA: ('#1c5c64', '#04181c', '#68b4ac', .8, None, 0), FOAM: ('#c8d0cc', '#4c5c64', '#ffffff', .4, None, 0), DULL: ('#4c544c', '#101410', '#8c9488', .4, None, 0), TAR: ('#061014', '#000000', '#102028', .1, None, 0)}
+
 def lastangel():
     """She was told to stay until someone relieved her."""
     B.bone = head; B.ell(HC - V(0, .02, .08), (.22, .32, .22), mat=TAR, tex=0); hole = lambda u, v, x, y, a, b: ((u - x) / a) ** 2 + ((v - y) / b) ** 2 < 1
