@@ -8827,7 +8827,7 @@
  },
  "hunter_big": {
   "name": "The Shot He Saved",
-  "desc": "Deals 165% physical damage to all enemies. 80% chance of Bleed for 2 turns.",
+  "desc": "Deals 165% physical damage to all enemies, spread over 3 hits. 80% chance of Bleed for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -8838,7 +8838,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.65,
+    "coef": 0.55, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -8972,7 +8972,7 @@
  },
  "ashcommander_big": {
   "name": "Down to the Bone",
-  "desc": "Deals 180% physical damage to all enemies. 60% chance of Defence Down for 2 turns.",
+  "desc": "Deals 180% physical damage to all enemies, spread over 3 hits. 60% chance of Defence Down for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -8983,7 +8983,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.8,
+    "coef": 0.60, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -9574,7 +9574,7 @@
  },
  "champion_big": {
   "name": "Seventh Watch",
-  "desc": "Deals 175% physical damage to all enemies. 60% chance of Slow for 2 turns.",
+  "desc": "Deals 175% physical damage to all enemies, spread over 3 hits. 60% chance of Slow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -9585,7 +9585,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.75,
+    "coef": 0.584, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -10797,7 +10797,7 @@
  },
  "inquisitor_big": {
   "name": "Burn the Question",
-  "desc": "Deals 185% spiritual damage to all enemies. Inflicts Burn for 2 turns.",
+  "desc": "Deals 185% spiritual damage to all enemies, spread over 3 hits. Inflicts Burn for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -10808,7 +10808,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.85,
+    "coef": 0.617, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -10941,7 +10941,7 @@
  },
  "namekeeper_big": {
   "name": "Nobody by That Name",
-  "desc": "Deals 185% spiritual damage to all enemies. 70% chance of Hollow for 2 turns.",
+  "desc": "Deals 185% spiritual damage to all enemies, spread over 3 hits. 70% chance of Hollow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -10952,7 +10952,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.85,
+    "coef": 0.617, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -11257,7 +11257,7 @@
  },
  "mapmaker_big": {
   "name": "Not to Scale",
-  "desc": "Deals 185% spiritual damage to all enemies. 70% chance of Blinded for 2 turns.",
+  "desc": "Deals 185% spiritual damage to all enemies, spread over 3 hits. 70% chance of Blinded for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -11268,7 +11268,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.85,
+    "coef": 0.617, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {

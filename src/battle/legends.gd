@@ -2,9 +2,9 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["devourer_foe_big", "vaelthar_foe_big", "azrael_foe_big", "lastangel_big", "second_big", "deeplantern_big", "lastwall_big", "rootgate_big", "dragonfather_big", "orderking_big", "severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "failed_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
+const ALL := ["mapmaker_big", "namekeeper_big", "inquisitor_big", "champion_big", "hunter_big", "ashcommander_big", "devourer_foe_big", "vaelthar_foe_big", "azrael_foe_big", "lastangel_big", "second_big", "deeplantern_big", "lastwall_big", "rootgate_big", "dragonfather_big", "orderking_big", "severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "failed_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
 ## Finished but not yet approved: seen only in the films (WAITING=1), the game plays the old one.
-const WAITING: Array[String] = ["failed_big", "rootgate_big", "seer_big", "prisoner_big", "schism_big", "lastwall_big", "authority_big", "starwave_big", "deeplantern_big", "first_big", "second_big", "lastangel_big", "azrael_foe_big", "vaelthar_foe_big", "devourer_foe_big"]
+const WAITING: Array[String] = ["failed_big", "rootgate_big", "seer_big", "prisoner_big", "schism_big", "lastwall_big", "authority_big", "starwave_big", "deeplantern_big", "first_big", "second_big", "lastangel_big", "azrael_foe_big", "vaelthar_foe_big", "devourer_foe_big", "ashcommander_big", "hunter_big", "champion_big", "inquisitor_big", "namekeeper_big", "mapmaker_big"]
 static func ready(id: String) -> bool: return id in ALL and (not id in WAITING or OS.has_environment("WAITING"))
 static func has(id: String) -> bool: return ready(called(id))
 ## Enemies who are people you know, or echoes of them, use the same great skills.
@@ -45,6 +45,12 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"azrael_foe_big": await WholeAgain.ends(b, v, at, f, wide)
 		"vaelthar_foe_big": await Orrery.closes(b, v, at, f, wide)
 		"devourer_foe_big": await Pounce.leaps(b, v, at, f, wide)
+		"ashcommander_big": await Felled.fells(b, v, at, f, wide)
+		"hunter_big": await Quarry.shot(b, v, at, f, wide)
+		"champion_big": await LastSeal.turns(b, v, at, f, wide)
+		"inquisitor_big": await BurningQuestion.asks(b, v, at, f, wide)
+		"namekeeper_big": await StruckOut.strikes(b, v, at, f, wide)
+		"mapmaker_big": await Survey.stamps(b, v, at, f, wide)
 		"orderking_big": await Osric.order(b, v, at, f, wide)
 		"dragonfather_big": await Vorgath.saw(b, v, at, f, wide)
 		"severin_4": await Bodies.sentence(b, v, at, f, wide)

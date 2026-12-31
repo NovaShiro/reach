@@ -70,7 +70,7 @@ static func swings(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -
 		_burst(b, p, one, 1.0, blue)
 	Blow.quake(b, f, w + 140.0, blue, 1.25)
 	Sound.sfx("crit", 0.0, 4.0)
-	Sound.sfx("wave", 0.0, 5.0)
+	Sound.sfx("water", 0.0, 5.0)
 	for i in 5: # what it was locked up for goes up out of the cracks
 		var p := f + Vector2((i - 2) * (w * 0.22 + 26.0), randf_range(-14, 22))
 		var s: Sprite2D = b.fx.spr("glow", p, Color(0.50, 0.72, 1.0, 0.75), Vector2(0.5, 0.2), Vector2(0.30, 3.2 - absf(i - 2) * 0.5), 0.42)
