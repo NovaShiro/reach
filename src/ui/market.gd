@@ -146,7 +146,7 @@ func _hot() -> void:
 			var f := Kit.img("flame", Vector2(-10, -2), Vector2(116, 116))
 			cloth.add_child(f)
 			glows.append(f)
-		var s := Kit.slot(5, "units/%s_face" % ids[i], "", 74, true)
+		var s := Kit.slot(int(Db.heroes[ids[i]].rarity), "units/%s_face" % ids[i], "", 74, true)
 		s.position = Vector2(11, 19)
 		cloth.add_child(s)
 		var tag := Kit.button(("Yours" if Game.s.heroes.has(ids[i]) else "Here now!") if here else "May visit", Vector2(5, 95), Vector2(86, 31), func(): _guest(ids[i]), "orange" if here else "red", 14)
@@ -161,7 +161,7 @@ func _goods() -> void:
 	for i in stock.size():
 		var o: Dictionary = stock[i]
 		var sold: bool = Events.offer_key(o) in m.sold
-		_card(o, i, UI.commas(int(o.was)), UI.commas(int(o.price)), "menu", sold, _buy.bind(o))
+		_card(o, i, UI.commas(int(o.was)) if int(o.was) > int(o.price) else "", UI.commas(int(o.price)), "menu", sold, _buy.bind(o))
 
 func _shelf() -> void:
 	var list: Array = Db.events.market.points
@@ -185,7 +185,7 @@ func _card(it: Dictionary, i: int, was: String, price: String, money: String, so
 		b.add_child(f)
 		glows.append(f)
 	var deal := {"price": int(it.points if money == "points" else it.price), "money": "points" if money == "points" else "gold", "sold": sold, "cb": cb}
-	if it.has("was"): deal.was = it.was
+	if it.has("was") and int(it.was) > int(it.price): deal.was = it.was
 	var s := Preview.icon(it, 82, deal)
 	s.name = "icon"
 	s.position = Vector2(13, 14)
@@ -202,8 +202,8 @@ func _card(it: Dictionary, i: int, was: String, price: String, money: String, so
 		b.add_child(w)
 		var len_ := w.get_theme_font("font").get_string_size(was, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		b.add_child(Kit.strike(Vector2(178 - len_ - 4, 54), len_ + 6))
-	b.add_child(Kit.text("Now" if was != "" else "For", Vector2(101, 67), Vector2(44, 24), 15, Kit.RED, HORIZONTAL_ALIGNMENT_LEFT, Color("fff4d4"), true, 4))
-	b.add_child(Kit.fitted(Kit.text(price, Vector2(130, 66), Vector2(44, 26), 22, Kit.RED, HORIZONTAL_ALIGNMENT_RIGHT, Color("fff4d4"), true, 5), 43))
+	b.add_child(Kit.text("Now" if was != "" else "For", Vector2(101, 67 if was != "" or price.length() < 6 else 40), Vector2(44, 24), 15, Kit.RED, HORIZONTAL_ALIGNMENT_LEFT, Color("fff4d4"), true, 4))
+	b.add_child(Kit.fitted(Kit.text(price, Vector2(130, 66) if price.length() < 6 else Vector2(101, 66), Vector2(44 if price.length() < 6 else 72, 26), 22, Kit.RED, HORIZONTAL_ALIGNMENT_RIGHT, Color("fff4d4"), true, 5), 43 if price.length() < 6 else 69))
 	if money == "points": b.add_child(Kit.text("pts", Vector2(180, 68), Vector2(26, 24), 14, Kit.BROWN, HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE, false, 0))
 	else:
 		var g := UI.pic("icons/ui_gold", Vector2(30, 30))
@@ -252,7 +252,7 @@ func _board() -> void:
 	if not open: left = null
 	body.add_child(Kit.text("Comes to town twice a month", Vector2(740, 174), Vector2(236, 24), 14, Kit.BROWN, HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE, false, 0))
 	var y := 242.0
-	for s in ["Every price is 20% off.", "New goods every 12 hours, or at once for Gold.", "LR and Omni fighters visit rarely. Look for the flames.", "Gold spent on goods gives market points."]:
+	for s in ["Prices are 20% off, all but the Omni.", "New goods every 12 hours, or at once for Gold.", "LR and Omni fighters visit rarely. Look for the flames.", "Gold spent on goods gives market points."]:
 		var l := Kit.note("• " + s, Vector2(740, y), 236)
 		body.add_child(l)
 		y += l.size.y + 3
@@ -268,11 +268,11 @@ func _shut() -> void:
 ## An LR or Omni fighter from the curtain: for sale when they are here, otherwise only to read about.
 func _guest(id: String) -> void:
 	for o in Events.offers():
-		if o.get("god", "") == id: return Preview.goods(o, {"price": o.price, "was": o.was, "money": "gold", "sold": Events.offer_key(o) in Events.market().sold, "cb": _buy.bind(o)})
-	Preview.goods({"god": id, "note": "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(Events.god_price(id))})
+		if o.get("god", "") == id: return Preview.goods(o, {"price": o.price, "money": "gold", "sold": Events.offer_key(o) in Events.market().sold, "cb": _buy.bind(o)}.merged({"was": o.was} if int(o.was) > int(o.price) else {}))
+	Preview.goods({"god": id, "note": "May visit the market after a refresh. Omni are sold nowhere else." if int(Db.heroes[id].rarity) > 5 else "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(Events.god_price(id))})
 
 func _buy(o: Dictionary) -> void:
-	UI.confirm("Buy %s?" % o.name, "This costs %s Gold instead of %s. You have %s." % [UI.commas(int(o.price)), UI.commas(int(o.was)), UI.commas(int(Game.s.gold))], "Pay", func(): _done(Events.buy_offer(o), o.name, "A fine choice.\nNext in line!"))
+	UI.confirm("Buy %s?" % o.name, "This costs %s Gold%s. You have %s." % [UI.commas(int(o.price)), " instead of %s" % UI.commas(int(o.was)) if int(o.was) > int(o.price) else "", UI.commas(int(Game.s.gold))], "Pay", func(): _done(Events.buy_offer(o), o.name, "A fine choice.\nNext in line!"))
 
 func _swap(it: Dictionary) -> void:
 	UI.confirm("Take %s?" % it.name, "This costs %d market points. You have %d." % [int(it.points), int(Events.market().points)], "Take", func(): _done(Events.spend_points(it), it.name, "For a loyal customer."))

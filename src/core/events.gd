@@ -90,7 +90,8 @@ static func add_shards(n: int, id := "") -> String:
 
 static func recruit(id: String) -> String:
 	if Game.s.heroes.has(id): return "Already with you."
-	if int(Db.heroes[id].rarity) >= 5: return _buy_god(id, god_price(id))
+	if int(Db.heroes[id].rarity) > 5: return "Only the Black Market brings them."
+	if int(Db.heroes[id].rarity) == 5: return _buy_god(id, god_price(id))
 	if shards(id) < need(id): return "Not enough shards yet."
 	Game.s.shards[id] = shards(id) - need(id)
 	var spare := shards(id)
@@ -288,7 +289,7 @@ static func offers() -> Array:
 	var god: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) >= 5 and (not Game.s.heroes.has(h) or ("g%s" % h) in m.sold)) # someone just bought keeps their place, marked as sold
 	if r.randf() < float(data().market.god_chance) and not god.is_empty():
 		var id: String = god[r.randi() % god.size()]
-		out.append({"name": Db.unit_name(id), "god": id, "was": god_price(id), "price": int(god_price(id) * off)})
+		out.append({"name": Db.unit_name(id), "god": id, "was": god_price(id), "price": int(god_price(id) * (off if int(Db.heroes[id].rarity) == 5 else 1.0))})
 	# LR gear and companions are sold here and nowhere else.
 	var c: Dictionary = data().market
 	if r.randf() < float(c.gear_chance):

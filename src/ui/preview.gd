@@ -339,7 +339,7 @@ func _thing() -> void:
 		own = "%d spirit fruit" % int(Game.s.fruit)
 	elif it.has("gold"):
 		if name_ == "": name_ = "%d Gold" % int(it.gold)
-		about = "Calls LR and Omni fighters and buys everything in the Black Market."
+		about = "Calls LR fighters and buys everything in the Black Market."
 		own = "%s Gold" % UI.commas(int(Game.s.gold))
 	elif it.has("shards"):
 		var who := Events.seek()
@@ -371,8 +371,8 @@ func _deal() -> bool:
 		var id: String = it.get("god", it.get("for", ""))
 		if Game.s.heroes.has(id): page.add_child(Kit.button("Open Fighter", Vector2(X + 412, y), Vector2(300, 60), func(): Nav.go("ui/fighter", {"id": id}), "dark", 22))
 		else:
-			page.add_child(Kit.note(str(it.get("note", "Not for sale here.")), Vector2(X, y + 8), 390, 17, UI.TEXT))
-			page.add_child(Kit.button("See on Recruit page", Vector2(X + 412, y), Vector2(300, 60), func(): Nav.go("ui/recruit", {"id": id, "from": Nav.name_now}), "orange", 22))
+			page.add_child(Kit.note(str(it.get("note", "Only the Black Market brings them." if int(Db.heroes[id].rarity) > 5 else "Not for sale here.")), Vector2(X, y + 8), 390, 17, UI.TEXT))
+			if int(Db.heroes[id].rarity) <= 5: page.add_child(Kit.button("See on Recruit page", Vector2(X + 412, y), Vector2(300, 60), func(): Nav.go("ui/recruit", {"id": id, "from": Nav.name_now}), "orange", 22))
 		return true
 	if buy.get("sold", false):
 		_t("Sold out", X, y + 10, W, 26, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, true)
