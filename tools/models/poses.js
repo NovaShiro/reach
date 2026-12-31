@@ -716,8 +716,8 @@ OWN['inquisitor']={n:120,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,
  const d2={...d1,hy:-.42,exp:calm,sway:.14,wind:.5};
  return playOwn([[0,G],[11,w0,'io'],[14,w0],[21,w1,'in'],[27,w2,'out'],[31,w2],[38,v1,'in'],[44,v2,'out'],[47,v2],[56,hi,'io'],[65,hi2,'out'],[67,hi2],[69.2,d0,'in'],[71,d1,'lin'],[75,d2,'out'],[90,d2],[120,G,'io']],i)}};
 // The Namekeeper: his free hand lets the pages go (0-14), and he looks for theirs (-28); a stroke of the staff, as of a pen (29-36), and one across it (45-52);
-// then he hooks the staff into the wet ink that lies round them (56-69) and hauls it in, with all of him (69-75).
-OWN['namekeeper']={n:116,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
+// then he drives the staff into the place where they cross (54-63), levers it open over his head (63-83), and brings it down (84-86).
+OWN['namekeeper']={n:130,cut:65,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
  const g0=P({hy:.0,sp:[-.06,-.24,0],ch:[-.05,-.14,0],ne:[.02,.20,0],he:[-.04,.16,0],...LG.stand,ra:[-.85,-.75,.0],rf:[-.55,.05,.75],w:[-.10,1,.05],la:Z(20,.40),lf:Z(44,.20),exp:calm,sway:.4,wind:1});
  const rd=P({hy:-.02,sp:[.04,-.06,0],ch:[.03,-.04,0],ne:[.06,.06,0],he:[.14,.04,.05],...LG.stand,ra:[-.85,-.75,.0],rf:[-.55,.05,.75],w:[-.10,1,.05],la:Z(-20,.50),lf:Z(48,.10),exp:calm,sway:.16,wind:.4});
  const p0=P({hy:-.04,sp:[-.10,-.44,0],ch:[-.08,-.26,0],ne:[.06,.36,0],he:[.04,.28,0],...STEP,ra:Z(124,.10),rf:Z(100,.10),w:Z(112,.24),la:Z(10,.50),lf:Z(20,.30),exp:ang,sway:.3,wind:.8});
@@ -727,11 +727,15 @@ OWN['namekeeper']={n:116,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,
  const q1=P({hy:-.18,sp:[.24,.16,0],ch:[.07,.10,0],ne:[-.14,-.12,0],he:[-.08,-.10,0],...STEP,ra:H(-20,.0),rf:H(-6,.02),w:H(-4,.04),la:Z(200,.50),lf:Z(190,.40),exp:ang,sway:.6,wind:1.6});
  const q2=P({hy:-.16,sp:[.16,-.44,0],ch:[.04,-.26,0],ne:[-.06,.36,0],he:[-.02,.28,0],...STEP,ra:H(66,-.10),rf:H(82,.0),w:H(104,.04),la:Z(180,.50),lf:Z(170,.40),exp:ang,sway:.5,wind:1.2});
  const h0=P({hy:-.20,sp:[.34,-.34,0],ch:[.12,-.20,0],ne:[-.18,.30,0],he:[-.08,.22,0],...DEEP,ra:H(14,-.10),rf:H(10,-.02),w:H(6,.10),two:-.30,exp:ang,sway:.4,wind:1.1});
- const h1=P({hy:-.24,sp:[.38,-.24,0],ch:[.13,-.14,0],ne:[-.20,.22,0],he:[-.10,.16,0],...DEEP,ra:H(8,-.06),rf:H(4,.0),w:H(0,.12),two:-.30,exp:ang,sway:.2,wind:.6});
- const h2=P({hy:-.16,sp:[.02,.30,0],ch:[-.02,.20,0],ne:[-.02,-.30,0],he:[.0,-.22,0],...STEP,ra:H(-40,.10),rf:H(-30,.20),w:H(-24,.34),two:-.30,exp:shout,sway:.6,wind:1.6});
- const h3=P({hy:-.30,sp:[-.16,.86,.06],ch:[-.08,.50,0],ne:[.06,-.66,0],he:[.04,-.52,0],...STEP,ra:H(-104,-.10),rf:H(-122,-.04),w:H(-140,.10),two:-.30,exp:shout,sway:.6,wind:1.7});
- const h4=P({hy:-.26,sp:[-.10,.76,.05],ch:[-.05,.44,0],ne:[.04,-.60,0],he:[.02,-.50,0],...STEP,ra:H(-100,-.16),rf:H(-118,-.12),w:H(-136,.0),two:-.30,exp:calm,sway:.2,wind:.6});
- return playOwn([[0,G],[10,g0,'io'],[14,g0],[20,rd,'io'],[25,rd],[31,p0,'io'],[33,p1,'in'],[36,p2,'out'],[39,p2],[47,q0,'io'],[49.4,q1,'in'],[53,q2,'out'],[56,q2],[61,h0,'io'],[69,h1],[71.4,h2,'in'],[75,h3,'out'],[88,h4],[116,G,'io']],i)}};
+ const h1=P({hy:-.28,sp:[.46,-.20,0],ch:[.16,-.12,0],ne:[-.24,.20,0],he:[-.14,.14,0],...DEEP,ra:H(8,-.06),rf:H(4,.0),w:H(0,.12),two:-.30,exp:shout,sway:.3,wind:.9});
+ const l1=P({hy:-.26,sp:[.32,-.12,0],ch:[.12,-.08,0],ne:[-.16,.12,0],he:[-.08,.10,0],...DEEP,ra:Z(22,-.10),rf:Z(30,.0),w:Z(34,.06),two:-.30,exp:shout,sway:.3,wind:1.1});
+ const l2=P({hy:-.06,sp:[-.10,.04,0],ch:[-.08,.02,0],ne:[.06,-.04,0],he:[.06,-.03,0],...STEP,ra:Z(80,-.20),rf:Z(84,-.04),w:Z(92,.0),two:-.30,exp:shout,sway:.6,wind:1.6});
+ const l3=P({hy:-.02,sp:[-.24,.08,0],ch:[-.18,.05,0],ne:[.12,-.06,0],he:[.12,-.04,0],...STEP,ra:Z(94,-.22),rf:Z(98,-.04),w:Z(112,.0),two:-.30,exp:ang,sway:.5,wind:1.7});
+ const l4=P({hy:.02,sp:[-.30,.10,0],ch:[-.22,.06,0],ne:[.14,-.08,0],he:[.16,-.06,0],...STEP,ra:Z(100,-.22),rf:Z(108,-.04),w:Z(124,.0),two:-.30,exp:shout,sway:.6,wind:1.9});
+ const d0=P({hy:-.12,sp:[.18,.04,0],ch:[.05,.02,0],ne:[-.10,-.02,0],he:[-.05,-.02,0],...STEP,ra:Z(48,-.10),rf:Z(32,.0),w:Z(40,.0),two:-.30,exp:shout,sway:.6,wind:1.7});
+ const d1=P({hy:-.42,sp:[.66,.10,0],ch:[.22,.06,0],ne:[-.40,-.08,0],he:[-.26,-.06,0],...DEEP,ra:Z(-30,.04),rf:Z(-34,.08),w:Z(-22,.0),two:-.30,exp:shout,sway:.6,wind:1.8});
+ const d2={...d1,exp:calm,sway:.14,wind:.5};
+ return playOwn([[0,G],[10,g0,'io'],[14,g0],[20,rd,'io'],[25,rd],[31,p0,'io'],[33,p1,'in'],[36,p2,'out'],[39,p2],[47,q0,'io'],[49.4,q1,'in'],[53,q2,'out'],[54.5,q2],[59,h0,'io'],[61,h1,'in'],[63,h1],[66,l1,'io'],[71,l2,'io'],[76,l3,'out'],[83,l4,'io'],[84.4,d0,'in'],[86.4,d1,'lin'],[100,d2],[130,G,'io']],i)}};
 // The Mapmaker handles the land as one handles a sheet. The foot of the staff holds it down (0-14); his free arm shakes it out at them (18-28), and jerks it back (36-46);
 // he bends down, takes it from below (47-55), lifts it with his whole body until it stands behind them (55-74), and folds it down (77-81).
 OWN['mapmaker']={n:128,cut:64,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
