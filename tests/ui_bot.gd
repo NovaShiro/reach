@@ -1821,3 +1821,19 @@ func stars() -> void:
 		else: check("a loss gives nothing and opens nothing", int(o.r.stars) == 0 and not Game.s.cleared.has(c[0]) and not Game.unlocked(Db.stages[Db.stage_index(c[0]) + 1].id) and int(Game.s.gold) == gold and int(Game.s.coins) == coins)
 	print("BOT DONE")
 	get_tree().quit()
+
+## The highest rarity on the pages that show rarities.
+func omnirank() -> void:
+	wipe()
+	Game.new_game(0)
+	grow(13)
+	Game.add_hero("gouen")
+	await Nav.go("ui/recruit")
+	await w(0.8)
+	await shot("om_recruit")
+	if await press("Omni"): await shot("om_tab")
+	await Nav.go("ui/fighter", {"id": "gouen"})
+	await w(0.8)
+	await shot("om_fighter")
+	print("BOT DONE")
+	get_tree().quit()
