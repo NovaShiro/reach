@@ -80,6 +80,13 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.8
+- The director said yes to all 22 remaining boss attacks (chapters 3 to 10); they are switched on, and so is Vorgath's. Every map boss now has its own great attack; the Echoes and the Perfects use the heroes' own.
+- New looks: Skarn, Varr, Tethis, Malachar. Aldric, Number Forty-One and Osric redrawn.
+- One proper streak of light for great blades (cut.gdshader) in place of flat white shapes.
+- Skip no longer leaves anyone stuck in a hurt or casting pose.
+- To do: new looks for the Namekeeper and the Mapmaker.
+
 ## 0.18.7
 - New great attacks, each approved by the director on video: Severin, the Lamp Carrier, Kael, the Judge of the Dead, the Page Eater. No two alike: each comes from what that boss is and carries.
 - The Page Eater has a true ribcage. Its attack is one page: torn out with the team on it, crushed, bitten, dashed on the ground, a third of the damage each time.

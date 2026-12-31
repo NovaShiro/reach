@@ -33,9 +33,10 @@ func _ready() -> void:
 		_tower_climb()
 		get_tree().quit()
 		return
-	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _new_story(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _info(); _progress()
-	if part != "rules": _balance()
+	if part.begins_with("info"): _info(int(part.trim_prefix("info"))) # the slow one, in two halves side by side: info0 and info1
+	elif part != "balance":
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _new_story(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _progress()
+	if part in ["", "balance"]: _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
 	print("%d checks, %d failed" % [checks, fails])
@@ -944,8 +945,9 @@ func _events() -> void:
 
 # 17
 ## Everything that can be looked at before owning or fighting it has something to say.
-func _info() -> void:
-	for id in Db.enemies:
+func _info(half: int) -> void:
+	var page := 0
+	if half == 0: for id in Db.enemies:
 		for k in Db.enemies[id].skills: ok(Db.skills[k].get("desc", "") != "", "%s: %s is explained" % [id, k])
 		for k in Db.enemies[id].passives: ok(Db.passives[k].get("desc", "") != "", "%s: %s is explained" % [id, k])
 	Events.shift = 0
@@ -955,6 +957,8 @@ func _info() -> void:
 	for s in Db.gear.sets: for sl in Db.gear.slots: goods.append({"set": s, "slot": sl, "name": s})
 	for h in Db.heroes: goods.append({"for": h, "shards": 10, "name": h})
 	for g in goods + Events.offers():
+		page += 1
+		if page % 2 != half: continue
 		var p := Preview.new()
 		p.it = g
 		p.size = Vector2(1600, 720)
@@ -967,6 +971,8 @@ func _info() -> void:
 		for i in f.foes.size():
 			if known.has(str(f.foes[i][0]) + str(f.foes[i].size())): continue # every enemy once as itself and once with a rank
 			known[str(f.foes[i][0]) + str(f.foes[i].size())] = 1
+			page += 1
+			if page % 2 != half: continue
 			var p := Preview.new()
 			p.units = Game.foes(f)
 			p.at = i

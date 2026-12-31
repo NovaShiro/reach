@@ -3,7 +3,7 @@
 An original, offline, single-player anime RPG for Android. Godot 4.6.3, GDScript. No servers, accounts, ads or purchases.
 
 ## Install on a phone
-1. Copy `TheLastDivinity-0.18.7.apk` to the phone and tap it.
+1. Copy `TheLastDivinity-0.18.8.apk` to the phone and tap it.
 2. Android asks to allow installs from that app (Files, Chrome...). Allow it, then tap Install.
 3. Needs Android 7 or newer, 64-bit (almost every phone since 2017).
 

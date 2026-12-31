@@ -1,6 +1,6 @@
 # Two of us on the bosses
 
-Latest state: branch `gouen-sample`. Released: `main`, 0.18.7. Nothing here has been tried on a real phone.
+Latest state: branch `gouen-sample`. Released: `main`, 0.18.8. Nothing here has been tried on a real phone.
 
 ## What the director wants (learnt the hard way)
 - A boss's attack comes from who they are and the weapon they hold. Ask: how would this person really fight, and why? No gimmicks, no "comedy skits", no recipe shared by two bosses.
