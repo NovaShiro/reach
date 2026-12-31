@@ -5300,7 +5300,7 @@
     }
    ],
    "kind": "The First Existence",
-   "look": "devourer",
+   "look": "devourer_foe",
    "wash": [
     0.1,
     1.12,

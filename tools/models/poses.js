@@ -583,7 +583,78 @@ OWN.dragonfather={n:88,f(st,i){
  let k=0;while(k<K.length-2&&K[k+1][0]<=i)k++;const[a,A]=K[k],[b,B]=K[k+1],u=Math.max(0,Math.min(1,(i-a)/(b-a))),e=(b<=58&&a>=53)?u*u:ease(u),p=mixP(A,B,e);p.two=lp(A.two||0,B.two||0,e);p.exp=(u<.5?A:B).exp;
  const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the blade stays towards us
  return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}};
-const BIGS={devourer:7.9,belfry:6.1,colossus:3.75,harvester:3.4,swallower:4.1,forgedragon:7.8,guardian:5.5,pageeater:7.0,rootgate:4.8,seer:5.0,prisoner:5.2,schism:4.6,lastwall:5.2,authority:5.4,starwave:5.0,deeplantern:5.0,first:6.0};
+// What the later great attacks share: directions as one sees them (R ahead on the screen, U up, K towards us), a pose, and the broad of the blade turned to us.
+const AIM=(m=1)=>{const rad=Math.PI/180,C=a=>Math.cos(a*rad),S=a=>Math.sin(a*rad),R=[-.67*m,0,.74],U=[-.12*m,.98,-.11],K=[.73*m,.16,.66],on=(r,u,c)=>nz([0,1,2].map(k=>R[k]*r+U[k]*u+K[k]*c));return{Z:(a,c=0)=>on(C(a),S(a),c),H:(a,u=0)=>on(C(a),u,S(a))}}; // Z: 0 ahead, 90 up; H: 0 ahead, 90 towards us
+const POSE=o=>({...mk({exp:ang,sway:.2,wind:.6,two:0,...LG.stand,...o}),wmix:1,...(o.flap!==undefined?{flap:o.flap}:{}),...(o.roll!==undefined?{roll:o.roll}:{}),...(o.rings!==undefined?{rings:o.rings-1}:{})}); // rings: how large his are, 1 as always
+function playOwn(K,i,free=[],m=1){let n=1;while(n<K.length-1&&i>K[n][0])n++;const A=K[n-1],D=K[n],u=EZ[D[2]||'io'](Math.min(1,Math.max(0,(i-A[0])/(D[0]-A[0])))),p=track(K,i),of=k=>lp(A[1][k]||0,D[1][k]||0,u),turn=of('turn');
+ const pose=fin(p);pose.flat=1;const w=pose.wdir,a=(48-turn)*Math.PI/180,q=nz([m*Math.sin(a),.16,Math.cos(a)]),f=nz([q[1]*w[2]-q[2]*w[1],q[2]*w[0]-q[0]*w[2],q[0]*w[1]-q[1]*w[0]]);pose.wface=i<3||i>K[K.length-1][0]-3||free.some(([x,y])=>i>=x&&i<=y)?p.wface||f:f;
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,turn,flap:of('flap'),roll:of('roll'),rings:of('rings')+1,ground:1}}
+// Ysolde: a knight's salute, the sword upright before her face (0-17); down to the hip, and in (18-27); two thrusts from the shoulder (28-33, 37-42);
+// she draws back as far as she goes, the hilt beside her cheek, the point on them (43-66); the third, with all of her behind it (67-72), and she holds it (-86).
+OWN["second"]={n:108,cut:54,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
+ const step={L:[[.16,-.62,1],[.05,-1,-.10]],R:[[-.22,-1,-.66],[-.12,-.80,-.95]]},lunge={L:[[.20,-.30,1],[.06,-1,.0]],R:[[-.26,-.62,-1],[-.12,-.42,-1]]},coil={L:[[.16,-1,.62],[.06,-1,.16]],R:[[-.26,-.62,-.52],[-.12,-1,-.20]]};
+ const sal=P({hy:0,sp:[-.05,.04,0],ch:[-.05,.02,0],ne:[.06,-.02,0],he:[.12,-.02,0],ra:[-.30,-.90,.55],rf:[.34,.62,.62],w:[.02,1,.04],two:-.115,exp:{blink:1},sway:.10,wind:.3});
+ const sal2={...sal,exp:calm,sway:.14,wind:.4};
+ const hip=P({hy:-.20,sp:[.20,-.44,0],ch:[.08,-.26,0],ne:[-.12,.34,0],he:[-.06,.28,0],...step,ra:Z(212,.10),rf:Z(-10,.25),w:Z(3,.05),two:-.115,sway:.3,wind:.9});
+ const go=P({hy:-.26,sp:[.52,-.20,0],ch:[.16,-.12,0],ne:[-.30,.16,0],he:[-.22,.14,0],L:[[.14,-.30,1],[.05,-1,-.50]],R:[[-.18,-1,-.90],[-.08,-.50,-1]],ra:Z(216,.10),rf:Z(-6,.20),w:Z(2,.03),two:-.115,sway:.6,wind:1.5});
+ const thr=(y,k=0)=>P({hy:-.32-.05*k,sp:[.50+.08*k,.34+.12*k,0],ch:[.16,.24+.06*k,0],ne:[-.32,-.30,0],he:[-.22,-.24,0],...lunge,ra:Z(y+3,-.04),rf:Z(y+1,.0),w:Z(y,.0),la:Z(196,.40),lf:Z(172,.30),two:0,exp:shout,sway:.6,wind:1.6});
+ const back=P({hy:-.18,sp:[.18,-.40,0],ch:[.06,-.24,0],ne:[-.10,.32,0],he:[-.06,.26,0],...step,ra:Z(200,.12),rf:Z(6,.24),w:Z(6,.04),two:-.115,sway:.4,wind:1});
+ const ox0=P({hy:-.14,sp:[.02,-.46,0],ch:[-.04,-.28,0],ne:[.04,.38,0],he:[.02,.30,0],...coil,ra:Z(140,-.30),rf:Z(28,.42),w:Z(2,.06),two:-.115,sway:.3,wind:.8});
+ const ox1=P({hy:-.30,sp:[.0,-.56,0],ch:[-.06,-.34,0],ne:[.06,.46,0],he:[.04,.36,0],...coil,ra:Z(146,-.30),rf:Z(26,.40),w:Z(-2,.05),two:-.115,sway:.2,wind:1.1});
+ const ox2={...ox1,hy:-.33,sway:.14,wind:1.3};
+ const held={...thr(-1,1.5),exp:ang,sway:.24,wind:.6},low=P({hy:-.10,sp:[.10,-.06,0],ch:[.04,-.04,0],ne:[.10,.10,0],he:[.16,.12,0],...LG.wide,ra:[-.46,-1,.24],rf:[-.16,-.94,.42],w:[-.10,-.66,.76],exp:{blink:1},sway:.14,wind:.35});
+ return playOwn([[0,G],[9,sal,'io'],[15,sal2],[18,sal2],[22,hip,'io'],[24,go,'in'],[27,go,'lin'],[29,thr(0),'in'],[32,thr(0)],[37,back,'io'],[39,thr(4),'in'],[42,thr(4)],[50,ox0,'io'],[58,ox1,'out'],[66,ox2,'io'],[69,thr(-1,1.5),'in'],[73,thr(-1,1.7),'out'],[86,held],[95,low,'io'],[108,G]],i)}};
+// The Last Angel: one beat of the wings and it is on them, low, the halberd round from its far side (0-29); round again the other way (30-43);
+// it gathers its wings and goes straight up (44-60). It falls point first (61-76), stays down on its spear with the wings over it (77-98), and gets up (-122).
+OWN["lastangel"]={n:122,cut:60,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
+ const step={L:[[.16,-.62,1],[.05,-1,-.10]],R:[[-.22,-1,-.66],[-.12,-.80,-.95]]},fly={L:[[.12,-.80,-.10],[.05,-1,-.60]],R:[[-.16,-1,-.70],[-.08,-.80,-1]]},deep={L:[[.24,-.20,1],[.08,-1,.04]],R:[[-.26,-.90,-.90],[-.12,-.16,-1]]};
+ const cr=P({hy:-.24,sp:[.34,-.50,0],ch:[.12,-.30,0],ne:[-.20,.40,0],he:[-.10,.34,0],...step,ra:H(-150,-.30),rf:H(-120,.10),w:H(-150,.20),two:-.34,flap:1.15,sway:.2,wind:.5});
+ const gl=P({hy:-.06,sp:[.62,-.56,0],ch:[.20,-.32,0],ne:[-.40,.44,0],he:[-.30,.36,0],...fly,ra:H(-150,-.10),rf:H(-130,.10),w:H(-160,.12),two:-.34,flap:-.75,sway:.6,wind:1.6,exp:shout});
+ const s0=P({hy:-.16,sp:[.46,-.20,0],ch:[.14,-.10,0],ne:[-.28,.14,0],he:[-.20,.12,0],...step,ra:H(-60,-.12),rf:H(-40,-.04),w:H(-62,.0),two:-.34,flap:-.3,sway:.6,wind:1.6,exp:shout});
+ const s1=P({hy:-.24,sp:[.46,.26,0],ch:[.14,.16,0],ne:[-.28,-.20,0],he:[-.20,-.16,0],...step,ra:H(0,-.16),rf:H(14,-.10),w:H(10,-.04),two:-.34,flap:.1,sway:.6,wind:1.7,exp:shout});
+ const s2=P({hy:-.26,sp:[.40,.66,0],ch:[.12,.40,0],ne:[-.22,-.50,0],he:[-.16,-.40,0],...step,ra:H(50,-.30),rf:H(80,-.18),w:H(112,-.02),two:-.34,flap:.5,sway:.5,wind:1.4});
+ const r1=P({hy:-.24,sp:[.38,.24,0],ch:[.12,.14,0],ne:[-.22,-.18,0],he:[-.16,-.14,0],...step,ra:H(20,-.16),rf:H(20,-.02),w:H(24,.10),two:-.34,flap:.2,sway:.6,wind:1.7,exp:shout});
+ const r2=P({hy:-.10,sp:[.08,-.30,0],ch:[.0,-.20,0],ne:[-.02,.24,0],he:[-.04,.20,0],...step,ra:H(-40,.20),rf:H(-44,.42),w:H(-60,.40),two:-.34,flap:.4,sway:.6,wind:1.6,exp:shout});
+ const r3=P({hy:-.06,sp:[-.06,-.56,0],ch:[-.08,-.34,0],ne:[.06,.46,0],he:[.02,.36,0],...step,ra:H(-90,.40),rf:H(-100,.70),w:H(-120,.80),two:-.34,flap:.5,sway:.4,wind:1.1});
+ const gat=P({hy:-.44,sp:[.50,-.04,0],ch:[.20,-.02,0],ne:[-.10,.04,0],he:[.10,.04,0],...deep,ra:[-.50,-.90,.30],rf:[-.10,-.10,1],w:Z(84,.0),two:.30,flap:1.3,sway:.2,wind:.5});
+ const up=P({hy:.10,sp:[-.24,0,0],ch:[-.18,0,0],ne:[-.10,0,0],he:[-.34,0,0],...fly,ra:Z(84,-.30),rf:Z(90,-.06),w:Z(91,.0),two:-.34,flap:-1.0,sway:.6,wind:1.9,exp:shout});
+ const fall=P({hy:0,sp:[.84,.10,0],ch:[.28,.06,0],ne:[-.50,-.04,0],he:[-.40,-.04,0],L:[[.10,-.80,-.90],[.05,-.70,-1]],R:[[-.12,-.90,-.70],[-.06,-.50,-1]],ra:Z(-44,-.16),rf:Z(-58,.04),w:Z(-62,.0),two:-.34,flap:1.35,sway:.6,wind:2,exp:shout});
+ const hit=P({hy:-.54,sp:[.86,.10,0],ch:[.28,.06,0],ne:[-.40,-.06,0],he:[-.30,-.04,0],...deep,ra:Z(-36,-.10),rf:Z(-50,.04),w:Z(-54,.0),two:-.34,flap:.9,sway:.6,wind:1.8,exp:shout});
+ const down=P({hy:-.58,sp:[.82,.10,0],ch:[.26,.06,0],ne:[-.22,-.02,0],he:[-.02,-.02,0],...deep,ra:Z(-30,-.10),rf:Z(-48,.04),w:Z(-52,.0),two:-.34,flap:-.55,sway:.2,wind:.5});
+ const rise=P({hy:-.16,sp:[.10,-.06,0],ch:[.02,-.04,0],ne:[.06,.06,0],he:[.12,.08,0],...step,ra:[-.70,-.80,.30],rf:[-.30,-.30,.90],w:[-.10,.90,.40],flap:-.3,sway:.25,wind:.5});
+ return playOwn([[0,G],[10,cr,'io'],[14,cr],[18,gl,'in'],[25,gl,'lin'],[27,s0,'in'],[29,s1,'lin'],[32,s2,'out'],[36,s2],[39,r1,'in'],[41,r2,'lin'],[44,r3,'out'],[51,gat,'io'],[54,gat],[57,up,'in'],[62,up],[66,fall,'io'],[75,fall],[77,hit,'in'],[82,down,'out'],[97,down],[110,rise,'io'],[122,G]],i)}};
+// Azrael: he draws the broken sword back, low (0-17), and throws the broken end of it at them (18-24); the arm stays out while it is away (-41);
+// he tears it back to him (42-48); whole again it goes up as he comes (49-68), and falls once (69-73). He looks at what he has done (-90).
+OWN['azrael_2']={n:112,cut:56,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(-1),P=POSE;
+ const step={L:[[.16,-.62,1],[.05,-1,-.10]],R:[[-.22,-1,-.66],[-.12,-.80,-.95]]},deep={L:[[.20,-.32,1],[.06,-1,0]],R:[[-.26,-.84,-1],[-.12,-.38,-1]]};
+ const w0=P({hy:-.18,sp:[.26,-.52,0],ch:[.08,-.32,0],ne:[-.16,.42,0],he:[-.10,.34,0],...step,ra:H(-150,-.80),rf:H(-140,-.50),w:H(-160,-.30),la:Z(20,.30),lf:Z(30,.30),flap:-.3,sway:.25,wind:.7});
+ const w1={...w0,hy:-.24,flap:-.5};
+ const t0=P({hy:-.22,sp:[.34,-.10,0],ch:[.10,-.06,0],ne:[-.20,.08,0],he:[-.14,.08,0],...step,ra:Z(-70,.10),rf:Z(-40,.10),w:Z(-40,.05),la:Z(150,.50),lf:Z(170,.40),flap:.1,exp:shout,sway:.6,wind:1.6});
+ const t1=P({hy:-.14,sp:[.12,.36,0],ch:[.02,.22,0],ne:[-.06,-.28,0],he:[-.06,-.22,0],...step,ra:Z(26,.06),rf:Z(30,.04),w:Z(34,.0),la:Z(200,.40),lf:Z(190,.40),flap:.6,exp:shout,sway:.6,wind:1.6});
+ const out=P({hy:-.16,sp:[.10,.38,0],ch:[.02,.22,0],ne:[-.04,-.30,0],he:[-.04,-.24,0],...step,ra:Z(20,.06),rf:Z(18,.04),w:Z(22,.0),la:Z(210,.40),lf:Z(200,.40),flap:.3,exp:calm,sway:.2,wind:.6});
+ const y1=P({hy:-.28,sp:[.12,-.56,0],ch:[.02,-.34,0],ne:[-.04,.46,0],he:[-.02,.36,0],...step,ra:H(-140,-.50),rf:H(-60,-.10),w:Z(12,.10),la:Z(10,.50),lf:Z(20,.40),flap:-.4,exp:ang,sway:.6,wind:1.4});
+ const go=P({hy:-.10,sp:[.10,-.34,0],ch:[.0,-.20,0],ne:[.0,.28,0],he:[.02,.22,0],...LG.wide,ra:Z(130,-.20),rf:Z(76,.0),w:Z(64,.0),two:-.24,flap:.2,exp:calm,sway:.4,wind:1});
+ const hi=P({hy:.02,sp:[-.20,-.30,0],ch:[-.16,-.20,0],ne:[.14,.26,0],he:[.16,.20,0],...LG.wide,ra:Z(102,-.20),rf:Z(96,-.02),w:Z(112,-.10),two:-.24,flap:.8,exp:calm,sway:.16,wind:.6});
+ const c0=P({hy:-.10,sp:[.10,-.04,0],ch:[.02,-.02,0],ne:[-.04,.04,0],he:[-.02,.04,0],...step,ra:Z(56,-.10),rf:Z(44,.02),w:Z(60,-.04),two:-.24,flap:.3,exp:ang,sway:.6,wind:1.5});
+ const c1=P({hy:-.36,sp:[.56,.36,0],ch:[.18,.22,0],ne:[-.32,-.28,0],he:[-.24,-.22,0],...deep,ra:Z(-38,.14),rf:Z(-48,.18),w:Z(-34,.20),two:-.24,flap:-.6,exp:ang,sway:.6,wind:1.6});
+ const c2={...c1,hy:-.38,exp:{blink:1},sway:.12,wind:.4,flap:-.7};
+ const low=P({hy:-.06,sp:[.04,.02,0],ch:[.02,.0,0],ne:[.10,.04,0],he:[.16,.06,0],...LG.wide,ra:Z(-100,.10),rf:Z(-80,.10),w:Z(-64,.10),flap:-.3,exp:calm,sway:.14,wind:.35});
+ return playOwn([[0,G],[11,w0,'io'],[17,w1],[20.5,t0,'in'],[24,t1,'lin'],[30,out,'out'],[41,out],[47,y1,'in'],[51,y1],[59,go,'io'],[65,hi,'out'],[68.5,hi],[70,c0,'in'],[72,c1,'lin'],[77,c2,'out'],[90,c2],[99,low,'io'],[112,G]],i,[],-1)}};
+// Vaelthar: his hands open and his rings widen (0-13); he gives them away (14-22); one hand closes the first on them (30-38), the other the second (42-50);
+// both hands wide, and everything stands still (52-64); one fist, drawn in to his breast (65-70). He opens it: there is nothing in it (-88). The rings come home.
+OWN['vaelthar']={n:116,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,rings:0,wface:[0,-1,.2]},{Z,H}=AIM(-1),P=o=>({...POSE({w:[0,1,.1],...o}),wface:G.wface});G.rings=0;G.v={w:[0,1,.1],...G.v};
+ const fl={L:LG.stand.L,R:LG.stand.R},open=P({hy:.02,sp:[-.08,0,0],ch:[-.08,0,0],ne:[.02,0,0],he:[-.06,0,0],...fl,ra:Z(200,.10),rf:Z(130,.10),la:Z(-10,.30),lf:Z(60,.30),rings:1.35,exp:calm,sway:.4,wind:.9});
+ const give=P({hy:-.06,sp:[.16,.0,0],ch:[.06,0,0],ne:[-.06,0,0],he:[-.02,0,0],...LG.wide,ra:Z(6,-.50),rf:Z(16,-.12),la:Z(4,.40),lf:Z(14,.12),rings:.02,exp:calm,sway:.6,wind:1.3});
+ const pre=P({hy:-.02,sp:[.0,-.30,0],ch:[-.02,-.18,0],ne:[.02,.24,0],he:[.02,.18,0],...LG.wide,ra:Z(120,-.10),rf:Z(70,.10),la:Z(0,.36),lf:Z(6,.12),rings:.02,exp:calm,sway:.3,wind:.7});
+ const one=P({hy:-.10,sp:[.18,.26,0],ch:[.06,.16,0],ne:[-.08,-.20,0],he:[-.04,-.16,0],...LG.wide,ra:Z(-22,.06),rf:Z(-6,.20),la:Z(200,.40),lf:Z(160,.40),rings:.02,exp:ang,sway:.6,wind:1.4});
+ const pr2=P({hy:-.04,sp:[.02,.38,0],ch:[.0,.22,0],ne:[.0,-.30,0],he:[.02,-.22,0],...LG.wide,ra:Z(-40,.0),rf:Z(-10,.10),la:Z(130,.40),lf:Z(80,.20),rings:.02,exp:calm,sway:.3,wind:.7});
+ const two=P({hy:-.12,sp:[.18,-.28,0],ch:[.06,-.18,0],ne:[-.08,.22,0],he:[-.04,.18,0],...LG.wide,ra:Z(196,-.10),rf:Z(150,.0),la:Z(-20,.20),lf:Z(-4,.0),rings:.02,exp:ang,sway:.6,wind:1.4});
+ const wide=P({hy:.02,sp:[-.14,0,0],ch:[-.12,0,0],ne:[.06,0,0],he:[.0,0,0],...fl,ra:Z(172,.10),rf:Z(150,.20),la:Z(16,.40),lf:Z(34,.40),rings:.02,exp:calm,sway:.25,wind:.8});
+ const reach=P({hy:-.06,sp:[.10,.24,0],ch:[.04,.14,0],ne:[-.04,-.18,0],he:[.0,-.14,0],...LG.wide,ra:Z(10,.0),rf:Z(14,.0),la:Z(210,.40),lf:Z(190,.40),rings:.02,exp:calm,sway:.3,wind:.8});
+ const fist=P({hy:-.12,sp:[.14,-.16,0],ch:[.08,-.10,0],ne:[-.02,.12,0],he:[.06,.10,0],...LG.wide,ra:Z(-96,.30),rf:Z(48,.40),la:Z(220,.40),lf:Z(200,.40),rings:.02,exp:ang,sway:.6,wind:1.5});
+ const see=P({hy:-.04,sp:[.02,-.10,0],ch:[.02,-.06,0],ne:[.08,.08,0],he:[.16,.08,0],...fl,ra:Z(-76,.20),rf:Z(16,.30),la:[.45,-1,.05],lf:[.10,-1,.25],rings:.02,exp:calm,sway:.14,wind:.4});
+ return playOwn([[0,G],[11,open,'io'],[14,open],[20,give,'in'],[26,give],[33,pre,'io'],[37.5,one,'in'],[41,one],[45,pr2,'io'],[49.5,two,'in'],[52,two],[59,wide,'io'],[63,wide],[66,reach,'in'],[67.5,reach],[70,fist,'in'],[79,fist],[86,see,'io'],[96,see],[116,G,'io']],i,[],-1)}};
+const BIGS={devourer:7.9,belfry:6.1,colossus:3.75,harvester:3.4,swallower:4.1,forgedragon:7.8,guardian:5.5,pageeater:7.0,rootgate:4.8,seer:5.0,prisoner:5.2,schism:4.6,lastwall:5.2,authority:5.4,starwave:5.0,deeplantern:5.0,first:6.0,devourer_foe:5.0};
 const BIGT={};function monFrame(an,i,id){if(an==='big')return{t:0,a:{big:BIGT[id]?BIGT[id][i]:i/24}};const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);
  const p={hy:-.03+Math.abs(c)*.035,rot:{spine:[.1,s*.12,0],chest:[.03,s*.1,0],neck:[-.05,-s*.1,0],head:[-.03,-s*.1,0]},v:{lu:[.07,...A[0].slice(1)],ll:[.03,...A[1].slice(1)],ru:[-.07,...B[0].slice(1)],rl:[-.03,...B[1].slice(1)],ra:[-.3,-1,s*.35],rf:[-.15,-1,.35+s*.35],la:[.3,-1,-s*.35],lf:[.1,-1,.35-s*.35],w:[-.2,-.5,-1]},two:0};return{pose:fin(p),sway:.24,wind:.6,exp:{}}}

@@ -556,6 +556,33 @@ BIG.first={s:6.0,fine:230,slow:20,edge:['ha_r',[-.74,2.05,1.02],[-.70,1.95,1.45]
  [4.15,{waist:[.36,.12,0],chest:[.34,.12,0],...calm(.1,{r:[[.45,.66,2.05],[-.08,.05,0]]}),fire:2.0},'out'],
  // it takes its hand away
  [5.05,{waist:[.02,0,0],chest:[.02,0,0],neck:[0,0,0],head:[.04,0,.05],jaw_l:[0,.1,.02],jaw_r:[0,-.1,-.02],...calm(0,{r:[[.78,2.30,.90],[.3,.1,0]],l:[[.78,2.15,.75]],rb:[[.95,1.25,.36]],lb:[[.95,1.25,.36]]}),fire:.4},'io']])};
+// The Great Devourer, remembered: the beast it was before it was anything's end. It sinks on its haunches (-1.05), leaps (-1.45), and has them under both fore feet;
+// it bites, and shakes what it holds as a dog does a rat; then it tears itself loose, upwards, and stands over what is left.
+BIG.devourer_foe={s:5.0,fine:230,slow:20,edge:['ha_r',[-.80,.30,1.25],[-.80,.10,1.75]],edge2:['head',[0,3.10,1.12],[0,2.94,1.95]],edge3:['ha_l',[.80,.30,1.25],[.80,.10,1.75]],add(t,o){
+  const w=span(.1,.6,4.4,4.9,t),sh=span(1.98,2.06,2.62,2.72,t),q=S((t-1.98)*21);
+  for(let i=0;i<4;i++)more(o,'ta'+i,[.06*w*S(t*2.4-i*.9),(.12+.05*i)*w*S(t*3.0-i*.85),0,0,0,0]);
+  if(sh>0){more(o,'head',[0,.34*sh*q,.30*sh*S((t-1.98)*21-.5),0,0,0]);more(o,'neck',[0,.24*sh*q,.08*sh*q,.10*sh*q,0,0]);more(o,'chest',[0,.10*sh*S((t-1.98)*21+.5),0,0,0,0])}
+  const g=span(.45,.8,.98,1.08,t);if(g>0)more(o,'jaw',[.05*g*S(t*57),0,0,0,0,0])
+ },keys:whole(5.0,[
+ // down on its haunches, the head low, growling
+ [.55,{waist:[.10,0,0,[0,-.16,-.10]],chest:[.12,0,0],neck:[.26,0,0,[0,-.06,.06]],head:[-.24,0,0],jaw:[-.10,0,0],...hands([0,0,-.10],[0,0,.04]),fire:.5},'io'],
+ [1.02,{waist:[.16,0,0,[0,-.30,-.26]],chest:[.14,0,0],neck:[.22,0,0,[0,-.10,-.10]],head:[-.26,0,0],jaw:[-.20,0,0],...hands([0,0,-.24],[0,0,-.16]),fire:1.0},'io'],
+ // it leaps: long, both fore feet before it, everything open
+ [1.18,{waist:[-.26,0,0,[0,.16,.10]],chest:[-.18,0,0],neck:[.02,0,0,[0,.06,.16]],head:[-.30,0,0],jaw:[.30,0,0],...hands([.10,1.30,.55],[-.10,1.42,.50]),fire:1.4},'out'],
+ [1.34,{waist:[-.10,0,0,[0,.14,.16]],chest:[-.04,0,0],neck:[.10,0,0,[0,.04,.22]],head:[-.30,0,0],jaw:[.40,0,0],...hands([.12,1.10,.85],[-.12,1.20,.80])},'lin'],
+ // and is on them
+ [1.46,{waist:[.24,0,0,[0,-.20,.20]],chest:[.16,0,0],neck:[.16,0,0,[0,-.02,.20]],head:[-.24,0,0],jaw:[.40,0,0],...hands([.20,.02,.60],[-.20,.02,.60]),fire:1.6},'in'],
+ [1.62,{waist:[.20,0,0,[0,-.14,.18]],chest:[.12,0,0],neck:[.0,0,0,[0,.10,.10]],head:[-.34,0,0],jaw:[.44,0,0]},'out'],
+ // the jaws
+ [1.82,{waist:[.18,0,0,[0,-.08,.12]],chest:[.06,0,0],neck:[-.22,0,0,[0,.20,.04]],head:[-.30,0,0],jaw:[.50,0,0],...hands([.20,.0,.60],[-.20,.0,.60])},'io'],
+ [1.94,{waist:[.34,0,0,[0,-.20,.22]],chest:[.28,0,0],neck:[.52,0,0,[0,-.10,.30]],head:[.10,0,0,[0,0,.10]],jaw:[-.50,0,0],fire:1.4},'in'],
+ [2.66,{waist:[.34,0,0,[0,-.20,.20]],chest:[.28,0,0],neck:[.54,0,0,[0,-.10,.28]],head:[.12,0,0,[0,0,.10]],jaw:[-.52,0,0],...hands([.20,.0,.60],[-.20,.0,.60])},'lin'],
+ [2.80,{waist:[.38,0,0,[0,-.26,.14]],chest:[.32,0,0],neck:[.60,0,0,[0,-.12,.18]],head:[.16,0,0,[0,0,.06]],jaw:[-.52,0,0]},'io'],
+ // up, with all of it
+ [2.96,{waist:[-.30,0,0,[0,.14,.0]],chest:[-.26,0,0],neck:[-.30,.10,0,[0,.24,.10]],head:[-.50,.16,.10,[0,.04,.06]],jaw:[.30,0,0],...hands([.10,.30,.50],[-.16,.05,.60]),fire:2.2},'in'],
+ [3.30,{waist:[-.34,0,0,[0,.16,-.04]],chest:[-.30,0,0],neck:[-.40,.06,0,[0,.24,.10]],head:[-.60,.10,.06,[0,.04,.04]],jaw:[.44,0,0],...hands([.10,.10,.40],[-.10,.0,.44]),fire:2.4},'out'],
+ [3.90,{waist:[-.20,0,0,[0,.08,.0]],chest:[-.16,0,0],neck:[-.10,0,0,[0,.14,.08]],head:[-.30,0,0],jaw:[.10,0,0],...hands([.0,0,.16],[0,0,.20]),fire:1.0},'io'],
+ [4.45,{waist:[-.02,0,0,[0,.0,.02]],chest:[.0,0,0],neck:[.06,0,0],head:[-.06,0,0],jaw:[-.12,0,0],...hands([0,0,0],[0,0,0]),fire:.2},'io']])};
 export function bigTimes(n){const B=BIG[n],H=240,N=Math.round(B.s*H),P=[];if(!B?.fine)return null;for(let i=0;i<=N;i++)P.push(bigPose(n,i/H));const v=[];for(let i=0;i<N;i++){let m=0;for(const b in P[i]){if(b==='fire'||b==='dig'||/^rock/.test(b)||b==='swell'||b==='loose'||b==='grow')continue;const p=P[i][b],q=P[i+1][b]||p,f=/^(foot|paw|bah|iron)/.test(b),w=f?.6:ARM[b]??.35;m+=Math.hypot(...[0,1,2].map(k=>(q[k]||0)-(p[k]||0)))*w+(f?0:Math.hypot(...[3,4,5].map(k=>(q[k]||0)-(p[k]||0))))}v.push(m*H)}
  const sm=v.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-7);j<=Math.min(N-1,i+7);j++){a+=v[j];c++}return a/c});
  const make=k=>{const T=[0];let c=0;for(let i=0;i<N;i++){c+=Math.min(60,Math.max(B.slow||15,k*sm[i]))/H;if(c>=1){c-=1;T.push((i+1)/H)}}if(B.s-T[T.length-1]<.012)T.pop();T.push(B.s);return T};let a=.1,b=60;for(let i=0;i<30;i++){const m=(a+b)/2;if(make(m).length>B.fine)b=m;else a=m}return make(a).map(x=>Math.round(x*1000)/1000)}

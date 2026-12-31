@@ -10191,7 +10191,7 @@
  },
  "lastangel_big": {
   "name": "Heaven, One Last Time",
-  "desc": "Deals 180% physical damage to all enemies. 70% chance of Marked for 2 turns.",
+  "desc": "Deals 180% physical damage to all enemies, spread over 3 hits. 70% chance of Marked for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -10202,7 +10202,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.8,
+    "coef": 0.60, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -10329,7 +10329,7 @@
  },
  "azrael_foe_big": {
   "name": "The Kindest End",
-  "desc": "Deals 195% physical damage to all enemies. 80% chance of Withered for 2 turns.",
+  "desc": "Deals 195% physical damage to all enemies, spread over 3 hits. 80% chance of Withered for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -10340,7 +10340,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.95,
+    "coef": 0.65, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -10647,7 +10647,7 @@
  },
  "second_big": {
   "name": "The Oath You Broke",
-  "desc": "Deals 175% physical damage to all enemies. 60% chance of Attack Down for 2 turns.",
+  "desc": "Deals 175% physical damage to all enemies, spread over 3 hits. 60% chance of Attack Down for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -10658,7 +10658,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.75,
+    "coef": 0.584, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -11948,7 +11948,7 @@
  },
  "vaelthar_foe_big": {
   "name": "Before the Stars",
-  "desc": "Deals 200% spiritual damage to all enemies. 70% chance of Hollow for 2 turns.",
+  "desc": "Deals 200% spiritual damage to all enemies, spread over 3 hits. 70% chance of Hollow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -11959,7 +11959,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.0,
+    "coef": 0.667, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -12088,7 +12088,7 @@
  },
  "devourer_foe_big": {
   "name": "Starless Morning",
-  "desc": "Deals 200% spiritual damage to all enemies. 60% chance of Slow for 2 turns.",
+  "desc": "Deals 200% spiritual damage to all enemies, spread over 3 hits. 60% chance of Slow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -12099,7 +12099,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.0,
+    "coef": 0.667, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {

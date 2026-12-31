@@ -100,7 +100,7 @@ func stage_index(id: String) -> int:
 func kind_of(id: String) -> String:
 	if enemies[id].get("kind", "") != "": return enemies[id].kind
 	if id in ["oathguard", "cantor", "severin"]: return "Celestial Order"
-	if id in ["hushling", "gnawer", "moth", "belfry", "devourer"]: return "Devourer"
+	if id in ["hushling", "gnawer", "moth", "belfry", "devourer", "devourer_foe"]: return "Devourer"
 	return "Drowned" if id in ["eel", "shell", "lure", "hauler", "singer", "choir"] else "Remnant"
 
 func unit_name(id: String) -> String:
