@@ -372,6 +372,43 @@ const OWN={severin:{n:58,f(st,i){
  if(i===37)p.hy-=.02;
  const pose=fin(p);pose.flat=1;const c=[.74,.12,.67],f=pose.wface,q=.88*(f[0]*c[0]+f[1]*c[1]+f[2]*c[2]);pose.wface=f.map((x,j)=>x-q*c[j]); // the broad of the axe stays towards us
  return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,ground:1}}},
+// King Osric: he takes the sword off his shoulder and lets it hang (0-8); he walks (9-24, which repeats); one backhand, with one hand (25-40);
+// both hands, up over the shoulder (41-57), one stroke from shoulder to hip (58-68). He straightens, turns his back on them (69-80) and walks (81-96, repeats);
+// he stands, and sets the point on the stone (97-103); at home he turns round (104-114).
+orderking:{n:115,cut:58,f(st,i){
+ const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},rad=Math.PI/180,S=Math.sin,C=Math.cos;
+ const B=x=>{const R=[-.67,0,.74],U=[-.12,.98,-.11*x],K=[.73*x,.16,.66*x],on=(r,u,c)=>nz([0,1,2].map(k=>R[k]*r+U[k]*u+K[k]*c));return{S:(a,c=0)=>on(C(a*rad),S(a*rad),c),H:(a,u=0)=>on(C(a*rad),u,S(a*rad))}}; // as for Kael
+ const{S:Z,H}=B(1),{S:Y}=B(-1); // out: he faces them; Y: with his back to them, where 0 is away from them
+ const P=o=>({...mk({exp:calm,sway:.12,wind:.35,two:0,...LG.stand,...o}),wmix:1}),T=(p,turn)=>({...p,turn});
+ const step={L:[[.16,-.66,.96],[.05,-1,-.10]],R:[[-.22,-1,-.62],[-.12,-.84,-.92]]},deep={L:[[.20,-.36,1],[.06,-1,0]],R:[[-.26,-.84,-1],[-.12,-.38,-1]]};
+ const hang={ra:[-.52,-1,.10],rf:[-.26,-.92,.42],w:[-.18,-.62,.80],la:[.42,-1,-.08],lf:[.20,-1,.30]};
+ const low=P({...hang,hy:-.02,sp:[-.04,.02,0],ch:[-.06,.02,0],ne:[.03,-.02,0],he:[.06,-.03,0]});
+ // a king's walk: upright, slow, the whole foot at once
+ const stride=(k,q=1)=>{const s=S(k*OT),c=C(k*OT),shin=(s,c)=>-.04+.52*s-1.05*Math.max(0,c);return{L:[[.09,-1,.08+.58*s],[.04,-1,shin(s,c)]],R:[[-.10,-1,.08-.58*s],[-.05,-1,shin(-s,-c)]],hy:-.045+.035*Math.abs(c)}};
+ const walk=k=>{const s=S(k*OT),c=C(k*OT);return P({...hang,...stride(k),sp:[-.02,.07*s,.02*c],ch:[-.05,.06*s,0],ne:[.03,-.05*s,0],he:[.07,-.06*s,0],ra:[-.52,-1,.10-.12*s],rf:[-.26,-.92,.42-.08*s],la:[.42,-1,-.06+.30*s],lf:[.20,-1,.30+.26*s],sway:.28,wind:.6})};
+ const away=k=>{const s=S(k*OT),c=C(k*OT);return T(P({...stride(k),sp:[-.02,.07*s,.02*c],ch:[-.05,.06*s,0],ne:[.03,-.05*s,0],he:[.05,-.06*s,0],ra:Y(-100,-.34),rf:Y(-84,-.10),w:Y(-34,.10),la:[.42,-1,-.06+.30*s],lf:[.20,-1,.30+.26*s],sway:.28,wind:.6}),180)};
+ // the back of his hand: from his near hip, out across them and away
+ const a0=P({hy:-.14,sp:[.12,.52,0],ch:[.06,.30,0],ne:[-.06,-.40,0],he:[.0,-.32,0],...step,ra:H(52,-.62),rf:H(96,-.34),w:H(142,-.18),la:[.70,-.90,-.30],lf:[.40,-.90,.0],sway:.2,wind:.6});
+ const a1=P({hy:-.17,sp:[.14,.16,0],ch:[.05,.10,0],ne:[-.08,-.12,0],he:[-.02,-.10,0],...step,ra:H(16,-.26),rf:H(26,-.08),w:H(48,.0),la:[.76,-.84,-.40],lf:[.50,-.80,-.20],sway:.5,wind:1.3,exp:ang});
+ const a2=P({hy:-.17,sp:[.10,-.18,0],ch:[.02,-.12,0],ne:[-.04,.16,0],he:[-.02,.12,0],...step,ra:H(-22,.06),rf:H(-12,.16),w:H(-4,.22),la:[.80,-.80,-.46],lf:[.56,-.76,-.30],sway:.5,wind:1.4,exp:ang});
+ const a3=P({hy:-.15,sp:[.02,-.48,0],ch:[-.04,-.28,0],ne:[.02,.40,0],he:[.0,.30,0],...step,ra:H(-62,.22),rf:H(-58,.40),w:H(-58,.62),la:[.80,-.86,-.36],lf:[.54,-.80,-.20],sway:.3,wind:.9,exp:ang});
+ // both hands
+ const u0=P({hy:-.08,sp:[-.04,-.30,0],ch:[-.06,-.18,0],ne:[.04,.24,0],he:[.02,.20,0],...LG.wide,ra:Z(58,-.24),rf:Z(76,-.04),w:Z(104,-.10),two:-.27,exp:ang,sway:.2,wind:.6});
+ const u1=P({hy:.03,sp:[-.18,-.40,0],ch:[-.14,-.24,0],ne:[.14,.32,0],he:[.16,.28,0],...LG.stand,ra:Z(96,-.26),rf:Z(92,-.02),w:Z(128,-.22),two:-.27,exp:ang,sway:.14,wind:.5});
+ const u2=P({hy:.045,sp:[-.22,-.42,0],ch:[-.17,-.25,0],ne:[.17,.33,0],he:[.18,.29,0],...LG.stand,ra:Z(99,-.26),rf:Z(95,-.02),w:Z(134,-.22),two:-.27,exp:ang,sway:.10,wind:.4});
+ const s1=P({hy:-.08,sp:[.08,-.14,0],ch:[.02,-.08,0],ne:[-.02,.12,0],he:[-.02,.10,0],...step,ra:Z(62,-.14),rf:Z(48,.02),w:Z(70,-.06),two:-.27,exp:shout,sway:.5,wind:1.3});
+ const s2=P({hy:-.24,sp:[.40,.22,0],ch:[.14,.14,0],ne:[-.22,-.16,0],he:[-.16,-.14,0],...deep,ra:Z(8,.06),rf:Z(-8,.12),w:Z(4,.12),two:-.27,exp:shout,sway:.6,wind:1.5});
+ const s3=P({hy:-.34,sp:[.56,.48,0],ch:[.18,.28,0],ne:[-.32,-.36,0],he:[-.24,-.26,0],...deep,ra:Z(-46,.24),rf:Z(-66,.34),w:Z(-58,.44),two:-.27,exp:shout,sway:.5,wind:1.3});
+ const s4=P({hy:-.36,sp:[.58,.54,0],ch:[.19,.32,0],ne:[-.33,-.40,0],he:[-.24,-.30,0],...deep,ra:Z(-58,.28),rf:Z(-86,.38),w:Z(-88,.48),two:-.27,exp:ang,sway:.3,wind:.8});
+ const s5={...s4,exp:calm,sway:.10,wind:.3};
+ const r1=T(P({hy:-.14,sp:[.12,.14,0],ch:[.02,.08,0],ne:[-.04,-.08,0],he:[.02,-.08,0],...LG.wide,...hang,sway:.2,wind:.5}),0);
+ const r2=T(P({hy:-.05,sp:[.0,-.16,0],ch:[-.04,-.10,0],ne:[.02,.12,0],he:[.05,.12,0],L:[[.14,-1,.26],[.05,-1,-.10]],R:[[-.15,-1,-.10],[-.06,-1,-.24]],ra:[-.52,-1,.16],rf:[-.22,-.92,.40],w:[-.10,-.70,.70],sway:.4,wind:.8}),92);
+ const st0=T(P({hy:-.01,sp:[-.04,.0,0],ch:[-.06,.0,0],ne:[.03,0,0],he:[.06,0,0],ra:Y(-72,-.36),rf:Y(-26,-.12),w:Y(-62,.10),exp:{blink:1},sway:.28,wind:.6}),180);
+ const st1=T(P({hy:-.02,sp:[-.02,.0,0],ch:[-.05,.0,0],ne:[.05,0,0],he:[.10,0,0],ra:Y(-74,-.34),rf:Y(-34,-.10),w:Y(-88,.04),exp:{blink:1},sway:.30,wind:.62}),180);
+ const K=[[0,G],[8,low,'io'],[9,walk(0),'lin'],[24,walk(.94)],[31,a0,'io'],[32,a0],[34,a1,'in'],[36,a2,'lin'],[39,a3,'out'],[41,a3],[46,u0,'io'],[52,u1,'out'],[57,u2,'io'],[59.4,s1,'in'],[61.4,s2,'lin'],[63.2,s3,'lin'],[65,s4,'out'],[68,s5],[73,r1,'io'],[77,r2,'in'],[80.9,away(0),'lin'],[96,away(.94)],[100,st0,'io'],[102,st1,'in'],[103,st1],[109,T(low,86),'in'],[114,G,'out']];
+ let p,turn=0;if(i>9&&i<25)p=walk((i-9)/16);else if(i>80&&i<97){p=away((i-81)/16);turn=180}else{p=track(K,i);let n=1;while(n<K.length-1&&i>K[n][0])n++;const A=K[n-1],D=K[n],u=Math.min(1,Math.max(0,(i-A[0])/(D[0]-A[0])));turn=lp(A[1].turn||0,D[1].turn||0,EZ[D[2]||'io'](u))}
+ const pose=fin(p);pose.flat=1;const w=pose.wdir,a=(48-turn)*rad,q=nz([S(a),.16,C(a)]),f=nz([q[1]*w[2]-q[2]*w[1],q[2]*w[0]-q[0]*w[2],q[0]*w[1]-q[1]*w[0]]);pose.wface=i<3||i>112?p.wface||f:f;
+ return{pose,sway:p.sway,wind:p.wind,exp:p.exp,t:(i%24)/24,turn,ground:1}}},
 // Number Forty-One: the arm wakes and wrenches at him, he holds on, it breaks loose (0-17); it drags him in, half running (18-29);
 // it rips across (30-41), it rips back up and nearly takes him off his feet (42-53); it hauls him up by the shoulder (54-68) and comes down (69-76).
 // It heaves in the floor, wanting more; he throws his other hand on it and forces it down (77-100), shaking; he gets up, still holding it (101-113).

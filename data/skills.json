@@ -8105,7 +8105,7 @@
  },
  "orderking_big": {
   "name": "Perfect Order",
-  "desc": "Deals 190% spiritual damage to all enemies. 30% chance of Stunned for 1 turn.",
+  "desc": "Deals 190% spiritual damage to all enemies, spread over 2 hits. 30% chance of Stunned for 1 turn.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -8116,7 +8116,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.9,
+    "coef": 0.95, "hits": 2, "beam": true,
     "type": "spirit"
    },
    {

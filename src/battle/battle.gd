@@ -555,7 +555,7 @@ func _reach(v: UnitView, foes: Array) -> Vector2:
 	return to / foes.size() + Vector2(-(118 + 30 * views[foes[0]].u.scale) * _dir, 4)
 
 ## Skills whose danger cannot be told from their numbers: what falls from above, what comes through the ground or from all around. All others come from the front.
-const ABOVE := ["asahiko_u", "homurei_u", "ikazu_u", "gouen_u", "amakaze_u", "seraphine_u", "shirotae_u", "azrael_u", "suiren_u", "itoha_u", "kael_u", "orderking_big", "ashcommander_big", "colossus_big", "lastangel_big", "schism_big",
+const ABOVE := ["asahiko_u", "homurei_u", "ikazu_u", "gouen_u", "amakaze_u", "seraphine_u", "shirotae_u", "azrael_u", "suiren_u", "itoha_u", "kael_u", "ashcommander_big", "colossus_big", "lastangel_big", "schism_big",
 	"sunbeam", "moonfall", "sunfall", "thunder", "swords", "phantom_axe", "phoenix", "forge_king"]
 const BELOW := ["yorunagi_u", "shijima_u", "hoshimi_u", "elyndra_u", "vaelthar_u", "devourer_big", "belfry_big", "rootgate_big", "swallower_big", "champion_big", "deeplantern_big", "inquisitor_big", "namekeeper_big",
 	"mapmaker_big", "authority_big", "prisoner_big", "pageeater_big", "seer_big", "first_big", "toll", "toll_fire", "bell_dome", "heartbeat", "lotus", "frost_path", "hush", "swallow"]
