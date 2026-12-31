@@ -30,6 +30,7 @@ def extra(tag, e, sh, el, wr, reach, size=.62, r=(.075, .055, .040), **k): retur
 def Sk(size=1.22, p=(0, 0, 0), fwd=(0, -.10, 1), **k): return skull(B, HC + V(*p), fwd, size, head, jaw, **k)
 GREEN, GREEN2, SHADE, HAIRG = 41, 42, 43, 44
 PEARL, PEARL2, GILT, SEA, FOAM, DULL = 45, 46, 47, 48, 49, 50
+PORC, PAPER, INK, WAX, HOOD, BLOOD = 51, 52, 53, 54, 55, 56
 PAL = {}; HEART = (0, 3.35, .45); REACH = .8; VEINS = {FLESH: (6, .05, 1)}
 def warden():
     """Someone has to hold the lantern. No one said for how long."""
@@ -466,17 +467,54 @@ def second():
     for i in range(6): u = .15 + .7 * i / 5; p = P[int(u * 23)] + V(0, 0, .035); blade(p, (.18 + .85 * u, -1, .02), .46, .10, w, C2 if i % 2 else C1, .012)
     return {C1: ('#787e98', '#2a2e44', '#c0c6dc', .70, None, 0), C2: ('#38446c', '#121830', '#8c9cc8', .60, None, 0), GOLD: ('#a89458', '#3c2c14', '#ecd8a0', .9, None, 0)}
 def inquisitor():
-    """He asked the same question until there was no one left who could answer, and then he asked himself."""
-    B.bone = head; B.ell(HC - V(0, .02, .07), (.23, .34, .23), mat=FLESH, tex=1); B.ell(HC + V(0, -.02, .09), (.10, .27, .11), mat=GLOW, tex=0, k=.004)
+    """He wrote the training, sealed the answers, and keeps the book shut."""
+    def line(pts, r=.012, bone=chest, n=14, mat=GILT): B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
+    def seal(o, bone, r=.052): o = V(*o); B.ell(o, (r, r, r * .45), mat=WAX, tex=0, bone=bone, k=.003); B.tor(o + V(0, 0, r * .42), r * .55, r * .12, (0, 0, 1), 1.0, mat=WAX, tex=0, bone=bone)
+    def decree(top, l, w, bone, sway=0.0): # a strip of written law under its wax
+        top = V(*top); P = lambda u, x: top + V(x * w * (1 + .15 * u) + sway * u * u, -l * u, .045 * math.sin(u * 2.6))
+        for k in range(5): a, b = k / 5, (k + 1) / 5; B.quad(P(a, -1), P(a, 1), P(b, 1), P(b, -1), th=.012, mat=PAPER, tex=0, bone=bone, k=.002)
+        for r in range(int(l / .060)): # a close hand: broken words, uneven lines
+            u = (r + 1.6) * .060 / l; x = -.68
+            for k in range(3):
+                n = .22 + .11 * ((r * 5 + k * 3) % 4); x1 = min(x + n, .66)
+                u < .94 and x1 - x > .12 and (r % 7 != 6) and line([P(u, x) + V(0, 0, .011), P(u + .012 * ((k + r) % 2), (x + x1) / 2) + V(0, 0, .011), P(u, x1) + V(0, 0, .011)], .0038, bone, 5, INK)
+                x = x1 + .14
+        seal(top + V(0, -.02, .025), bone)
+    # the face he wears: porcelain, calm, with one crack
+    B.ell(HC + V(0, .02, -.03), (.205, .275, .215), mat=HOOD, tex=0, bone=head, k=.02)
+    B.ell(HC + V(0, -.015, .085), (.160, .255, .140), mat=PORC, tex=0, bone=head, k=.008)
     for e in PM:
-        b = B.joint('jaw_' + 'rxl'[e + 1], head, (e * .10, 4.24, -.10)); shell(B, HC + V(e * .02, -.03, 0), (.27, .42, .33), lambda u, v: u * e > .22 * math.cos(v * 1.4) + .03 and v < .72 and not ((u * e - .50) / .13) ** 2 + ((v - .12) / .05) ** 2 < 1, th=.020, bone=b, nu=36, nv=40)
-        for i in range(10): v = (i - 4.6) / 5 * .95; y = .42 * math.sin(v * 1.35); q = .27 * math.sin(1.35 * (.22 * math.cos(v * 1.4) + .06)) * math.cos(v * 1.35) + .02; z = .33 * math.cos(v * 1.35); y += .014 * e; B.curve([HC + V(e * (q + .035), y - .03, z * .90), HC + V(e * q * .6, y - .035, z * .99), HC + V(e * max(.012, q * (.1 if i % 2 else .4)), y - .045, z * .95)], horn(.021, .6, .003), 5, mat=TOOTH, tex=0, bone=b, k=.006)
-        for i in range(7): p = HC + V(e * (.15 + .035 * (i % 3)), .22 - .10 * i, .25 - .03 * (i % 3)); d = U(V(e * .6, .1, 1)); B.fib(p - d * .03, p + d * .13, .010, .010, mat=IRON, tex=0, bone=b); B.ell(p + d * .14, (.026,) * 3, mat=IRON, tex=0, bone=b, k=.004)
-        horn_([HC + V(e * .22, .10, -.06), HC + V(e * .54, .06, -.16), HC + V(e * .72, .30, -.04), HC + V(e * .64, .58, .14)], .090, head)
-    for i in range(12): e = 1 if i % 2 else -1; x, y = e * R.uniform(.10, .40), 3.62 - .085 * i; eye(B, (x, y, .40 - abs(x) * .35), (x * .8, 0, 1), R.uniform(.050, .085), lid=FLESH, bone=chest if y > 2.95 else hips)
-    shoulders(IRON, 4, 5, .22, .50, IRON); bracers(IRON, 4, 5, .26, IRON)
-    for i, (e, y, el, wr) in enumerate(((-1, 3.4, (-.98, 3.72, -.52), (-1.02, 4.30, -.10)), (1, 3.4, (.98, 3.72, -.52), (1.02, 4.30, -.10)))): u, f, h = extra(f'x{i}', e, (e * .30, y, -.32), el, wr, U((-e * .2, .7, .7)), .62, mat=FLESH, nails=IRON, thorns=1, curl=.9)
-    return {PALE: ('#94866c', '#34241a', '#ecdcb8', .7, '#64201c', .5), FLESH: ('#48101a', '#180408', '#a84848', .85, None, 0)}
+        B.ell(HC + V(e * .068, .045, .222), (.047, .015, .020), (0, 0, e * .16), op=1, mat=HOOD, tex=0, bone=head, k=.004); B.ell(HC + V(e * .068, .045, .200), (.036, .008, .012), (0, 0, e * .16), mat=GLOW, tex=0, bone=head, k=.001)
+        line([HC + V(e * .012, .092, .226), HC + V(e * .075, .112, .214), HC + V(e * .145, .092, .160)], .010, head, 10, PORC)
+    line([HC + V(0, .07, .228), HC + V(0, -.02, .246), HC + V(0, -.055, .240)], .013, head, 8, PORC)
+    line([HC + V(-.050, -.118, .205), HC + V(0, -.112, .222), HC + V(.050, -.118, .205)], .006, head, 8, INK)
+    line([HC + V(.060, .215, .160), HC + V(.082, .13, .208), HC + V(.052, .09, .222)], .0050, head, 6, GLOW); line([HC + V(.076, .010, .214), HC + V(.104, -.07, .186), HC + V(.070, -.13, .178), HC + V(.082, -.21, .130)], .0050, head, 9, GLOW)
+    # the tall square cap of his office
+    B.curve([HC + V(0, .19, -.03), HC + V(0, .40, -.05), HC + V(0, .60, -.08)], lambda u: .185 - .055 * u, 12, mat=HOOD, tex=0, bone=head, k=.02)
+    B.box(HC + V(0, .625, -.085), (.155, .040, .150), rnd=.022, mat=HOOD, tex=0, bone=head, k=.01)
+    for y, rx in ((.215, .196), (.585, .140)): line([HC + V(math.sin(a) * rx, y, -.04 + math.cos(a) * rx) for a in np.linspace(0, 2 * math.pi, 25)], .020, head, 28)
+    line([HC + V(0, .24, .160), HC + V(0, .56, .070)], .016, head); seal(HC + V(0, .36, .150), head, .050)
+    for e in PM: decree(HC + V(e * .185, .14, .02), .70, .050, chest, e * .10)
+    # the collar: a black fan standing behind the head, edged in gold
+    c = V(0, 3.72, -.26); pt = lambda a, r: c + V(math.sin(a) * r, math.cos(a) * r, -.10 * (r / 1.0) ** 2)
+    R_ = lambda i: .98 - .05 * abs(i - 6) + (.10 if i % 2 == 0 else 0)
+    for i in range(12):
+        a, b = -1.45 + i * .242, -1.45 + (i + 1) * .242
+        B.quad(c, c, pt(b, R_(i + 1)), pt(a, R_(i)), th=.022, mat=HOOD if i % 2 else BLOOD, tex=0, bone=chest, k=.004)
+        line([pt(a, R_(i)), pt(b, R_(i + 1))], .016, chest, 6)
+    for i in range(0, 13, 2): a = -1.45 + i * .242; line([pt(a, .30), pt(a, R_(i) + .05)], .014, chest, 10); B.ell(pt(a, R_(i) + .08), (.030, .030, .022), mat=GILT, tex=0, bone=chest, k=.002)
+    for e in PM: # a stole of decrees, and more from each shoulder
+        B.tor((e * .40, 3.66, .02), .175, .050, (.45 * e, 1, 0), 1.3, mat=HOOD, tex=0, bone=chest); line([V(e * .24, 3.74, .14), V(e * .42, 3.70, .22), V(e * .56, 3.60, .12)], .016, chest)
+        decree((e * .24, 3.56, .34), 1.20 if e < 0 else .95, .075, chest, e * .06); decree((e * .52, 3.60, .14), .62, .058, A['upr' if e < 0 else 'upl'], e * .12)
+    line([V(-.24, 3.56, .36), V(-.09, 3.34, .42), V(0, 3.30, .43), V(.09, 3.34, .42), V(.24, 3.56, .36)], .014, chest, 20); seal((0, 3.27, .44), chest, .085); B.ell(V(0, 3.27, .485), (.030, .030, .016), mat=GLOW, tex=0, bone=chest, k=.001)
+    # the book, shut and chained
+    B.tor((0, 2.90, .02), .292, .040, (0, 1, 0), 1.35, mat=BLOOD, tex=0, bone=hips)
+    c = V(.47, 2.40, .30); rot = (0, .35, -.10); B.box(c, (.200, .260, .078), rot, .020, mat=BLOOD, tex=0, bone=hips, k=.004); B.box(c + V(0, 0, .005), (.184, .242, .086), rot, .006, mat=PAPER, tex=0, bone=hips, k=.001); B.box(c + V(.008, 0, .055), (.204, .264, .032), rot, .014, mat=BLOOD, tex=0, bone=hips, k=.003)
+    for y in (-.11, .11): line([c + V(-.22, y, .095), c + V(.22, y - .02, .110)], .017, hips, 8, IRON)
+    seal(c + V(0, 0, .105), hips, .055)
+    for i in range(11): u = i / 10; p = V(.20 + .27 * u, 2.90 - .28 * u - .05 * math.sin(u * math.pi), .34 - .04 * u); B.tor(p, .034, .010, (0, 0, 1) if i % 2 else (1, .3, 0), mat=IRON, tex=0, bone=hips)
+    return {PORC: ('#cfc4b4', '#5c4440', '#fffaf0', 1.0, '#8c5050', .35), PAPER: ('#c4b490', '#584630', '#f4e8c8', .2, None, 0), INK: ('#1c100c', '#000000', '#3c2c24', .1, None, 0), WAX: ('#8c1c1c', '#240406', '#e06050', .9, None, 0), HOOD: ('#1c141c', '#040206', '#584458', .4, None, 0), BLOOD: ('#54141c', '#140406', '#a44048', .5, None, 0), GILT: ('#9c8448', '#2c1c0c', '#f0d890', .8, None, 0), IRON: ('#3a363a', '#0c0a0c', '#948c90', .8, None, 0)}
+
 def namekeeper():
     """She keeps every name she takes. She had to have somewhere to put the faces."""
     B.bone = head; B.ell(HC - V(0, 0, .08), (.21, .32, .22), mat=TAR, tex=0)
