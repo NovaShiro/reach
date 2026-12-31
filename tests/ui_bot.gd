@@ -137,7 +137,7 @@ func menus2() -> void:
 	grow(10)
 	for x in Db.stages.slice(0, 14): Game.s.cleared[x.id] = 3
 	for i in 6: Game.add_set_item("wayfarer", 5)
-	Game.s.gold = 6000
+	Game.s.gold = 20000
 	await Nav.go("ui/town")
 	await w(0.6)
 	await press("Recruit")

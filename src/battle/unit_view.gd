@@ -245,6 +245,7 @@ var thrown := false # knocked down; nothing else moves them until they stand in 
 var guarding := false
 var loose: Array[Tween] = [] # what lifts them off the ground; a new movement ends it
 var scrape := Callable() # (where, which way, how hard): the ground under feet or a back that is driven over it
+var drag := 0.0 # the next thing that knocks them down pulls them this far along the line
 var coming := "brace" # where the attack comes from: only what comes straight at them (brace) moves them off their place
 var _how := "brace" # which guard: see UnitSprite.GUARDS
 var _held := false # until the attack is over, not only for this one blow
@@ -283,7 +284,9 @@ func guard(how := "guard") -> void:
 
 ## Danger over: the weapon comes down, and they step back to their place. over false: the attack goes on, only this blow is past.
 func lower(over := true) -> void:
-	if over: coming = "brace"
+	if over:
+		coming = "brace"
+		drag = 0.0
 	if dead or thrown: return
 	if sprite.anim == "fall": return idle() # lifted, and then not struck
 	var up := on_guard()
@@ -343,6 +346,13 @@ func knock(way: float, far: float, landed := Callable(), to := Vector2.INF) -> v
 	aura.visible = false # knocked out of them; it comes back when they stand
 	var high := 48.0 + far * 0.46
 	var fly := 0.32 + minf(up, 120.0) * 0.0008
+	if drag != 0.0: # hauled off their feet, toward whoever did it
+		to = home + Vector2(drag, 0)
+		way = signf(drag)
+		far = 40.0
+		high = 34.0
+		fly = 0.30
+		drag = 0.0
 	if to == Vector2.INF and coming != "brace": # from the sky it drives them into the ground where they stand; from the ground it throws them straight up
 		to = home
 		far = 0.0

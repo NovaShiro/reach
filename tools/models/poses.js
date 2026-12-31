@@ -716,7 +716,7 @@ OWN['inquisitor']={n:120,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,
  const d2={...d1,hy:-.42,exp:calm,sway:.14,wind:.5};
  return playOwn([[0,G],[11,w0,'io'],[14,w0],[21,w1,'in'],[27,w2,'out'],[31,w2],[38,v1,'in'],[44,v2,'out'],[47,v2],[56,hi,'io'],[65,hi2,'out'],[67,hi2],[69.2,d0,'in'],[71,d1,'lin'],[75,d2,'out'],[90,d2],[120,G,'io']],i)}};
 // The Namekeeper: his free hand lets the pages go (0-14), and he looks for theirs (-28); a stroke of the staff, as of a pen (29-36), and one across it (45-52);
-// then he holds out his hand (56-66) and closes it (67-71).
+// then he hooks the staff into the wet ink that lies round them (56-69) and hauls it in, with all of him (69-75).
 OWN['namekeeper']={n:116,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
  const g0=P({hy:.0,sp:[-.06,-.24,0],ch:[-.05,-.14,0],ne:[.02,.20,0],he:[-.04,.16,0],...LG.stand,ra:[-.85,-.75,.0],rf:[-.55,.05,.75],w:[-.10,1,.05],la:Z(20,.40),lf:Z(44,.20),exp:calm,sway:.4,wind:1});
  const rd=P({hy:-.02,sp:[.04,-.06,0],ch:[.03,-.04,0],ne:[.06,.06,0],he:[.14,.04,.05],...LG.stand,ra:[-.85,-.75,.0],rf:[-.55,.05,.75],w:[-.10,1,.05],la:Z(-20,.50),lf:Z(48,.10),exp:calm,sway:.16,wind:.4});
@@ -726,20 +726,33 @@ OWN['namekeeper']={n:116,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,
  const q0=P({hy:-.08,sp:[.10,.60,0],ch:[.02,.36,0],ne:[-.02,-.46,0],he:[.0,-.36,0],...STEP,ra:H(-90,.10),rf:H(-104,.16),w:H(-128,.10),la:Z(200,.50),lf:Z(190,.40),exp:ang,sway:.3,wind:.8});
  const q1=P({hy:-.18,sp:[.24,.16,0],ch:[.07,.10,0],ne:[-.14,-.12,0],he:[-.08,-.10,0],...STEP,ra:H(-20,.0),rf:H(-6,.02),w:H(-4,.04),la:Z(200,.50),lf:Z(190,.40),exp:ang,sway:.6,wind:1.6});
  const q2=P({hy:-.16,sp:[.16,-.44,0],ch:[.04,-.26,0],ne:[-.06,.36,0],he:[-.02,.28,0],...STEP,ra:H(66,-.10),rf:H(82,.0),w:H(104,.04),la:Z(180,.50),lf:Z(170,.40),exp:ang,sway:.5,wind:1.2});
- const h0=P({hy:-.02,sp:[.02,-.34,0],ch:[.0,-.20,0],ne:[.02,.28,0],he:[.04,.22,0],...LG.wide,ra:[-.85,-.75,.0],rf:[-.55,.05,.75],w:[-.10,1,.05],la:Z(10,.30),lf:Z(12,.10),exp:calm,sway:.18,wind:.5});
- const h1=P({hy:-.10,sp:[.14,.10,0],ch:[.06,.06,0],ne:[-.04,-.08,0],he:[.04,-.06,0],...LG.wide,ra:[-.85,-.75,.0],rf:[-.55,.05,.75],w:[-.10,1,.05],la:Z(-60,.60),lf:Z(60,.10),exp:ang,sway:.6,wind:1.4});
- return playOwn([[0,G],[10,g0,'io'],[14,g0],[20,rd,'io'],[25,rd],[31,p0,'io'],[33,p1,'in'],[36,p2,'out'],[39,p2],[47,q0,'io'],[49.4,q1,'in'],[53,q2,'out'],[56,q2],[63,h0,'io'],[67,h0],[70,h1,'in'],[84,h1],[116,G,'io']],i)}};
-// The Mapmaker: the foot of the staff goes into the floor (0-14), for a pair of compasses; his other arm is the leg that draws: across (20-33), and back (38-54);
-// he takes the staff out (-66), and stamps it on the line (67-71).
-OWN['mapmaker']={n:118,cut:58,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
+ const h0=P({hy:-.20,sp:[.34,-.34,0],ch:[.12,-.20,0],ne:[-.18,.30,0],he:[-.08,.22,0],...DEEP,ra:H(14,-.10),rf:H(10,-.02),w:H(6,.10),two:-.30,exp:ang,sway:.4,wind:1.1});
+ const h1=P({hy:-.24,sp:[.38,-.24,0],ch:[.13,-.14,0],ne:[-.20,.22,0],he:[-.10,.16,0],...DEEP,ra:H(8,-.06),rf:H(4,.0),w:H(0,.12),two:-.30,exp:ang,sway:.2,wind:.6});
+ const h2=P({hy:-.16,sp:[.02,.30,0],ch:[-.02,.20,0],ne:[-.02,-.30,0],he:[.0,-.22,0],...STEP,ra:H(-40,.10),rf:H(-30,.20),w:H(-24,.34),two:-.30,exp:shout,sway:.6,wind:1.6});
+ const h3=P({hy:-.30,sp:[-.16,.86,.06],ch:[-.08,.50,0],ne:[.06,-.66,0],he:[.04,-.52,0],...STEP,ra:H(-104,-.10),rf:H(-122,-.04),w:H(-140,.10),two:-.30,exp:shout,sway:.6,wind:1.7});
+ const h4=P({hy:-.26,sp:[-.10,.76,.05],ch:[-.05,.44,0],ne:[.04,-.60,0],he:[.02,-.50,0],...STEP,ra:H(-100,-.16),rf:H(-118,-.12),w:H(-136,.0),two:-.30,exp:calm,sway:.2,wind:.6});
+ return playOwn([[0,G],[10,g0,'io'],[14,g0],[20,rd,'io'],[25,rd],[31,p0,'io'],[33,p1,'in'],[36,p2,'out'],[39,p2],[47,q0,'io'],[49.4,q1,'in'],[53,q2,'out'],[56,q2],[61,h0,'io'],[69,h1],[71.4,h2,'in'],[75,h3,'out'],[88,h4],[116,G,'io']],i)}};
+// The Mapmaker handles the land as one handles a sheet. The foot of the staff holds it down (0-14); his free arm shakes it out at them (18-28), and jerks it back (36-46);
+// he bends down, takes it from below (47-55), lifts it with his whole body until it stands behind them (55-74), and folds it down (77-81).
+OWN['mapmaker']={n:128,cut:64,f(st,i){const G={...ST[st].idle,wmix:1,wface:[0,-1,.2]},{Z,H}=AIM(),P=POSE;
  const lift=P({hy:.02,sp:[-.06,-.10,0],ch:[-.06,-.06,0],ne:[.04,.08,0],he:[.02,.06,0],...LG.wide,ra:Z(30,-.30),rf:Z(60,-.10),w:[-.06,1,.06],la:Z(30,.20),lf:Z(60,.0),two:-.24,exp:calm,sway:.2,wind:.6});
  const pin=P({hy:-.22,sp:[.26,-.06,0],ch:[.10,-.04,0],ne:[-.14,.04,0],he:[-.06,.04,0],...STEP,ra:Z(-24,-.20),rf:Z(6,-.06),w:[-.04,1,.04],two:-.24,exp:ang,sway:.5,wind:1.2});
- const arm=(a,s,o={})=>P({hy:-.20,sp:[.20,s,0],ch:[.08,s*.6,0],ne:[-.10,-s*.8,0],he:[-.04,-s*.6,0],...STEP,ra:Z(-30,-.30),rf:Z(20,-.20),w:[-.04,1,.04],la:H(a,.0),lf:H(a,.02),exp:ang,sway:.6,wind:1.3,...o});
- const s0=arm(-64,.44,{sway:.25,wind:.7}),s1=arm(0,-.02),s2=arm(70,-.46),s3=arm(76,-.52,{sway:.2,wind:.6});
- const out=P({hy:.04,sp:[-.16,-.10,0],ch:[-.12,-.06,0],ne:[.08,.08,0],he:[.08,.06,0],...LG.stand,ra:Z(70,-.26),rf:Z(84,-.04),w:[-.05,1,.02],two:-.24,exp:calm,sway:.3,wind:.8});
- const st0=P({hy:-.34,sp:[.36,.0,0],ch:[.12,.0,0],ne:[-.18,.0,0],he:[-.08,.0,0],...LOW,ra:Z(-40,-.16),rf:Z(-6,-.02),w:[-.03,1,.03],two:-.24,exp:shout,sway:.6,wind:1.6});
- const st1={...st0,exp:calm,sway:.14,wind:.4};
- return playOwn([[0,G],[9,lift,'io'],[11,lift],[14,pin,'in'],[17,pin],[24,s0,'io'],[27,s0],[30,s1,'in'],[34,s2,'out'],[42,s3],[45,s3],[48.5,s1,'in'],[53,s0,'out'],[55,s0],[63,out,'io'],[67,out],[70.5,st0,'in'],[86,st1],[118,G,'io']],i)}};
+ const one=(o)=>P({ra:Z(-30,-.30),rf:Z(20,-.20),w:[-.04,1,.04],exp:ang,...o});
+ const b0=one({hy:-.24,sp:[.10,.62,0],ch:[.04,.36,0],ne:[-.04,-.50,0],he:[.0,-.38,0],...STEP,la:Z(200,.40),lf:Z(214,.20),sway:.3,wind:.9});
+ const b1=one({hy:-.30,sp:[.44,-.10,0],ch:[.15,-.06,0],ne:[-.26,.10,0],he:[-.16,.08,0],...DEEP,la:Z(-34,.10),lf:Z(-14,.0),exp:shout,sway:.6,wind:1.6});
+ const b2=one({hy:-.26,sp:[.36,-.44,0],ch:[.12,-.26,0],ne:[-.20,.36,0],he:[-.10,.28,0],...DEEP,la:Z(18,-.10),lf:Z(28,-.10),sway:.5,wind:1.3});
+ const b3=one({hy:-.30,sp:[.44,-.34,0],ch:[.15,-.20,0],ne:[-.24,.28,0],he:[-.12,.22,0],...DEEP,la:Z(-6,-.04),lf:Z(0,-.04),sway:.25,wind:.7});
+ const c1=one({hy:-.22,sp:[.02,.30,0],ch:[-.02,.18,0],ne:[-.02,-.26,0],he:[-.02,-.20,0],...STEP,la:Z(-60,.60),lf:Z(20,.50),exp:shout,sway:.6,wind:1.6});
+ const c2=one({hy:-.18,sp:[-.14,.60,0],ch:[-.08,.36,0],ne:[.06,-.50,0],he:[.06,-.38,0],...STEP,la:Z(214,.55),lf:Z(150,.35),sway:.5,wind:1.3});
+ const u0=one({hy:-.50,sp:[.66,-.10,0],ch:[.22,-.06,0],ne:[-.40,.10,0],he:[-.26,.06,0],...DEEP,la:Z(-70,.10),lf:Z(-40,.0),sway:.4,wind:1});
+ const u1=one({hy:-.46,sp:[.58,-.08,0],ch:[.20,-.05,0],ne:[-.34,.08,0],he:[-.24,.05,0],...DEEP,la:Z(-54,.10),lf:Z(-10,.0),exp:shout,sway:.3,wind:.9});
+ const u2=one({hy:-.16,sp:[.10,-.06,0],ch:[.02,-.04,0],ne:[-.02,.06,0],he:[.02,.04,0],...STEP,la:Z(16,.10),lf:Z(56,.04),exp:shout,sway:.4,wind:1.1});
+ const u3=one({hy:.0,sp:[-.24,-.02,0],ch:[-.18,-.02,0],ne:[.10,.02,0],he:[.12,.02,0],...STEP,la:Z(74,.12),lf:Z(92,.06),sway:.3,wind:.9});
+ const u4=one({hy:.02,sp:[-.30,.02,0],ch:[-.22,.0,0],ne:[.12,.0,0],he:[.16,.0,0],...STEP,la:Z(84,.14),lf:Z(104,.08),exp:calm,sway:.15,wind:.5});
+ const d0=one({hy:-.18,sp:[.24,.06,0],ch:[.08,.04,0],ne:[-.12,-.04,0],he:[-.04,-.03,0],...DEEP,la:Z(34,.08),lf:Z(24,.04),exp:shout,sway:.6,wind:1.7});
+ const d1=one({hy:-.52,sp:[.68,.10,0],ch:[.23,.06,0],ne:[-.42,-.08,0],he:[-.28,-.06,0],...DEEP,la:Z(-44,.10),lf:Z(-52,.06),exp:shout,sway:.6,wind:1.8});
+ const d2={...d1,exp:calm,sway:.14,wind:.5};
+ return playOwn([[0,G],[9,lift,'io'],[11,lift],[14,pin,'in'],[17,pin],[22,b0,'io'],[24,b0],[27,b1,'in'],[31,b2,'out'],[35,b2],[40,b3,'io'],[43,b3],[45.5,c1,'in'],[49,c2,'out'],[51,c2],[56,u0,'io'],[58,u0],[61,u1,'io'],[67,u2,'io'],[73,u3,'out'],[78,u4,'io'],[79.5,u4],[81.6,d0,'in'],[83.4,d1,'lin'],[98,d2],[128,G,'io']],i)}};
 const BIGS={devourer:7.9,belfry:6.1,colossus:3.75,harvester:3.4,swallower:4.1,forgedragon:7.8,guardian:5.5,pageeater:7.0,rootgate:4.8,seer:5.0,prisoner:5.2,schism:4.6,lastwall:5.2,authority:5.4,starwave:5.0,deeplantern:5.0,first:6.0,devourer_foe:5.0};
 const BIGT={};function monFrame(an,i,id){if(an==='big')return{t:0,a:{big:BIGT[id]?BIGT[id][i]:i/24}};const n=MCOUNT[an];if(an==='idle')return{t:i/n,a:{}};if(an==='victory')return{t:i/n,a:{open:.5+.12*Math.sin(i/n*6.283)}};const K=MM[an],t=i/(n-1);let k=1;while(k<K.length-1&&t>K[k][0])k++;const A=K[k-1],B=K[k],u=EZ[B[2]||'io']((t-A[0])/(B[0]-A[0])),a={};for(const q of['lunge','open','hurt','down'])a[q]=lp(A[1][q]||0,B[1][q]||0,u);return{t:0,a}}
 function walkFrame(i,weap){const t=i/8*6.283,s=Math.sin(t),c=Math.cos(t);const leg=(q)=>{const S=Math.sin(q),b=Math.max(0,Math.cos(q));return[[0,-1,S*.62],[0,-1,S*.62-b*1.1-.12]]};const A=leg(t),B=leg(t+3.1416);

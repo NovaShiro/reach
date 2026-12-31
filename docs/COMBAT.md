@@ -122,7 +122,7 @@ Fighters help each other in four ways: they help a row, their aura favours an el
 
 Survival builds teams from the fighters themselves, rarer ones later. Health, Resonance and fallen fighters carry over; effects do not. Bellmarks are paid once a week at 3, 6, 10, 15, 20 and 25 wins.
 
-Fighters who do not join through the story are recruited with shards (R 10, SR 25, SSR 60, UR 120), or 6,000 Gold for an LR. Each star adds 6% health, attack and defence, up to five. Prices, events and the calendar live in `data/events.json` and `src/core/events.gd`.
+Fighters who do not join through the story are recruited with shards (R 10, SR 25, SSR 60, UR 120), or 12,000 Gold for an LR and 20,000 for an Omni. Each star adds 6% health, attack and defence, up to five. Prices, events and the calendar live in `data/events.json` and `src/core/events.gd`.
 
 Simulated win rates on Keeper floors at the Keeper's own level, no equipment: the story team wins most up to floor 80 and none of 90 and 100; a UR team 41% and 16%; an LR team 83% and 83%.
 

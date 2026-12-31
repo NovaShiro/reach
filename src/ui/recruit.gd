@@ -85,7 +85,7 @@ func _fill() -> void:
 	purse.position = Vector2(1518 - purse.get_combined_minimum_size().x, 14)
 
 func tag(g: String) -> String:
-	return UI.commas(int(Db.events.god_price)) if rank >= 5 else "%d/%d" % [Events.shards(g), Events.need(g)]
+	return UI.commas(Events.god_price(g)) if rank >= 5 else "%d/%d" % [Events.shards(g), Events.need(g)]
 
 func footer(side: VBoxContainer) -> void:
 	var who: String = Db.heroes[id].name.get_slice(" ", 0)
@@ -93,7 +93,7 @@ func footer(side: VBoxContainer) -> void:
 		side.add_child(UI.button("Open Fighter", func(): Nav.go("ui/fighter", {"id": id}), "dark", 23, Vector2(200, 62)))
 		return
 	if rank >= 5:
-		var cost := int(Db.events.god_price)
+		var cost := Events.god_price(id)
 		side.add_child(UI.money("gold", cost, 26))
 		if int(Game.s.gold) >= cost: side.add_child(UI.button("Call %s" % who, _join, "red", 24, Vector2(200, 64)))
 		else: side.add_child(UI.para("You need %s more Gold. It comes from logging in each day, funds and events." % UI.commas(cost - int(Game.s.gold)), 18, UI.BAD))
@@ -113,7 +113,7 @@ func footer(side: VBoxContainer) -> void:
 
 func _join() -> void:
 	var god := rank >= 5
-	UI.confirm("%s %s?" % ["Call" if god else "Recruit", Db.heroes[id].name], "This costs %s Gold. You have %s." % [UI.commas(int(Db.events.god_price)), UI.commas(int(Game.s.gold))] if god else "This uses %d shards." % Events.need(id), "Yes", func():
+	UI.confirm("%s %s?" % ["Call" if god else "Recruit", Db.heroes[id].name], "This costs %s Gold. You have %s." % [UI.commas(Events.god_price(id)), UI.commas(int(Game.s.gold))] if god else "This uses %d shards." % Events.need(id), "Yes", func():
 		var err := Events.recruit(id)
 		if err != "": Nav.toast(err, true); return
 		Sound.sfx("summon")

@@ -269,7 +269,7 @@ func _shut() -> void:
 func _guest(id: String) -> void:
 	for o in Events.offers():
 		if o.get("god", "") == id: return Preview.goods(o, {"price": o.price, "was": o.was, "money": "gold", "sold": Events.offer_key(o) in Events.market().sold, "cb": _buy.bind(o)})
-	Preview.goods({"god": id, "note": "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(int(Db.events.god_price))})
+	Preview.goods({"god": id, "note": "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(Events.god_price(id))})
 
 func _buy(o: Dictionary) -> void:
 	UI.confirm("Buy %s?" % o.name, "This costs %s Gold instead of %s. You have %s." % [UI.commas(int(o.price)), UI.commas(int(o.was)), UI.commas(int(Game.s.gold))], "Pay", func(): _done(Events.buy_offer(o), o.name, "A fine choice.\nNext in line!"))

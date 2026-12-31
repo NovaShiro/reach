@@ -855,10 +855,14 @@ func _events() -> void:
 	Game.s.seek = "pim"
 	ok(Events.recruit("pim") != "" and Events.add_shards(12) == "pim" and Events.recruit("pim") == "" and Game.s.heroes.has("pim"), "shards recruit the fighter you seek")
 	ok(Events.seek() != "pim" and Events.shards(Events.seek()) == 2, "spare shards move on")
-	Game.s.gold = 5999
-	ok(Events.recruit("asahiko") != "" and not Game.s.heroes.has("asahiko"), "a god costs 6000")
-	Game.s.gold = 6000
+	Game.s.gold = 11999
+	ok(Events.recruit("asahiko") != "" and not Game.s.heroes.has("asahiko"), "an LR costs 12000")
+	Game.s.gold = 12000
 	ok(Events.recruit("asahiko") == "" and Game.s.heroes.has("asahiko") and int(Game.s.gold) == 0, "gold calls a god")
+	Game.s.gold = 19999
+	ok(Events.recruit("gouen") != "", "an Omni costs 20000")
+	Game.s.gold = 20000
+	ok(Events.recruit("gouen") == "" and int(Game.s.gold) == 0, "and is then yours")
 	for i in 300: ok(int(Db.heroes[Events.add_shards(1)].rarity) < 5, "shards never go to a god") if i % 100 == 0 else Events.add_shards(1)
 	# stars
 	var hp: int = Game.stats("toma").hp
@@ -926,7 +930,7 @@ func _events() -> void:
 	for i in 200:
 		var o := Events.offers()
 		ok(o.size() == 9 and Events.hot().size() == 5, "nine offers") if i % 50 == 0 else null
-		for x in o: if x.has("god"): gods += 1; ok(int(x.price) == 4800, "a guest god costs 4800")
+		for x in o: if x.has("god"): gods += 1; ok(int(x.price) == int(Events.god_price(x.god) * 0.8), "a guest god costs a fifth less")
 		Events.refresh_market()
 	ok(gods > 2 and gods < 40, "gods visit rarely, %d of 200" % gods)
 	var o1: Dictionary = Events.offers().filter(func(x): return x.has("for"))[0]
