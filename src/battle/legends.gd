@@ -2,9 +2,9 @@ class_name Legends
 ## The great skills of the LR fighters. No two may share a way of moving: how the caster starts it, how it crosses the field,
 ## and how it ends are different for each. Every function ends at the moment the numbers should appear.
 
-const ALL := ["dragonfather_big", "orderking_big", "severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "failed_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
+const ALL := ["deeplantern_big", "lastwall_big", "rootgate_big", "dragonfather_big", "orderking_big", "severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "failed_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
 ## Finished but not yet approved: seen only in the films (WAITING=1), the game plays the old one.
-const WAITING: Array[String] = ["failed_big", "dragonfather_big"]
+const WAITING: Array[String] = ["failed_big", "dragonfather_big", "rootgate_big", "seer_big", "prisoner_big", "schism_big", "lastwall_big", "authority_big", "starwave_big", "deeplantern_big", "first_big"]
 static func ready(id: String) -> bool: return id in ALL and (not id in WAITING or OS.has_environment("WAITING"))
 static func has(id: String) -> bool: return ready(called(id))
 ## Enemies who are people you know, or echoes of them, use the same great skills.
@@ -33,6 +33,9 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"toma_ux": await _wheel(b, v, at, f, wide)
 		"choir_big": await _high_tide(b, v, at, f, wide)
 		"seraphine_u": await Awaken.judgement(b, v, at, f, wide)
+		"rootgate_big": await Gatekeeper.shuts(b, v, at, f, wide)
+		"lastwall_big": await FallingWall.falls(b, v, at, f, wide)
+		"deeplantern_big": await ManyArms.seizes(b, v, at, f, wide)
 		"orderking_big": await Osric.order(b, v, at, f, wide)
 		"dragonfather_big": await Vorgath.saw(b, v, at, f, wide)
 		"severin_4": await Bodies.sentence(b, v, at, f, wide)
@@ -48,13 +51,13 @@ static func play(b: Control, id: String, v: UnitView, at: Array) -> void:
 		"elyndra_u": await Later.futures(b, v, at, f, wide)
 		"azrael_u": await Later.kind_end(b, v, at, f, wide)
 		"vaelthar_u": await Later.before_stars(b, v, at, f, wide)
-		"schism_big": await Later.seven(b, v, at, f, wide)
-		"authority_big": await Later.wheels(b, v, at, f, wide)
-		"prisoner_big": await Later.embrace(b, v, at, f, wide)
-		"starwave_big": await Later.star_tide(b, v, at, f, wide)
+		"schism_big": await SevenCrowns.war(b, v, at, f, wide)
+		"authority_big": await GreatWheel.rolls(b, v, at, f, wide)
+		"prisoner_big": await Unchained.swings(b, v, at, f, wide)
+		"starwave_big": await Tide.breaks(b, v, at, f, wide)
 		"pageeater_big": await Bodies.leaf(b, v, at, f, wide)
-		"seer_big": await Later.no_tomorrow(b, v, at, f, wide)
-		"first_big": await Later.quietly(b, v, at, f, wide)
+		"seer_big": await Foreseen.strikes(b, v, at, f, wide)
+		"first_big": await OneHand.lowers(b, v, at, f, wide)
 	unveil(b)
 
 ## The air clears after a great skill, and nothing half-finished stays behind if it was skipped.

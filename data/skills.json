@@ -8249,7 +8249,7 @@
  },
  "rootgate_big": {
   "name": "The Forest Shuts",
-  "desc": "Deals 175% physical damage to all enemies. 50% chance of Rooted for 1 turn.",
+  "desc": "Deals 175% physical damage to all enemies, spread over 3 hits. 50% chance of Rooted for 1 turn.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -8260,7 +8260,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.75,
+    "coef": 0.585, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -8682,7 +8682,7 @@
  },
  "seer_big": {
   "name": "No Tomorrow",
-  "desc": "Deals 190% spiritual damage to all enemies. 70% chance of Slow for 2 turns.",
+  "desc": "Deals 190% spiritual damage to all enemies, spread over 3 hits. 70% chance of Slow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -8693,7 +8693,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.9,
+    "coef": 0.635, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -9730,7 +9730,7 @@
  },
  "deeplantern_big": {
   "name": "What You Heard When You Died",
-  "desc": "Deals 185% spiritual damage to all enemies. 50% chance of Silenced for 2 turns.",
+  "desc": "Deals 185% spiritual damage to all enemies, spread over 3 hits. 50% chance of Silenced for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -9741,7 +9741,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.85,
+    "coef": 0.617, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -9904,7 +9904,7 @@
  },
  "prisoner_big": {
   "name": "Come Home, Little Piece",
-  "desc": "Deals 200% spiritual damage to all enemies. 80% chance of Hollow for 2 turns.",
+  "desc": "Deals 200% spiritual damage to all enemies, spread over 3 hits. 80% chance of Hollow for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -9915,7 +9915,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.0,
+    "coef": 0.667, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -10508,7 +10508,7 @@
  },
  "schism_big": {
   "name": "The Thousand-Year War",
-  "desc": "Deals 200% spiritual damage to all enemies. 60% chance of Defence Down for 2 turns.",
+  "desc": "Deals 200% spiritual damage to all enemies, spread over 7 hits. 60% chance of Defence Down for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -10519,7 +10519,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.0,
+    "coef": 0.286, "hits": 7, "beam": true,
     "type": "spirit"
    },
    {
@@ -11113,7 +11113,7 @@
  },
  "authority_big": {
   "name": "By the Throne, Which Is Empty",
-  "desc": "Deals 200% spiritual damage to all enemies. 50% chance of Silenced for 1 turn.",
+  "desc": "Deals 200% spiritual damage to all enemies, spread over 3 hits. 50% chance of Silenced for 1 turn.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -11124,7 +11124,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.0,
+    "coef": 0.667, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -11776,7 +11776,7 @@
  },
  "lastwall_big": {
   "name": "Closed Since Before",
-  "desc": "Deals 190% physical damage to all enemies. 35% chance of Stunned for 1 turn.",
+  "desc": "Deals 190% physical damage to all enemies, spread over 3 hits. 35% chance of Stunned for 1 turn.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -11787,7 +11787,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 1.9,
+    "coef": 0.633, "hits": 3, "beam": true,
     "type": "phys"
    },
    {
@@ -12225,7 +12225,7 @@
  },
  "starwave_big": {
   "name": "Every Light at Once",
-  "desc": "Deals 205% spiritual damage to all enemies. 60% chance of Blinded for 2 turns.",
+  "desc": "Deals 205% spiritual damage to all enemies, spread over 3 hits. 60% chance of Blinded for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -12236,7 +12236,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.05,
+    "coef": 0.683, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
@@ -12783,7 +12783,7 @@
  },
  "first_big": {
   "name": "Everything, Quietly",
-  "desc": "Deals 210% spiritual damage to all enemies. 60% chance of Attack Down for 2 turns.",
+  "desc": "Deals 210% spiritual damage to all enemies, spread over 3 hits. 60% chance of Attack Down for 2 turns.",
   "kind": "hidden",
   "category": "special",
   "target": {
@@ -12794,7 +12794,7 @@
   "effects": [
    {
     "do": "damage",
-    "coef": 2.1,
+    "coef": 0.70, "hits": 3, "beam": true,
     "type": "spirit"
    },
    {
