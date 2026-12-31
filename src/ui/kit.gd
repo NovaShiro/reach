@@ -162,7 +162,7 @@ static func rarity_of(it: Dictionary) -> int:
 	if it.has("coins"): return 2 if int(it.coins) >= 10000 else 1
 	return 3 if it.has("shards") else 2
 
-const INK := {1: Color("1c5ca8"), 2: Color("7a24a8"), 3: Color("b05a08"), 4: Color("c0182c"), 5: Color("b07808")}
+const INK := {1: Color("1c5ca8"), 2: Color("7a24a8"), 3: Color("b05a08"), 4: Color("c0182c"), 5: Color("b07808"), 6: Color("087c74")}
 
 ## A drawn line through an old price.
 static func strike(at: Vector2, width: float) -> Line2D:

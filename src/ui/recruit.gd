@@ -1,5 +1,5 @@
 extends Control
-## Every fighter who does not join through the story. R to UR come from shards of the one you seek, LR only for Gold. Nothing is random.
+## Every fighter who does not join through the story. R to UR come from shards of the one you seek, LR and Omni only for Gold. Nothing is random.
 static var rank := 1
 var args := {}
 var id := ""
@@ -33,14 +33,14 @@ func _fill() -> void:
 	art.position = Vector2(320, 14)
 	page.add_child(art)
 	page.add_child(Kit.text("Recruit", Vector2(24, 8), Vector2(300, 56), 42, Color("e8d4ff"), HORIZONTAL_ALIGNMENT_LEFT, Color("14060c"), true, 12))
-	for r in [1, 2, 3, 4, 5]:
+	for r in [1, 2, 3, 4, 5, 6]:
 		var on: bool = r == rank
-		var b := Kit.press(Vector2(96, 100), Vector2(30 if on else 14, 70 + (r - 1) * 101), func(): rank = r; id = list()[0]; slid = 0; _fill())
+		var b := Kit.press(Vector2(96, 66), Vector2(30 if on else 14, 64 + (r - 1) * 67), func(): rank = r; id = list()[0]; slid = 0; _fill())
 		b.set_meta("word", UI.RARITY_NAME[r])
-		var rb := UI.rect(Db.tex("places/ribbon_%d" % r), Vector2(96, 100), TextureRect.STRETCH_SCALE)
+		var rb := UI.rect(Db.tex("places/ribbon_%d" % r), Vector2(96, 66), TextureRect.STRETCH_SCALE)
 		if not on: rb.modulate = Color(0.62, 0.58, 0.68)
 		b.add_child(rb)
-		b.add_child(Kit.text(UI.RARITY_NAME[r], Vector2(0, 14), Vector2(96, 40), 27, Color("fff4d8"), HORIZONTAL_ALIGNMENT_CENTER))
+		b.add_child(Kit.text(UI.RARITY_NAME[r], Vector2(0, 7), Vector2(96, 36), 25, Color("fff4d8"), HORIZONTAL_ALIGNMENT_CENTER))
 		page.add_child(b)
 	page.add_child(Kit.text(d.name, Vector2(330, 488), Vector2(580, 54), 41, UI.RARITY[int(d.rarity)], HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), true, 12))
 	page.add_child(Kit.text(d.title, Vector2(330, 540), Vector2(580, 28), 20, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, Color("14060c"), false))
@@ -85,14 +85,14 @@ func _fill() -> void:
 	purse.position = Vector2(1518 - purse.get_combined_minimum_size().x, 14)
 
 func tag(g: String) -> String:
-	return UI.commas(int(Db.events.god_price)) if rank == 5 else "%d/%d" % [Events.shards(g), Events.need(g)]
+	return UI.commas(int(Db.events.god_price)) if rank >= 5 else "%d/%d" % [Events.shards(g), Events.need(g)]
 
 func footer(side: VBoxContainer) -> void:
 	var who: String = Db.heroes[id].name.get_slice(" ", 0)
 	if Game.s.heroes.has(id):
 		side.add_child(UI.button("Open Fighter", func(): Nav.go("ui/fighter", {"id": id}), "dark", 23, Vector2(200, 62)))
 		return
-	if rank == 5:
+	if rank >= 5:
 		var cost := int(Db.events.god_price)
 		side.add_child(UI.money("gold", cost, 26))
 		if int(Game.s.gold) >= cost: side.add_child(UI.button("Call %s" % who, _join, "red", 24, Vector2(200, 64)))
@@ -112,7 +112,7 @@ func footer(side: VBoxContainer) -> void:
 	else: side.add_child(UI.button("Seek %s" % who, func(): Game.s.seek = id; Events.done(); Sound.sfx("buff"); _fill(), "gold", 22, Vector2(200, 60)))
 
 func _join() -> void:
-	var god := rank == 5
+	var god := rank >= 5
 	UI.confirm("%s %s?" % ["Call" if god else "Recruit", Db.heroes[id].name], "This costs %s Gold. You have %s." % [UI.commas(int(Db.events.god_price)), UI.commas(int(Game.s.gold))] if god else "This uses %d shards." % Events.need(id), "Yes", func():
 		var err := Events.recruit(id)
 		if err != "": Nav.toast(err, true); return

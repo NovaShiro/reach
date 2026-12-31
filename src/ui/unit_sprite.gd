@@ -62,7 +62,7 @@ func _init(id: String, kind := "sheet") -> void:
 	field = kind == "field"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var form := id.get_slice("_", 0)
-	god = kind == "sheet" and (int(Db.heroes.get(form, {}).get("rarity", 0)) == 5 or id.ends_with("_3") or id in ["vaelthar", "vaelthar_2", "lastangel"])
+	god = kind == "sheet" and (int(Db.heroes.get(form, {}).get("rarity", 0)) >= 5 or id.ends_with("_3") or id in ["vaelthar", "vaelthar_2", "lastangel"])
 	small = kind == "sheet" and sheet.has("tip") and not god
 	_cut = "edge" if sheet.has("edge") else "tip"
 	if sheet.has("edge"): _life = 0.24 # a great blade leaves more behind it

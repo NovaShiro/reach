@@ -252,7 +252,7 @@ func _board() -> void:
 	if not open: left = null
 	body.add_child(Kit.text("Comes to town twice a month", Vector2(740, 174), Vector2(236, 24), 14, Kit.BROWN, HORIZONTAL_ALIGNMENT_LEFT, Color.WHITE, false, 0))
 	var y := 242.0
-	for s in ["Every price is 20% off.", "New goods every 12 hours, or at once for Gold.", "LR fighters visit rarely. Look for the flames.", "Gold spent on goods gives market points."]:
+	for s in ["Every price is 20% off.", "New goods every 12 hours, or at once for Gold.", "LR and Omni fighters visit rarely. Look for the flames.", "Gold spent on goods gives market points."]:
 		var l := Kit.note("• " + s, Vector2(740, y), 236)
 		body.add_child(l)
 		y += l.size.y + 3
@@ -265,7 +265,7 @@ func _shut() -> void:
 	body.add_child(Kit.text("Kagero returns in %d day%s with new goods." % [Events.market_left(), "" if Events.market_left() == 1 else "s"], Vector2(48, 410), Vector2(664, 60), 24, Color("f0d8b0"), HORIZONTAL_ALIGNMENT_CENTER))
 	_say("We are closed.\nPlease queue anyway.")
 
-## An LR fighter from the curtain: for sale when they are here, otherwise only to read about.
+## An LR or Omni fighter from the curtain: for sale when they are here, otherwise only to read about.
 func _guest(id: String) -> void:
 	for o in Events.offers():
 		if o.get("god", "") == id: return Preview.goods(o, {"price": o.price, "was": o.was, "money": "gold", "sold": Events.offer_key(o) in Events.market().sold, "cb": _buy.bind(o)})

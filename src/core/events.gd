@@ -90,7 +90,7 @@ static func add_shards(n: int, id := "") -> String:
 
 static func recruit(id: String) -> String:
 	if Game.s.heroes.has(id): return "Already with you."
-	if int(Db.heroes[id].rarity) == 5: return _buy_god(id, int(data().god_price))
+	if int(Db.heroes[id].rarity) >= 5: return _buy_god(id, int(data().god_price))
 	if shards(id) < need(id): return "Not enough shards yet."
 	Game.s.shards[id] = shards(id) - need(id)
 	var spare := shards(id)
@@ -282,7 +282,7 @@ static func offers() -> Array:
 	r.seed = hash([int(m.part), int(m.extra), int(Game.s.day0)])
 	var off := 1.0 - float(data().market.off)
 	var out := []
-	var god: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5 and (not Game.s.heroes.has(h) or ("g%s" % h) in m.sold)) # someone just bought keeps their place, marked as sold
+	var god: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) >= 5 and (not Game.s.heroes.has(h) or ("g%s" % h) in m.sold)) # someone just bought keeps their place, marked as sold
 	if r.randf() < float(data().market.god_chance) and not god.is_empty():
 		var id: String = god[r.randi() % god.size()]
 		out.append({"name": Db.unit_name(id), "god": id, "was": int(data().god_price), "price": int(float(data().god_price) * off)})
@@ -310,7 +310,7 @@ static func offers() -> Array:
 ## The hanging row: a guest who is here now, then gods who may turn up at a later refresh of this visit.
 static func hot() -> Array:
 	var here := offers().filter(func(o): return o.has("god")).map(func(o): return o.god)
-	var rest: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) == 5 and not Game.s.heroes.has(h) and not h in here)
+	var rest: Array = Db.heroes.keys().filter(func(h): return int(Db.heroes[h].rarity) >= 5 and not Game.s.heroes.has(h) and not h in here)
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([int(market().id), int(Game.s.day0)])
 	while here.size() < 5 and not rest.is_empty(): here.append(rest.pop_at(r.randi() % rest.size()))

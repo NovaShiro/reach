@@ -2346,7 +2346,7 @@
   "title": "King of the First Forge",
   "tone": "omni",
   "role": "Forge King",
-  "rarity": 5,
+  "rarity": 6,
   "stats": {
    "hp": 1958,
    "patk": 175,
@@ -2389,7 +2389,7 @@
   "title": "Admiral of the Sunken Fleet",
   "tone": "omni",
   "role": "Drowned Admiral",
-  "rarity": 5,
+  "rarity": 6,
   "stats": {
    "hp": 1411,
    "patk": 247,
@@ -2432,7 +2432,7 @@
   "title": "Who Was Never Beaten",
   "tone": "omni",
   "role": "Warlord",
-  "rarity": 5,
+  "rarity": 6,
   "stats": {
    "hp": 1958,
    "patk": 175,
@@ -2475,7 +2475,7 @@
   "title": "Who Never Missed",
   "tone": "omni",
   "role": "Falcon Hunter",
-  "rarity": 5,
+  "rarity": 6,
   "stats": {
    "hp": 1322,
    "patk": 262,
@@ -2518,7 +2518,7 @@
   "title": "Who Sews What Must Be",
   "tone": "omni",
   "role": "Weaver of Fate",
-  "rarity": 5,
+  "rarity": 6,
   "stats": {
    "hp": 1240,
    "patk": 112,
