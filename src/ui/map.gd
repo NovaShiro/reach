@@ -95,25 +95,26 @@ func _info() -> void:
 	for q in Game.s.team: lv += int(Game.s.heroes[q.id].lv)
 	lv = int(round(float(lv) / Game.s.team.size()))
 	_t("%sEnemy Lv %d   Your team Lv %d" % ["Elite   " if elite else "", int(run.lv), lv], x, 138, w, 17, UI.GOOD if lv >= int(run.lv) * 0.8 else (UI.GOLD if lv >= int(run.lv) * 0.65 else UI.BAD))
-	var field := UI.mini_field(run.fights[0].foes, 66, true, run.fights[0])
-	field.position = Vector2(x + (w - 234) / 2, 172)
+	var field := UI.mini_field(run.fights[0].foes, 53, true, run.fights[0])
+	field.position = Vector2(x + (w - 195) / 2, 166)
 	page.add_child(field)
 	var weak := UI.hbox(3)
 	weak.add_child(UI.label("Weak to", 18, UI.DIM))
 	var ws := {}
 	for f in st.foes: for k in Db.enemies[f[0]].weak: ws[k] = 1
 	for k in ws: weak.add_child(UI.pic("icons/tone_" + k, Vector2(26, 26)))
-	weak.position = Vector2(x, 412)
+	weak.position = Vector2(x, 356)
 	page.add_child(weak)
-	if st.has("objective"): _t("Defeat the leader" if st.objective.type == "leader" else "Survive if you can", x + 180, 416, w - 180, 16, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
+	var aims := BattleResultManager.aims(st.get("objective", {}), int(run.quick)) # what each star is for
+	for i in 3: Kit.fitted(_t("★  " + aims[i], x, 388 + i * 23, w, 18, UI.GOLD), w)
 	var r := Game.rewards(run, "S")
-	Kit.fitted(_t("%s: %s coins, %s EXP%s" % ["First win" if r.first else "Rewards", UI.commas(r.coins), UI.commas(r.exp), ", item" if r.drop >= 1.0 else ""], x, 454, w, 17), w)
+	Kit.fitted(_t("%s: %s coins, %s EXP%s" % ["First win" if r.first else "Rewards", UI.commas(r.coins), UI.commas(r.exp), ", item" if r.drop >= 1.0 else ""], x, 464, w, 17), w)
 	var more := ""
 	if st.has("join") and not Game.s.heroes.has(st.join): more = "%s will join you" % Db.unit_name(st.join)
 	elif st.has("guest") and not elite: more = "%s fights beside you" % Db.unit_name(st.guest.id)
 	elif r.first and not elite and st.has("shard") and not Game.s.heroes.has(st.shard): more = "%d shards of %s" % [int(Db.events.story_shards.first), Db.unit_name(st.shard)]
 	if r.first and not elite and st.has("gold"): more = "%d Gold for this boss" % int(st.gold)
-	if more != "" and lv >= int(run.lv) * 0.65: Kit.fitted(_t(more, x, 500, w, 19, UI.GOOD), w)
+	if more != "" and lv >= int(run.lv) * 0.65: Kit.fitted(_t(more, x, 503, w, 19, UI.GOOD), w)
 	if elite and not Game.s.cleared.has(sel):
 		_n("Win the story battle first.", x, 580, w, 20, UI.BAD)
 		return

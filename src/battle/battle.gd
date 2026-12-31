@@ -206,7 +206,7 @@ func _goal() -> String:
 	if run.mode == "boss": return "Most damage in %d rounds" % int(o.rounds)
 	if o.type == "survive": return "Hold %d rounds" % int(o.rounds)
 	if o.type == "leader": return "Defeat the leader"
-	if o.type == "fate": return "Stand as long as you can"
+	if o.type == "fate": return "Hold out for %d rounds" % int(o.rounds)
 	return "Fight %d of %d" % [index + 1, run.fights.size()] if run.fights.size() > 1 else "Defeat all"
 
 func _team(v: UnitView) -> void:
@@ -1357,7 +1357,7 @@ func _finish() -> void:
 	ui.visible = false
 	dark.color.a = 0.0
 	cam_reset()
-	var res := BattleResultManager.build(core, int(run.par))
+	var res := BattleResultManager.build(core, int(run.par), int(run.get("quick", 5)))
 	var won: bool = res.outcome == "win"
 	var all: Array = args.get("results", []) + [res]
 	await wait(0.4)
@@ -1398,19 +1398,21 @@ func _sum(all: Array) -> Dictionary:
 	var t: Dictionary = all[-1].duplicate(true)
 	if all.size() == 1: return t
 	t.score = 0
-	t.stars = 3
+	t.got = [true, true, true]
+	t.aims = BattleResultManager.aims({}, int(run.get("quick", 5)), run.fights.size())
 	t.rounds = 0
 	for k in ["dealt", "taken", "healed", "shielded", "kills"]: t[k] = 0
 	for f in t.fighters: for k in f.tally: f.tally[k] = 0
 	for r in all:
 		t.score += int(r.score) / all.size()
-		t.stars = mini(t.stars, r.stars)
+		for i in 3: t.got[i] = t.got[i] and r.got[i] # a star is only won if every fight has won it
 		t.rounds += r.rounds
 		for k in ["dealt", "taken", "healed", "shielded", "kills"]: t[k] += r[k]
 		if r != all[-1] and t.get("blade", {}).has("dealt"): t.blade.dealt += int(r.get("blade", {}).get("dealt", 0))
 		for f in r.fighters: for g in t.fighters: if g.id == f.id: for k in g.tally: g.tally[k] += f.tally[k]
 	t.grade = "S" if t.score >= 92 else ("A" if t.score >= 80 else ("B" if t.score >= 65 else "C"))
-	if t.outcome != "win": t.stars = 0
+	if t.outcome != "win": t.got = [false, false, false]
+	t.stars = t.got.count(true)
 	return t
 
 func _between(res: Dictionary, all: Array) -> void:

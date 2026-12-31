@@ -21,19 +21,20 @@ func _ready() -> void:
 	var run: Dictionary = fight.run
 	_hero()
 	var title: String = {"win": "Victory", "lose": "Defeat", "draw": "Draw"}[r.outcome]
-	if r.get("fate", false): title = "Fallen"
+	if r.get("fate", false): title = "You Held Out"
 	if run.mode == "survival": title = "%d won in a row" % (fight.index + (1 if r.outcome == "win" else 0))
 	if run.mode == "boss": title = "%s damage" % UI.commas(int(r.dealt))
 	var head := _t(title, 690, 14, 600, 72 if title.length() < 9 else 52, Color("ffe6a4") if won else Color("b8c4dc"), HORIZONTAL_ALIGNMENT_LEFT, true)
 	head.pivot_offset = Vector2(60, 50)
 	head.scale = Vector2(1.5, 1.5)
 	head.create_tween().tween_property(head, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if r.outcome == "win" and run.mode != "boss" and not r.has("fate"):
-		for i in 3: _star(Vector2(1080 + i * 84, 66), i < int(r.stars), 0.35 + i * 0.16)
+	if r.outcome == "win" and run.mode != "boss":
+		for i in 3: _star(Vector2(1080 + i * 84, 66), r.got[i], 0.35 + i * 0.16)
 		_seal(str(r.grade))
 	var note := "%s in %d round%s." % [r.why, r.rounds, "" if int(r.rounds) == 1 else "s"]
-	if r.outcome == "win" and r.stars < 3: note += "  Full stars: nobody falls, within %d rounds." % r.par
-	_t(note, 694, 114, 870, 18, Color("e8dccc"))
+	var starred: bool = run.mode in ["story", "elite", "dungeon"]
+	if r.outcome == "win" and starred: _aims()
+	else: _t(note + ("  No stars: the battle was not won." if starred else ""), 694, 114, 870, 18, Color("e8dccc"))
 	var y := _table()
 	var low := UI.vbox(4)
 	low.position = Vector2(690, y + (8 if won else 24))
@@ -63,6 +64,18 @@ func _hero() -> void:
 	a.create_tween().tween_property(a, "position:x", 10.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_t("Did the most" if won else "Fought hardest", 30, 600, 300, 18, Color("ffcf7a") if won else Color("9cb0d0"))
 	_t(Db.unit_name(best.id), 30, 626, 600, 40, Color("fff2d8"), HORIZONTAL_ALIGNMENT_LEFT, true)
+
+## What each star was for, and whether it was won.
+func _aims() -> void:
+	var h := UI.hbox(26)
+	h.position = Vector2(694, 112)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	for i in 3:
+		var t: String = r.aims[i]
+		if not r.got[i] and i == 1 and int(r.alive) < int(r.team): t += " (%d fell)" % (int(r.team) - int(r.alive))
+		if not r.got[i] and i == 2 and not r.has("fate") and fight.run.fights.size() == 1: t += " (took %d)" % int(r.rounds)
+		h.add_child(UI.label(("★ " if r.got[i] else "☆ ") + t, 18, Color("ffd45c") if r.got[i] else Color("a89cac"), false, 6))
+	page.add_child(h)
 
 func _star(at: Vector2, full: bool, wait: float) -> void:
 	var c := Control.new()

@@ -498,7 +498,10 @@ func story_run(id: String, elite := false) -> Dictionary:
 	if st.has("objective"): f.objective = st.objective
 	if st.has("guest"): f.guest = st.guest
 	for k in ["health", "force"]: if st.has(k): f[k] = st[k] # enemies of the later chapters are tougher than their level alone
-	return {"mode": "elite" if elite else "story", "id": id, "name": st.name, "bg": st.bg, "music": st.get("music", "battle"), "lv": lv, "fights": [f], "recover": 0.0, "par": int(st.par) + (3 if elite else 0)}
+	return {"mode": "elite" if elite else "story", "id": id, "name": st.name, "bg": st.bg, "music": st.get("music", "battle"), "lv": lv, "fights": [f], "recover": 0.0, "par": int(st.par) + (3 if elite else 0), "quick": quick(st, elite)}
+
+## Within how many rounds the third star is won.
+func quick(st: Dictionary, elite := false) -> int: return int(st.get("quick", 4 if not st.get("boss", false) else 5)) + int(elite)
 
 func dungeon_run(id: String) -> Dictionary:
 	for d in Db.modes.dungeons:

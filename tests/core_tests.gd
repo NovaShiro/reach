@@ -29,13 +29,18 @@ func _ready() -> void:
 		_tower_top()
 		get_tree().quit()
 		return
+	if part == "quick": # how many rounds the fights of a chapter take: STATES=folder CH=n
+		_rounds()
+		get_tree().quit()
+		return
 	if part == "tower":
 		_tower_climb()
 		get_tree().quit()
 		return
-	if part != "balance":
-		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _new_story(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _info(); _progress()
-	if part != "rules": _balance()
+	if part.begins_with("info"): _info(int(part.trim_prefix("info"))) # the slow one, in two halves side by side: info0 and info1
+	elif part != "balance":
+		_scripts(); _data(); _initiative(); _formation(); _targets(); _life(); _statuses(); _numbers(); _passives(); _many(); _combos(); _ai(); _endings(); _replay(); _new_story(); _fuzz(); _saves(); _strength(); _marks(); _events(); _vanguard(); _reborn(); _spirits(); _quests(); _progress()
+	if part in ["", "balance"]: _balance()
 	for i in 3: Save.erase(i)
 	Game.slot = -1
 	print("%d checks, %d failed" % [checks, fails])
@@ -944,8 +949,9 @@ func _events() -> void:
 
 # 17
 ## Everything that can be looked at before owning or fighting it has something to say.
-func _info() -> void:
-	for id in Db.enemies:
+func _info(half: int) -> void:
+	var page := 0
+	if half == 0: for id in Db.enemies:
 		for k in Db.enemies[id].skills: ok(Db.skills[k].get("desc", "") != "", "%s: %s is explained" % [id, k])
 		for k in Db.enemies[id].passives: ok(Db.passives[k].get("desc", "") != "", "%s: %s is explained" % [id, k])
 	Events.shift = 0
@@ -955,6 +961,8 @@ func _info() -> void:
 	for s in Db.gear.sets: for sl in Db.gear.slots: goods.append({"set": s, "slot": sl, "name": s})
 	for h in Db.heroes: goods.append({"for": h, "shards": 10, "name": h})
 	for g in goods + Events.offers():
+		page += 1
+		if page % 2 != half: continue
 		var p := Preview.new()
 		p.it = g
 		p.size = Vector2(1600, 720)
@@ -967,6 +975,8 @@ func _info() -> void:
 		for i in f.foes.size():
 			if known.has(str(f.foes[i][0]) + str(f.foes[i].size())): continue # every enemy once as itself and once with a rank
 			known[str(f.foes[i][0]) + str(f.foes[i].size())] = 1
+			page += 1
+			if page % 2 != half: continue
 			var p := Preview.new()
 			p.units = Game.foes(f)
 			p.at = i
@@ -1062,7 +1072,7 @@ func _new_story() -> void:
 	Game.s.heroes.toma.merge({"lv": 60, "exp": 0}, true)
 	Game.gain_exp("toma", 24)
 	ok(int(Game.s.heroes.toma.exp) == 24, "but not beyond what was known")
-	# nobody can win the tenth battle, however strong, and it still opens the road
+	# nobody can kill the Devourer in the tenth battle: holding out is the win, falling before that is a defeat
 	for lv in [1, 100]:
 		Game.new_game(1)
 		for h in ["gouen", "reiha", "bankoku", "amakaze", "hoshimi"]: if lv == 100: Game.add_hero(h)
@@ -1070,8 +1080,22 @@ func _new_story() -> void:
 		var run := Game.story_run("1-10")
 		for sd in 6:
 			var b := Game.combat(run.fights[0], {}, 40 + sd).run()
-			var r := BattleResultManager.build(b, 9)
-			ok(r.outcome == "win" and r.fate and r.alive == 0 and r.rounds <= 3 and b.units.filter(func(u): return u.id == "devourer")[0].alive(), "level %d: the Devourer kills everyone" % lv)
+			var r := BattleResultManager.build(b, 9, 3)
+			ok(b.living(0).is_empty() and b.living(1).size() == 1, "level %d: the Devourer kills everyone" % lv)
+			if lv == 1: ok(r.outcome == "lose" and r.stars == 0 and r.got == [false, false, false] and not r.has("fate"), "too weak to hold out: a defeat without a star")
+			else: ok(r.outcome == "win" and r.rounds == 5 and r.got[0] and r.stars == r.got.count(true), "held out: a win")
+	# every star has its own reason, and a lost battle has none
+	for st in Db.stages:
+		ok(int(st.quick) >= 2 and int(st.quick) <= 9, "%s has a round limit" % st.id)
+		var run := Game.story_run(st.id)
+		var aims := BattleResultManager.aims(st.get("objective", {}), int(run.quick))
+		ok(aims.size() == 3 and aims.all(func(t): return t != ""), "%s says what its stars are for" % st.id)
+	for sd in 30:
+		var run := Game.story_run(["1-1", "1-20", "3-40"][sd % 3])
+		var b := Game.combat(run.fights[0], {}, sd).run()
+		var r := BattleResultManager.build(b, int(run.par), int(run.quick))
+		var none: bool = b.outcome != "win"
+		ok(r.stars == (0 if none else 1 + int(r.alive == r.team) + int(r.rounds <= int(run.quick))), "stars fit the battle")
 	var gold := int(Game.s.gold)
 	ok(int(Game.finish(Game.story_run("1-10"), {"grade": "A", "stars": 3}).gold) == 300 and int(Game.s.gold) == gold + 300, "a map boss gives 300 Gold")
 	Game.finish(Game.story_run("1-10"), {"grade": "A", "stars": 3})
@@ -1119,6 +1143,24 @@ func _progress() -> void:
 	Game.s.coins = 0; ok(Game.upgrade_skill("toma", "toma_1") != "", "no coins, no upgrade")
 	for h in Game.s.team.map(func(t): return t.id): Game.remove(h)
 	ok(Game.s.team.size() == 1 and Game.in_team("toma"), "team never empty")
+
+## For the third star: rounds of won fights with nobody lost, for a player at the right level.
+func _rounds() -> void:
+	seed(4)
+	var c := int(OS.get_environment("CH"))
+	Game.s = JSON.parse_string(FileAccess.get_file_as_string("%s/%d.json" % [OS.get_environment("STATES"), c]))
+	for st in Db.chapter(c).stages:
+		var l := []
+		var lost := 0
+		var hp := []
+		for i in 12:
+			var b := Game.combat(Game.story_run(st.id).fights[0], {}, 300 + i).run()
+			if b.outcome == "win": l.append(b.round_n)
+			else: lost += 1
+			if not b.stood.is_empty(): hp.append([b.stood.ids.size(), int(b.stood.boss * 100)])
+		l.sort()
+		print("%s %s %s lost %d %s" % [st.id, "BOSS" if st.get("boss", false) else "", l, lost, hp])
+		_walk(run_of(st), st)
 
 func series(f: Dictionary, n: int, par: int) -> Array:
 	var w := 0; var rd := 0; var al := 0; var sc := 0

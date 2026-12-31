@@ -4,7 +4,7 @@ class_name Legends
 
 const ALL := ["mapmaker_big", "namekeeper_big", "inquisitor_big", "champion_big", "hunter_big", "ashcommander_big", "devourer_foe_big", "vaelthar_foe_big", "azrael_foe_big", "lastangel_big", "second_big", "deeplantern_big", "lastwall_big", "rootgate_big", "dragonfather_big", "orderking_big", "severin_4", "warden_big", "kael_foe_big", "judge_big", "goldcaptain_big", "failed_big", "asahiko_u", "yorunagi_u", "ryusen_u", "homurei_u", "ikazu_u", "senrei_u", "hagane_u", "yumekaze_u", "shijima_u", "kanenari_u", "gouen_u", "reiha_u", "bankoku_u", "amakaze_u", "hoshimi_u", "choir_big", "toma_ux", "seraphine_u", "devourer_big", "belfry_big", "kael_u", "draeven_u", "elyndra_u", "azrael_u", "vaelthar_u", "schism_big", "authority_big", "prisoner_big", "starwave_big", "pageeater_big", "seer_big", "first_big"]
 ## Finished but not yet approved: seen only in the films (WAITING=1), the game plays the old one.
-const WAITING: Array[String] = ["failed_big", "rootgate_big", "seer_big", "prisoner_big", "schism_big", "lastwall_big", "authority_big", "starwave_big", "deeplantern_big", "first_big", "second_big", "lastangel_big", "azrael_foe_big", "vaelthar_foe_big", "devourer_foe_big", "ashcommander_big", "hunter_big", "champion_big", "inquisitor_big", "namekeeper_big", "mapmaker_big"]
+const WAITING: Array[String] = []
 static func ready(id: String) -> bool: return id in ALL and (not id in WAITING or OS.has_environment("WAITING"))
 static func has(id: String) -> bool: return ready(called(id))
 ## Enemies who are people you know, or echoes of them, use the same great skills.
