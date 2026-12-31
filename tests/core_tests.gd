@@ -859,6 +859,7 @@ func _events() -> void:
 	ok(Events.recruit("asahiko") != "" and not Game.s.heroes.has("asahiko"), "a god costs 6000")
 	Game.s.gold = 6000
 	ok(Events.recruit("asahiko") == "" and Game.s.heroes.has("asahiko") and int(Game.s.gold) == 0, "gold calls a god")
+	Game.s.gold = 100000; ok(Events.recruit("gouen") != "" and not Game.s.heroes.has("gouen") and int(Game.s.gold) == 100000, "Omni cannot be recruited, only bought at the Black Market"); Game.s.gold = 0
 	for i in 300: ok(int(Db.heroes[Events.add_shards(1)].rarity) < 5, "shards never go to a god") if i % 100 == 0 else Events.add_shards(1)
 	# stars
 	var hp: int = Game.stats("toma").hp

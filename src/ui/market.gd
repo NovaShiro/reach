@@ -146,7 +146,7 @@ func _hot() -> void:
 			var f := Kit.img("flame", Vector2(-10, -2), Vector2(116, 116))
 			cloth.add_child(f)
 			glows.append(f)
-		var s := Kit.slot(5, "units/%s_face" % ids[i], "", 74, true)
+		var s := Kit.slot(int(Db.heroes[ids[i]].rarity), "units/%s_face" % ids[i], "", 74, true)
 		s.position = Vector2(11, 19)
 		cloth.add_child(s)
 		var tag := Kit.button(("Yours" if Game.s.heroes.has(ids[i]) else "Here now!") if here else "May visit", Vector2(5, 95), Vector2(86, 31), func(): _guest(ids[i]), "orange" if here else "red", 14)
@@ -269,7 +269,7 @@ func _shut() -> void:
 func _guest(id: String) -> void:
 	for o in Events.offers():
 		if o.get("god", "") == id: return Preview.goods(o, {"price": o.price, "was": o.was, "money": "gold", "sold": Events.offer_key(o) in Events.market().sold, "cb": _buy.bind(o)})
-	Preview.goods({"god": id, "note": "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(int(Db.events.god_price))})
+	Preview.goods({"god": id, "note": "May visit the market after a refresh. Omni are sold nowhere else." if int(Db.heroes[id].rarity) > 5 else "May visit the market after a refresh. The Recruit page always has them for %s Gold." % UI.commas(int(Db.events.god_price))})
 
 func _buy(o: Dictionary) -> void:
 	UI.confirm("Buy %s?" % o.name, "This costs %s Gold instead of %s. You have %s." % [UI.commas(int(o.price)), UI.commas(int(o.was)), UI.commas(int(Game.s.gold))], "Pay", func(): _done(Events.buy_offer(o), o.name, "A fine choice.\nNext in line!"))

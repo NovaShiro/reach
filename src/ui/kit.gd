@@ -139,7 +139,7 @@ static func slot(rarity: int, path: String, amount := "", size := 80.0, face := 
 static func goods(it: Dictionary, size := 80.0) -> Control:
 	if it.has("pet"): return slot(int(Db.pets.list[it.pet].rarity), "pets/%s" % it.pet, "", size, true)
 	if it.has("set"): return slot(int(Db.gear.sets[it.set].rarity), "gear/%s_%s" % [it.set, it.get("slot", "weapon")], "", size)
-	if it.has("god"): return slot(5, "units/%s_face" % it.god, "", size, true)
+	if it.has("god"): return slot(int(Db.heroes[it.god].rarity), "units/%s_face" % it.god, "", size, true)
 	if it.has("for"):
 		var s := slot(int(Db.heroes[it["for"]].rarity), "units/%s_face" % it["for"], "%d" % int(it.shards), size, true)
 		s.add_child(img("item_badge", Vector2(-4, size * 0.5), Vector2(size, size) * 0.52))
@@ -155,7 +155,7 @@ static func goods(it: Dictionary, size := 80.0) -> Control:
 static func rarity_of(it: Dictionary) -> int:
 	if it.has("pet"): return int(Db.pets.list[it.pet].rarity)
 	if it.has("set"): return int(Db.gear.sets[it.set].rarity)
-	if it.has("god"): return 5
+	if it.has("god"): return int(Db.heroes[it.god].rarity)
 	if it.has("for"): return int(Db.heroes[it["for"]].rarity)
 	if it.has("relic") or it.has("gold"): return 4
 	if it.has("dust"): return 3 if int(it.dust) >= 25 else 2

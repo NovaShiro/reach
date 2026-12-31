@@ -90,7 +90,8 @@ static func add_shards(n: int, id := "") -> String:
 
 static func recruit(id: String) -> String:
 	if Game.s.heroes.has(id): return "Already with you."
-	if int(Db.heroes[id].rarity) >= 5: return _buy_god(id, int(data().god_price))
+	if int(Db.heroes[id].rarity) > 5: return "Only the Black Market brings them."
+	if int(Db.heroes[id].rarity) == 5: return _buy_god(id, int(data().god_price))
 	if shards(id) < need(id): return "Not enough shards yet."
 	Game.s.shards[id] = shards(id) - need(id)
 	var spare := shards(id)
