@@ -88,7 +88,7 @@ Not yet tried on a real phone.
 - Every star has its own reason, shown before and after the battle: win, nobody falls, win within the stage's own round limit (measured with a team of the right level; the old limit of 9 was won by everybody).
 - Stage 1-10 can be lost: hold out for 5 rounds. Falling before that is a defeat, gives no star and opens nothing. The Devourer hits 2.4 times as hard there.
 - The rules test runs in four parts side by side and says so when one was cut off.
-- To do: new looks for the Namekeeper and the Mapmaker.
+- The Namekeeper and the Mapmaker have new looks on the work branch, waiting for the director (not in 0.18.8).
 
 ## 0.18.7
 - New great attacks, each approved by the director on video: Severin, the Lamp Carrier, Kael, the Judge of the Dead, the Page Eater. No two alike: each comes from what that boss is and carries.
