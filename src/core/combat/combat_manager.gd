@@ -15,6 +15,7 @@ var reacting := false
 var inflicted := {} # harmful effects landed by the current action: id -> last target
 var events: Array = []
 var outcome := ""
+var stood := {} ## a fate battle: how the team stood when it had held out, before the story took over
 var reason := ""
 var seed_used := 0
 var start_cards: Array = []
@@ -128,9 +129,10 @@ func run() -> CombatManager:
 		if not finished() and objective.type == "survive" and round_n >= int(objective.rounds): _end("win", "Held out for %d rounds" % round_n)
 	return self
 
-## A battle nobody can win: when the story says so, the boss ends it.
+## The boss cannot be beaten, only withstood. Whoever is on their feet after the last round has done it; what follows belongs to the story.
 func _fate() -> void:
 	var boss: Combatant = units.filter(func(u): return u.side == 1 and u.rank == "boss")[0]
+	stood = {"ids": living(0).map(func(u): return u.id), "boss": boss.pct()}
 	boss.stats.acc = 999
 	emit("phase", {"dst": boss.idx, "text": "It has finished playing with its food"})
 	AbilityManager.execute(self, boss, objective.use)
@@ -180,7 +182,7 @@ func finished() -> bool:
 	var b := living(1).is_empty()
 	if objective.type == "leader" and not b:
 		b = not units.any(func(u): return u.side == 1 and u.rank == "boss" and u.alive())
-	if a and objective.type == "fate": _end("win", "Everyone fell")
+	if a and not stood.is_empty(): _end("win", "Held out for %d rounds" % int(objective.rounds))
 	elif a and b: _end("draw", "Both teams fell")
 	elif b: _end("win", "The leader fell" if not living(1).is_empty() else "All enemies defeated")
 	elif a: _end("lose", "Your team was defeated")

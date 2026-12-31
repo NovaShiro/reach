@@ -1792,3 +1792,32 @@ func pages_new() -> void:
 			await shot("end_%s_c" % e)
 			print("BOT endings %s cleared %s" % [Game.s.get("endings", []), Game.s.cleared.has("10-40")])
 	get_tree().quit()
+
+## What each star is for, before and after the battle; and a lost battle gives none and opens nothing. On the Devourer's stage too.
+func stars() -> void:
+	for c in [["1-3", 13, true], ["1-20", 7, false], ["1-10", 1, false], ["1-10", 14, true]]: # stage, level of the team, is it won
+		wipe()
+		Game.new_game(0)
+		grow(int(c[1]))
+		Game.s.cleared = {}
+		for x in Db.stages: if Db.stages.find(x) < Db.stages.find(Db.stage(c[0])): Game.s.cleared[x.id] = 1
+		var tag := "%s_%d" % [c[0], c[1]]
+		await Nav.go("ui/map", {"id": c[0]})
+		await w(0.6)
+		await shot("st_map_" + tag)
+		var gold := int(Game.s.gold)
+		var coins := int(Game.s.coins)
+		await Nav.go("battle/battle", {"run": Game.story_run(c[0]), "seed": 5})
+		await w(1.2)
+		Nav.screen.skipping = true
+		for i in 60:
+			await w(0.25)
+			if not Nav.overlays.is_empty() and Nav.overlays.back() is Outcome: break
+		await w(1.8)
+		await shot("st_end_" + tag)
+		var o: Outcome = Nav.overlays.back()
+		check("%s is %s" % [tag, "won" if c[2] else "lost"], (o.r.outcome == "win") == c[2])
+		if c[2]: check("its stars are kept: %d %s" % [int(o.r.stars), o.r.got], int(Game.s.cleared[c[0]]) == o.r.got.count(true) and o.r.got[0])
+		else: check("a loss gives nothing and opens nothing", int(o.r.stars) == 0 and not Game.s.cleared.has(c[0]) and not Game.unlocked(Db.stages[Db.stage_index(c[0]) + 1].id) and int(Game.s.gold) == gold and int(Game.s.coins) == coins)
+	print("BOT DONE")
+	get_tree().quit()
