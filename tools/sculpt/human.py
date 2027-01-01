@@ -552,23 +552,31 @@ def namekeeper():
 def mapmaker():
     """Sent to draw every border. He came to the last one and there was no other side."""
     def line(pts, r=.012, bone=chest, n=14, mat=INK): B.curve(pts, lambda u: r, n, mat=mat, tex=0, bone=bone, k=.003)
-    # an old bald head, one lens, one patch
-    B.ell(HC + V(0, .04, -.03), (.205, .260, .215), mat=AGED, tex=0, bone=head, k=.02); B.ell(HC + V(0, -.08, .03), (.165, .180, .165), mat=AGED, tex=0, bone=head, k=.06)
-    B.curve([HC + V(0, .045, .185), HC + V(0, -.040, .232), HC + V(0, -.090, .235)], lambda u: .020 + .018 * u, 8, mat=AGED, tex=0, bone=head, k=.02)
+    # a gaunt old face, one material: long, high cheekbones, a straight nose, a heavy brow
+    B.ell(HC + V(0, .030, -.035), (.188, .245, .200), mat=AGED, tex=0, bone=head, k=.02)
+    B.ell(HC + V(0, -.095, .030), (.135, .170, .150), mat=AGED, tex=0, bone=head, k=.09)
     for e in PM:
-        B.ell(HC + V(e * .205, -.01, -.03), (.022, .060, .040), mat=AGED, tex=0, bone=head, k=.008)
-        B.curve([HC + V(e * .025, .085, .200), HC + V(e * .085, .120, .196), HC + V(e * .165, .100, .140)], lambda u: .024 * (1 - u) + .006, 10, mat=GREY, tex=0, bone=head, k=.006)
-        for i in range(3): line([HC + V(e * .03, .165 + .035 * i, .190 - .022 * i), HC + V(e * .11, .175 + .035 * i, .165 - .022 * i)], .0030, head, 5, SEPIA)
-        for i in range(5): z = .02 - .05 * i; B.curve([HC + V(e * .198, .05 - .02 * i, z), HC + V(e * .235, -.14, z - .04), HC + V(e * .230, -.34 - .03 * (i % 2), z - .08)], lambda u: .016 * (1 - u) + .002, 9, mat=GREY, tex=0, bone=head, k=.004)
-    c = HC + V(.078, .040, .218); B.ell(c, (.048, .048, .014), mat=GLOW, tex=0, bone=head, k=.001); B.ell(c + V(0, 0, .012), (.014, .014, .008), mat=INK, tex=0, bone=head, k=.001)
-    for r, z in ((.058, .006), (.070, -.004)): B.tor(c + V(0, 0, z), r, .010, (0, 0, 1), 1.0, mat=GILT, tex=0, bone=head)
-    line([c + V(.06, -.04, 0), c + V(.11, -.22, -.02), c + V(.08, -.40, .02)], .0045, head, 10, GILT)
-    B.ell(HC + V(-.078, .042, .208), (.055, .038, .018), mat=SEPIA, tex=0, bone=head, k=.002); line([HC + V(-.205, .10, .06), HC + V(-.078, .050, .228), HC + V(.01, .13, .215), HC + V(.14, .20, .120)], .009, head, 16, SEPIA)
-    # a long thin beard, parted and tied in two
+        B.ell(HC + V(e * .105, -.040, .120), (.052, .040, .052), mat=AGED, tex=0, bone=head, k=.05)
+        B.ell(HC + V(e * .068, .032, .175), (.050, .030, .042), op=1, mat=AGED, tex=0, bone=head, k=.030) # the sockets
+        B.curve([HC + V(e * .014, .072, .178), HC + V(e * .075, .088, .178), HC + V(e * .150, .068, .128)], lambda u: .022 - .008 * u, 12, mat=AGED, tex=0, bone=head, k=.030)
+        B.curve([HC + V(e * .018, .083, .197), HC + V(e * .078, .100, .196), HC + V(e * .158, .070, .146)], lambda u: .017 * (1 - u) + .005, 12, mat=GREY, tex=0, bone=head, k=.004)
+    B.curve([HC + V(0, .062, .182), HC + V(0, .000, .212), HC + V(0, -.058, .228)], lambda u: .014 + .012 * u, 10, mat=AGED, tex=0, bone=head, k=.022)
+    # one eye open and narrow behind a fine rim, the other shut
+    c = HC + V(.066, .034, .160); B.ell(c, (.027, .013, .012), mat=GLOW, tex=0, bone=head, k=.001); B.ell(c + V(0, 0, .010), (.008, .010, .005), mat=INK, tex=0, bone=head, k=.001)
+    line([HC + V(.030, .046, .180), HC + V(.066, .053, .182), HC + V(.106, .040, .162)], .0050, head, 8, SEPIA)
+    B.tor(HC + V(.066, .030, .200), .046, .0048, (0, 0, 1), 1.0, mat=GILT, tex=0, bone=head); line([HC + V(.110, .030, .196), HC + V(.135, -.10, .185), HC + V(.105, -.27, .200)], .0030, head, 10, GILT)
+    line([HC + V(-.108, .028, .162), HC + V(-.068, .022, .184), HC + V(-.030, .032, .178)], .0052, head, 8, SEPIA)
+    # a leather scholar's cap, and long white hair from under it
+    B.ell(HC + V(0, .165, -.050), (.208, .135, .215), mat=SEPIA, tex=0, bone=head, k=.004)
+    line([HC + V(math.sin(a) * .200, .150 - .045 * (1 - math.cos(a)), -.045 + math.cos(a) * .200) for a in np.linspace(0, 2 * math.pi, 33)], .016, head, 36, GILT)
     for e in PM:
-        for i in range(6): x = e * (.02 + .020 * i); B.curve([HC + V(x, -.175 + .012 * i, .200 - .022 * i), HC + V(e * (.07 + .007 * i), -.42, .34), HC + V(e * (.13 + .004 * i), -.72, .36), HC + V(e * (.12 + .008 * i), -.96 + .02 * i, .37)], lambda u: .022 * (1 - u) ** .5 + .003, 12, mat=GREY, tex=0, bone=chest, k=.008)
-        B.tor(HC + V(e * .14, -.74, .36), .052, .015, (0, 1, 0), 1.2, mat=GILT, tex=0, bone=chest)
-        B.curve([HC + V(e * .012, -.125, .235), HC + V(e * .11, -.165, .220), HC + V(e * .20, -.30, .17)], lambda u: .022 * (1 - u) + .003, 10, mat=GREY, tex=0, bone=head, k=.006)
+        for i in range(8): z = .055 - .044 * i; x = .185 - .010 * max(0, i - 3); B.curve([HC + V(e * x * .97, .105, z), HC + V(e * (x + .040), -.11, z - .025), HC + V(e * (x + .022), -.30 - .022 * (i % 3), z - .050)], lambda u: .030 * (1 - u * .8) + .002, 11, mat=GREY, tex=0, bone=head, k=.016)
+    for i in range(5): x = (i - 2) * .055; B.curve([HC + V(x, .08, -.235), HC + V(x * 1.2, -.14, -.245), HC + V(x * 1.1, -.34, -.215)], lambda u: .034 * (1 - u * .8) + .002, 10, mat=GREY, tex=0, bone=head, k=.02)
+    # a full beard to the breast, and a heavy moustache over it
+    for i in range(13):
+        x = (i - 6) / 6; L = .60 - .26 * x * x; o = HC + V(.145 * x, -.125 + .050 * x * x, .185 - .085 * x * x)
+        B.curve([o, o + V(.020 * x, -L * .35, .105), o + V(-.010 * x, -L * .70, .155), o + V(-.045 * x, -L, .160)], lambda u: .044 * (1 - u) ** .65 + .003, 13, mat=GREY, tex=0, bone=chest, k=.022)
+    for e in PM: B.curve([HC + V(e * .006, -.098, .232), HC + V(e * .072, -.118, .226), HC + V(e * .128, -.175, .196), HC + V(e * .150, -.270, .185)], lambda u: .030 * (1 - u) ** .7 + .003, 14, mat=GREY, tex=0, bone=head, k=.012)
     # the rack of rolled maps on his back
     for x in (-.40, .40): line([V(x, 2.90, -.36), V(x * 1.25, 4.20, -.46)], .034, chest, 10, SEPIA)
     for y in (3.35, 3.90): line([V(-.55, y, -.42), V(.55, y, -.42)], .028, chest, 10, SEPIA)
@@ -576,20 +584,19 @@ def mapmaker():
         a, b = V(x0, 3.20, -.46 - .03 * (i % 3)), V(x1, y1, -.52 - .05 * (i % 3)); d = U(b - a); B.curve([a, b], lambda u: r, 12, mat=VELLUM, tex=0, bone=chest, k=.004)
         for u in (.62, .90): B.tor(lerp(a, b, u), r * 1.08, .016, d, 1.0, mat=WAXR if i % 3 == 0 else SEPIA, tex=0, bone=chest)
         B.tor(b, r * .92, .018, d, 1.0, mat=GILT, tex=0, bone=chest); B.ell(b + d * .012, (r * .42,) * 3, mat=SEPIA, tex=0, bone=chest, k=.004)
-    # a mantle of his own charts: coast, river, border
+    # a short leather mantle, edged, with a chart's border stitched along it
     for e in PM:
-        f = A['upr' if e < 0 else 'upl']
-        for row, (y, z0, z1) in enumerate(((3.86, .14, .02), (3.68, .28, .10))):
-            x0, x1 = .24, .78 - .10 * row
-            B.quad(V(e * x0, 3.88 - .04 * row, .0), V(e * x1, 3.80 - .05 * row, .0), V(e * (x1 + .05), 3.46 + .12 * row, .26 - .10 * row), V(e * x0, 3.36 + .12 * row, .36 - .08 * row), th=.022, mat=VELLUM, tex=0, bone=chest, k=.006)
-        for k in range(3): pts = [V(e * (.28 + .10 * j), 3.74 - .12 * k + .035 * math.sin(j * 2.3 + k * 1.7), .235 + .045 * k - .012 * j) for j in range(6)]; line(pts, .0060, chest, 18, SEPIA if k < 2 else WAXR)
+        P = [V(e * .20, 3.90, .06), V(e * .56, 3.83, .08), V(e * .76, 3.66, .10), V(e * .60, 3.56, .24), V(e * .36, 3.50, .33), V(e * .17, 3.48, .37)]
+        for k in range(1, len(P) - 1): B.quad(P[0], P[k], P[k + 1], P[0], th=.030, mat=SEPIA, tex=0, bone=chest, k=.012)
+        line([p + V(0, 0, .030) for p in P], .010, chest, 24, GILT)
+        line([P[0].copy() + V(0, 0, .03) if False else lerp(P[0], p, .76) + V(0, 0, .034) for p in P[1:]], .0042, chest, 30, VELLUM)
     # the great dividers across his breast
     top = V(.02, 3.44, .46); B.ell(top, (.062, .062, .040), mat=GILT, tex=0, bone=chest, k=.006); line([top, top + V(0, .17, -.02)], .022, chest, 4, GILT)
     for e in PM: m = top + V(e * .17, -.40, .02); B.curve([top, m], lambda u: .030 - .006 * u, 8, mat=GILT, tex=0, bone=chest, k=.003); B.curve([m, m + V(e * .085, -.24, -.01)], lambda u: .020 * (1 - u) + .002, 7, mat=IRON, tex=0, bone=chest, k=.002)
     line([top + V(-.10, -.20, .02), top + V(0, -.245, .06), top + V(.10, -.20, .02)], .012, chest, 10, GILT)
     B.tor((0, 2.90, .02), .295, .044, (0, 1, 0), 1.35, mat=SEPIA, tex=0, bone=hips)
     for i, x in enumerate((-.33, -.20, .30)): c = V(x, 2.66, .31 - abs(x) * .2); B.curve([c + V(0, .17, 0), c + V(0, -.12, .01)], lambda u: .034, 8, mat=GILT if i == 2 else SEPIA, tex=0, bone=hips, k=.003); B.ell(c + V(0, .20, 0), (.040, .040, .040), mat=INK, tex=0, bone=hips, k=.003)
-    return {AGED: ('#a87c60', '#3c2018', '#e4c0a0', .25, None, 0), GREY: ('#b4b0a8', '#48443c', '#f0ece4', .4, None, 0), VELLUM: ('#c4ac7c', '#584428', '#f0e0b4', .3, None, 0), SEPIA: ('#5c3c24', '#1c0e06', '#a87c54', .4, None, 0), WAXR: ('#8c3424', '#240804', '#e07858', .7, None, 0), INK: ('#140c08', '#000000', '#3c2c24', .2, None, 0), GILT: ('#a8884c', '#2c1c0c', '#f8e098', .9, None, 0), IRON: ('#4c4850', '#100e12', '#a8a4b0', .9, None, 0)}
+    return {AGED: ('#b08870', '#54301f', '#e8ccb4', .15, None, 0), GREY: ('#c4c0b8', '#58544c', '#f8f4ec', .2, None, 0), VELLUM: ('#c4ac7c', '#584428', '#f0e0b4', .3, None, 0), SEPIA: ('#5c3c24', '#1c0e06', '#a87c54', .4, None, 0), WAXR: ('#8c3424', '#240804', '#e07858', .7, None, 0), INK: ('#140c08', '#000000', '#3c2c24', .2, None, 0), GILT: ('#a8884c', '#2c1c0c', '#f8e098', .9, None, 0), IRON: ('#4c4850', '#100e12', '#a8a4b0', .9, None, 0)}
 
 def severin():
     """His oath said he would not lower his blade. It did not say whose blade, or how many."""
