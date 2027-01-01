@@ -137,7 +137,7 @@ func menus2() -> void:
 	grow(10)
 	for x in Db.stages.slice(0, 14): Game.s.cleared[x.id] = 3
 	for i in 6: Game.add_set_item("wayfarer", 5)
-	Game.s.gold = 6000
+	Game.s.gold = 12000
 	await Nav.go("ui/town")
 	await w(0.6)
 	await press("Recruit")
@@ -145,7 +145,7 @@ func menus2() -> void:
 	await press("Call ")
 	await press("Yes")
 	await w(0.4)
-	check("a god is called", Game.s.heroes.has("amakaze") and int(Game.s.gold) == 0)
+	check("an LR is called", Game.s.heroes.keys().any(func(h): return int(Db.heroes[h].rarity) == 5) and int(Game.s.gold) == 0)
 	await skip_talk()
 	await press("Open Fighter")
 	await w(0.5)
@@ -1831,7 +1831,18 @@ func omnirank() -> void:
 	await Nav.go("ui/recruit")
 	await w(0.8)
 	await shot("om_recruit")
-	if await press("Omni"): await shot("om_tab")
+	for i in 4000: # a stock with an Omni in it
+		Events.market().extra = i
+		if Events.offers().any(func(o): return o.has("god") and int(Db.heroes[o.god].rarity) == 6): break
+	var o: Dictionary = Events.offers().filter(func(q): return q.has("god"))[0]
+	Game.s.gold = 20000
+	await Nav.go("ui/events", {"tab": "market"})
+	await w(0.6)
+	await press("Black Market")
+	await w(1.0)
+	await shot("om_market")
+	Events.buy_offer(o)
+	check("an Omni is bought for 20,000", Game.s.heroes.has(o.god) and int(Game.s.gold) == 0)
 	await Nav.go("ui/fighter", {"id": "gouen"})
 	await w(0.8)
 	await shot("om_fighter")

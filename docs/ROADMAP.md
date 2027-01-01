@@ -80,6 +80,10 @@ Sword beasts now grow only in the Arena, win or lose: 5% of the way to the next 
 Old saves keep fighters, levels, items, Gold and everything unlocked; only story progress starts again.
 Not yet tried on a real phone.
 
+## 0.18.9
+- Omni is its own rank above LR: Gouen, Reiha, Bankoku, Amakaze and Hoshimi. Only the Black Market brings them, for 20,000 Gold, never discounted. An LR costs 12,000.
+- New looks and new great attacks for the Namekeeper (his two cuts are a tear in the world: he levers it open and shuts it on them) and the Mapmaker (a staff fighter: two burning swings, then the floor bursts). Both approved by the director.
+
 ## 0.18.8
 - The director said yes to all 22 remaining boss attacks (chapters 3 to 10); they are switched on, and so is Vorgath's. Every map boss now has its own great attack; the Echoes and the Perfects use the heroes' own.
 - New looks: Skarn, Varr, Tethis, Malachar. Aldric, Number Forty-One and Osric redrawn.
@@ -88,7 +92,6 @@ Not yet tried on a real phone.
 - Every star has its own reason, shown before and after the battle: win, nobody falls, win within the stage's own round limit (measured with a team of the right level; the old limit of 9 was won by everybody).
 - Stage 1-10 can be lost: hold out for 5 rounds. Falling before that is a defeat, gives no star and opens nothing. The Devourer hits 2.4 times as hard there.
 - The rules test runs in four parts side by side and says so when one was cut off.
-- The Namekeeper and the Mapmaker have new looks on the work branch, waiting for the director (not in 0.18.8).
 
 ## 0.18.7
 - New great attacks, each approved by the director on video: Severin, the Lamp Carrier, Kael, the Judge of the Dead, the Page Eater. No two alike: each comes from what that boss is and carries.

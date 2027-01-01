@@ -58,7 +58,7 @@ static func rise(b: Control, n: String, foot: Vector2, k: float, up: float, stay
 	t.tween_interval(maxf(0.001, stay))
 	if o.get("burst", false):
 		t.tween_property(p, "modulate", Color(2.6, 2.6, 2.6, 0.0), 0.16)
-	else: t.tween_property(p, "position", stand + Vector2(0, s.y * 1.05), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else: t.tween_property(p, "position", stand + Vector2(0, s.y * 1.05), float(o.get("sink", 0.32))).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(hole.queue_free)
 	Legends.soon(b, float(o.get("wait", 0.0)), func(): _break(b, foot, s.x * 0.8, 3))
 	return p

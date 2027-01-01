@@ -260,8 +260,63 @@ def harpoon(B):
     B.curve([(1.35, 1, .07), (1.8, 1, .08), (2.3, 1, .05)], lambda u: .022, 10, op=1, k=.015, mat=GLOW, tex=0)
     rag(B, (.70, .97, .04), (-.15, .62, .1), .17, seed=4); rag(B, (.62, .98, .04), (-.35, .80, .1), .13, seed=9)
     skull(B, (1.12, 1.03, .06), (.3, 0, 1), .42, 0, 0, snout=.2, gape=.1, tongue=False, crown=False)
-PAL = {'dialbone': {IRON: ('#322c48', '#0c0a18', '#c8bcf4', 1.0, None, 0)}, 'dialface': {IRON: ('#322c48', '#0c0a18', '#a89cd8', 1.0, None, 0)}, 'page': {PALE: ('#8e7e62', '#2c2218', '#e8dcc0', .3, '#5a4630', .7)}, 'lance': {IRON: ('#646a7c', '#12141c', '#e6ecff', 1.0, None, 0)}, 'icicle': {C2: ('#7c9cc0', '#1c2a4c', '#f0fbff', 1.0, None, 0)}, 'bell': {GOLD: ('#5c4524', '#120b06', '#c09656', .7, '#24443c', .75)}, 'slab': {IRON: ('#2a2422', '#080606', '#8c6a58', 1.0, '#5a2a14', .5)}, 'crystal': {C2: ('#5a7ca0', '#101a34', '#e4f6ff', 1.0, None, 0)}, 'tentacle': {SKIN: ('#16283c', '#040a14', '#5484a4', .8, None, 0)}, 'jaw_top': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'jaw_low': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'feather': {PALE: ('#8c8690', '#28222c', '#f0ecf4', .5, None, 0)}, 'crater': {STONE: ('#46424a', '#100e14', '#9c949c', .15, '#2a2630', .6)}}
+def fbm(x, y, f=1.0):
+    v, a = 0.0, .5
+    for q in range(4): v += a * (noise(x * f + 7.3, y * f + 2.1, q * 9.7) * 2 - 1); f *= 2.03; a *= .5
+    return v
+@prop
+def land(B):
+    """A piece of country, torn out whole: its ridges, dead woods, road and river on the front, raw rock and roots on the back. Stands on its near edge."""
+    R = np.random.default_rng(21); W, H = 2.5, 3.5
+    peaks = [(-1.80, 2.35, .85, .80), (-1.15, 2.75, .95, 1.10), (-.45, 2.55, .75, .72), (.35, 2.85, .70, .62), (1.25, 2.65, .95, 1.0), (1.95, 2.30, .75, .66), (2.05, .75, .60, .46), (-2.2, 1.0, .50, .34)]
+    river = [(-2.6, 1.55, 0), (-1.7, 1.55, 0), (-1.1, 1.10, 0), (-.3, 1.20, 0), (.35, .75, 0), (1.0, .55, 0), (1.35, -.1, 0)]; Q = spline(river, 60)
+    road = [(-1.4, -.1, 0), (-.9, .55, 0), (-.75, 1.4, 0), (.0, 1.75, 0), (.9, 1.45, 0), (1.7, 1.75, 0), (2.6, 1.55, 0)]; Q2 = spline(road, 60)
+    dist = lambda P_, x, y: min(math.hypot(x - q[0], y - q[1]) for q in P_)
+    def hill(x, y):
+        z = 0.0
+        for i, (a, b, r, l) in enumerate(peaks):
+            dx, dy = x - a, y - b; w = math.atan2(dy, dx); d = math.hypot(dx, dy) / (r * (1 + .30 * abs(math.sin(w * 2.5 + i * 1.3)) - .12)); z = max(z, l * .72 * max(0, 1 - d) ** 1.25 * (1 + .45 * fbm(x + i, y, 2.6)))
+        return z
+    def high(x, y): return hill(x, y) + .07 * fbm(x, y, 1.7) - .13 * max(0, 1 - dist(Q, x, y) / .13) - .03 * max(0, 1 - dist(Q2, x, y) / .07)
+    saw = lambda q: abs((q % 1) * 2 - 1) - .5; side = lambda y, e=1: W + .35 * fbm(3.3 * e, y, 1.9) + .16 * saw(y * 2.3 + e) + .06; top = lambda x: H + .55 * fbm(x, 8.8, 1.3) + .20 * saw(x * 1.7) + .15
+    nx, ny = 62, 44; g = [[None] * (nx + 1) for _ in range(ny + 1)]
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx * 2 - 1, j / ny; y = v * top(u * W); x = u * side(y, 1 if u > 0 else -1) + (R.uniform(-.018, .018) if 0 < i < nx else 0); g[j][i] = V(x, y + (R.uniform(-.018, .018) if 0 < j < ny else 0), high(x, y))
+    for j in range(ny):
+        for i in range(nx):
+            c = (g[j][i] + g[j + 1][i + 1]) / 2; hz = hill(c[0], c[1]); m = C2 if dist(Q, c[0], c[1]) < .055 else PALE if dist(Q2, c[0], c[1]) < .035 else STONE if hz > .10 else C1; B.quad(g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i], th=.05, k=.012, mat=m, tex=8 if m in (C1, STONE) else 0)
+    for i in range(8):
+        for j in range(5): x = -1.78 + i * .51; B.box((x, .28 + j * .56, -.45), (.32, .33, .26), (0, 0, R.uniform(-.1, .1)), rnd=.05, k=.04, mat=C1, tex=8)
+    for i in range(64): # where it broke off
+        q = i / 64
+        if q < .3: y = q / .3 * H * .92; x, y = side(y) - .22, y
+        elif q < .7: x = 2.3 - (q - .3) / .4 * 4.6; y = top(x) - .22
+        else: y = (1 - q) / .3 * H * .92; x = -side(y, -1) + .22
+        s = R.uniform(.12, .24); B.box((x, max(.12, y), -.24 - .12 * R.random()), (s * 1.3, s * R.uniform(.35, .7), .20), (R.uniform(-.3, .3), R.uniform(-.3, .3), R.uniform(-.8, .8)), rnd=.01, k=.02, mat=C1, tex=8)
+    for i in range(70): # cracks: it has been handled roughly
+        x, y = R.uniform(-2.3, 2.3), R.uniform(.05, 3.2); a = R.uniform(0, 6.28); pts = []
+        for q in range(5): pts.append((x, y, high(x, y) + .035)); a += R.uniform(-.8, .8); x += math.cos(a) * .13; y += math.sin(a) * .13
+        B.curve(pts, lambda u: .020 * (1 - u) + .006, 8, op=1, k=.012, mat=C1, tex=0)
+    for i in range(60): # its underside
+        x = R.uniform(-W * .92, W * .92); y = R.uniform(.12, H * .92); r = R.uniform(.16, .38); B.box((x, y, -.46 - .34 * R.random() * (1 - (x / W) ** 2)), (r * 1.15, r * R.uniform(.3, .6), r * R.uniform(.6, 1.1)), tuple(R.uniform(-1.1, 1.1, 3)), rnd=.02, k=.02, mat=STONE, tex=8)
+    for i in range(14): x = R.uniform(-2.2, 2.2); y = R.uniform(.9, 3.1); a = R.uniform(-1, 1); B.curve([(x, y, -.55), (x + a * .3, y - .15, -.98), (x + a * .6, y - .5, -1.02), (x + a * .7, y - .9, -.80)], lambda u: .05 * (1 - u) + .008, 12, mat=WOOD, tex=10)
+    k = 0
+    while k < 170:
+        c = [(-2.0, .45), (.25, 1.95), (1.7, 1.25), (-.25, .40), (-1.9, 1.80), (.55, 1.12)][k % 6]; x, y = c[0] + R.normal() * .36, c[1] + R.normal() * .22; k += 1
+        if abs(x) < min(side(y), side(y, -1)) - .16 and .08 < y < 3.0 and hill(x, y) < .06 and dist(Q, x, y) > .13 and dist(Q2, x, y) > .09: s = R.uniform(.7, 1.3); spike(B, (x, y, high(x, y)), (R.uniform(-.1, .1), .30, 1), .30 * s, .055 * s, mat=LEAF, tex=2, seg=4, e=.9)
+@prop
+def ridge(B):
+    """Ground that has been shaken: its plates stand on end, all leaning the way the wave goes (to the left)."""
+    R = np.random.default_rng(5)
+    for row, (z, n, h) in enumerate(((-.42, 7, 1.10), (-.02, 8, .90), (.36, 9, .50))):
+        for i in range(n):
+            u = (i + .5) / n * 2 - 1; l = h * (1 - .5 * u * u) * R.uniform(.55, 1.15); o = U(V(-.50 + R.uniform(-.35, .25), 1, .15)); x, y, q = basis(o, (R.uniform(-.4, .4), .1, 1)); a = R.uniform(.35, .75); c, d = math.cos(a), math.sin(a); X, Q_ = x * c + q * d, q * c - x * d
+            B.box(V(u * 1.05, -.05, z) + o * l * .42, (R.uniform(.20, .30), R.uniform(.05, .09), l * .52), axes=[X, y, Q_], rnd=.006, k=.008, mat=C1, tex=8)
+    for i in range(18): a = R.uniform(0, 6.283); r = R.uniform(.8, 1.05); s = R.uniform(.05, .12); B.box((math.sin(a) * r * 1.2, .02, math.cos(a) * r * .55), (s, s * .7, s), tuple(R.uniform(-1, 1, 3)), rnd=.02, mat=C1, tex=8)
+GROUND = ('#45423a', '#12110f', '#8c8674', .12, '#2a2822', .7)
+PAL = {'land': {C1: GROUND, C2: ('#1c2a32', '#080c10', '#5c7c8a', .9, None, 0), STONE: ('#55535a', '#141217', '#b0acae', .2, '#2c2a2e', .6), LEAF: ('#1c241c', '#070a07', '#48553c', .2, None, 0), PALE: ('#8c826a', '#30291e', '#cfc4a4', .2, None, 0)}, 'ridge': {C1: GROUND, STONE: ('#3a383a', '#100e12', '#8a8688', .2, '#22201f', .6)}, 'dialbone': {IRON: ('#322c48', '#0c0a18', '#c8bcf4', 1.0, None, 0)}, 'dialface': {IRON: ('#322c48', '#0c0a18', '#a89cd8', 1.0, None, 0)}, 'page': {PALE: ('#8e7e62', '#2c2218', '#e8dcc0', .3, '#5a4630', .7)}, 'lance': {IRON: ('#646a7c', '#12141c', '#e6ecff', 1.0, None, 0)}, 'icicle': {C2: ('#7c9cc0', '#1c2a4c', '#f0fbff', 1.0, None, 0)}, 'bell': {GOLD: ('#5c4524', '#120b06', '#c09656', .7, '#24443c', .75)}, 'slab': {IRON: ('#2a2422', '#080606', '#8c6a58', 1.0, '#5a2a14', .5)}, 'crystal': {C2: ('#5a7ca0', '#101a34', '#e4f6ff', 1.0, None, 0)}, 'tentacle': {SKIN: ('#16283c', '#040a14', '#5484a4', .8, None, 0)}, 'jaw_top': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'jaw_low': {SKIN: ('#16222c', '#04080e', '#54788c', .7, None, 0)}, 'feather': {PALE: ('#8c8690', '#28222c', '#f0ecf4', .5, None, 0)}, 'crater': {STONE: ('#46424a', '#100e14', '#9c949c', .15, '#2a2630', .6)}}
 VEINS = {'slab': {IRON: (3.0, .035, .9)}, 'crystal': {C2: (3.6, .035, .5)}, 'claw': {SKIN: (4.4, .055, 1)}, 'crater': {STONE: (2.0, .04, .9)}, 'rock_a': {}, 'rock_b': {}, 'rock_c': {}}
-SIZE = {'halo': .015, 'iris': .012, 'dialface': .015, 'crater': .016, 'lance': .011, 'wallpiece': .016, 'jaw_top': .016, 'jaw_low': .016, 'claw': .014, 'tentacle': .013, 'root': .013, 'scythe': .014, 'bell': .015, 'hammer': .013, 'axe': .013}
+SIZE = {'land': .017, 'ridge': .013, 'halo': .015, 'iris': .012, 'dialface': .015, 'crater': .016, 'lance': .011, 'wallpiece': .016, 'jaw_top': .016, 'jaw_low': .016, 'claw': .014, 'tentacle': .013, 'root': .013, 'scythe': .014, 'bell': .015, 'hammer': .013, 'axe': .013}
 if __name__ == '__main__':
     n = sys.argv[1]; h = float(sys.argv[2]) if len(sys.argv) > 2 else SIZE.get(n, .011); del sys.argv[1:]; B = Body(); B.joint('root', -1, (0, 0, 0)); P[n](B); make(B, 'p_' + n, PAL.get(n), (0, 1.2 if n != 'crater' else 0, .4), 3.0 if n != 'crater' else 2.0, VEINS.get(n, {}), h=h)
