@@ -1,201 +1,234 @@
 class_name Survey
 extends Node2D
-## The Mapmaker, Not to Scale. He handles the land as one handles a sheet. The foot of his staff holds down one corner of it. He shakes it out, and a wave of standing earth goes through them;
-## he jerks it back, and it comes home from behind. Then he bends, takes hold of it from below, and lifts: hills, woods, river and all, the country behind them stands up on its edge, and he folds it down.
+## The Mapmaker, Not to Scale. There is a wheel of spikes on one end of his staff and a spear on the other, and he is not as old as he looks. He comes on with the wheel dragging behind him, and rips it up through them;
+## it goes round over his head and comes back flat, through all of them; both ways it went stay in the air, burning. Then he turns the staff over and drives the spear into the floor in front of them,
+## the burning goes down after it, and the floor lets it out again under their feet.
 
-const EARTH := Color(0.86, 0.86, 0.90)
-const DUST := Color(0.40, 0.38, 0.35, 0.8)
+const GOLD := Color("f0922c")
+const PALE := Color("fff0cc")
+const ASH := Color(0.40, 0.36, 0.32, 0.8)
 
-static var _cut := {} # how the pictures lie in b_land.webp
+class Scar extends Line2D: ## one burning way
+	var m: ShaderMaterial
+	var age := 0.0
+	var loose := false
+	func _process(dt: float) -> void:
+		age += dt
+		m.set_shader_parameter("t", age)
 
 var battle: Control
-var tex: Texture2D = Db.tex("grand/b_land") ## held here: what is only drawn is let go of too early
-var at := Vector2.ZERO ## the edge it turns over
-var k := 1.0
-var turn := 4.0 ## degrees: 4 lies flat, face up .. 176 lies flat, face down
-var on := 0.0
-var hole := 0.0
-var front: Node2D ## it is drawn there once it hangs over them
-var rag := PackedFloat32Array()
+var scars: Array = []
 
 static func stamps(b: Control, v: UnitView, foes: Array, f: Vector2, w: float) -> void:
-	var dir: float = b._dir
-	var one := Blow.open(b, v, Color("0c1114"), 0.30, Color(0.90, 1.0, 0.94))
-	var line := Bosses._lined(foes, dir)
+	var d: float = b._dir
+	var one := Blow.open(b, v, Color("0b0805"), 0.40, Color(1.0, 0.82, 0.50))
+	var line := Bosses._lined(foes, d)
 	var s := Survey.new()
 	s.battle = b
-	if _cut.is_empty(): _cut = JSON.parse_string(FileAccess.get_file_as_string("res://data/land.json"))
-	s.at = f + Vector2(0, -78)
-	s.k = (w + 130.0) / (5.0 * float(_cut.unit))
-	for i in 41: s.rag.append(randf_range(-1.0, 1.0))
-	b.back.add_child(s)
-	s.front = Node2D.new()
-	b.fx.add_child(s.front)
-	s.front.draw.connect(func(): if s.turn > 104.0: s._land(s.front))
-	s.tree_exiting.connect(func(): if is_instance_valid(s.front): s.front.queue_free())
-	b.cam(v.home + Vector2(60 * dir, -one * 1.05), 1.30)
-	Sound.sfx("paper", 0.0, 0.0)
-	Blow.guard(b, line, "brace", 0.05)
-	await Bodies._till(b, v, 0.565)
+	b.fx.add_child(s)
+	var stand := Vector2(Bodies._front(foes, d) - one * 1.45 * d, f.y + 12.0)
+	b.cam(v.home.lerp(stand, 0.45) + Vector2(0, -one * 0.95), 1.26)
+	await Bodies._till(b, v, 0.25)
 	if b.skipping: return s.queue_free()
-	var key := Vector2(Blow.at(v, 0, 0.60).x, f.y + 6.0) # the corner that is held down
-	Sound.sfx("heavy", 0.0, 4.0)
-	Sound.sfx("rock", 0.0, 2.0)
-	b.shake(18)
-	Grand.crater(b, key, 190.0, Color("c8e0d0", 0.2), 3.0, Color(0.60, 0.60, 0.58))
-	Grand.rocks(b, key, 60, 5, 150.0)
-	b._later(0.22, func(): if not b.skipping: b.cam(f.lerp(v.home, 0.30) + Vector2(0, -150), 1.02))
-	var far := f.x + (w * 0.5 + 170.0) * dir
-	for n in 2: # shaken out; and back
-		await Bodies._till(b, v, [1.10, 1.88][n])
-		if b.skipping: return s.queue_free()
-		Sound.sfx("swing", 0.0, 6.0)
-		Sound.sfx("rock", 0.0, 6.0 + 2.0 * n)
-		Sound.sfx("land_rock", 0.0, 3.0)
-		if n == 0: s._wave(key.x + 60.0 * dir, far, f.y, dir, 0.38, 1.0)
-		else: s._wave(far, key.x + 120.0 * dir, f.y, -dir, 0.36, 1.25)
-		await b.wait([0.15, 0.06][n])
-		if b.skipping: return s.queue_free()
-		b.shake(20 + 8 * n)
-		Sound.sfx("hit", 0.0, 4.0)
-		var order := line.duplicate()
-		if n: order.reverse()
-		Blow.land(b, order, n, dir if n == 0 else -dir, 0.6 + 0.2 * n, "root", 0.14, 34.0 + 22.0 * n)
-		for i in order.size(): b._later(0.001 + 0.14 * i / maxf(1.0, order.size() - 1.0), func(): if not b.skipping: _heave(b, order[i], 46.0 + 20.0 * n))
-	# he bends down for it
-	await Bodies._till(b, v, 2.42)
-	if b.skipping: return s.queue_free()
-	Sound.sfx("rock", 0.0, 1.0)
-	Legends.veil(b, Color("020404"), 0.16, 0.4)
-	s.create_tween().tween_property(s, "on", 1.0, 0.05)
-	s.create_tween().tween_property(s, "hole", 1.0, 0.2)
-	for i in 7: b._later(i * 0.03, func():
+	# he comes, and the wheel comes after him
+	Bodies._pass(v, stand, 0.78, Tween.TRANS_SINE, Tween.EASE_IN)
+	Sound.sfx("rock", 0.0, 0.0)
+	for i in 13: b._later(0.06 + i * 0.055, func():
 		if b.skipping: return
-		var p := s.at + Vector2(s.k * 2.4 * float(_cut.unit) * (i / 3.0 - 1.0), 0)
-		b.fx.burst("smoke", p, DUST, 3, 200, 0.6, 0.8, -30, true, 34, false)
-		Grand.rocks(b, p, 70, 1, 90.0))
-	# up it comes, slowly at first; nobody was meant to be able to do this
-	await Bodies._till(b, v, 2.54)
+		var p := Vector2(Blow.at(v, 2).x, v.position.y + 6.0)
+		b._scrape(p, d, 0.35 + 0.05 * i)
+		b.fx.burst("spark", p, GOLD, 3 + i / 3, 300 + 20 * i, 0.35, 0.4, 700, true, 10)
+		if i % 4 == 1:
+			Sound.sfx("block", 0.0, -3.0)
+			b.shake(5)
+		if i % 2 == 0: b.fx.burst("smoke", p, ASH, 2, 90, 0.5, 0.6, -20, true, 26, false))
+	b._later(0.40, func(): if not b.skipping: Blow.guard(b, line, "brace", 0.04))
+	await Bodies._till(b, v, 0.92)
 	if b.skipping: return s.queue_free()
-	Sound.sfx("land_dark", 0.0, 4.0)
-	Sound.sfx("rock", 0.0, 8.0)
-	b.cam(f.lerp(v.home, 0.24) + Vector2(0, -205), 0.98)
-	b.shake(22)
-	for x: UnitView in line: b._later(0.16 + randf() * 0.1, func(): if not b.skipping and not x.dead: x.guard("guard"))
-	s.create_tween().tween_property(s, "turn", 88.0, 0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	for i in 16: b._later(0.05 + i * 0.045, func(): # what was not fast on it comes down its face
-		if b.skipping: return
-		var p := s.at + Vector2(randf_range(-1.0, 1.0) * s.k * 2.3 * float(_cut.unit), -randf_range(0.1, 0.8) * s._high())
-		b.fx.burst("rock", p, Color(0.40, 0.38, 0.36), 2, 90, 0.8, 0.5, 900, true, 14, false)
-		if i % 3 == 0: b.fx.burst("smoke", p, DUST, 2, 60, 0.7, 0.8, 260, true, 34, false))
-	await Bodies._till(b, v, 3.16)
+	b.cam(f.lerp(stand, 0.45) + Vector2(0, -175), 1.14)
+	# up through them
+	await Bodies._till(b, v, 1.16)
 	if b.skipping: return s.queue_free()
-	# it stands. It leans
-	Sound.sfx("rock", 0.0, 3.0)
-	s.create_tween().tween_property(s, "turn", 97.0, 0.17).set_trans(Tween.TRANS_SINE)
-	await Bodies._till(b, v, 3.325)
-	if b.skipping: return s.queue_free()
-	Sound.sfx("wind", 0.0, 8.0)
+	v.sprite.trailing = true
 	Sound.sfx("swing", 0.0, 9.0)
-	s.create_tween().tween_property(s, "turn", 176.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	b.cam(f.lerp(v.home, 0.20) + Vector2(0, -160), 1.0)
-	await Bodies._till(b, v, 3.475)
+	Sound.sfx("rock", 0.0, 3.0)
+	await Bodies._till(b, v, 1.235)
 	if b.skipping: return s.queue_free()
-	Legends.blink(b, Color("e8e4dc"), 0.24, 0.10)
-	Sound.sfx("crit", 0.0, 4.0)
-	Sound.sfx("break", 0.0, 7.0)
-	Sound.sfx("land_dark", 0.0, 8.0)
-	s._shatters(f)
-	Blow.quake(b, f + Vector2(0, 14), w + 300.0, Color("c8c0b0"), 1.35)
+	var far := absf(f.x - stand.x) + w * 0.02
+	var hub := stand + Vector2(20.0 * d, -one * 0.80)
+	var way := PackedVector2Array()
+	for i in 33:
+		var a := lerpf(deg_to_rad(82.0), deg_to_rad(-96.0), i / 32.0)
+		way.append(hub + Vector2(cos(a) * far * d, sin(a) * one * (0.80 if a > 0.0 else 0.86)))
+	s._burns(way, 230.0, 0.13, d > 0.0)
+	Sound.sfx("heavy", 0.0, 6.0)
+	Sound.sfx("fire", 0.0, 5.0)
+	Sound.sfx("blades", 0.0, 2.0)
+	b.shake(28)
+	_rip(b, Vector2(stand.x + one * 0.8 * d, f.y + 10.0), d, w + 120.0)
+	Blow.land(b, line, 0, d, 0.75, "brace", 0.06, 52.0)
+	_sparks(b, line, 9)
+	b._later(0.16, func(): v.sprite.trailing = false)
+	# round, and through all of them
+	await Bodies._till(b, v, 1.80)
+	if b.skipping: return s.queue_free()
+	v.sprite.trailing = true
+	Sound.sfx("swing", 0.0, 11.0)
+	Bodies._pass(v, stand + Vector2(one * 0.35 * d, 0), 0.16, Tween.TRANS_EXPO, Tween.EASE_OUT)
+	b._scrape(stand, d, 0.8)
+	await Bodies._till(b, v, 1.885)
+	if b.skipping: return s.queue_free()
+	way = PackedVector2Array()
+	for i in 37:
+		var a := lerpf(deg_to_rad(112.0), deg_to_rad(-92.0), i / 36.0)
+		way.append(stand + Vector2(one * 0.35 * d, -one * 0.62) + Vector2(signf(cos(a)) * pow(absf(cos(a)), 0.55) * (far + w * 0.45) * d, sin(a) * 150.0 - cos(a) * 20.0))
+	s._burns(way, 170.0, 0.14, d < 0.0)
+	Sound.sfx("heavy", 0.0, 9.0)
+	Sound.sfx("fire", 0.0, 7.0)
+	Sound.sfx("hit", 0.0, 6.0)
+	b.shake(38)
+	Legends.blink(b, Color("ffe0a8"), 0.14, 0.10)
+	Blow.land(b, line, 1, d, 1.0, "brace", 0.08, 66.0)
+	_sparks(b, line, 14)
+	for x: UnitView in line: if not x.dead: Grand.rocks(b, x.home, 60, 1, 120.0)
+	b._later(0.18, func(): v.sprite.trailing = false)
+	# the other end
+	await Bodies._till(b, v, 2.32)
+	if b.skipping: return s.queue_free()
+	var at := stand + Vector2(one * 0.95 * d, 4)
+	b.cam(at + Vector2(0, -one * 1.15), 1.30)
+	Legends.veil(b, Color("040200"), 0.26, 0.35)
+	Sound.sfx("blades", 0.0, -2.0)
+	b._later(0.22, func(): # the spear catches the light
+		if b.skipping: return
+		Sound.sfx("light", 0.0, 0.0)
+		b.fx.spr("spark", Blow.at(v, 0), Color.WHITE, Vector2(0.10, 0.10), Vector2(0.9, 0.9), 0.30))
+	for x: UnitView in line: if not x.dead: x.guard("root")
+	await Bodies._till(b, v, 2.79)
+	if b.skipping: return s.queue_free()
+	Sound.sfx("swing", 0.0, 10.0)
+	await Bodies._till(b, v, 2.86)
+	if b.skipping: return s.queue_free()
+	at = Vector2(Blow.at(v, 0).x, stand.y + 2.0)
+	Sound.sfx("heavy", 0.0, 9.0)
+	Sound.sfx("break", 0.0, 3.0)
+	b.shake(30)
+	Legends.blink(b, Color("ffe8bc"), 0.18, 0.10)
+	Grand.crater(b, at, 300.0, Color(GOLD, 0.7), 2.0, Color(0.72, 0.62, 0.52))
+	Grand.rocks(b, at, 110, 8, 230.0)
+	b.fx.spr("spark", at + Vector2(0, -16), Color.WHITE, Vector2(0.3, 0.2), Vector2(1.7, 0.7), 0.22)
+	s._down(at) # what still burns in the air goes in after it
+	s._cracks(at, f, w, d)
+	b.cam(f.lerp(stand, 0.24) + Vector2(0, -215), 1.0)
+	# one breath: it is under them
+	b._later(0.12, func():
+		if b.skipping: return
+		Sound.sfx("rock", 0.0, 6.0)
+		b.shake(12)
+		for x: UnitView in line: if not x.dead:
+			b.fx.burst("rock", x.home, Color(0.40, 0.36, 0.32), 3, 130, 0.5, 0.5, 700, true, 10, false))
+	await Bodies._till(b, v, 3.20)
+	if b.skipping: return s.queue_free()
+	Legends.blink(b, Color("fff0cc"), 0.46, 0.16)
+	Sound.sfx("crit", 0.0, 6.0)
+	Sound.sfx("land_fire", 0.0, 9.0)
+	Sound.sfx("break", 0.0, 9.0)
+	Sound.sfx("ult", 0.0, 3.0)
+	b.shake(56)
+	s._bursts(b.back, f + Vector2(0, 34), Vector2(w * 1.75 + 620.0, 900), 0.0)
+	s._bursts(b.fx, f + Vector2(0, 92), Vector2(w * 1.35 + 420.0, 560), 1.0)
+	Blow.quake(b, f + Vector2(0, 12), w + 260.0, GOLD, 1.3)
+	for i in 24: b._later(i * 0.022, func():
+		if b.skipping: return
+		var p := f + Vector2(randf_range(-0.75, 0.75) * (w + 120.0), randf_range(-60, 60))
+		b.fx.burst("spark", p, GOLD if i % 2 else PALE, 5, randf_range(500, 1100), 0.8, 0.6, 900, true, 18)
+		if i % 4 == 0: Grand.rocks(b, p, 80, 2, randf_range(260, 460)))
+	b._later(0.30, func(): if not b.skipping: b.shake(26))
 	for x: UnitView in line: if not x.dead:
 		x.flash()
-		x.coming = "guard" # from above
-	s._ends(v)
+		x.coming = "root" # from below
+	s._ends(v, f, w)
 
-func _ends(v: UnitView) -> void:
+func _ends(v: UnitView, f: Vector2, w: float) -> void:
 	var b := battle
-	on = 0.0
-	create_tween().tween_property(self, "hole", 0.0, 0.5).set_delay(0.15)
-	await Bodies._till(b, v, 4.85)
+	for i in 30: b._later(0.5 + i * 0.05, func(): # embers, for a while
+		if b.skipping: return
+		var p := f + Vector2(randf_range(-0.9, 0.9) * w, randf_range(-20, 40))
+		var g: Sprite2D = b.fx.spr("glow", p, Color(GOLD, 0.9), Vector2(0.10, 0.10), Vector2(0.03, 0.03), 1.2)
+		g.create_tween().tween_property(g, "position", p + Vector2(randf_range(-60, 60), -randf_range(160, 420)), 1.2))
+	await Bodies._till(b, v, 4.25)
 	if is_inside_tree(): queue_free()
-	await Blow.close(b, v, 5.28)
+	if not b.skipping and not v.dead: Bodies._pass(v, v.home, 0.85, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	await Blow.close(b, v, 5.25)
 
-## The ground under one of them goes up and is gone again.
-static func _heave(b: Control, x: UnitView, high: float) -> void:
-	if x.dead or x.thrown: return
-	var t := x.sprite.create_tween()
-	t.tween_property(x.sprite, "position:y", x.base_y - high, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_property(x.sprite, "position:y", x.base_y, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_callback(func(): if not b.skipping: b._scrape(x.position, 1.0, 0.3))
+func _burns(way: PackedVector2Array, wide: float, dur: float, other: bool) -> void:
+	var l := Scar.new()
+	l.m = Vfx.shade("sunscar", {"seed": randf(), "turn": 1.0 if other else 0.0})
+	l.material = l.m
+	l.texture = Db.tex("fx/noise")
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	l.width = wide
+	l.points = way
+	add_child(l)
+	scars.append(l)
+	var t := l.create_tween()
+	t.tween_method(func(u: float): l.m.set_shader_parameter("drawn", u * 1.18), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_method(func(u: float): l.m.set_shader_parameter("heat", u), 1.0, 0.62, 0.55)
+	t.tween_method(func(u: float): l.m.set_shader_parameter("heat", u), 0.62, 0.42, 1.2)
+	for i in 12: battle._later(dur * i / 12.0, func(): # and sheds
+		if not battle.skipping: battle.fx.burst("spark", way[int(i / 12.0 * (way.size() - 1))], GOLD, 4, 420, 0.5, 0.45, 800, true, 14))
 
-## Standing earth that runs from one place to another: every crest is up for a moment, and falls back behind the next.
-func _wave(from: float, to: float, y: float, way: float, dur: float, size: float) -> void:
-	var n := 9
-	for row in 2:
-		for i in n:
-			var u := (i + 0.5 * row) / n
-			var p := Vector2(lerpf(from, to, u), y + (-64.0 if row == 0 else 66.0) + randf_range(-14, 14))
-			var big := size * (0.62 + 0.38 * sin(minf(1.0, u * 1.4) * PI * 0.5)) * randf_range(0.80, 1.15) * (1.0 if row == 0 else 0.40)
-			Bosses.rise(battle, "b_ridge", p, big * 1.15, 0.075, 0.03, {"sink": 0.17, "lean": randf_range(-0.10, 0.10), "near": row == 1, "flip": way > 0.0, "tint": EARTH, "wait": u * dur, "deep": 0.04})
-			if i % 2 == 0: battle._later(u * dur + 0.03, func():
-				if battle.skipping: return
-				battle.fx.burst("smoke", p, DUST, 3, 210, 0.7, 0.9, -40, true, 40, false)
-				battle.shake(9))
-
-## It breaks over them, and the pieces go out along the floor.
-func _shatters(f: Vector2) -> void:
-	var q: Array = _cut.at[-1]
-	for i in 12:
-		var c := i % 6
-		var part := Vector2(float(q[2]) / 6.0, float(q[3]) / 2.0)
-		var s := Sprite2D.new()
-		s.texture = tex
-		s.region_enabled = true
-		s.region_rect = Rect2(Vector2(float(q[0]) + c * part.x, float(q[1]) + (i / 6) * part.y), part)
-		s.scale = Vector2.ONE * k
-		s.position = at + (Vector2(float(q[4]) + (c + 0.5) * part.x, float(q[5]) + (i / 6 + 0.5) * part.y)) * k
-		s.modulate = EARTH
-		battle.fx.add_child(s)
-		var out := Vector2((c - 2.5) * randf_range(60, 105), randf_range(-150, -50))
-		var from := s.position
-		var spin := randf_range(-1.1, 1.1)
-		var t := s.create_tween()
+func _down(to: Vector2) -> void:
+	for l: Scar in scars:
+		var from := l.points
+		var t := l.create_tween()
 		t.tween_method(func(u: float):
-			s.position = from + Vector2(out.x * u, out.y * sin(minf(1.0, u * 1.25) * PI) + 40.0 * u)
-			s.rotation = spin * u
-			s.scale = Vector2.ONE * k * (1.0 - 0.55 * u)
-			s.modulate.a = 1.0 - smoothstep(0.45, 1.0, u), 0.0, 1.0, randf_range(0.42, 0.62))
-		t.tween_callback(s.queue_free)
-	battle.fx.burst("smoke", f, DUST, 26, 640, 0.8, 1.0, -30, true, 60, false)
+			var p := PackedVector2Array()
+			for i in from.size():
+				var k := clampf(u * 1.5 - 0.5 * i / from.size(), 0.0, 1.0)
+				p.append(from[i].lerp(to, k * k))
+			l.points = p
+			l.width = 200.0 * (1.0 - 0.75 * u)
+			l.m.set_shader_parameter("heat", 0.4 + 0.6 * u), 0.0, 1.0, 0.15)
+		t.tween_callback(l.queue_free)
+	scars.clear()
+
+## From the spear the floor comes apart, towards them and in under them.
+func _cracks(at: Vector2, f: Vector2, w: float, d: float) -> void:
+	for i in 9:
+		var to := f + Vector2((randf_range(0.1, 0.75) * w + 40.0) * d, lerpf(-78.0, 96.0, i / 8.0))
+		if i % 3 == 2: to = f + Vector2(randf_range(-0.4, 0.1) * w * d, lerpf(-90.0, 110.0, i / 8.0))
+		var way := PackedVector2Array()
+		for q in 15:
+			var u := q / 14.0
+			way.append(at.lerp(to, u) + Vector2(randf_range(-14, 14), randf_range(-9, 9) + sin(u * PI) * lerpf(-26.0, 26.0, i / 8.0)) * minf(1.0, u * 4.0))
+		for s: Line2D in Bodies._scar(battle, 0.7 + 0.5 * randf(), 1.5, Color(0.95, 0.42, 0.08, 0.75), Color(1.0, 0.86, 0.52, 0.95)):
+			s.create_tween().tween_method(func(u: float): s.points = way.slice(0, maxi(2, int(ceilf(u * way.size())))), 0.0, 1.0, 0.22)
+	for i in 6: battle._later(i * 0.035, func():
+		if not battle.skipping: battle.fx.burst("spark", at.lerp(f + Vector2(w * 0.5 * d, 0), i / 5.0), GOLD, 5, 340, 0.35, 0.4, 700, true, 12))
+
+func _bursts(host: Node, foot: Vector2, size: Vector2, thin: float) -> void:
+	var m := Vfx.shade("sunburst", {"seed": randf(), "thin": thin})
+	var q := Vfx.quad(m, size)
+	q.position = foot - Vector2(size.x / 2, size.y * 0.985)
+	host.add_child(q)
+	var t := q.create_tween().set_parallel()
+	t.tween_method(func(u: float): m.set_shader_parameter("t", u), 0.0, 1.25, 1.25)
+	t.tween_method(func(u: float): m.set_shader_parameter("rise", u), 0.05, 1.0, 0.17).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	t.tween_method(func(u: float): m.set_shader_parameter("power", u), 1.0, 0.0, 0.80).set_delay(0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.chain().tween_callback(q.queue_free)
+
+## The floor is torn open the way the wheel went.
+static func _rip(b: Control, from: Vector2, d: float, l: float) -> void:
+	for i in 8: b._later(i * 0.012, func():
+		if b.skipping: return
+		var p := from + Vector2(l * 0.5 * i / 7.0 * d, 0)
+		Grand.rocks(b, p, 50, 2, 190.0 - 12.0 * i)
+		b.fx.burst("smoke", p, ASH, 2, 200, 0.5, 0.7, -60, true, 34, false))
+
+static func _sparks(b: Control, line: Array, n: int) -> void:
+	for x: UnitView in line: if not x.dead: b.fx.burst("spark", x.shield(), GOLD, n, 620, 0.4, 0.45, 900, true, 16)
 
 func _process(_dt: float) -> void:
-	if battle.skipping:
-		front.visible = false
-		return Blow.over(self)
-	queue_redraw()
-	front.queue_redraw()
-
-## How far its far edge stands above the near one now, in px.
-func _high() -> float: return absf(cos(deg_to_rad(turn - 72.0))) * 3.5 * float(_cut.unit) * k
-
-func _draw() -> void:
-	if hole > 0.01: # where it was: raw, and dark
-		var wide := k * 2.42 * float(_cut.unit)
-		var ring := PackedVector2Array()
-		for i in 21: ring.append(at + Vector2(lerpf(-wide, wide, i / 20.0), 12.0 + 9.0 * rag[i]))
-		for i in 20: ring.append(at + Vector2(lerpf(wide, -wide, i / 19.0) * 0.93, -(3.5 * 0.31 * float(_cut.unit) * k) * 0.62 + 12.0 * rag[20 + i]))
-		draw_colored_polygon(ring, Color(0.025, 0.022, 0.026, 0.92 * hole))
-		draw_polyline(ring, Color(0.36, 0.34, 0.31, 0.8 * hole), 4.0, true)
-	if turn <= 104.0: _land(self)
-
-func _land(host: Node2D) -> void:
-	if on <= 0.01: return
-	var i := clampi(roundi((turn - float(_cut.first)) / float(_cut.step)), 0, _cut.at.size() - 1)
-	var q: Array = _cut.at[i]
-	var was := cos(deg_to_rad(float(_cut.first) + i * float(_cut.step) - 72.0))
-	var now := cos(deg_to_rad(turn - 72.0))
-	var tall := clampf(now / was, 0.86, 1.16) if absf(was) > 0.3 else 1.0 # between two pictures it is stretched to where it would be
-	host.draw_set_transform(at, 0.0, Vector2(k, k * tall))
-	var lit := lerpf(0.70, 1.0, smoothstep(10.0, 60.0, turn))
-	host.draw_texture_rect_region(tex, Rect2(float(q[4]), float(q[5]), float(q[2]), float(q[3])), Rect2(float(q[0]), float(q[1]), float(q[2]), float(q[3])), Color(EARTH.r * lit, EARTH.g * lit, EARTH.b * lit, on))
-	host.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if battle.skipping: Blow.over(self)
